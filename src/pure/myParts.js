@@ -179,3 +179,21 @@ export const MY_PART_PICS = Object.freeze({
   "my.aiOuterAlert": [80, 65, 50, 40],
   "my.aiRookie": [30, 45, 40, 60],
 });
+
+/** 足す板（今日のボード）のまとまり。題の横の札の名前にも使う（myBoard.add.group.<key>・myBoard.tag.today.<key>） */
+export const MY_ADD_GROUPS = [
+  { key: "today", cards: ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.formRanking", "my.venuesToday", "my.venueTrendToday", "race.pins"] },
+  { key: "racers", cards: ["my.favoriteRuns", "racer.courseStats", "racer.rank", "racer.meetStanding", "racer.periodTrend", "racer.recentRuns", "racer.form", "racer.news"] },
+  { key: "venues", cards: ["my.favoriteVenuesToday"] },
+  // 会場の進入コース別1着率は☆が無くても24会場から選べるので、「☆の会場」の下に置かない（ファン評価 T4c-3 P2）
+  { key: "venueData", cards: ["venue.courseFirstRate", "venue.technique", "venue.wind", "venue.meetMotors", "venue.meet"] },
+  // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ（下の AI_GROUP）
+  // 今日のデータ一覧の3節（/today 由来。元の画面が ja だけなので ja だけ）
+  { key: "digest", cards: ["my.digestNige", "my.digestMakuri", "my.digestNigashi"] },
+  // 新人の水神祭（デビュー後の初1着。公式の用語でなく ja だけ）
+  { key: "rookie", cards: ["my.suijinsai"] },
+  { key: "ai", cards: ["my.aiOuterAlert", "my.aiRookie"] },
+];
+
+/** 今日のボードの部品が入っているまとまりの key（題の横の札）。まとまりに無い部品は null */
+export const todayGroupOf = (card) => MY_ADD_GROUPS.find((g) => g.cards.includes(card))?.key ?? null;

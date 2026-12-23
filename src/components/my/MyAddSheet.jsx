@@ -9,7 +9,7 @@ import { analyzeDraft, draftSummary, EMPTY_DRAFT } from "../../pure/addSheetDraf
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { trackEvent } from "../../utils/analytics.js";
 import { repackByOrder } from "../../pure/layoutRepack.js";
-import { MY_CATALOG, MY_PART_PICS as PICS, MY_SCENE } from "../../pure/myParts.js";
+import { MY_ADD_GROUPS as GROUPS, MY_CATALOG, MY_PART_PICS as PICS, MY_SCENE } from "../../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE } from "../../pure/myRaceParts.js";
 import { MySets } from "./MyAddSets.jsx";
 import { Check, SubjectList } from "./MyAddSubjectList.jsx";
@@ -21,21 +21,6 @@ import "./MyAddSheet.css";
  * 気になるレースは選ぶと「レース詳細の『＋気になる』で加える」の案内。主語の要る部品（選手・会場のコース別）は
  * 「お気に入りから選ぶ ›」で☆の一覧を出す（選手名は getAllRacersLite）。☆0 なら☆の付け方の案内とリンクだけ
  */
-const GROUPS = [
-  { key: "today", cards: ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.formRanking", "my.venuesToday", "my.venueTrendToday", "race.pins"] },
-  { key: "racers", cards: ["my.favoriteRuns", "racer.courseStats", "racer.rank", "racer.meetStanding", "racer.periodTrend", "racer.recentRuns", "racer.form", "racer.news"] },
-  { key: "venues", cards: ["my.favoriteVenuesToday"] },
-  // 会場の進入コース別1着率は☆が無くても24会場から選べるので、「☆の会場」の下に置かない（ファン評価 T4c-3 P2）
-  { key: "venueData", cards: ["venue.courseFirstRate", "venue.technique", "venue.wind", "venue.meetMotors", "venue.meet"] },
-  // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ（下の AI_GROUP）
-  // 今日のデータ一覧の3節（/today 由来。元の画面が ja だけなので ja だけ）
-  { key: "digest", cards: ["my.digestNige", "my.digestMakuri", "my.digestNigashi"] },
-  // 新人の水神祭（デビュー後の初1着。公式の用語でなく ja だけ）
-  { key: "rookie", cards: ["my.suijinsai"] },
-  { key: "ai", cards: ["my.aiOuterAlert", "my.aiRookie"] },
-];
-/** 今日の板の段の key（題の横の札に使う）。段に無い部品は null */
-export const todayGroupOf = (card) => GROUPS.find((g) => g.cards.includes(card))?.key ?? null;
 const JA_ONLY_GROUPS = new Set(["ai", "digest", "rookie"]); // 元の画面が ja だけなので、ja 以外では板に出さない
 const SUBJECT = {
   "racer.courseStats": "racer", "racer.rank": "racer", "racer.meetStanding": "racer", "racer.periodTrend": "racer",
