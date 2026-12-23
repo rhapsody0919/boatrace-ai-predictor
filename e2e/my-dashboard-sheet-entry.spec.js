@@ -1,5 +1,5 @@
 // /my の「＋パネルを足す」の入口と知らせ（T4c-1・T4c-3 のファン評価 P2）。上の「＋ パネル」は1画面目にある。
-// 足すと「◯◯を足した」と「見る」が出る。気になるレースの行は「レース詳細から ›」で、案内はその行のすぐ下。
+// 足すは行を押して「決定」（2026-12-22 に下書き→決定にそろえた）。決定の知らせ「ボードを変えた（足す 1）」の後、足したパネルへ自動で動く（元の「見る」の代わり）。気になるレースの行は「レース詳細から ›」で、案内はその行のすぐ下。
 import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:my";
@@ -14,15 +14,14 @@ async function open(page, items = null) {
   await expect(page.locator(".my-dashboard__add-top")).toBeVisible({ timeout: 20000 });
 }
 
-test("上の「＋ パネル」は1画面目にあり、足すと「◯◯を足した」と「見る」でそのパネルへ動く", async ({ page }) => {
+test("上の「＋ パネル」は1画面目にあり、足して決定すると「足す 1」の知らせと、そのパネルへの自動の移動が出る", async ({ page }) => {
   await open(page);
   const top = page.locator(".my-dashboard__add-top");
   expect((await top.boundingBox()).y).toBeLessThan(812);
   await top.click();
   await page.getByRole("dialog").locator("[data-card='my.favoriteVenuesToday']").click();
-  const toast = page.getByText("お気に入り会場の今日を足した");
-  await expect(toast).toBeVisible();
-  await page.locator(".app-toast-action").click();
+  await page.getByRole("dialog").getByRole("button", { name: "決定" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "足す 1" })).toBeVisible();
   await expect(page.locator(".my-part", { hasText: "お気に入り会場の今日" })).toBeInViewport();
 });
 

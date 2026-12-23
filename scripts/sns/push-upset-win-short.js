@@ -1,4 +1,5 @@
 /**
+ * 自動送信の例外の条件の一覧は docs/design/sns-pdca-loop/auto-send-exceptions.md（型を足す・変えるときはそちらも直す）
  * YouTube Shorts【人気薄の1着】（format・kind = upset_win_short、BOA-1284、マイグレーション 200）のフォルダを受け取り、
  * YouTube の下書き（動画1本）と自動送信の item を作って、送る時刻の予定に入れる。形は節の機力の Shorts（push-setsu-kiryoku-short.js、193）と同じで、
  * 動画・時刻・日の上限とクォータの検査と、送り終わるまで待つ所はその口の関数を使う。違うのは、型の検査（upsetWin/model.js）・

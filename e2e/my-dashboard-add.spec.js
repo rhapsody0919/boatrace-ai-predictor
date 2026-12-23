@@ -1,5 +1,5 @@
 // /my の「部品を足す」の板（T4c-1、screens §3）。ページの末の「＋部品を足す」から開き、置いてある部品は「✓ 入っている」で選べない。
-// 足すと部品が出て板が閉じ、my_part_add を送る。気になるレースは「＋気になる」の案内。Escape で閉じる
+// 行を押すと「足す予定」に入り、下の帯の「決定」で部品が出て板が閉じ、my_part_add を送る（2026-12-22 に足すも下書き→決定にそろえた）。気になるレースは「＋気になる」の案内。Escape で閉じる
 import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:my";
@@ -23,6 +23,8 @@ test("板から足すと部品が出て板が閉じる。置いてある部品�
   await expect(opt(page, "締切が近いレース")).toBeDisabled();
   await expect(opt(page, "締切が近いレース")).toContainText("✓ 入っている");
   await opt(page, "お気に入り会場の今日").click();
+  await expect(page.getByRole("dialog")).toBeVisible(); // 決定までは足さない
+  await page.getByRole("dialog").getByRole("button", { name: "決定" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(".my-part__title h2").last()).toHaveText("お気に入り会場の今日");
   await expect.poll(() => page.evaluate(() => window.myEvents.filter((e) => e[1] === "my_part_add")))

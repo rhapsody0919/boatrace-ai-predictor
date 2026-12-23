@@ -76,6 +76,7 @@ test("足す板の頭の「出走表」のまとまりから足せる", async ({
   const opt = page.getByRole("dialog").locator('[data-card="myRace.entryTable"]');
   await expect(opt).toHaveCount(1);
   await opt.click();
+  await page.getByRole("dialog").getByRole("button", { name: "決定" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("section.my-part", { has: page.locator("h2", { hasText: /^出走表$/ }) }).locator(".drt-table")).toBeVisible({ timeout: 60000 });
 });

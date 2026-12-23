@@ -1,4 +1,5 @@
 /**
+ * 自動送信の例外の条件の一覧は docs/design/sns-pdca-loop/auto-send-exceptions.md（型を足す・変えるときはそちらも直す）
  * /today の X 投稿の「型の列」（日付→その日の型の中身）を sns_today_type_schedule（マイグレーション 174）に入れる（PD02、2026-10-25）。
  * hq の毎日の PDCA（~/hq/platform/pdca_daily.py）が週1回、先の7日分を作って実行する（push-full-picture.js と同じく、
  * 同じ Mac の本リポジトリで、鍵は本リポジトリの .env.local の SUPABASE_URL・SUPABASE_SERVICE_KEY だけ）。

@@ -11,8 +11,8 @@
 import { buildRawBodyModel } from "../../src/pure/rawBody.js";
 import { listPicks } from "../../src/pure/todayAiPicks.js";
 import { MORNING_DIGEST_META } from "../../src/data/morningDigestCopy.js";
-import { formatDate } from "../../src/pure/jstDate.js";
-import { injectPageHead, pageHeadApiRoute, PAGE_HEAD_VERSION } from "../../src/pure/pageHead.js";
+import { splitJstDate } from "../../src/pure/jstDate.js";
+import { injectPageHead, pageHeadApiRoute, topPageHead, todayPageHead, PAGE_HEAD_VERSION } from "../../src/pure/pageHead.js";
 import { getJSTNow } from "../../src/pure/jstDate.js";
 import { getJaT } from "./botPage.js";
 import { internalApiHeaders } from "./internalApiHeaders.js";
@@ -67,6 +67,19 @@ async function headOf(origin, venueCode, { fetchImpl, env }) {
   return json?.v === PAGE_HEAD_VERSION && json?.kind === route.kind ? json : null;
 }
 
+const shortDate = (date) => {
+  const { month, day, weekday } = splitJstDate(date);
+  return `${month}/${day}(${weekday})`; // 画面（formatDateShortLocalized の ja）と同じ字
+};
+
+/** トップ・/today の head は画面の出所（ja の meta・MORNING_DIGEST_META）から純関数で作る。venue は page-head の API */
+const staticHead = (kind, t) =>
+  kind === "top"
+    ? topPageHead({ title: t("meta.title"), description: t("meta.description") })
+    : kind === "today"
+      ? todayPageHead({ title: MORNING_DIGEST_META.title, description: MORNING_DIGEST_META.description, homeName: "ホーム", pageName: "本日のデータ一覧" })
+      : null;
+
 /** 組み立て。成功は {html, kind}、失敗は理由の文字列つきで null */
 async function build({ kind, venueCode, origin, nowMs }, deps) {
   const { fetchImpl, env } = deps;
@@ -81,12 +94,13 @@ async function build({ kind, venueCode, origin, nowMs }, deps) {
   if (kind === "venue" && head === null) return { shell, reason: "head_missing" };
   const venueName = (code) => t(`venues.${code}`);
   const h1 = {
-    top: `📅 ${formatDate(date)}`,
+    top: `🏁 ${t("home.todayRaces")} ${shortDate(date)}`,
     today: MORNING_DIGEST_META.h1,
     venue: `🏁 ${venueName(venueCode)} ${t("venueRaceList.todayTitle")}`,
   }[kind];
   const model = buildRawBodyModel({ kind, date, h1, picks: listPicks(day), venueCode, venueName, disclaimer: t("home.disclaimer"), picksReady: day.predictions.length > 0 });
-  const withHead = head ? injectPageHead(shell, head) : shell;
+  const pageHead = head ?? staticHead(kind, t);
+  const withHead = pageHead ? injectPageHead(shell, pageHead) : shell;
   const html = withHead === null ? null : injectRawBody(withHead, renderBodyHtml(model));
   return html === null ? { shell, reason: "not_injectable" } : { shell, html };
 }
@@ -133,16 +147,41 @@ export async function respondDisabled(origin, { fetchImpl }) {
 
 const VENUE_PATH = /\/(?:venue\/)?(\d{1,2})\/?$/;
 
-/** リクエストの検査（メソッド・会場コード・host）。通れば要求の形、通らなければ応答 */
+/** 外枠を取る origin（x-forwarded-proto・host から。host の形が違えば null） */
+function originOf(headers) {
+  const proto = String(headers["x-forwarded-proto"] ?? "https").split(",")[0].trim() === "http" ? "http" : "https";
+  const host = String(headers["x-forwarded-host"] ?? headers.host ?? "").split(",")[0].trim();
+  return /^[A-Za-z0-9.:-]+$/.test(host) ? `${proto}://${host}` : null;
+}
+
+/**
+ * クエリ違いの直叩き（?x=N）で毎回 Supabase を4表読ませない: CDN のキーにクエリが入るので、知らないクエリは材料を読まずにクエリ無しのパスへ戻す
+ * （rewrite 経由は middleware がクエリを落とす）。動的ルートの [code] は Vercel が付ける形があるので会場だけ許す（未検証のため安全側）
+ */
+function unknownQueryRedirect(kind, url) {
+  const allowed = kind === "venue" ? ["code"] : [];
+  if (![...url.searchParams.keys()].some((k) => !allowed.includes(k))) return null;
+  return { status: 308, headers: { ...NO_STORE, location: url.pathname, "x-robots-tag": "noindex" }, body: "" };
+}
+
+/** 会場コード（venue のパスの末尾。1〜24・0埋めなし）。会場でない種類は null、形が違えば NaN */
+function venueCodeOf(kind, pathname) {
+  if (kind !== "venue") return null;
+  const code = VENUE_PATH.exec(pathname)?.[1];
+  const n = Number(code);
+  return code && n >= 1 && n <= 24 && String(n) === code ? n : Number.NaN;
+}
+
+/** リクエストの検査（メソッド・クエリ・会場コード・host）。通れば要求の形、通らなければ応答 */
 export function checkRequest(kind, req) {
   if (req.method !== "GET" && req.method !== "HEAD") return { out: { status: 405, headers: { allow: "GET, HEAD", ...NO_STORE }, body: "" } };
-  const code = kind === "venue" ? VENUE_PATH.exec(new URL(req.url, "http://x").pathname)?.[1] : null;
-  const venueCode = code ? Number(code) : null;
-  const venueOk = kind !== "venue" || (venueCode >= 1 && venueCode <= 24 && String(venueCode) === code);
-  const proto = String(req.headers["x-forwarded-proto"] ?? "https").split(",")[0].trim() === "http" ? "http" : "https";
-  const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "").split(",")[0].trim();
-  if (!venueOk || !/^[A-Za-z0-9.:-]+$/.test(host)) return { out: { status: 404, headers: NO_STORE, body: "" } };
-  return { venueCode, origin: `${proto}://${host}` };
+  const url = new URL(req.url, "http://x");
+  const redirect = unknownQueryRedirect(kind, url);
+  if (redirect) return { out: redirect };
+  const venueCode = venueCodeOf(kind, url.pathname);
+  const origin = originOf(req.headers);
+  if (Number.isNaN(venueCode) || origin === null) return { out: { status: 404, headers: NO_STORE, body: "" } };
+  return { venueCode, origin };
 }
 
 /** Node の (req, res) の関数。kind は入口のファイルが決める。会場コードはパスの末尾（1〜24。0埋め・範囲外・数字以外は404） */

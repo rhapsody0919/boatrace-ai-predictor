@@ -2473,6 +2473,11 @@
       "sgg1": "SG・G1",
       "recent3": "直近3期"
     },
+    "rowRange": {
+      "span": "{{from}}〜{{to}}",
+      "recorded": "当サイトの記録から",
+      "none": "当サイトの記録の前"
+    },
     "smallSampleTitle": "サンプルが少ないため参考値です",
     "nationalRow": "全選手の{{course}}コース（直近3期）",
     "nationalRowGrid": "全選手（直近3期）",
@@ -5672,7 +5677,7 @@
         "willRemove": "外す予定",
         "removedN": "外す {{n}}",
         "selectAll": "すべて選ぶ",
-        "selectNone": "選びをやめる",
+        "selectNone": "選択を外す",
         "removeAll": "すべて外す",
         "restoreAll": "すべて戻す",
         "addedN": "足す {{n}}",

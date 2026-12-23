@@ -54,13 +54,13 @@ test("やめるで下書きを捨てる。変えたまま閉じるときは確�
   expect(await stored(page)).toBeNull();
 });
 
-test("下書きがある間に部品を足しても板は閉じず、下書きは残り、足した部品が並びに出る", async ({ page }) => {
+test("下書きがある間に部品を選んでも板は閉じず、下書きは残り、決定で足しと外しが1回に保存される", async ({ page }) => {
   await open(page);
   await row(page, DEFAULT_CARDS[1]).getByRole("button", { name: "外す" }).click();
   await sheet(page).locator('[data-card="my.venueTrendToday"]').click();
   await expect(sheet(page)).toBeVisible();
   await expect(page.getByText("外す 1")).toBeVisible();
-  await expect(row(page, "my.venueTrendToday")).toBeVisible();
+  await expect(page.getByRole("group").filter({ hasText: "足す 1" })).toBeVisible(); // 足す予定は決定まで並びに出ない
   await page.getByRole("button", { name: "決定" }).click();
   await expect(sheet(page)).toHaveCount(0);
   expect(await stored(page)).toEqual([DEFAULT_CARDS[0], ...DEFAULT_CARDS.slice(2), "my.venueTrendToday"]);

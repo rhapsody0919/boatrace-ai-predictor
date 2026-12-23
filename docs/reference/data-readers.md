@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3948 |
+| 読んだファイル | 3959 |
 | 読み書きのあるファイル | 384 |
 | 表の読み手（箇所） | 1126 |
 | 表の書き手（箇所） | 226 |
@@ -277,7 +277,7 @@
 | scrape-cleanup | api/cron/scrape-cleanup.js | 24 | scrape_job_state, scrape_slots |
 | scrape-monitor | api/cron/scrape-monitor.js | 29 | scrape_job_state, scrape_slots |
 | slit_course_daily | api/cron/slit-course-daily.js | 30 | scrape_job_state, scrape_slots |
-| sns_auto_plan | api/cron/sns-auto-plan.js | 169 | scrape_job_state, scrape_slots, sns_auto_send_items, sns_drafts, sns_post_tracking, sns_send_events, sns_strategy_insights, sns_x_send_control |
+| sns_auto_plan | api/cron/sns-auto-plan.js | 170 | scrape_job_state, scrape_slots, sns_auto_send_items, sns_drafts, sns_post_tracking, sns_send_events, sns_strategy_insights, sns_x_send_control |
 | sns_daily | api/cron/sns-daily.js | 32 | scrape_job_state, scrape_slots, sns_channel_daily, sns_drafts, sns_strategy_insights |
 | sns_metrics | api/cron/sns-metrics.js | 42 | scrape_job_state, scrape_slots, sns_drafts, sns_metric_jobs, sns_oauth_tokens, sns_strategy_insights |
 | sns_send | api/cron/sns-send.js | 131 | scrape_job_state, scrape_slots, sns_drafts, sns_oauth_tokens, sns_send_events, sns_strategy_insights, sns_x_send_control |
@@ -1889,8 +1889,8 @@
   - `scripts/lib/snsAutoPlanRunnerStore.js:77` rest(rest) [auto_approver_id, channel, dry_run, mode]
   - `scripts/lib/snsSendRunner.js:206` rest(rest) [channel, dry_run, mode]
   - `scripts/lib/snsTodayPlannerStore.js:109` rest(rest) [auto_approver_id, channel, dry_run, mode]
-  - `scripts/sns/push-upset-win-short.js:103` rest(rest) [auto_approver_id, channel, dry_run, mode, upset_win_short_enabled]
-  - `scripts/sns/push-upset-win-short.js:115` rest(rest) [auto_approver_id, channel, dry_run, mode]
+  - `scripts/sns/push-upset-win-short.js:104` rest(rest) [auto_approver_id, channel, dry_run, mode, upset_win_short_enabled]
+  - `scripts/sns/push-upset-win-short.js:116` rest(rest) [auto_approver_id, channel, dry_run, mode]
   - `scripts/sns/pushFinalsImageStore.js:48` rest(rest)
   - `scripts/sns/pushFinalsImageStore.js:59` rest(rest) [auto_approver_id, channel, dry_run, mode]
   - `scripts/sns/pushFullPictureStore.js:50` rest(rest) [auto_approver_id, channel, dry_run, mode]
@@ -1928,7 +1928,7 @@
   - `scripts/lib/snsTodayPlannerStore.js:49` rest(rest) [draft_id, id, kind, race_id, state]
   - `scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:294` rest(rest) [id, state]
   - `scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:270` rest(rest) [kind, race_id]
-  - `scripts/sns/push-upset-win-short.js:122` rest(rest) [channel, created_at, draft_id, held_reason, id, kind, race_id, state]
+  - `scripts/sns/push-upset-win-short.js:123` rest(rest) [channel, created_at, draft_id, held_reason, id, kind, race_id, state]
   - `scripts/sns/pushFinalsImageStore.js:88` rest(rest) [created_at, draft_id, id, kind, race_id, state, variant]
   - `scripts/sns/pushFullPictureStore.js:109` rest(rest) [channel, deadline_at, draft_id, id, kind, race_id, state, variant]
   - `scripts/sns/pushResearchImageStore.js:57` rest(rest) [channel, created_at, draft_id, held_reason, id, kind, race_id, state]
@@ -2129,7 +2129,7 @@
   - `scripts/maintenance/verify-sns-today-variants.js:358` rest(rest) [day] （検査）
   - `scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:280` rest(rest) [day, post, type_id]
 - 書き手（1）: 
-  - `scripts/sns/push-today-types.js:104` upsert(rest) [?]
+  - `scripts/sns/push-today-types.js:105` upsert(rest) [?]
 - コード・RPC・ビューのどれからも名指しの無い列（Python・SQL の直書き・repo の外は見ていない）: source, updated_at
 
 ### <a id="t-sns_topic_categories"></a>sns_topic_categories

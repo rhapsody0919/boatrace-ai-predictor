@@ -2,11 +2,13 @@
 /**
  * /api/page-html の関数（api/_lib/pageHtml.js）を、(req, res) の入口ごと直に呼んで守る（配線しない段2b）。
  * 成功は 200＋本文入りの HTML・s-maxage は 900秒以下で JST 0時を越えない・札つき。失敗はどれも 200＋今の外枠＋no-store（503 にしない）、
- * 外枠が取れないときだけ /index.html へ 302、会場コードの誤り 404・GET/HEAD 以外 405。title・meta は外枠のまま（会場は head の差し込みだけ）。
+ * 外枠が取れないときだけ /index.html へ 302、会場コードの誤り 404・GET/HEAD 以外 405。head は会場が page-head の API、トップ・/today は純関数（topPageHead・todayPageHead）で差す。
  * DB・ネットワークは使わない（fetch を差し替える。本物の index.html を外枠に使う）。
  */
 import assert from "node:assert/strict";
 import { createPageHtmlHandler, jstDateOf, MAX_S_MAXAGE, secondsToJstMidnight } from "../../api/_lib/pageHtml.js";
+import { MORNING_DIGEST_META } from "../../src/data/morningDigestCopy.js";
+import { getJaT } from "../../api/_lib/botPage.js";
 import enHandlerTop from "../../api/page-html/top.js";
 import todayEntry from "../../api/page-html/today.js";
 import venueEntry from "../../api/page-html/venue/[code].js";
@@ -17,6 +19,7 @@ assert.equal(typeof venueEntry, "function");
 
 // 外枠は index.html と同じ形の見本（<title> と空の #root。page-head の差し込みは元の外枠に description・canonical が無いことを前提にする）。ファイルは読まない
 const shell = '<!doctype html><html lang="ja"><head><title>見本</title></head><body>\n    <div id="root"></div>\n  </body></html>';
+const t0 = await getJaT();
 const env = { SUPABASE_URL: "https://example.invalid", SUPABASE_ANON_KEY: "anon-test", PAGE_HTML_ENABLED: "1" };
 const NOW = Date.parse("2026-12-21T03:00:00Z"); // JST 12:00
 let DAY = "2026-12-21"; // 入口の確かめだけ、実際の「今日」に替える
@@ -85,11 +88,17 @@ assert.equal((await call("today", { url: "/api/page-html/today", fail: "data" })
 assert.equal((await call("today", { url: "/api/page-html/today", callEnv: { ...env, PAGE_HTML_ENABLED: undefined } })).headers["vercel-cdn-cache-control"], "no-store", "切は no-store");
 assert.match(today.body, /<div id="root"><div data-raw-body="today:[0-9a-f]{12}"><h1>本日のデータ一覧/);
 assert.equal(today.body.match(/<a href="\/race\//g).length, 5, "全5レース");
-assert.equal(titleOf(today.body), titleOf(shell), "title は外枠のまま");
-assert.ok(!today.body.includes("data-page-head"), "/today は head を差し込まない");
+assert.equal(titleOf(today.body), MORNING_DIGEST_META.title, "title は画面の /today と同じ");
+assert.match(today.body, /<link[^>]*rel="canonical"[^>]*href="https:\/\/www\.boat-ai\.jp\/today"/);
+assert.equal(today.body.match(/<meta[^>]*name="description"/g).length, 1);
+assert.ok(today.body.includes("data-page-head"), "/today は head の差し込みの印がある");
 // トップ: 会場ごとの件数だけ（/race へのリンクなし）
 const top = await call("top", { url: "/api/page-html/top" });
 assert.match(top.body, /data-raw-body="top:/);
+assert.ok(top.body.includes("data-page-head"), "トップは head の差し込みの印がある");
+assert.match(top.body, /<h1>🏁 本日開催中のレース 12\/21\(月\)<\/h1>/, "トップの見出しは画面の字");
+assert.equal(titleOf(top.body), t0("meta.title"), "title は画面と同じ");
+assert.match(top.body, /<link[^>]*rel="canonical"[^>]*href="https:\/\/www\.boat-ai\.jp\/"/);
 assert.ok(!top.body.includes('href="/race/'));
 assert.match(top.body, /<a href="\/venue\/2">/);
 // 会場: その会場の分だけ・head を差し込む
@@ -125,6 +134,17 @@ for (const fail of ["shell", "all"]) {
 // 入口の検査
 for (const url of ["/venue/0", "/venue/25", "/venue/05", "/venue/abc", "/venue/"]) assert.equal((await call("venue", { url })).status, 404, url);
 assert.equal((await call("today", { url: "/today", method: "POST" })).status, 405);
+// クエリ違いの直叩き: 材料（Supabase）を読まず、クエリ無しのパスへ 308（CDN のキーが増えても毎回4表を読まない）。会場の code だけ許す
+for (const [kind, url, to] of [["today", "/api/page-html/today?x=1", "/api/page-html/today"], ["top", "/api/page-html/top?utm_source=a&b=2", "/api/page-html/top"], ["venue", "/api/page-html/venue/5?x=1", "/api/page-html/venue/5"], ["today", "/api/page-html/today?code=5", "/api/page-html/today"]]) {
+  let reads = 0;
+  const r = await call(kind, { url, fetchImpl: async (...a) => { reads += 1; return fetchFor({ fail: null })(...a); } });
+  assert.equal(r.status, 308, url);
+  assert.equal(r.headers.location, to, url);
+  assert.equal(r.headers["cache-control"], NO_STORE, url);
+  assert.equal(r.headers["x-robots-tag"], "noindex", url);
+  assert.equal(reads, 0, `${url}: 材料も外枠も読まない`);
+}
+assert.equal((await call("venue", { url: "/api/page-html/venue/5?code=5" })).status, 200, "会場の code は通す");
 assert.equal((await call("today", { url: "/today", headers: { host: "evil.example/x" } })).status, 404, "host の形が違う");
 const head = await call("today", { url: "/today", method: "HEAD" });
 assert.equal(head.status, 200);

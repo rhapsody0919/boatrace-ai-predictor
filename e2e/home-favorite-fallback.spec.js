@@ -22,6 +22,26 @@ import {
 // 開発機の負荷が高いと、最初に開くトップの変換・読み込みが既定の60秒を超えることがある
 test.describe.configure({ timeout: 180_000 });
 
+/** ページの高さが 600ms 変わらなくなるまで待つ（最大15秒） */
+async function waitForStableHeight(page) {
+  let last = -1;
+  let stableSince = 0;
+  await expect
+    .poll(
+      async () => {
+        const h = await page.evaluate(() => document.documentElement.scrollHeight);
+        const now = Date.now();
+        if (h !== last) {
+          last = h;
+          stableSince = now;
+        }
+        return now - stableSince >= 600;
+      },
+      { timeout: 15000, intervals: [150] },
+    )
+    .toBe(true);
+}
+
 /** 開催の無い会場コード（録画の本日のレースに無いもの）を返す */
 const closedCodeOf = (venues) => {
   const open = new Set(venues.map(venueCodeOf));
@@ -169,6 +189,9 @@ test("☆0件・SG と G1 が無い日: 「今日の開催は N場」で会場�
     name: `今日の開催は${info.openCount}場。会場の一覧へ`,
   });
   await expect(count).toHaveAttribute("href", "#today-venues");
+  // 一覧より上の節（外枠の警報など）は取得が遅れて届き、高さが変わる。送る先の位置は押した時点の高さで
+  // 決まるので、高さが落ち着いてから押す（遅い CI で押した後に一覧が下へずれ、位置の poll が時間切れになった）
+  await waitForStableHeight(page);
   // 押すと会場の一覧（区画の下）へ送る。#today-venues の見出し（区画の上）に戻らない
   await count.click();
   // 一覧の上端が固定のヘッダーの下（隠れない）で、画面の上の方にある

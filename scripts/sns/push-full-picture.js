@@ -1,4 +1,5 @@
 /**
+ * 自動送信の例外の条件の一覧は docs/design/sns-pdca-loop/auto-send-exceptions.md（型を足す・変えるときはそちらも直す）
  * 全貌動画（format=full_picture）のフォルダを受け取り、X・YouTube の下書きと自動送信の item を作って、承認なしで送る予定に入れる
  * （2026-10-18 オーナー決定: 承認なし・事前通知と止めるリンクは最小。マイグレーション 161）。
  * hq の作業役が同じ Mac の本リポジトリで実行する。鍵は本リポジトリの .env.local（SUPABASE_URL・SUPABASE_SERVICE_KEY）だけを使う。

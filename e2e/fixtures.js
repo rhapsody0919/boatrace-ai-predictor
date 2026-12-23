@@ -654,6 +654,35 @@ async function sourcesOfCoverage(entries) {
   return files;
 }
 
+async function startCoverage(p, options) {
+  await p.coverage.startJSCoverage(options);
+  await p.coverage.startCSSCoverage(options);
+}
+
+/**
+ * 使った訳のキーと CSS のファイル（e2e-selected-scope の8章、段 A2）。キーは網羅のビルドが sessionStorage に貯めた分
+ * （scripts/lib/e2eCoverageBuild.js）、CSS は境の印で src のファイルへ戻す。読めない page は警告して飛ばす
+ */
+async function i18nKeysOf(pages) {
+  const { I18N_KEYS_STORAGE } =
+    await import("../scripts/lib/e2eCoverageBuild.js");
+  const keys = new Set();
+  for (const p of pages) {
+    try {
+      const raw = await p.evaluate(
+        (k) => sessionStorage.getItem(k),
+        I18N_KEYS_STORAGE,
+      );
+      for (const k of JSON.parse(raw ?? "[]")) keys.add(k);
+    } catch (error) {
+      console.warn(
+        `[e2e coverage] 訳のキーを読めない page があります: ${error.message}`,
+      );
+    }
+  }
+  return keys;
+}
+
 /**
  * fixture の page と、test の中で context に増えた page（window.open 等）の JS coverage を取る。
  * 増えた page は "page" の出来事で始めるので、最初の遷移に間に合わないことがある（その分は取れない。
@@ -661,11 +690,11 @@ async function sourcesOfCoverage(entries) {
  */
 async function provideWithCoverage(page, provide, testInfo) {
   const options = { resetOnNavigation: false };
-  await page.coverage.startJSCoverage(options);
+  await startCoverage(page, options);
   const started = [Promise.resolve(page)];
   const onPage = (extra) => {
     started.push(
-      extra.coverage.startJSCoverage(options).then(
+      startCoverage(extra, options).then(
         () => extra,
         () => null,
       ),
@@ -677,10 +706,16 @@ async function provideWithCoverage(page, provide, testInfo) {
   } finally {
     page.context().off("page", onPage);
     const entries = [];
-    for (const p of await Promise.all(started)) {
-      if (!p) continue;
+    const cssFiles = new Set();
+    const pages = (await Promise.all(started)).filter(Boolean);
+    const i18nKeys = await i18nKeysOf(pages);
+    const { cssFilesOfCoverage } =
+      await import("../scripts/lib/e2eCoverageBuild.js");
+    for (const p of pages) {
       try {
         entries.push(...(await p.coverage.stopJSCoverage()));
+        for (const css of await p.coverage.stopCSSCoverage())
+          for (const f of cssFilesOfCoverage(css)) cssFiles.add(f);
       } catch (error) {
         console.warn(
           `[e2e coverage] 止められない page があります: ${error.message}`,
@@ -696,6 +731,8 @@ async function provideWithCoverage(page, provide, testInfo) {
         project: testInfo.project.name,
         title: testInfo.titlePath.slice(1).join(" › "),
         files: [...files].sort(),
+        i18nKeys: [...i18nKeys].sort(),
+        cssFiles: [...cssFiles].sort(),
       })}\n`,
     );
   }

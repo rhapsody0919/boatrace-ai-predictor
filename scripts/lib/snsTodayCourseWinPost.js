@@ -3,7 +3,7 @@
  * 正本は hq drafts/x-today-type-20261027.md §8 案 A と §11（r5 の直し: 「コース別1着率を1枚に」、名前の空白を画像にそろえる）。
  * 中身（行・注目の1人・K・線）は src/utils/todayCourseWin.js の buildCourseWinSheet が決める。撮影用のページも同じ関数を使う。
  *
- * /today の X 投稿は機械の検査が通れば自動で送る（.claude/CLAUDE.md「確認のバッチ化」の例外(2)）。
+ * /today の X 投稿は機械の検査が通れば自動で送る（docs/design/sns-pdca-loop/auto-send-exceptions.md の例外(2)）。
  * この検査が1つでも通らなければ、計画は型 b を出さずに型 a で送る（理由は content_type.fallback_reason）。
  */
 import twitterText from "twitter-text";

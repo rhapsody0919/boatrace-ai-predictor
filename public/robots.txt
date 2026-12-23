@@ -3,6 +3,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+# 生の HTML の本文の関数の直叩きは辿らせない（人・検索の bot は / ・/today ・/venue/N から middleware が向ける。api/_lib/pageHtml.js）
+Disallow: /api/page-html/
 
 # Sitemaps
 Sitemap: https://www.boat-ai.jp/sitemap.xml
