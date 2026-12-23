@@ -171,6 +171,18 @@ export function buildTodayCourseRows(records, { venueCode, course, now }) {
 }
 
 /**
+ * 全期間の行の見出しに添える、集計した期間の初日（純関数）。直書きの「2025/12〜」を値から出す（period-units spec §5 の5）。
+ * 全期間は取得の窓の初日（windowFrom、見た日の730日前）と当サイトの記録の始まり（recordFrom）の遅い方から。
+ * 記録の始まりが初日なら clipped（「当サイトの記録から」を添える）。期をまたぐので年はいつも付ける（withYear）
+ * @param {{recordFrom: string, windowFrom: string}} options どちらも YYYY-MM-DD
+ * @returns {{from: string, to: null, clipped: boolean, withYear: true}}
+ */
+export function allPeriodRange({ recordFrom, windowFrom }) {
+  const from = windowFrom > recordFrom ? windowFrom : recordFrom;
+  return { from, to: null, clipped: from === recordFrom, withYear: true };
+}
+
+/**
  * 今期・前の期の行の見出しに添える、集計した期間（純関数）。
  * 当サイトの記録の始まり（recordFrom）より前は集計できないので始まりを切り、clipped を立てる。
  * 前の期の全部が記録の前なら none。ほかの行は null

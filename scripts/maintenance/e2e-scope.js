@@ -24,13 +24,18 @@
  *   node e2e-scope.mjs --config <content-pr-gate.json> --files <改行区切りのパス一覧>
  *   → 標準出力に scope=<none|light|full> を1行出す（$GITHUB_OUTPUT に足す）。理由は標準エラー
  *
+ * 影の判定（段 B・C、docs/design/e2e-selected-scope/design.md 2章）: `--select-map <網羅の表> --select-lib <dir>` を渡したときだけ、
+ * full の PR で「selected なら何を流したか」を shadow_scope=・shadow_specs= の2行で足して出す。scope は変えない（有効にするのは段 D）。
+ * dir には base の側の scripts/lib/{e2eSelect,e2eSelectInputs,relativeImportGraph}.js を写す（このファイルは単独で取り出して動かすので、
+ * 静的には import しない）。影の判定の失敗は scope に響かせず、shadow_scope=full と理由を出す。
+ *
  * 検証: scripts/maintenance/verify-e2e-scope.js
  */
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const toRegexps = (patterns, key) => {
   if (!Array.isArray(patterns) || patterns.length === 0) {
@@ -122,7 +127,52 @@ function argOf(name) {
   return value;
 }
 
-function main() {
+/** 影の判定。base は表の sha から差分を取る相手（CI では HEAD^1） */
+async function shadowSelect(files, mapPath, libDir, base = "HEAD^1") {
+  const lib = (name) => import(pathToFileURL(path.join(libDir, name)).href);
+  const { selectE2eSpecs } = await lib("e2eSelect.js");
+  const { gatherSelectInputs } = await lib("e2eSelectInputs.js");
+  const map = JSON.parse(readFileSync(mapPath, "utf8"));
+  const changedSinceMap = execFileSync(
+    "git",
+    ["diff", "--name-only", "--no-renames", map.sha, base],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  )
+    .split("\n")
+    .filter(Boolean);
+  const changed = [...new Set(files.map((f) => f.trim()).filter(Boolean))];
+  return selectE2eSpecs({
+    changed,
+    map,
+    now: Date.now(),
+    changedSinceMap,
+    ...gatherSelectInputs(process.cwd()),
+  });
+}
+
+async function printShadow(files) {
+  const i = process.argv.indexOf("--select-map");
+  const j = process.argv.indexOf("--select-lib");
+  if (i < 0 || j < 0) return;
+  let r;
+  try {
+    r = await shadowSelect(files, process.argv[i + 1], process.argv[j + 1]);
+  } catch (error) {
+    r = {
+      scope: "full",
+      specs: [],
+      reasons: [`影の判定ができない: ${error.message}`],
+    };
+  }
+  for (const reason of r.reasons.slice(0, 20)) console.error(`  影: ${reason}`);
+  console.log(`shadow_scope=${r.scope}`);
+  console.log(`shadow_specs=${JSON.stringify(r.specs)}`);
+}
+
+async function main() {
   let result;
   let files;
   try {
@@ -143,11 +193,12 @@ function main() {
   for (const p of result.outside.slice(0, 20))
     console.error(`  一覧の外: ${p}`);
   console.log(`scope=${result.scope}`);
+  if (result.scope === "full") await printShadow(files);
 }
 
 if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  main();
+  await main();
 }

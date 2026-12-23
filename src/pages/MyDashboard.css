@@ -196,6 +196,39 @@
   font-size: 17px;
 }
 
+/* 節の行（グレード・節の名前・何日目）。名前の行の上に1行で置く */
+.my-race-head__series {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-race-head__series-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.my-race-head__grade {
+  padding: 0 6px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 1em;
+  line-height: 18px;
+}
+
+.my-race-head__series-day {
+  flex: none;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
 .my-race-head__tag {
   padding: 0 8px;
   border: 1px solid var(--border-hairline);
@@ -251,6 +284,21 @@
   .my-race-head__acts {
     flex-basis: auto;
     margin-left: auto;
+  }
+
+  /* PC・タブレットは節の行を名前の行に並べ、頭の高さを増やさない（増えると下の部品が下がる）。長い節名は1行で省略 */
+  .my-race-head__series {
+    order: 1;
+    flex: 1 1 12em;
+  }
+
+  .my-race-head__acts {
+    order: 2;
+  }
+
+  /* 注意度の断りは全幅の行で、並びの最後（これが series・acts より前だと、それらが断りの下の新しい行に落ちて頭が1行高くなる） */
+  .my-race-head__disc {
+    order: 3;
   }
 }
 
@@ -772,6 +820,7 @@
   .my-dashboard__subtitle,
   .my-part__sub,
   .my-race-head__tag,
+  .my-race-head__series,
   .my-race-head__tag-at,
   .my-race-head__disc,
   .my-pins__at,

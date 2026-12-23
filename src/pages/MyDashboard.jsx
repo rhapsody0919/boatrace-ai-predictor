@@ -26,6 +26,7 @@ import { MyVenueTechniquePart, MyVenueWindPart, MyVenueMeetMotorsPart, MyVenueMe
 import { MyRacerRankPart, MyRacerMeetStandingPart, MyRacerPeriodTrendPart, MyRacerRecentRunsPart, MyRacerFormPart, MyRacerNewsPart } from "../components/my/MyRacerParts.jsx";
 import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE } from "../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../pure/myRaceParts.js";
+import { todaySizing } from "../pure/todaySizing.js";
 import { trackEvent, trackMyEffect } from "../utils/analytics.js";
 import "./MyDashboard.css";
 
@@ -70,15 +71,6 @@ const RACER_ANCHOR = {
   "racer.recentRuns": "#racer-race-list", "racer.form": "#racer-stats", "racer.news": "#racer-news",
 };
 
-// 今日の部品ごとの最小・既定・最大（列・段、PC の格子）。目安で根拠なし、撮りで見て直す（レースの raceSizing と同じ型）
-const TODAY_SIZING = { minW: 4, minH: 5, defH: 8, maxW: 8, maxH: 16 }; // 全幅にしても中身は左に寄り右が空くので幅は8まで（visual-designer P2）
-const TODAY_SIZING_BY_CARD = {
-  "my.venuesToday": { minW: 6, defH: 10, maxW: 12 }, // 表。幅の撮りは未確認なので全幅まで残す
-  "my.formRanking": { minW: 6, defH: 10, maxW: 12 },
-  "my.todayInCaution": { maxH: 8 }, // 3段の帯で中身が決まっている
-  "my.upcomingDeadline": { minH: 7 }, // 5段だと末尾の断り書きが隠れる
-};
-const todaySizing = (card) => ({ ...TODAY_SIZING, ...TODAY_SIZING_BY_CARD[card] });
 
 /** 「詳しく →」の行き先。主語のある部品はその主語のページ */
 const detailPath = (item) => {

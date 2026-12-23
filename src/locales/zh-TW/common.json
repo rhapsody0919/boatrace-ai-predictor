@@ -5710,6 +5710,30 @@
       "noFavRacers": "在選手頁面加上☆，即可在這裡選擇。",
       "findRacers": "尋找選手",
       "sampleAdd": "＋新增",
+      "sets": {
+        "title": "打造自己的儀表板",
+        "axisName": "軸心派",
+        "axisDesc": "適合用數據決定1著軸心艇的人",
+        "upsetName": "冷門派",
+        "upsetDesc": "適合尋找可能爆冷的比賽的人",
+        "racerName": "選手迷",
+        "racerDesc": "適合追蹤自己支持的選手的人",
+        "venueName": "場地迷",
+        "venueDesc": "適合追蹤自己喜愛的場地的人",
+        "parts": "{{n}}個面板",
+        "allHave": "已全部加入或列入預定",
+        "picked": "已列入預定（再按一次取消）",
+        "queued": "已列入預定",
+        "previewTitle": "要加入的面板",
+        "previewAdd": "將此組合列入預定（{{n}}個）",
+        "loadFail": "無法載入選手清單。請重新開啟後再試",
+        "pickRacer": "選擇選手",
+        "pickVenue": "選擇場地",
+        "search": "以選手姓名或登錄編號搜尋",
+        "noMatch": "找不到",
+        "star": "選擇後也會加上☆。按決定後加入",
+        "disclaimer": "包含預測。不保證結果"
+      },
       "raceTitle": "在賽事看板新增面板（{{count}} / {{max}}）",
       "raceGroup": {
         "entry": "出賽表",
@@ -5906,6 +5930,11 @@
       "note": "比較值：近90日1號艇第1名率",
       "baseSub": "第1名率（{{races}}R中）",
       "frac": "{{done}}R中{{n}}次"
+    },
+    "venueCard": {
+      "eta": "還有{{n}}分鐘",
+      "etaHours": "還有{{h}}小時{{m}}分鐘",
+      "inWin": "目前為止1號艇獲勝：{{n}}R中{{wins}}次"
     }
   }
 }

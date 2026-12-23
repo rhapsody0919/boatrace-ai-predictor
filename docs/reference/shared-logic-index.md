@@ -18,7 +18,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 
 | ファイル | 役割 | 主なexport |
 | --- | --- | --- |
-| `src/pure/addSheetDraft.js` | ＋パネルの板の下書き（足す予定 add・外す予定 removed・並べ替え order）。決定までは保存に書かない（MyAddSheet.jsx）。 | analyzeDraft, draftSummary, EMPTY_DRAFT |
+| `src/pure/addSheetDraft.js` | ＋パネルの板の下書き（足す予定 add・外す予定 removed・並べ替え order）。決定までは保存に書かない（MyAddSheet.jsx）。 | analyzeDraft, setItems, toggleSetDraft, draftSummary, EMPTY_DRAFT ほか3件 |
 | `src/pure/aiCopyOddsText.js` | AI用にコピーの買い目の相談に添えるオッズの節（オーナー 2026-12-13: 予算と均等払戻を AI に計算させるのに要る）。 | buildAiCopyOddsSection, AI_COPY_ODDS_SOURCE |
 | `src/pure/aiPredictionAlertShort.js` | /ai-prediction「今日のアラート」の短い一覧（モックの「3件＋一覧へのリンク」、窓口 2026-12-21）。 | shortAlerts |
 | `src/pure/aiPredictionFavList.js` | /ai-prediction の「昨日の本命の着順（全レース）」の行を作る（純関数）。 | isCountedResult, favRows, rankTally |
@@ -38,7 +38,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/blogListFilter.js` | ブログ一覧の絞り込み（分類と、記事を探す欄の語）。画面に依らない純関数。 | filterBlogPosts, countCategories |
 | `src/pure/clientKey.js` | ブラウザごとの匿名の識別番号（乱数の uuid v4）。個人と結びつけず、匿名の声の重複除外と連投の制限だけに使う | newUuidV4, readOrCreateClientKey |
 | `src/pure/compareBaseline.js` | 数字に「基準との比べ」「6艇の中の比べ」を付けるための判定（意味づけ、2026-11-26 オーナー承認）。 | judgeRateVsBaseline, judgeMeanVsBaseline, toneOf, rankTiers, Z_LINE ほか1件 |
-| `src/pure/courseGridStats.js` | — | buildCourseGrid, getCourseRecentRuns, buildTodayCourseRows, termRowRange, computeWakuNariRate ほか5件 |
+| `src/pure/courseGridStats.js` | — | buildCourseGrid, getCourseRecentRuns, buildTodayCourseRows, allPeriodRange, termRowRange ほか6件 |
 | `src/pure/dataFormat.js` | 表とグラフの数字の書き方（docs/reference/design-system.md「表とグラフ」決まり5・6、 | EMPTY, SMALL_SAMPLE_N, fixed, formatWinRate, rateParts ほか5件 |
 | `src/pure/dateResultsList.js` | 開催日の全場の結果・配当の一覧（/races/:date）の行を、その日の予想データ（getPredictions の races）から組む純関数。 | buildDateResultsList, hasAnyResult, RESULT_ROW |
 | `src/pure/dayEntrantStats.js` | 今日出走する選手の勝率の分布（基本情報タブの勝率バーに「今日の真ん中」の線を引く、意味づけ 2026-11-28）。 | collectDayEntrantValues, dayDistribution, withDayScale, DAY_MIN_RACERS |
@@ -140,6 +140,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/raceIndicatorText.js` | レース分析指標の字の小さな部品（決まり手・部品名の訳、数値化、オリジナル展示の行の素、展示進入・想定コース1着率の字）。画面の部品 | originalExhibitionKindLabels, buildOriginalExhibitionRowBases, isExhibitionCourseOutOfRange, expectedCourseWinRateText, TECHNIQUE_KEY_BY_NAME ほか7件 |
 | `src/pure/raceModel.js` | — | makeRaceEntry, makeRace |
 | `src/pure/raceMotorBreakdown.js` | モータ情報タブの一覧表（getRaceMotorBreakdown の返り値）の行の組み立て。 | pastMotorRows, recalcMotorRows, commonStatsPeriodStart, settleMotorBreakdown |
+| `src/pure/raceSizing.js` | — | raceSizing |
 | `src/pure/raceStageConfig.js` | レースステージ（予選/準優勝戦/優勝戦等）のバッジ表示設定 | getRaceStageKey, isFinalStage, getRaceStageBadge, getRaceStageCategory, raceStageLabel |
 | `src/pure/raceTabHref.js` | レース詳細へのリンク先のタブ。人のカード（RaceCard・VenueRaceBlock は RaceCardState から）とボット向け HTML のモデル… | aiTabHref, raceDetailHref |
 | `src/pure/racecardRateWindow.js` | 公式の出走表の勝率・2連率・3連率の集計の窓（公式「本サイトについて」の「出走表 勝率 2連率 3連率 算出期間」）。 | racecardRateWindowOf |
@@ -148,7 +149,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerCareerStats.js` | — | isCareerFinalStage, isCareerStart, careerFinishPoints, careerWinRate, isCareerFinalAppearance ほか2件 |
 | `src/pure/racerConditionDiff.js` | — | twoGroupZ, isConditionDiffSignificant, COND_RATE_MIN_RUNS, COND_Z_CRITICAL |
 | `src/pure/racerEntryCourseFilter.js` | 選手ページの成績の絞り込み「進入コース」（オーナー 2026-11-25）。 | filterByEntryCourse, entryCourseCounts, firstEntryCourseDate, ENTRY_COURSES |
-| `src/pure/racerHistoryWindow.js` | 選手ページの走ごとの履歴の窓（getRacerRaceHistory の期間）と、その窓を月ごとに分ける計算。 | racerHistoryWindowStart, addDaysIso, monthRanges, RACER_HISTORY_DAYS |
+| `src/pure/racerHistoryWindow.js` | 選手ページの走ごとの履歴の窓（getRacerRaceHistory の期間）と、その窓を月ごとに分ける計算。 | racerHistoryWindowStart, addDaysIso, monthRanges, racerAllPeriodLabel, RACER_HISTORY_DAYS |
 | `src/pure/racerLabels.js` | 選手の札の束（名前の右に並べる札）の並びを決める純関数（オーナー 2026-12-19「イン屋を先に」）。 | racerLabelList, LABEL_ORDER, VENUE_BRANCH, isLocalRacer |
 | `src/pure/racerLatestEntry.js` | 選手ページの冒頭の1行目「MM/DD の出走表」（#3258 の #2）。 | officialPeriodKey, officialPeriodStart, latestEntryLine, latestFlyingLate, F_COUNT_RELIABLE_FROM |
 | `src/pure/racerMeetMotors.js` | 選手の推移の線の下の段（レーン B の after B、オーナー 2026-11-25 承認のモック mock-motor-trend/mock.html の … | racerMeetsOf, motorRankPct, motorRankTier, meetMotorBand, MEET_GAP_DAYS |
@@ -209,6 +210,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/tideVenueView.js` | 会場ページ「潮と成績」の見せる値（docs/design/data-gaps/analysis/tide-display.md）。 | tideVenueView, barScaleMax, minuteOfClock, todayTide, TIDE_METRICS ほか1件 |
 | `src/pure/todayAiPicks.js` | トップと /today の「今日の AI予想」（承認モック版14、docs/design/outer-boats-alert/mock/approved.md … | listPicks, filterPicks, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK ほか6件 |
 | `src/pure/todayInCautionNotes.js` | 朝の一覧の morning_digest_days.notes.inCaution（当日の全レースのイン崩れ注意度）の組み立てと検査。 | buildInCautionNotes, readInCautionNotes, summarizeInCautionNotes, IN_CAUTION_NOTES_VERSION |
+| `src/pure/todaySizing.js` | /my 今日のボードの部品ごとの最小・既定・最大（列・段、PC の格子）。MyDashboard.jsx から分けた（既定の段を verify-today-si… | todaySizing |
 | `src/pure/trendChartHeight.js` | /my の部品の推移の図（fit）の高さ。幅 650px までは幅の0.4倍（170〜260）、それより広いと幅 1px につき 0.15px ずつ伸ばし、36… | trendChartHeight, wideChartHeight, TREND_H_KNEE, TREND_H_MAX |
 | `src/pure/trendMetricScale.js` | 推移の図（TrendChart・TrendTooltip）の指標ごとの尺度（オーナー 2026-11-26、時系列の残り44件の前提 PR-0）。 | trendScaleOf, formatTrendValue, TREND_SCALES |
 | `src/pure/upcomingDeadlineRaces.js` | トップの「まもなく締切のレース」の節（PV09 T1・案 B、BOA-1690）の行を選ぶ純関数。 | selectUpcomingDeadlineRaces, moreButtonVenues, UPCOMING_MAX_ROWS, UPCOMING_MOBILE_VISIBLE, UPCOMING_MORE_VENUE_NAMES |
@@ -219,6 +221,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/venueLead.js` | — | venueLeadOf |
 | `src/pure/venueMeetMotors.js` | 会場ページの「今節のモーター」の計算（BOA-1744。設計は docs/design/venue-meet-motors/plan.md、 | motorRates, monthsBetween, monthlyCumulative, meetCumulative, firstPointIndex ほか9件 |
 | `src/pure/venueModel.js` | — | makeVenue |
+| `src/pure/venueTodayCards.js` | /my「お気に入り会場の今日」の会場カード（案A、オーナー 2026-12-23）。 | minutesUntil, inWinsOf, buildVenueTodayCards |
 | `src/pure/venueTrendToday.js` | /my の「今日の会場の傾向」（my.venueTrendToday）の行を組む純関数（design.md §8 の9）。 | buildVenueTrendRows |
 | `src/pure/venueUsualRates.js` | — | venueUsualRates |
 | `src/pure/venueWindRows.js` | 会場ページの特徴の節「風の向きと強さで、1コースの1着率は変わる？」の行を組む（会場の特徴のレーン、オーナー承認 2026-12-05）。 | venueWindRows, venueWaveRows, venueWindCompass, VENUE_WIND_SECTION_ID, VENUE_WIND_BIN_KEYS ほか4件 |
@@ -343,6 +346,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/e2eInventory.js` | e2e の棚卸し（消す候補を出す報告）の判定。純粋な関数だけ。読み取り専用で、試験は消さない。 | countTests, testTitles, analyzeSpec, findMissingRefs, inventory ほか2件 |
 | `scripts/lib/e2ePrereleaseShadow.js` | 配備の前の全件 E2E（release_pre_e2e、shadow）を定時ごとに数える純関数（docs/design/e2e-selected-scope/d… | slotAfter, preReleaseSha, testKey, summaryTests, shadowRows ほか2件 |
 | `scripts/lib/e2eSelect.js` | e2eSelect.js - PR の差分から、流す E2E の spec を選ぶ（範囲 selected、docs/design/e2e-selected-s… | nodeSrcSpecifiers, selectE2eSpecs, MAX_MAP_AGE_MS, MAX_SELECTED_RATIO |
+| `scripts/lib/e2eSelectInputs.js` | e2eSelectInputs.js - 選ぶ関数（./e2eSelect.js の selectE2eSpecs）に渡す材料を、作業の木から集める（設計 do… | listSpecs, gatherSelectInputs, MUST_RUN |
 | `scripts/lib/erDiagramFromDdl.js` | docs/db-migration/ のSQL DDLからmermaid erDiagramを機械的に導出する。 | parseTablesFromSql, findLinkedMigrations, buildMermaidErDiagram, DB_MIGRATION_DIR, DESIGN_DIR |
 | `scripts/lib/eveDeadlinesJob.js` | 前夜の締切予定（eve_race_deadlines、マイグレーション202、BOA-1282）の共通ラッパ向けハンドラー2つ。 | isFinalRound, readExpectedVenues, readEveRows, buildEveRows, nameTargets ほか8件 |
 | `scripts/lib/eveDeadlinesRows.js` | 前夜の締切予定（eveDeadlinesJob.js）の純な部分: 書く行・優勝戦の判定・raceindex の振り分け・通知・戻り値。 | eveIsFinal, eveRow, isSameEveRow, parseVenueIndex, acceptVenueIndex ほか4件 |
@@ -918,4 +922,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 869 ファイル / export 4604 件。
+対象 873 ファイル / export 4619 件。

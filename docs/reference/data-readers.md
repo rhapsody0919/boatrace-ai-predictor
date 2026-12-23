@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3968 |
+| 読んだファイル | 3981 |
 | 読み書きのあるファイル | 384 |
 | 表の読み手（箇所） | 1126 |
 | 表の書き手（箇所） | 226 |
@@ -225,7 +225,7 @@
 | boatcast_oriten | api/cron/boatcast-oriten.js | 32 | race_original_exhibition, race_original_exhibition_values, scrape_job_state, scrape_slots |
 | boatcast_oriten_backfill | api/cron/boatcast-oriten-backfill.js | 36 | backfill_progress, kb_archive_extra, race_original_exhibition, race_original_exhibition_values, scrape_job_state, scrape_slots |
 | comment_rank_raw | api/cron/comment-rank-raw.js | 46 | backfill_progress, comment_rank_raw_comments, eve_race_deadlines, kb_archive_extra, scrape_job_state, scrape_slots, venue_entry_course_stats |
-| course_daily_counts | api/cron/course-daily-counts.js | 24 | scrape_job_state, scrape_slots |
+| course_daily_counts | api/cron/course-daily-counts.js | 32 | scrape_job_state, scrape_slots |
 | daily_reconcile | api/cron/daily-reconcile.js | 31 | scrape_job_state, scrape_slots |
 | data_health | api/cron/data-health.js | 33 | scrape_job_state, scrape_slots |
 | data_health_morning | api/cron/data-health-morning.js | 33 | scrape_job_state, scrape_slots |
@@ -253,7 +253,7 @@
 | pcexpect | api/cron/pcexpect.js | 25 | external_predictions, scrape_job_state, scrape_slots |
 | pit_reports | api/cron/pit-reports.js | 30 | race_pit_comments, race_pit_reports, scrape_job_state, scrape_slots |
 | point_rank | api/cron/point-rank.js | 31 | racer_series_points, scrape_job_state, scrape_slots |
-| popularity_finish_distribution | api/cron/popularity-finish-distribution.js | 26 | scrape_job_state, scrape_slots |
+| popularity_finish_distribution | api/cron/popularity-finish-distribution.js | 34 | scrape_job_state, scrape_slots |
 | pseudo | api/cron/scrape-pseudo.js | 22 | scrape_job_state, scrape_slots |
 | race_facts_main | api/cron/race-facts-main.js | 38 | race_facts, racer_career_meta, run_facts, scrape_job_state, scrape_slots |
 | race_info | api/cron/race-info.js | 64 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
@@ -261,13 +261,13 @@
 | race_series | api/cron/race-series.js | 28 | scrape_job_state, scrape_slots |
 | race_status | api/cron/race-status.js | 32 | races, scrape_job_state, scrape_slots |
 | racelist_backfill | api/cron/racelist-backfill.js | 37 | backfill_progress, kb_archive_extra, race_entries, scrape_job_state, scrape_slots |
-| racer_boat_return_baseline | api/cron/racer-boat-return-baseline.js | 26 | scrape_job_state, scrape_slots |
+| racer_boat_return_baseline | api/cron/racer-boat-return-baseline.js | 34 | scrape_job_state, scrape_slots |
 | racer_career_main | api/cron/racer-career-main.js | 32 | racer_career_meta, scrape_job_state, scrape_slots |
 | racer_course_technique_stats | api/cron/racer-course-technique-stats.js | 26 | racer_course_technique_stats, scrape_job_state, scrape_slots, venue_course_technique_baseline |
 | racer_news | api/cron/racer-news.js | 28 | racer_news, racer_news_pending, scrape_job_state, scrape_slots |
 | racer_profiles | api/cron/racer-profiles.js | 27 | racer_profiles, scrape_job_state, scrape_slots |
-| racer_recent_form | api/cron/racer-recent-form.js | 32 | scrape_job_state, scrape_slots |
-| racer_st_ranking | api/cron/racer-st-ranking.js | 31 | scrape_job_state, scrape_slots |
+| racer_recent_form | api/cron/racer-recent-form.js | 40 | scrape_job_state, scrape_slots |
+| racer_st_ranking | api/cron/racer-st-ranking.js | 39 | scrape_job_state, scrape_slots |
 | raceresult_backfill | api/cron/raceresult-backfill.js | 37 | backfill_progress, kb_archive_extra, race_entries, race_result_weather, scrape_job_state, scrape_slots |
 | races_init | api/cron/races-init.js | 65 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
 | release_dispatch | api/cron/release-dispatch.js | 28 | scrape_job_state, scrape_slots |
@@ -276,7 +276,7 @@
 | result_catchup | api/cron/result-catchup.js | 51 | predictions, race_conditions, race_payouts, race_results, race_start_timings, races, scrape_job_state, scrape_slots |
 | scrape-cleanup | api/cron/scrape-cleanup.js | 24 | scrape_job_state, scrape_slots |
 | scrape-monitor | api/cron/scrape-monitor.js | 29 | scrape_job_state, scrape_slots |
-| slit_course_daily | api/cron/slit-course-daily.js | 30 | scrape_job_state, scrape_slots |
+| slit_course_daily | api/cron/slit-course-daily.js | 38 | scrape_job_state, scrape_slots |
 | sns_auto_plan | api/cron/sns-auto-plan.js | 170 | scrape_job_state, scrape_slots, sns_auto_send_items, sns_drafts, sns_post_tracking, sns_send_events, sns_strategy_insights, sns_x_send_control |
 | sns_daily | api/cron/sns-daily.js | 32 | scrape_job_state, scrape_slots, sns_channel_daily, sns_drafts, sns_strategy_insights |
 | sns_metrics | api/cron/sns-metrics.js | 42 | scrape_job_state, scrape_slots, sns_drafts, sns_metric_jobs, sns_oauth_tokens, sns_strategy_insights |

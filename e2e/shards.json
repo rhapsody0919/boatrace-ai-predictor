@@ -215,6 +215,7 @@
         "racer-official-stats.spec.js", "racer-page-toc.spec.js", "racer-period-trend-metrics.spec.js", "racer-period-trend-mid.spec.js",
         "racer-return-fold.spec.js", "racer-st-tip-rank.spec.js", "races-date-title.spec.js", "races-future-date-page.spec.js",
         "races-past-results-name.spec.js", "result-share-text.spec.js", "site-feedback-footer.spec.js", "site-updates.spec.js",
+        "profile-operator.spec.js",
         "smoke/race-detail-ai-copy-batch.spec.js", "smoke/race-detail-ai-copy-scope.spec.js", "smoke/race-detail-exhibition-empty-no-cache.spec.js", "sonar-bar-no-whisker.spec.js",
         "sonar-radar-atk-plain.spec.js", "term-hint-hover.spec.js", "term-hint-long-fits.spec.js", "term-meanings-entry-nige.spec.js",
         "term-meanings-motor-gen-trend.spec.js", "term-meanings-odds-list.spec.js", "term-meanings-race-beforeinfo.spec.js", "term-meanings-st-consideration.spec.js",

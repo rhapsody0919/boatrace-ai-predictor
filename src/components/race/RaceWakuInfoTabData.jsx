@@ -9,8 +9,10 @@ import {
   computeWakuNariRate,
   getCourseRecentRuns,
   termRowRange,
+  allPeriodRange,
 } from "../../pure/courseGridStats.js";
 import { RACE_PAGE_FROM } from "../../utils/analogySimilarDisplay.js";
+import { racerHistoryCutoff } from "../../utils/racerVenueBoatStats.js";
 
 // 会場単位の取得3種。このタブで使うのはracerStatsだけのため、8+4クエリを
 // まとめて発火するuseRaceAnalysisData/useVenueTendencyStatsは使わず個別に取得する
@@ -236,10 +238,17 @@ export function deriveCellView({
         now: periodAnchor,
       }).map((row) => ({
         ...row,
-        range: termRowRange(row.key, {
-          now: periodAnchor,
-          recordFrom: RACE_PAGE_FROM,
-        }),
+        // 全期間は取得の窓（getRacerScopedRaceStats の racerHistoryCutoff）と記録の始まりの遅い方から
+        range:
+          row.key === "current"
+            ? allPeriodRange({
+                recordFrom: RACE_PAGE_FROM,
+                windowFrom: racerHistoryCutoff(),
+              })
+            : termRowRange(row.key, {
+                now: periodAnchor,
+                recordFrom: RACE_PAGE_FROM,
+              }),
       }))
     : [];
   const wakuNari = computeWakuNariRate(records ?? []);

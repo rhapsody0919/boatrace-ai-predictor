@@ -5710,6 +5710,30 @@
       "noFavRacers": "選手ページの☆を付けると、ここで選べる。",
       "findRacers": "選手を探す",
       "sampleAdd": "＋足す",
+      "sets": {
+        "title": "自分好みのダッシュボードを作ろう",
+        "axisName": "軸派",
+        "axisDesc": "1着の軸にする艇をデータで決める人向け",
+        "upsetName": "穴狙い派",
+        "upsetDesc": "荒れそうなレースを探す人向け",
+        "racerName": "推し活選手派",
+        "racerDesc": "推しの選手を追う人向け",
+        "venueName": "推し会場派",
+        "venueDesc": "推しの会場を追う人向け",
+        "parts": "{{n}}つの部品",
+        "allHave": "全部入っている・足す予定に入れた",
+        "picked": "足す予定に入れた（もう一度押すと取り消す）",
+        "queued": "足す予定に入れてある",
+        "previewTitle": "で足す部品",
+        "previewAdd": "このセットを足す予定に入れる（{{n}}つ）",
+        "loadFail": "選手の一覧を読み込めなかった。開き直して、もう一度試してほしい",
+        "pickRacer": "推しの選手を選ぶ",
+        "pickVenue": "推しの会場を選ぶ",
+        "search": "選手の名前か登録番号で探す",
+        "noMatch": "見つからない",
+        "star": "選ぶと☆も付く。決定で足す",
+        "disclaimer": "見立てを含む。結果を保証するものではありません"
+      },
       "raceTitle": "レースボードにパネルを足す（{{count}} / {{max}}）",
       "raceGroup": {
         "entry": "出走表",
@@ -5906,6 +5930,11 @@
       "note": "比べる値: 直近90日の1号艇の1着率",
       "baseSub": "1着率（{{races}}R中）",
       "frac": "{{done}}R中{{n}}回"
+    },
+    "venueCard": {
+      "eta": "あと{{n}}分",
+      "etaHours": "あと{{h}}時間{{m}}分",
+      "inWin": "ここまでイン（1号艇）の1着 {{n}}R中{{wins}}回"
     }
   }
 }

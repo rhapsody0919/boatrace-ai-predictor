@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3968,
+    "sourceFiles": 3981,
     "filesWithAccess": 384,
     "tableReaders": 1126,
     "tableWriters": 226,
@@ -30343,7 +30343,7 @@
     {
       "job": "course_daily_counts",
       "entry": "api/cron/course-daily-counts.js",
-      "reachableFiles": 24,
+      "reachableFiles": 32,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31060,7 +31060,7 @@
     {
       "job": "popularity_finish_distribution",
       "entry": "api/cron/popularity-finish-distribution.js",
-      "reachableFiles": 26,
+      "reachableFiles": 34,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31284,7 +31284,7 @@
     {
       "job": "racer_boat_return_baseline",
       "entry": "api/cron/racer-boat-return-baseline.js",
-      "reachableFiles": 26,
+      "reachableFiles": 34,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31414,7 +31414,7 @@
     {
       "job": "racer_recent_form",
       "entry": "api/cron/racer-recent-form.js",
-      "reachableFiles": 32,
+      "reachableFiles": 40,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31436,7 +31436,7 @@
     {
       "job": "racer_st_ranking",
       "entry": "api/cron/racer-st-ranking.js",
-      "reachableFiles": 31,
+      "reachableFiles": 39,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31716,7 +31716,7 @@
     {
       "job": "slit_course_daily",
       "entry": "api/cron/slit-course-daily.js",
-      "reachableFiles": 30,
+      "reachableFiles": 38,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",

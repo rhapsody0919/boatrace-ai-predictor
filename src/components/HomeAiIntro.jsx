@@ -135,10 +135,24 @@ function HomeAiIntro({ lastUpdated = null }) {
       {/* 運営者は節の一番下（オーナー 2026-12-06「ユーザーからすれば不要な情報なので一番下で良い」）。
           検索の評価の材料として DOM には残す。ボット向け HTML（botPageModel の facts.operator）は順を変えていない */}
       <p className="home-ai-intro__operator">
-        <span>{t("home.aiIntro.operator", { name: OPERATOR_NAME })}</span>{" "}
+        <OperatorText text={t("home.aiIntro.operator", { name: OPERATOR_NAME })} />{" "}
         <Link to="/profile">{t("home.aiIntro.profileLink")}</Link>
       </p>
     </section>
+  );
+}
+
+// 運営の行の文。法人の名は固有名詞なので、ブラウザの翻訳に訳させない（translate="no"）。
+// 訳の文（{{name}} を差し込んだ後）を名の前後で分けるだけで、文字は変えない
+function OperatorText({ text }) {
+  const [before, ...rest] = text.split(OPERATOR_NAME);
+  if (rest.length === 0) return <span>{text}</span>;
+  return (
+    <span>
+      {before}
+      <span translate="no">{OPERATOR_NAME}</span>
+      {rest.join(OPERATOR_NAME)}
+    </span>
   );
 }
 

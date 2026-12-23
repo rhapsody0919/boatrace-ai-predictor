@@ -439,3 +439,80 @@
     font-size: 13px;
   }
 }
+
+/* 自分好みのダッシュボードを作ろう（ja だけ）。pc: 板は右からの幅 420px のままで、4枚は同じ2列 */
+.my-add-sets__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.my-add-sets__card {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  min-height: 88px;
+  padding: 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.my-add-sets__card b {
+  font-size: 15px;
+}
+
+.my-add-sets__card span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-add-sets__card small {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* 押したセット: 会場の札の「選んだ」と同じ（太い枠・薄い塗り・太字・✓。#5487） */
+.my-add-sets__card[aria-pressed="true"] {
+  padding: 9px;
+  border: 2px solid var(--brand-accent-primary);
+  background: color-mix(in srgb, var(--brand-accent-primary) 14%, var(--surface-card));
+}
+
+.my-add-sets__go {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--brand-accent-primary);
+  color: var(--text-on-accent, #fff);
+  font: inherit;
+  font-weight: 700;
+}
+
+.my-add-sets__go:disabled {
+  opacity: 0.5;
+}
+
+.my-add-sets__card:disabled {
+  opacity: 0.55;
+}
+
+.my-add-sets__search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+}

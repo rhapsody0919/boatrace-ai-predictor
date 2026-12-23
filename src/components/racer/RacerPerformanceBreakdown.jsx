@@ -1,5 +1,7 @@
 import { formatPercent } from "../../utils/formatters";
 import TermHintButton from "../race/TermHintButton";
+import { racerAllPeriodLabel } from "../../pure/racerHistoryWindow.js";
+import { RACE_PAGE_FROM } from "../../utils/analogySimilarDisplay.js";
 
 // 選手ページの成績・調子（RacerPerformanceStats）の成績ブロック（会場・枠番の固定状況で4分岐、ADR-0063）と枠番別回収率
 
@@ -40,6 +42,9 @@ function StatBreakdownTable({ headers, rows, translateNo }) {
 
 const rateOrDash = (v) => (v !== null ? formatPercent(v) : "-");
 
+// 全期間の札（初日は取得の窓と当サイトの記録の始まりの遅い方。直書きしない、period-units spec §5 の5）
+const allPeriod = () => racerAllPeriodLabel({ recordFrom: RACE_PAGE_FROM, now: new Date() });
+
 /** 会場別成績（両方未固定） */
 export function VenueBreakdown({ t, vc, venueStats }) {
   return (
@@ -47,10 +52,10 @@ export function VenueBreakdown({ t, vc, venueStats }) {
       <h3>
         会場別成績（当地成績）
         {/* 期間は札で残し、日付と除いた物は「?」の頭へ（案B、オーナー 2026-11-30） */}
-        <span className="period-tag">2025/12〜</span>
+        <span className="period-tag">{allPeriod().tag}</span>
         <TermHintButton
           termKey="racerVenueBreakdown"
-          period="2025年12月以降・最大過去2年"
+          period={`${allPeriod().since}・最大過去2年`}
         />
         <span className="h3-hint">会場名をクリックで絞り込み →</span>
       </h3>
@@ -79,10 +84,10 @@ export function BoatBreakdown({ vc, boatStats }) {
     <div className="racer-technique-profile">
       <h3>
         枠番別成績（当サイト集計・全会場計）
-        <span className="period-tag">2025/12〜</span>
+        <span className="period-tag">{allPeriod().tag}</span>
         <TermHintButton
           termKey="racerBoatBreakdown"
-          period="2025年12月以降・最大過去2年"
+          period={`${allPeriod().since}・最大過去2年`}
         />
         <span className="h3-hint">枠番をクリックで絞り込み →</span>
       </h3>
@@ -112,7 +117,7 @@ function NoRuns({ vcLabel }) {
   return (
     <p className="racer-stat-note">
       {vcLabel}: 該当する出走がありません（対象期間:
-      2025年12月以降、最大過去2年）
+      {allPeriod().since}、最大過去2年）
     </p>
   );
 }
