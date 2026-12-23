@@ -6,8 +6,6 @@ import {
   isConditionDiffSignificant,
 } from "../../pure/racerConditionDiff.js";
 import TermHintButton from "../race/TermHintButton";
-import { racerAllPeriodLabel } from "../../pure/racerHistoryWindow.js";
-import { RACE_PAGE_FROM } from "../../utils/analogySimilarDisplay.js";
 import "./RacerConditionStats.css";
 
 // 全体との差（pt、小数第1位）。何との差かが読めるよう「全体比」を添える（オーナー決定 2026-12-03）。全角のマイナス記号（−）を使う（レース詳細の前期欄と同じ）
@@ -77,8 +75,6 @@ export default function RacerConditionStats({ history }) {
   );
   if (!stats || stats.rows.length === 0) return null;
   const { overall, rows } = stats;
-  // 全期間の初日は直書きしない（取得の窓と当サイトの記録の始まりの遅い方、period-units spec §5 の5）
-  const all = racerAllPeriodLabel({ recordFrom: RACE_PAGE_FROM, now: new Date() });
 
   // 小見出し（天候・風速・波高）の行を、その条件の最初の行の前に挟む
   const body = [];
@@ -107,11 +103,11 @@ export default function RacerConditionStats({ history }) {
         レース条件別の成績
         {/* 期間と判定の説明は「?」へ、札で期間を残す（案B、オーナー 2026-11-30） */}
         <span className="period-tag">
-          {all.tag}・{overall.n}走
+          2025/12〜・{overall.n}走
         </span>
         <TermHintButton
           termKey="racerConditionStats"
-          period={all.since}
+          period="2025年12月以降"
         />
       </h3>
       <div className="table-wrapper">
