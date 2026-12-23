@@ -33,7 +33,7 @@ test("公式が直前の半年を取り込む前は、その半年と今期を�
   await expect(part.getByTestId("rps-mid")).toHaveCount(2, { timeout: 90000 });
   const lines = part.getByTestId("rps-mid-value");
   await expect(lines.nth(0)).toContainText(/^前の期（26年5月〜10月、公式の値の反映待ち）: 勝率 7\.50（30走）/);
-  await expect(lines.nth(1)).toContainText(/^今期（26年11月〜\d{1,2}\/\d{1,2}まで）: 勝率 6\.70（20走）/);
+  await expect(lines.nth(1)).toContainText(/^今期（26年11月〜12\/4まで）: 勝率 6\.70（20走）/);
   // 図の下は1行（「1本の段が半年分の成績…」の長い文を出しっぱなしにしない）＋「?」
   const note = part.locator(".racer-official-note");
   await expect(note).toContainText("右端の点線は当サイトの記録からの集計で、公式の値ではありません。");

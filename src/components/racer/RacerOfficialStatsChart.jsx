@@ -74,6 +74,13 @@ function ValueLabel({ chartData, metric, inUseIndex, x0, cw, y, W }) {
   );
 }
 
+// 期の鍵（「2027-1」）→ その期の級を使い始める月（「2027年1月」）。前期は1月、後期は7月から
+// （発表済みの期を「次の級を決める半年」と書くと、頭の「2027年1月から（公式発表）」と食い違った。ファン評価 2026-12-02）
+const appliedFrom = (key) => {
+  const [y, no] = String(key).split("-");
+  return `${y}年${no === "1" ? 1 : 7}月`;
+};
+
 // 値が縦軸の範囲の外か（集計中の値は端に寄せて描くので、上の1行でそう断る）
 const outOfAxis = (v, [d0, d1]) => v < Math.min(d0, d1) || v > Math.max(d0, d1);
 
@@ -214,14 +221,32 @@ function MidSteps({ mids, prev, metric, n, x0, cw, y, domain, W }) {
   });
 }
 
-// 図の下の1行（長い説明は「?」へ。オーナー 2026-12-23「スクショの文章が長いものは退避」）
-function ChartNote({ mids }) {
+// 図の下の説明。画面には1行だけ出し、指標・今の級を決めた半年で変わる中身は「?」の中に置く
+// （オーナー 2026-12-23「スクショの文章が長いものは退避」。中身は消さない）
+function hintTextOf({ chartData, metric, inUseIndex, n, mids }) {
+  const hasMid = mids.length > 0;
+  return [
+    "1本の段が半年分の成績です（下の札は公式の呼び名と、成績を集め始めた月）。級は半年ごとに見直され、",
+    inUseIndex >= 0
+      ? `点線の枠の${spanLabel(chartData[inUseIndex].range)}の成績で今の級が決まりました。${
+          inUseIndex < n - 1 ? `${hasMid ? "公式の最新の段" : "右端の段"}は${appliedFrom(chartData[n - 1].key)}から使う級を決めた半年（${spanLabel(chartData[n - 1].range)}、公式発表）です。` : ""
+        }`
+      : "11月〜翌年4月の成績でその年の7〜12月の級、5〜10月の成績で翌年1〜6月の級が決まります。",
+    metric.key === "firstRate" ? "1着率＝公式の1着回数÷出走回数。" : "",
+    metric.key === "avgSt" ? "平均ST は上ほど速いスタートです。" : "",
+    metric.key === "winRate" ? "上の「全国勝率（約90日前との差）」は出走表の勝率で、集計の期間が違います。" : "",
+    hasMid ? "右端の点線は、今期の途中（と、公式の値が取り込まれていない直前の半年）の成績で、公式の値ではありません（公式と同じ計算で当サイトが集計。取り込まれると公式の段に替わります。平均STは点線の段に出しません）。" : "",
+    "期の帯に触れる・押すと、その期の値と走数が出ます。",
+  ].join("");
+}
+
+function ChartNote(props) {
   return (
     <p className="racer-official-note">
-      {mids.length > 0
+      {props.mids.length > 0
         ? "右端の点線は当サイトの記録からの集計で、公式の値ではありません。"
         : "1本の段が半年分の公式の成績です。"}
-      <TermHintButton termKey="racerOfficialTrend" />
+      <TermHintButton termKey="racerOfficialTrend" explanation={hintTextOf(props)} />
     </p>
   );
 }
@@ -308,7 +333,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
       {picked && (
         <PeriodTip d={picked} metric={metric} leftPct={((x0(pick.i) + cw / 2) / W) * 100} />
       )}
-      <ChartNote mids={mids} />
+      <ChartNote chartData={chartData} metric={metric} inUseIndex={inUseIndex} n={n} mids={mids} />
     </div>
   );
 }

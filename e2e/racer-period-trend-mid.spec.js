@@ -27,7 +27,7 @@ test("今期の途中を右端の点線の段で出し、1着率は件数から�
   await expect(chart.locator(".racer-official-note")).toContainText("右端の点線は当サイトの記録からの集計で、公式の値ではありません");
   // 走数の少ない値は灰の字で「（N走）」を添える
   // 値は図の上の1行（図の中に札を置くと公式の段に重なった）
-  await expect(chart.getByTestId("rps-mid-value")).toContainText(/^今期（\d{2}年\d{1,2}月〜\d{1,2}\/\d{1,2}まで）: 勝率 4\.80（15走）/);
+  await expect(chart.getByTestId("rps-mid-value")).toContainText(/^今期（26年11月〜12\/4まで）: 勝率 4\.80（15走）/);
   // 4.80 は公式の期で決めた縦軸の外（3941 は 6〜10）なので、破線を端に置いたと断る
   await expect(chart.getByTestId("rps-mid-value")).toContainText("図の範囲の外なので、点線は端に置いています");
 

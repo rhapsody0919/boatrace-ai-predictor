@@ -12,6 +12,12 @@ import { test, expect } from "./fixtures.js";
 const chartOf = (page) =>
   page.locator(".racer-stat-chart", { has: page.locator(".racer-official-chart") });
 
+// 図の下の長い説明は1行＋「?」に移した（オーナー 2026-12-23）。中身は「?」を開いて見る
+const hintOf = async (page, chart) => {
+  await chart.locator(".racer-official-note .term-hint__button").click();
+  return page.locator(".term-hint__popover");
+};
+
 test("期ごとの推移は指標を切り替えられ、見出し・縦軸・吹き出しが替わる", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto("/racer/3941");
@@ -45,7 +51,7 @@ test("期ごとの推移は指標を切り替えられ、見出し・縦軸・�
   const sorted = [...tops].sort((a, b) => a.y - b.y);
   expect(sorted[0].v).toBeLessThan(sorted.at(-1).v);
   for (const v of stTicks) expect(v).toBeLessThan(0.5);
-  await expect(chart.locator(".racer-official-note")).toContainText("上ほど速い");
+  await expect(await hintOf(page, chart)).toContainText("上ほど速い");
 });
 
 test("今の級を決めた期の点線の枠と、成績を集め始めた月の札が出る", async ({ page }) => {
@@ -54,9 +60,10 @@ test("今の級を決めた期の点線の枠と、成績を集め始めた月�
   await expect(chart.getByTestId("rps-in-use")).toBeAttached({ timeout: 30000 });
   // 枠の見出しに、その期の成績の期間（例「25年11月〜26年4月」）。枠の下に隣の期の月の札を置かない（今の級をその月からの成績で決めたように読めた）
   await expect(chart.getByTestId("rps-in-use")).toContainText(/今の級を決めた半年（\d{2}年\d{1,2}月〜\d{2}年\d{1,2}月）/);
-  await expect(chart.locator(".racer-official-note")).toContainText(/点線の枠の\d{2}年\d{1,2}月〜\d{2}年\d{1,2}月の成績で今の級が決まりました/);
+  const hint = await hintOf(page, chart);
+  await expect(hint).toContainText(/点線の枠の\d{2}年\d{1,2}月〜\d{2}年\d{1,2}月の成績で今の級が決まりました/);
   // 枠より新しい公式の期は発表済みの次の級（「次の級を決める半年」と書くと頭の「2027年1月から（公式発表）」と食い違った）
-  await expect(chart.locator(".racer-official-note")).toContainText(/段は\d{4}年(1|7)月から使う級を決めた半年（\d{2}年\d{1,2}月〜\d{2}年\d{1,2}月、公式発表）です/);
+  await expect(hint).toContainText(/段は\d{4}年(1|7)月から使う級を決めた半年（\d{2}年\d{1,2}月〜\d{2}年\d{1,2}月、公式発表）です/);
   const from = chart.locator(".rps-from");
   await expect(from.first()).toHaveText(/^\d{2}年\d{1,2}月〜$/);
   // 枠は期の帯1つ分で、最新の期より右に出ない
