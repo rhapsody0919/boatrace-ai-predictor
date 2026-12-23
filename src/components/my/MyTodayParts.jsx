@@ -6,7 +6,7 @@ import UpcomingDeadlineRaces from "../UpcomingDeadlineRaces";
 import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
 import { FavoriteVenueChips } from "../favorites/FavoritesFallback";
-import MyFavoriteVenuePicker from "./MyFavoriteVenuePicker";
+import MyFavoriteVenuePicker, { MyFavoriteVenueMore } from "./MyFavoriteVenuePicker";
 import { RowClickContext } from "../../hooks/useRowClickTracker";
 import { RaceLinkContext } from "../../hooks/useRaceLink";
 import { useFavorites } from "../../hooks/useFavorites";
@@ -213,6 +213,7 @@ export function MyFavoriteVenuesTodayPart() {
   return (
     <RowClickContext.Provider value="my.favoriteVenuesToday">
       {allClosed && <Zero text={t("myBoard.zero.favoriteVenuesToday")} />}
+      <MyFavoriteVenueMore openCodes={openVenueCodesOf(data, isRaceCancelled)} />
       <FavoriteVenueChips favVenues={favVenues} nextOpenDates={nextOpen.data} />
     </RowClickContext.Provider>
   );
