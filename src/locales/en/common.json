@@ -3886,7 +3886,8 @@
       "stGapHeading": "Exhibition ST vs race ST (per race)",
       "stGapMean": "Average race − exhibition: {{value}} s ({{note}}, {{n}} races)",
       "stGapNone": "Not enough races for an average ({{n}} races; shown from 30)",
-      "note": "💡 Click a table row to see that racer's exhibition time trend."
+      "noteShort": "💡 Click a table row to see that racer's exhibition time trend.",
+      "note": "💡 Click a table row to see that racer's exhibition time trend. The highlighted row is the racer with the fastest average past exhibition time in this race. Exhibition times differ by venue, so tap a point on the trend to see which venue that run was at."
     },
     "techProfile": {
       "title": "🏆 Racer Winning Technique Profile",
@@ -4273,14 +4274,20 @@
       "extrend": {
         "title": "About Racer Exhibition Time Trend",
         "dataView": "This shows how each racer's exhibition time has trended over the past 90 days. Unlike Fastest Exhibition Time → Win Conversion (venue/lane-based), this tracks each racer's individual condition.",
+        "tipsAdded": [
+          {
+            "strong": "Ups and downs in exhibition time also reflect venue differences",
+            "text": " = tap the points to check venues and compare runs at the same venue before judging form"
+          }
+        ],
         "tips": [
           {
             "strong": "Racers whose exhibition time keeps worsening",
-            "text": " = may be losing form, but venue differences also affect exhibition times; tap the points and compare runs at the same venue before lowering reliability"
+            "text": " = may be losing form, slightly lowering reliability"
           },
           {
             "strong": "Racers with a stable or improving exhibition time",
-            "text": " = may be in good shape both in motor and physical condition (check the points for runs at mixed venues)"
+            "text": " = may be in good shape both in motor and physical condition"
           },
           {
             "text": "Click a table row to drill down into that racer's exhibition time trend chart"
@@ -4761,8 +4768,8 @@
     "racerVenueBreakdown": "This racer's results listed venue by venue. Venues with fewer than 5 starts are left out.",
     "racerBoatBreakdown": "Results grouped by the boat number raced from, not by the course actually entered.",
     "racerBoatReturnTable": "The return rate is the total win and place payouts (per 100 yen) divided by races run × 100 yen. With few races it swings widely: even boat 1 moves about ±40 points over 30 races for win bets. Outer boats swing more. One large payout can push the value up; \"Largest single\" is the share of the largest single win payout. It does not show a difference in ability or the next result",
-    "racerBoatReturnTrend": "Cumulative return rate up to each race. Most of the ups and downs are due to chance and do not show form or the next result. With few races, one payout moves it a lot. The largest race is labeled with its date",
     "exTrendTable": "The gold-framed value is the racer with the fastest average past exhibition time in this race. Exhibition times differ by venue, so tap a point on the trend to see which venue that run was at.",
+    "racerBoatReturnTrend": "Cumulative return rate up to each race. Most of the ups and downs are due to chance and do not show form or the next result. With few races, one payout moves it a lot. The largest race is labeled with its date",
     "wakuVenueStats": "Counted over the most recent window as of today; the value as of a past race's date is not kept.",
     "motor": "A higher figure suggests a motor in good condition. This is our own figure over the last 90 days (since the motor swap only), so it differs from the motor top-2 rate on the official race card. A boat with no runs in the past 90 days shows the official value with \"Official\" under it, and is left out of the best (gold frame) comparison because the definition differs",
     "motorOfficial": "The motor top-2 rate on the official race card (cumulative from the motor swap to the first day of this meet). For finished races we show the official figure as of that race instead of our own recalculation",
