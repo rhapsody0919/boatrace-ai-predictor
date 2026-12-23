@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * guards: vercel.json の crons が Vercel の上限100本以下で、時だけ違う行を時のカンマでまとめた後も、各 path の起動の時刻（UTC の分と時）の集合がまとめる前と同じであること。
- * 別の path の行を巻き込んでいないこと、同じ path・同じ分・日・月・曜日で時だけ違う行が戻っていないこと、ADR-0117 の outer-alert-live の行があることも見る。
- * 期待（まとめる前の時刻）は下の表に写してある（BOA-1777、2026-12-22 の master の100本から）。
+ * guards: vercel.json の crons が Vercel の上限100本以下で、まとめた13組（下の表）の該当の分の起動の時刻（UTC の分と時）がまとめる前と同じであること、
+ * 全 path で同じ path・同じ分・日・月・曜日の「時だけ違う行」が戻っていないこと、ADR-0117 の outer-alert-live の行があること。
+ * 範囲は上の4点だけ。表に無い path（63 path のうち49）と、まとめた path の別の分の行は固定しない（全 path の集合の固定ではない）。
+ * 期待（まとめる前の時刻）は下の表に写してある（BOA-1777、2026-12-22 の master の100本から。決めた言葉: 「cron の最適化をする必要があるのでは」）。
  */
 import vercel from "../../vercel.json" with { type: "json" };
+import { isDirectRun } from "../lib/isDirectRun.js";
 
 const MAX_CRONS = 100;
 const CRON_PREFIX = "/api/cron/";
@@ -90,12 +92,41 @@ export function check(crons) {
   return errors;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+/** 今の crons を壊した形（変異）。どれも check が落とさなければ、この verify が何も見ていない */
+export function mutants(crons) {
+  const copy = () => crons.map((c) => ({ ...c }));
+  const row = (list, job) => list.find((c) => c.path === `${CRON_PREFIX}${job}`);
+  const cases = [];
+  const dropHour = copy();
+  row(dropHour, "racer-news").schedule = "10 14 * * *";
+  cases.push(["racer-news の時を1つ削る", dropHour]);
+  const shiftHour = copy();
+  row(shiftHour, "racer-news").schedule = "10 14,17 * * *";
+  cases.push(["racer-news の時を1つずらす", shiftHour]);
+  const split = copy();
+  row(split, "kfile-sync").schedule = "0 22 * * *";
+  split.push({ path: `${CRON_PREFIX}kfile-sync`, schedule: "0 3 * * *" });
+  cases.push(["kfile-sync の時だけ違う行を戻す", split]);
+  const over = copy();
+  while (over.length <= MAX_CRONS) over.push({ path: `${CRON_PREFIX}extra-${over.length}`, schedule: "0 1 * * *" });
+  cases.push(["101本にする", over]);
+  const gone = copy().filter((c) => c.path !== `${CRON_PREFIX}outer-alert-live`);
+  cases.push(["outer-alert-live を消す", gone]);
+  const changed = copy();
+  row(changed, "outer-alert-live").schedule = "*/3 21-23,0-14 * * *";
+  cases.push(["outer-alert-live の式を変える", changed]);
+  return cases;
+}
+
+if (isDirectRun(import.meta.url)) {
   const { crons } = vercel;
   const errors = check(crons);
+  for (const [name, broken] of mutants(crons)) {
+    if (check(broken).length === 0) errors.push(`変異「${name}」を check が検出できない（この verify が何も見ていない）`);
+  }
   if (errors.length > 0) {
     console.error(errors.join("\n"));
     process.exit(1);
   }
-  console.log(`OK: crons ${crons.length} 本（上限 ${MAX_CRONS}）、13組の時刻の集合は前と同じ`);
+  console.log(`OK: crons ${crons.length} 本（上限 ${MAX_CRONS}）、13組の時刻の集合は前と同じ・変異6件を検出`);
 }
