@@ -20,4 +20,6 @@ test("展示タイム推移の表の注は、会場で出方が違う旨を言�
   const hint = page.locator(".term-hint__popover");
   await expect(hint).toContainText("会場によって出方が違う");
   await expect(hint).not.toContainText("調子を崩している");
+  // 「活用のポイント」の「悪化＝調子を崩している可能性」の項の下に、会場差の項が画面に出る（tipsAdded）
+  await expect(page.locator(".wt-info-section")).toContainText("展示タイムの上下には会場の違いも混ざる");
 });
