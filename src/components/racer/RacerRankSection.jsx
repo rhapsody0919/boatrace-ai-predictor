@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { getAllRacersPeriodStatsForRank } from "../../services/racerQueries11.js";
-import { buildRankView, DIST_BINS } from "../../pure/racerRankView.js";
+import { axisPos, buildRankView, DIST_BINS } from "../../pure/racerRankView.js";
 import { RANK_METRICS } from "../../pure/racerRank.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton";
+import { termStartOf } from "../../pure/racerTermProgress.js";
+import RacerRankTerm from "./RacerRankTerm.jsx";
 import "./RacerRankSection.css";
 
 /**
@@ -77,11 +79,13 @@ function useRankViews(racerId) {
 }
 
 // 左が1位・右が下位（オーナー 2026-12-17「右が一位は感覚とズレる」）。組み立て（racerRankView.js）は右が上位なので、反転はここだけで行う
-function Strip({ view }) {
+const tagAlign = (x) => (x < 0.05 ? " racer-rank-a1-tag--start" : x > 0.95 ? " racer-rank-a1-tag--end" : "");
+
+function Strip({ view, line }) {
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
   const flip = (x) => 1 - x;
   return (
-    <div className="racer-rank-strip" aria-hidden="true">
+    <div className={`racer-rank-strip${line != null ? " racer-rank-strip--line" : ""}`} aria-hidden="true">
       <div className="racer-rank-bars">
         {/* 刻みが粗い指標（平均ST）は棒の本数が減る。点・帯の位置は i/(n-1) なので、棒も同じ位置を中心に置く（半本ずれない） */}
         {view.bars.map((h, i) => {
@@ -101,12 +105,25 @@ function Strip({ view }) {
         />
       )}
       <span className="racer-rank-pin" style={{ left: pct(flip(view.dot)) }} />
+      {/* 全選手の上位20%の線（今期のタブの勝率だけ）。判定の色は付けない。本人の縦線より後に描き、上下に長くして隠れないようにする */}
+      {line !== undefined && line !== null && (
+        <>
+          <span className="racer-rank-a1" style={{ left: pct(flip(axisPos(view.axis, line))) }} />
+          {/* 札は帯の端でカードの外へ出ないよう、5% 未満は左揃え・95% 超は右揃えにする */}
+          <span
+            className={`racer-rank-a1-tag${tagAlign(flip(axisPos(view.axis, line)))}`}
+            style={{ left: pct(flip(axisPos(view.axis, line))) }}
+          >
+            上位20% {line.toFixed(2)}
+          </span>
+        </>
+      )}
       <span className="racer-rank-dot" style={{ left: pct(flip(view.dot)) }} />
     </div>
   );
 }
 
-function MetricRow({ metric, view }) {
+function MetricRow({ metric, view, line }) {
   const rule = RANK_METRICS[metric.key];
   if (!view) {
     // 足切りの線に届かない選手は順位を出さず、走数だけ見せる
@@ -136,7 +153,7 @@ function MetricRow({ metric, view }) {
           <small>{metric.unit(view.n, view.value)}</small>
         </span>
       </div>
-      <Strip view={view} />
+      <Strip view={view} line={line} />
       <div className="racer-rank-ends" aria-hidden="true">
         <span>上位</span>
         <span>下位</span>
@@ -157,8 +174,44 @@ function MetricRow({ metric, view }) {
   );
 }
 
+const shortYm = (d) => `${d.slice(2, 4)}/${d.slice(5, 7)}`;
+
+function PeriodBody({ period, views }) {
+  const groups = [...new Set(METRICS.map((m) => m.group))];
+  return (
+    <>
+      <p className="racer-rank-sub">
+        出走表と同じ{period.periodYear}年{period.periodNo === 1 ? "前期" : "後期"}の成績（集計 {period.calcFrom.replaceAll("-", "/")}〜{period.calcTo.replaceAll("-", "/")}）で、30走以上の選手の中での順位（1コースの1着率は1コース10走以上）
+      </p>
+      <p className="racer-rank-legend">
+        <span><i className="racer-rank-sw racer-rank-sw--dot" />この選手</span>
+        <span><i className="racer-rank-sw racer-rank-sw--band" />順位の幅<TermHintButton termKey="racerRank-band" explanation={BAND_HINT} /></span>
+        <span><i className="racer-rank-sw racer-rank-sw--med" />全選手の中央</span>
+        <span><i className="racer-rank-sw racer-rank-sw--bar" />棒は全選手の人数（値ごと）</span>
+      </p>
+      <div className="racer-rank-groups">
+        {groups.map((g) => (
+          <div key={g} className="racer-rank-group">
+            <h3>{g}</h3>
+            <ul>
+              {METRICS.filter((m) => m.group === g).map((m) => (
+                <MetricRow key={m.key} metric={m} view={views[m.key]} />
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p className="racer-rank-foot">
+        過去の成績の順位で、今後のレース結果を保証するものではありません。投票は日本国内に住む20歳以上の方だけです。
+      </p>
+    </>
+  );
+}
+
 export default function RacerRankSection({ racerId, racerName }) {
   const [state, retry] = useRankViews(racerId);
+  // 既定は今の級の期（オーナー承認 2026-12-21）。今期のタブは開いたときだけ全選手を読む
+  const [tab, setTab] = useState("period");
   if (state.status === "error") return <InlineFetchError onRetry={retry} />;
   const heading = (
     <h2>
@@ -180,35 +233,35 @@ export default function RacerRankSection({ racerId, racerName }) {
   const anyListed = METRICS.some((m) => views[m.key]);
   // 今期の行が無い選手（新人など）・どの指標も線に届かない選手は、節ごと出さない
   if (!me || !anyListed) return null;
-  const groups = [...new Set(METRICS.map((m) => m.group))];
+  const today = getTodayJST();
+  const tabs = [
+    { key: "period", label: `${shortYm(period.calcFrom)}〜${shortYm(period.calcTo)}`, sub: "今の級を決めた期・公式" },
+    { key: "term", label: `${shortYm(termStartOf(today))}〜（今期）`, sub: "途中・当サイトの集計" },
+  ];
   return (
     <section className="racer-rank" aria-label="全国順位">
       {heading}
       <div className="racer-rank-card">
-        <p className="racer-rank-sub">
-          出走表と同じ{period.periodYear}年{period.periodNo === 1 ? "前期" : "後期"}の成績（集計 {period.calcFrom.replaceAll("-", "/")}〜{period.calcTo.replaceAll("-", "/")}）で、30走以上の選手の中での順位（1コースの1着率は1コース10走以上）
-        </p>
-        <p className="racer-rank-legend">
-          <span><i className="racer-rank-sw racer-rank-sw--dot" />この選手</span>
-          <span><i className="racer-rank-sw racer-rank-sw--band" />順位の幅<TermHintButton termKey="racerRank-band" explanation={BAND_HINT} /></span>
-          <span><i className="racer-rank-sw racer-rank-sw--med" />全選手の中央</span>
-          <span><i className="racer-rank-sw racer-rank-sw--bar" />棒は全選手の人数（値ごと）</span>
-        </p>
-        <div className="racer-rank-groups">
-          {groups.map((g) => (
-            <div key={g} className="racer-rank-group">
-              <h3>{g}</h3>
-              <ul>
-                {METRICS.filter((m) => m.group === g).map((m) => (
-                  <MetricRow key={m.key} metric={m} view={views[m.key]} />
-                ))}
-              </ul>
-            </div>
+        <div className="racer-rank-tabs" role="tablist" aria-label="順位の期">
+          {tabs.map((t) => (
+            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} data-testid={`racer-rank-tab-${t.key}`} onClick={() => setTab(t.key)}>
+              {t.label}
+              <small>{t.sub}</small>
+            </button>
           ))}
         </div>
-        <p className="racer-rank-foot">
-          過去の成績の順位で、今後のレース結果を保証するものではありません。投票は日本国内に住む20歳以上の方だけです。
-        </p>
+        {tab === "period" ? <PeriodBody period={period} views={views} /> : (
+          <RacerRankTerm
+            racerId={racerId}
+            today={today}
+            bandHint={BAND_HINT}
+            renderRows={(keys, views, line) =>
+              METRICS.filter((m) => keys.includes(m.key)).map((m) => (
+                <MetricRow key={m.key} metric={m} view={views[m.key]} line={m.key === "winRate" ? line : undefined} />
+              ))
+            }
+          />
+        )}
       </div>
     </section>
   );
