@@ -1,6 +1,6 @@
 # Is Ryujin Radar's Track Record Real? A Full Breakdown of How We Measure It and Why It's Transparent
 
-**The figures in this article are a record of the old "Standard" model from December 4 to 18, 2025 (1,899 races).** It is a mid-month tally (only some races on the 18th), not a full month. 49.5% is the place hit rate, and 134.3% is the Trifecta figure. The three models (Standard, Favorite-focused, Longshot) were retired in August 2026. For current information, see [how our AI prediction works and how it performs](/ai-prediction) and the [Lane-1 upset caution record](/accuracy). The old models' monthly records are in the [monthly archive](/accuracy/history). (These pages are in Japanese.)
+**The figures in this article are a record of the old "Standard" model from December 4 to 18, 2025 (1,899 races).** It is a mid-month tally (only some races on the 18th), not a full month. 49.5% is the place hit rate, and 134.3% is the Trifecta figure. The three models (Standard, Favorite-focused, Longshot) were retired in August 2026. For current information, see [how our AI prediction works and how it performs](/ai-prediction) and the [Lane-1 upset caution record](/accuracy). (These pages are in Japanese.)
 
 "49.5% hit rate." "134.3% return rate."
 
@@ -140,7 +140,7 @@ What you can see on the site today:
 
 - [How the AI prediction works and performs](/ai-prediction), misses included (in Japanese)
 - [Lane-1 upset caution record](/accuracy) (in Japanese)
-- [Monthly archive](/accuracy/history): the old models' record (in Japanese)
+- [Monthly archive](/accuracy/history): the old models' recent months only, not the period in this article (in Japanese)
 
 ---
 
@@ -152,7 +152,7 @@ What you can see on the site today:
 
 ### Q. Can I see the old models' past records?
 
-**A.** Yes, in the [monthly archive](/accuracy/history) (in Japanese).
+**A.** The records for the period in this article (December 2025) cannot be viewed on the site today. The [monthly archive](/accuracy/history) (in Japanese) shows only recent months.
 
 ### Q. Can I check the current prediction myself?
 
