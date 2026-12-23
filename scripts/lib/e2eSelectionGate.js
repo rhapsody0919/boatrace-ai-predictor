@@ -6,7 +6,7 @@
  *   { scope: "full" | "selected", specs: string[], mapSha, mapRunId, decidedAt }（上げるのは段 C。それまでは記録が無く、組の数だけを見る）
  * 判定は純関数、読み取り（gh・git）は呼ぶ側が渡す。
  */
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { selectE2eSpecs } from "./e2eSelect.js";
@@ -36,7 +36,7 @@ export function judgeE2eSelection(pr, { ci, mine, checks, expectedShards }) {
     if (ok >= expectedShards) return null;
     return deny(
       `PR #${pr} は e2e を全部流すべき差分ですが、成功した e2e-shard は ${ok} 組です（e2e/shards.json の全件は ${expectedShards} 組）。` +
-        "組の分け方が変わった後の古い実行なら、e2e を流し直してからマージしてください。",
+        "組の分け方が変わった後の古い実行なら、master を取り込んで push し、e2e を流し直してからマージしてください（同じ sha の回し直しでは組は増えません）。",
     );
   }
   if (ci.scope !== "selected" || !Array.isArray(ci.specs))
@@ -67,11 +67,15 @@ export function guardIo({ gh, git, root }) {
     git,
     download(runId, name) {
       const dir = mkdtempSync(path.join(tmpdir(), "e2e-artifact-"));
-      if (
-        gh(["run", "download", String(runId), "-n", name, "-D", dir]) === null
-      )
-        return null;
-      return JSON.parse(readFileSync(path.join(dir, `${name}.json`), "utf8"));
+      try {
+        if (
+          gh(["run", "download", String(runId), "-n", name, "-D", dir]) === null
+        )
+          return null;
+        return JSON.parse(readFileSync(path.join(dir, `${name}.json`), "utf8"));
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
     },
     inputs: () => gatherSelectInputs(root),
   };
@@ -142,10 +146,20 @@ export function expectedShardCount(files, { git }) {
   return JSON.parse(raw).shards.length;
 }
 
-/** guard-pr-merge.js から呼ぶ。読み取りに失敗したら止める（判定できないものを通さない） */
-export function checkE2eSelection(pr, files, checks, io) {
+/**
+ * guard-pr-merge.js から呼ぶ。読み取りに失敗したら止める（判定できないものを通さない）。
+ * readCi: CI の記録を読んで ⊆ を見るか。CI が selected を書くのは段 D からで、それまでは組の数だけを見る
+ * （記録の読みは gh を3回呼び、フックの30秒の上限に近づくため。段 D の前に、取得の失敗と「記録なし」を分けてから true にする）
+ */
+export function checkE2eSelection(
+  pr,
+  files,
+  checks,
+  io,
+  { readCi = false } = {},
+) {
   try {
-    const ci = loadCiSelection(pr, io);
+    const ci = readCi ? loadCiSelection(pr, io) : null;
     const mine = ci?.scope === "selected" ? safeReselect(ci, files, io) : null;
     return judgeE2eSelection(pr, {
       ci,

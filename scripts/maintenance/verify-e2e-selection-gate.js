@@ -160,12 +160,14 @@ check("記録の無い実行（段 C より前）は組の数だけを見る", (
       ["src/pages/A.jsx"],
       [shard(1), shard(2)],
       fakeIo(null),
+      { readCi: true },
     ),
     null,
   );
   assert.equal(
-    checkE2eSelection("1", ["src/pages/A.jsx"], [shard(1)], fakeIo(null))
-      ?.decision,
+    checkE2eSelection("1", ["src/pages/A.jsx"], [shard(1)], fakeIo(null), {
+      readCi: true,
+    })?.decision,
     "deny",
   );
 });
@@ -176,6 +178,7 @@ check("表で選び直して ⊆ を見る", () => {
       ["src/pages/A.jsx"],
       [],
       fakeIo(ci(["a.spec.js", ...OTHERS.slice(0, 4)])),
+      { readCi: true },
     ),
     null,
   );
@@ -185,6 +188,7 @@ check("表で選び直して ⊆ を見る", () => {
       ["src/pages/C.jsx"],
       [],
       fakeIo(ci(["a.spec.js", ...OTHERS.slice(0, 4)])),
+      { readCi: true },
     )?.decision,
     "deny",
   );
@@ -197,8 +201,22 @@ check("表の sha が記録と違えば止める", () => {
     fakeIo(ci(["a.spec.js", ...OTHERS.slice(0, 4)]), {
       map: { ...MAP, sha: "zz" },
     }),
+    { readCi: true },
   );
   assert.match(r?.reason ?? "", /sha/);
+});
+check("既定（段 D より前）は CI の記録を読まず、gh を呼ばない", () => {
+  const calls = [];
+  const io = { ...fakeIo(ci(["a.spec.js"])), gh: (a) => (calls.push(a), "51") };
+  assert.equal(
+    checkE2eSelection("1", ["src/pages/C.jsx"], [shard(1), shard(2)], io),
+    null,
+  );
+  assert.deepEqual(calls, []);
+  assert.equal(
+    checkE2eSelection("1", ["src/pages/C.jsx"], [shard(1)], io)?.decision,
+    "deny",
+  );
 });
 check("gh で実行を読めなければ止める（記録なしと取り違えない）", () => {
   assert.equal(
@@ -207,6 +225,7 @@ check("gh で実行を読めなければ止める（記録なしと取り違え�
       ["src/pages/A.jsx"],
       [shard(1), shard(2)],
       fakeIo(null, { runList: null }),
+      { readCi: true },
     )?.decision,
     "deny",
   );
