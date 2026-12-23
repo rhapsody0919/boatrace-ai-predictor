@@ -13,6 +13,7 @@ import {
   prepareMorning,
 } from "../lib/snsTodayPlannerMorning.js";
 import { morningHistoryOf } from "../lib/snsMorningHistory.js";
+import { headRows } from "../lib/pure/morningPost.js";
 
 const V = { 2: "戸田", 9: "津", 13: "尼崎", 21: "芦屋" };
 const LV = { high: "崩れやすい", mid: "中くらい", low: "堅め" };
@@ -78,7 +79,7 @@ test("本文が前の下書きと同じなら作り直さない（sha で比べ�
   assert.equal(morningSame({ draft: { source_data: { morning: { text_sha256: morning.sha } } } }, morning), true);
   assert.equal(morningSame({ draft: { source_data: { morning: { text_sha256: "x" } } } }, morning), false);
   assert.equal(morningSame({}, morning), false);
-  assert.deepEqual(morningRecord(morning, null), { type: 1, reason: morning.reason, send_at: "08:15", text_sha256: morning.sha, image_missing: null });
+  assert.deepEqual(morningRecord(morning, null), { type: 1, reason: morning.reason, send_at: "08:15", text_sha256: morning.sha, head_rows: headRows(morning.post.text), image_missing: null });
 });
 
 test("型ごとの画像の HTML（型1 早見表・型3 新人）", async () => {

@@ -238,6 +238,7 @@ async function sendNotice({ cx, parts, imagePaths }) {
     caption: post.text,
     reply: post.reply,
     images,
+    headRows: cx.morning?.head_rows ?? null,
   });
   await sendInOrder(notify, messages, (n, total, error) =>
     console.error(`Slack に通知できません（${n}/${total} 通目）: ${error.message}`),
