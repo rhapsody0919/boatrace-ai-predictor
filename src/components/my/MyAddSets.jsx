@@ -9,19 +9,20 @@ import { getAllRacersLite } from "../../services/racerQueries.js";
  * ＋パネルの板の一番上「自分好みのダッシュボードを作ろう」（docs/design/my-dashboard/sets.md、ja だけ）。
  * 4枚のカードを押すと足す予定（下書き）に入り、下の帯の「決定」で1回だけ保存する。選手・会場のセットは主語を1つ選ぶ（MySetSubject）
  */
-export function MySetCards({ left, onPick }) {
+export function MySetCards({ left, picked, onPick }) {
   const { t } = useTranslation();
   return (
     <section className="my-add-sets" data-testid="my-add-sets">
       <h4 className="my-add-sheet__group">{t("myBoard.add.sets.title")}</h4>
       <div className="my-add-sets__grid">
         {MY_SETS.map((set) => {
-          const none = !set.subject && left[set.id] === 0;
+          const on = picked.includes(set.id);
+          const none = !on && !set.subject && left[set.id] === 0;
           return (
-            <button key={set.id} type="button" className="my-add-sets__card" data-set={set.id} disabled={none} onClick={() => onPick(set)}>
-              <b>{t(`myBoard.add.sets.${set.id}Name`)}</b>
+            <button key={set.id} type="button" className="my-add-sets__card" data-set={set.id} disabled={none} aria-pressed={none ? undefined : on} onClick={() => onPick(set)}>
+              <b>{on ? "✓ " : ""}{t(`myBoard.add.sets.${set.id}Name`)}</b>
               <span>{t(`myBoard.add.sets.${set.id}Desc`)}</span>
-              <small>{none ? t("myBoard.add.sets.allHave") : t("myBoard.add.sets.parts", { n: set.subject ? set.cards.length : left[set.id] })}</small>
+              <small>{on ? t("myBoard.add.sets.picked") : none ? t("myBoard.add.sets.allHave") : t("myBoard.add.sets.parts", { n: set.subject ? set.cards.length : left[set.id] })}</small>
             </button>
           );
         })}

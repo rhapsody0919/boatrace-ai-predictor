@@ -5,7 +5,7 @@ import { useFavorites } from "../../hooks/useFavorites.js";
 import { commitBatch } from "../../hooks/useIndicatorLayout.js";
 import { previewOrder, useDragOrder } from "../../hooks/useMyBoardEdit.js";
 import { useMinWidth } from "../../hooks/useMinWidth.js";
-import { analyzeDraft, draftSummary, EMPTY_DRAFT, MY_SETS, setItems, setStar } from "../../pure/addSheetDraft.js";
+import { analyzeDraft, draftSummary, EMPTY_DRAFT, MY_SETS, setItems, toggleSetDraft } from "../../pure/addSheetDraft.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { trackEvent } from "../../utils/analytics.js";
 import { repackByOrder } from "../../pure/layoutRepack.js";
@@ -273,16 +273,11 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
   });
   // セットを足す予定に入れる。もう入っている部品は入れない（並びは動かさない）。決定までは保存に書かない
   const pickSet = (set, subjectId) => {
-    if (set.subject && subjectId === undefined) return setSetStep(set);
-    const have = new Set(items.map(keyOfItem));
-    const list = setItems(set, subjectId).filter((it) => !have.has(keyOfItem(it)));
-    const star = setStar(set, subjectId);
-    setDraft((d) => {
-      const keys = new Set(d.add.map(keyOfItem));
-      const stars = star && !d.stars.some((x) => x.kind === star.kind && x.id === star.id) ? [...d.stars, star] : d.stars;
-      return { ...d, add: [...d.add, ...list.filter((it) => !keys.has(keyOfItem(it)))], stars };
-    });
-    trackEvent("my_set_add", { set_type: set.id, added_count: list.length, skipped_count: set.cards.length - list.length });
+    const picked = draft.sets.some((x) => x.id === set.id);
+    if (set.subject && subjectId === undefined && !picked) return setSetStep(set);
+    const r = toggleSetDraft(draft, set, subjectId, new Set(items.map(keyOfItem)), keyOfItem);
+    setDraft(r.draft);
+    if (!picked) trackEvent("my_set_add", { set_type: set.id, added_count: r.added, skipped_count: r.skipped });
     setSetStep(null);
     return undefined;
   };
@@ -315,7 +310,7 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
         {!subject && !setStep && isToday && rowDraft && i18n.resolvedLanguage === "ja" && (
-          <MySetCards left={Object.fromEntries(MY_SETS.map((set) => [set.id, setItems(set, 0).filter((it) => !cards.has(it.card) && !draft.add.some((x) => x.card === it.card)).length]))} onPick={pickSet} />
+          <MySetCards left={Object.fromEntries(MY_SETS.map((set) => [set.id, setItems(set, 0).filter((it) => !cards.has(it.card) && !draft.add.some((x) => x.card === it.card)).length]))} picked={draft.sets.map((x) => x.id)} onPick={pickSet} />
         )}
         {!subject && !setStep && toastApi && (
           <BoardDraft items={items} kind={kind} catalog={catalog} draft={draft} setDraft={setDraft} />

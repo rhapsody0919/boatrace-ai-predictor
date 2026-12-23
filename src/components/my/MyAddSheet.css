@@ -476,6 +476,13 @@
   color: var(--text-secondary);
 }
 
+/* 押したセット: 会場の札の「選んだ」と同じ（太い枠・薄い塗り・太字・✓。#5487） */
+.my-add-sets__card[aria-pressed="true"] {
+  padding: 9px;
+  border: 2px solid var(--brand-accent-primary);
+  background: color-mix(in srgb, var(--brand-accent-primary) 14%, var(--surface-card));
+}
+
 .my-add-sets__card:disabled {
   opacity: 0.55;
 }

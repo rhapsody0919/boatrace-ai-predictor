@@ -5735,6 +5735,7 @@
         "venueDesc": "For following a venue you love",
         "parts": "{{n}} panels",
         "allHave": "All on your board or queued",
+        "picked": "Queued (press again to undo)",
         "loadFail": "Couldn't load the racer list. Reopen this panel and try again",
         "pickRacer": "Pick a racer",
         "pickVenue": "Pick a venue",

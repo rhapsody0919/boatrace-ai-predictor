@@ -22,7 +22,10 @@ for (const width of [375, 1440]) {
     const before = await stored(page, "layout");
     await expect(card(page, "穴狙い派")).toContainText("3つの部品"); // 帯の「足す 3」と同じ数
     await card(page, "穴狙い派").click();
-    await expect(card(page, "穴狙い派")).toBeDisabled(); // 入れた後は押し直せない（印）
+    await expect(card(page, "穴狙い派")).toHaveAttribute("aria-pressed", "true"); // 入れた印
+    await card(page, "穴狙い派").click(); // もう一度押すと取り消せる
+    await expect(bar(page)).toHaveCount(0);
+    await card(page, "穴狙い派").click();
     // 既定の6つに「イン崩れ注意度」「締切が近いレース」が入っているので、残りの3つ
     await expect(bar(page)).toContainText("足す 3");
     expect(await stored(page, "layout")).toBe(before);

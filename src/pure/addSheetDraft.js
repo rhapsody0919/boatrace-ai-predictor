@@ -19,7 +19,8 @@ export function analyzeDraft(items, catalog, draft) {
   return { live, seq, kept, base, reordered, changed: reordered || draft.add.length > 0 || draft.removed.some((k) => live.includes(k)) };
 }
 // add: 足す予定の item・stars: セットで選んだ主語の☆（{ kind: "racer"|"venue", id }）。どちらも決定まで保存に書かない
-export const EMPTY_DRAFT = { order: [], removed: [], add: [], stars: [] };
+// sets: 押したセット（{ id, subjectId }。もう一度押すと取り消せるよう覚える）
+export const EMPTY_DRAFT = { order: [], removed: [], add: [], stars: [], sets: [] };
 
 /**
  * /my 今日のボードの「自分好みのダッシュボードを作ろう」の4つのセット（docs/design/my-dashboard/sets.md §2、名前はオーナー決定 2026-12-22）。
@@ -44,3 +45,28 @@ export function setItems(set, subjectId) {
 
 /** 選んだ主語の☆（足す時に付ける）。主語の要らないセットは null */
 export const setStar = (set, subjectId) => (set.subject ? { kind: set.subject, id: subjectId } : null);
+
+/**
+ * セットのカードを押した時の下書き。押していなければ足す予定に入れ（もう入っている部品は入れない）、押していれば取り消す
+ * （ほかに押したセットも入れる部品は残す）。haveKeys は今のボードの部品の鍵、keyOf は item → 鍵。→ { draft, added, skipped }
+ */
+export function toggleSetDraft(draft, set, subjectId, haveKeys, keyOf) {
+  const itemsOf = (s, sid) => setItems(s, sid).filter((it) => !haveKeys.has(keyOf(it)));
+  const picked = draft.sets.find((x) => x.id === set.id);
+  const same = (a, b) => a && b && a.kind === b.kind && a.id === b.id;
+  if (picked) {
+    const rest = draft.sets.filter((x) => x !== picked);
+    const keep = new Set(rest.flatMap((x) => itemsOf(MY_SETS.find((s) => s.id === x.id), x.subjectId).map(keyOf)));
+    const drop = new Set(itemsOf(set, picked.subjectId).map(keyOf).filter((k) => !keep.has(k)));
+    const star = setStar(set, picked.subjectId);
+    return { draft: { ...draft, sets: rest, add: draft.add.filter((it) => !drop.has(keyOf(it))), stars: draft.stars.filter((x) => !same(x, star)) }, added: 0, skipped: 0 };
+  }
+  const list = itemsOf(set, subjectId);
+  const have = new Set(draft.add.map(keyOf));
+  const star = setStar(set, subjectId);
+  const stars = star && !draft.stars.some((x) => same(x, star)) ? [...draft.stars, star] : draft.stars;
+  return {
+    draft: { ...draft, add: [...draft.add, ...list.filter((it) => !have.has(keyOf(it)))], stars, sets: [...draft.sets, { id: set.id, subjectId }] },
+    added: list.length, skipped: set.cards.length - list.length,
+  };
+}
