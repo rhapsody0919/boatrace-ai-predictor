@@ -144,8 +144,7 @@ function PeriodTicks({ chartData, labeled, inUseIndex, n, x0, cw, W, hasMid }) {
       labeled(i) ? (
         <text
           key={d.label}
-          // 狭い幅は右隣の「今期」の札（右端に右寄せ）と1語に読めないよう、自分の列の中で左へ3px寄せる
-          x={x0(i) + cw / 2 - (hasMid && cw < 30 && i === n - 1 ? 3 : 0)}
+          x={x0(i) + cw / 2}
           y={H - PAD.b + 16}
           data-label={d.label}
           className={`trc-tick rps-period${i === n - 1 ? " rps-latest" : ""}`}
@@ -215,7 +214,7 @@ function MidSteps({ mids, prev, metric, n, x0, cw, y, domain, W }) {
         )}
         <rect x={x0(i)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--text-secondary)" strokeDasharray="2 2" />
         <path d={`M${x0(i)},${vy} L${x0(i) + cw},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={2.5} strokeDasharray="5 3" />
-        <text x={cw < 30 && k === mids.length - 1 ? W - 1 : tickX(x0(i) + cw / 2, 20, W)} y={H - PAD.b + 16} className="trc-tick rps-period" textAnchor={cw < 30 && k === mids.length - 1 ? "end" : "middle"}>{mid.current ? (cw < 56 ? "今期" : "今期（途中）") : "前の期"}</text>
+        <text x={cw < 30 && k === mids.length - 1 ? W - 1 : tickX(x0(i) + cw / 2, 20, W)} y={H - PAD.b + 16} className="trc-tick rps-mid-period" style={cw < 30 ? { fontSize: 9 } : undefined} textAnchor={cw < 30 && k === mids.length - 1 ? "end" : "middle"}>{mid.current ? (cw < 56 ? "今期" : "今期（途中）") : "前の期"}</text>
       </g>
     );
   });
