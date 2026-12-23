@@ -2,7 +2,7 @@
  * サイト全体のご意見ボックス（SiteFeedback.jsx）。
  *
  * 置き場所の決まり（既存の固定表示と重ねない）:
- * - ふだんは右下。z-index は 800 で、重なり表示（ヘッダーのメニュー 999・思考アシストのシート 1000・
+ * - ふだんは右下（768px 以下は右端の縦の札。レース詳細を除く）。z-index は 800 で、重なり表示（ヘッダーのメニュー 999・思考アシストのシート 1000・
  *   選手検索の候補 1001・レースの下部ナビ 1500・トースト 1600）より下に置く。数字を上げて解かない
  * - Cookie の確認（.cookie-consent、下端の全幅）が出ている間は出さない
  * - 1439px 以下は、どの画面でも下へ読み進めている間は隠す（本文・成績表の右端を隠さない）。上へ戻すと出る。
@@ -114,6 +114,35 @@ body.back-to-top-shown .site-fb-btn {
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
+  }
+}
+
+/* 768px 以下は右端の細い縦の札にする（オーナー 2026-12-24）。文字つきの横長（約120px）は本文・表の右端に重なって読めなかった
+   （375px の主な12ページで、ボタンが字に被るスクロール位置が 約8割 → 約2割）。幅 24px はカードの余白にほぼ収まる。
+   レース詳細（下部ナビあり）は今までの丸いアイコンのまま。下へ読む間に隠すのは上の決まりのまま */
+@media (max-width: 768px) {
+  body:not(.race-bottom-nav-shown) .site-fb-btn {
+    right: env(safe-area-inset-right, 0px);
+    flex-direction: column;
+    gap: var(--spacing-1);
+    width: 1.5rem;
+    min-width: 0;
+    height: auto;
+    min-height: 3rem;
+    padding: var(--spacing-2) 0;
+    border-right: 0;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    font-size: var(--font-size-xs);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* 隠れるときは文字だけ先に消さず、札ごと薄くする */
+  body:not(.race-bottom-nav-shown) .site-fb-btn .site-fb-btn-label,
+  body:not(.race-bottom-nav-shown) .site-fb-btn.is-mini .site-fb-btn-label {
+    max-width: none;
+    margin-left: 0;
+    opacity: 1;
+    writing-mode: vertical-rl;
   }
 }
 
