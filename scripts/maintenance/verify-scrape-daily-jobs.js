@@ -244,7 +244,7 @@ runScrapeDailyJobsScenes11({ check, show, same, jst });
   const read = (p) => fs.readFileSync(new URL(p, root), "utf8");
   const vercel = JSON.parse(read("vercel.json"));
   const cronsFor = (path) =>
-    vercel.crons.filter((c) => c.path === path).map((c) => c.schedule);
+    perHour(vercel.crons).filter((c) => c.path === path).map((c) => c.schedule);
   // [レジストリのジョブ, APIファイル, エンドポイント, 期待するcron(UTC), 起動時刻のJST(コメントと照合)]
   const wiring = [
     [
@@ -315,7 +315,7 @@ runScrapeDailyJobsScenes11({ check, show, same, jst });
     );
     check(
       `配線 ${job}: vercel.json の cron（UTC）が設計どおり ${show(schedules)}`,
-      same(cronsFor(`/api/cron/${file}`), schedules),
+      same(cronsFor(`/api/cron/${file}`), perHour(schedules.map((schedule) => ({ schedule }))).map((c) => c.schedule)),
       show(cronsFor(`/api/cron/${file}`)),
     );
     if (jstTimes) {
@@ -453,3 +453,11 @@ runScrapeDailyJobsScenes11({ check, show, same, jst });
 
 out.log(failures === 0 ? "\nALL PASS" : `\n${failures} 件の検証が失敗しました`);
 process.exit(failures === 0 ? 0 : 1);
+
+// vercel.json は時だけ違う cron を時のカンマで1行にまとめている。ここでは1時1行へ戻して比べ、期待は変えない（BOA-1777）
+function perHour(crons) {
+  return crons.flatMap((c) => {
+    const [min, hours, ...rest] = c.schedule.split(" ");
+    return hours.split(",").map((h) => ({ ...c, schedule: [min, h, ...rest].join(" ") }));
+  });
+}
