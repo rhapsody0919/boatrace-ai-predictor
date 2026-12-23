@@ -26,7 +26,7 @@ export function MySetCards({ left, onPick }) {
           );
         })}
       </div>
-      <p className="my-add-sheet__hint">{t("myBoard.add.sets.disclaimer")}</p>
+      <p className="my-add-sheet__favnote">{t("myBoard.add.sets.disclaimer")}</p>
     </section>
   );
 }
@@ -64,7 +64,7 @@ export function MySetSubject({ set, onPick, onBack }) {
     <section>
       <button type="button" className="my-add-sheet__back" onClick={onBack}>{t("myBoard.add.back")}</button>
       <h4 className="my-add-sheet__group">{t(`myBoard.add.sets.${set.id}Name`)}：{t(isRacer ? "myBoard.add.sets.pickRacer" : "myBoard.add.sets.pickVenue")}</h4>
-      <p className="my-add-sheet__hint">{t("myBoard.add.sets.star")}</p>
+      <p className="my-add-sheet__favnote">{t("myBoard.add.sets.star")}</p>
       {isRacer && (
         <>
           <input type="search" className="my-add-sets__search" value={q} placeholder={t("myBoard.add.sets.search")} aria-label={t("myBoard.add.sets.search")} onChange={(e) => setQ(e.target.value)} />
