@@ -240,7 +240,7 @@ function TabInfo({ t, i18n, activeTab }) {
       <div className="info-card">
         <h3>{t("analysisPage.tipsHeading")}</h3>
         <ul>
-          {info.tips.map((tip, idx) => (
+          {[...info.tips, ...(info.tipsAdded ?? [])].map((tip, idx) => (
             <li key={idx}>
               {tip.strong ? (
                 <>
