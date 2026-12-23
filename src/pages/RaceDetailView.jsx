@@ -24,6 +24,7 @@ import { isRaceCancelled } from "../utils/raceCancellation";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
 import RacePcNow from "../components/race/RacePcNow";
+import RacePinRow from "../components/my/RacePinRow.jsx";
 import AdSlot from "../components/AdSlot";
 
 // ヘッダーの左右を本文の列にそろえる（Header.css の body.race-wide-header）
@@ -154,6 +155,8 @@ function RaceDetailMain({
 }) {
   return (
     <>
+      {/* 「＋気になる」はタブの上（今日のレース・ja だけ。公開の旗は RacePinRow が見る） */}
+      {isToday && !loading && <RacePinRow raceId={raceId} />}
       <PredictionSection
         prediction={prediction}
         selectedRace={selectedRace}

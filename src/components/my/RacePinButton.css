@@ -16,3 +16,10 @@
   color: var(--brand-accent-primary);
   font-weight: 700;
 }
+
+/* レース詳細のタブの上の行（RacePinRow）。右寄せ。pc: 幅に依らず本文の右端（1440px 以上の2列でも本文の列の中） */
+.race-pin-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}

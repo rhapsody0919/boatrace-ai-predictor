@@ -26,8 +26,9 @@ export const IN_CAUTION_PREVIEW_KEY = "boatai-user:in-caution-preview";
 
 // /my マイボード（docs/design/my-dashboard/plan.md §6）。false の間は入口を出さず、出し分け my_arm の組も作らない。
 // 公開の PR（T6）で true にし、MY_ARM_UNTIL に公開の日から28日目（JST の YYYY-MM-DD）を入れる（src/pure/myArm.js）
-export const MY_DASHBOARD_PUBLIC = false;
-export const MY_ARM_UNTIL = null;
+// 2026-12-24 に公開（T6）。MY_ARM_UNTIL は公開の日の28日後（JST）
+export const MY_DASHBOARD_PUBLIC = true;
+export const MY_ARM_UNTIL = "2027-01-21";
 
 // 5号艇・6号艇アラートと AI予想（docs/design/outer-boats-alert/plan.md §9）。2026-12-12 の初日の朝の値を照らした後に公開した
 // （オーナー 2026-12-12「先に公開して良い」）。戻すときは false にするだけ（?outer=1 の内部確認は残る）
