@@ -5945,6 +5945,30 @@
       "eta": "還有{{n}}分鐘",
       "etaHours": "還有{{h}}小時{{m}}分鐘",
       "inWin": "目前為止1號艇獲勝：{{n}}R中{{wins}}次"
+    },
+    "tag": {
+      "race": {
+        "entry": "出賽表",
+        "odds": "賠率",
+        "pre": "賽前",
+        "recent": "近況",
+        "period": "選手各期",
+        "meet": "本節",
+        "motor": "馬達",
+        "bet": "投注組合",
+        "course": "預想航道（依艇號）",
+        "ai": "AI 預測",
+        "venue": "傾向"
+      },
+      "today": {
+        "today": "今日",
+        "racers": "☆的選手",
+        "venues": "☆的場地",
+        "venueData": "場地數據",
+        "ai": "AI 預測",
+        "digest": "今日",
+        "rookie": "新人"
+      }
     }
   }
 }

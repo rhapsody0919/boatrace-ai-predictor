@@ -34,6 +34,12 @@ function useAutoRows(ref, enabled) {
   return wide && enabled ? rows : null;
 }
 
+/** 題の横の札（部品が入っている＋パネルの段の名前。直前だけ色が違う） */
+function PartTag({ tag }) {
+  if (!tag) return null;
+  return <span className={`my-part__kind${tag.urgent ? " my-part__kind--urgent" : ""}`}>{tag.text}</span>;
+}
+
 /** 枠に付ける大きさの属性（data-span・data-rows と段の数の変数。値が無ければ付けない） */
 function sizeAttrs(size, autoRows) {
   const rows = size.rows ?? autoRows;
@@ -132,7 +138,7 @@ function useMoreBelow(ref, enabled) {
  */
 export default function MyPartFrame({
   partKey, name, sub, detailTo, onDetail, editable, canUp, canDown, onUp, onDown, onTop, onBottom, onRemove,
-  lifted, grabbed, gripProps, removeLabel, children, item, onSize, headExtra, resizeProps, gridStyle, onGridSize, gridSize,
+  lifted, grabbed, gripProps, removeLabel, tag, children, item, onSize, headExtra, resizeProps, gridStyle, onGridSize, gridSize,
 }) {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -176,7 +182,10 @@ export default function MyPartFrame({
             aria-pressed={grabbed} {...gripProps}>⠿</button>
         )}
         <div className="my-part__title">
-          <h2>{name}</h2>
+          <div className="my-part__name">
+            <h2>{name}</h2>
+            <PartTag tag={tag} />
+          </div>
           {sub && <div className="my-part__sub">{sub}</div>}
         </div>
         {headExtra}

@@ -214,6 +214,8 @@ const ADD_GROUPS = [
   { key: "ai", cards: ["myRace.ai.finish", "myRace.ai.firstSecond", "myRace.ai.alert"] },
   { key: "bet", cards: ["myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"] },
 ].map((g) => ({ ...g, cards: g.cards.filter((card) => RACE_PART_BODIES[card]) })).filter((g) => g.cards.length > 0);
+// card の id → 足す板の段の key（題の横の札。段の名前と同じ言葉）
+const GROUP_OF = Object.fromEntries(ADD_GROUPS.flatMap((g) => g.cards.map((c) => [c, g.key])));
 const ADD_COUNT = ADD_GROUPS.reduce((n, g) => n + g.cards.length, 0);
 // 板の行の形の見本（棒の高さ %、myParts.js の MY_PART_PICS と同じ形）。推移は右上がり、表・升は平ら
 const PICS = {
@@ -307,7 +309,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
                 editable={editable} canUp={i > 0} canDown={i < seq.length - 1}
                 onUp={() => edit.reorder(key, seq[i - 1])} onDown={() => edit.reorder(key, seq[i + 1])}
                 onTop={() => edit.reorder(key, seq[0])} onBottom={() => edit.reorder(key, seq[seq.length - 1])}
-                onRemove={() => edit.removePart(k)} removeLabel={t("myBoard.race.menuRemove")} item={item}
+                onRemove={() => edit.removePart(k)} removeLabel={t("myBoard.race.menuRemove")} item={item} tag={GROUP_OF[item.card] && { text: t(`myBoard.tag.race.${GROUP_OF[item.card]}`), urgent: GROUP_OF[item.card] === "pre" }}
                 onSize={gridOn ? undefined : (size) => edit.sizePart(key, size)} onGridSize={gridOn ? (dw, dh) => edit.resizeBy(key, dw, dh) : undefined}
                 gridSize={gridOn ? { ...positions[k], ...raceSizing(item.card) } : undefined} lifted={drag?.key === key || held} grabbed={grabbed === key}
                 gripProps={wide ? { ...gripProps(key, i), ...edit.moveProps(key) } : gripProps(key, i)}

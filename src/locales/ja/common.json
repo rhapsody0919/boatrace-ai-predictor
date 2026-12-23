@@ -5945,6 +5945,30 @@
       "eta": "あと{{n}}分",
       "etaHours": "あと{{h}}時間{{m}}分",
       "inWin": "ここまでイン（1号艇）の1着 {{n}}R中{{wins}}回"
+    },
+    "tag": {
+      "race": {
+        "entry": "出走表",
+        "odds": "オッズ",
+        "pre": "直前",
+        "recent": "直近",
+        "period": "選手の期別",
+        "meet": "今節",
+        "motor": "モーター",
+        "bet": "買い目",
+        "course": "想定コース",
+        "ai": "AI予想",
+        "venue": "傾向"
+      },
+      "today": {
+        "today": "今日",
+        "racers": "☆の選手",
+        "venues": "☆の会場",
+        "venueData": "会場のデータ",
+        "ai": "AI予想",
+        "digest": "今日",
+        "rookie": "新人"
+      }
     }
   }
 }
