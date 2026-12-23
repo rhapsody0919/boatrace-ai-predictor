@@ -18,4 +18,5 @@ export function analyzeDraft(items, catalog, draft) {
   const reordered = kept.some((k, i) => k !== base[i]);
   return { live, seq, kept, base, reordered, changed: reordered || draft.add.length > 0 || draft.removed.some((k) => live.includes(k)) };
 }
-export const EMPTY_DRAFT = { order: [], removed: [], add: [] }; // add: 足す予定の item（決定まで保存に書かない）
+// add: 足す予定の item・stars: セットで選んだ主語の☆（{ kind: "racer"|"venue", id }）。どちらも決定まで保存に書かない
+export const EMPTY_DRAFT = { order: [], removed: [], add: [], stars: [] };
