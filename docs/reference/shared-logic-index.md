@@ -337,6 +337,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/dbReconcile.js` | 本番 DB の自動の適用（ADR-0097）で、次に当てるマイグレーションを選ぶための純粋関数。 | ledgerState, ledgerRowAddedAsUnapplied, evaluateCandidate, pickNext, isBusy ほか6件 |
 | `scripts/lib/deployHookPolicy.js` | Vercel Deploy Hook を叩くかどうかの判定（BOA-361）。 | decideDeployHook, DEPLOY_HOOK_WINDOW_MINUTES |
 | `scripts/lib/disqualifiedFinishMark.js` | BOA-582(2): 失格（Kファイルの成績コード S0〜S2）の艇の着欄（finish_mark）を、結果ページから決める（純関数）。 | buildDisqualifiedMarkRows, buildOfficialRowRows, DISQUALIFIED_MARKS, isDisqualifiedCode |
+| `scripts/lib/e2eCoverageBuild.js` | 網羅のビルド（E2E_SOURCEMAP=1 の build:e2e）だけで、spec ごとに使った訳のキーと CSS のファイルを記録するための部品 | cssBoundaryMarker, cssMarkerName, i18nRecorderCode, e2eCoverageBuildPlugins, cssFilesOfCoverage ほか2件 |
 | `scripts/lib/e2eCoverageMap.js` | E2E の「spec → 動いた src のファイル」の表（毎晩の全件で作る。docs/design/ci-minutes-reduction/design.m… | lineStartsOf, offsetToPosition, normalizeSource, coveredSources, parseCoverageRows ほか3件 |
 | `scripts/lib/e2eInventory.js` | e2e の棚卸し（消す候補を出す報告）の判定。純粋な関数だけ。読み取り専用で、試験は消さない。 | countTests, testTitles, analyzeSpec, findMissingRefs, inventory ほか2件 |
 | `scripts/lib/erDiagramFromDdl.js` | docs/db-migration/ のSQL DDLからmermaid erDiagramを機械的に導出する。 | parseTablesFromSql, findLinkedMigrations, buildMermaidErDiagram, DB_MIGRATION_DIR, DESIGN_DIR |
@@ -912,4 +913,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 863 ファイル / export 4565 件。
+対象 864 ファイル / export 4572 件。
