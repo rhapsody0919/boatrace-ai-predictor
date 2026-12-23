@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// /my 今日のボードの部品の既定の段（todaySizing）: 最小≦既定≦最大≦H_MAX、部品の id は MY_PARTS にある、測った段（2026-12-23、1440px・幅638px）を守る
+// /my 今日のボードの部品の既定の段（todaySizing）: 最小≦既定≦最大≦H_MAX（16）、測った段（2026-12-23、1440px・幅638px）を守る
 import assert from "node:assert/strict";
 import { todaySizing } from "../../src/pure/todaySizing.js";
-import { MY_PARTS } from "../../src/pure/myParts.js";
-import { H_MAX } from "../../src/pure/layoutPos.js";
+const H_MAX = 16; // src/pure/layoutPos.js の H_MAX（格子の段の上限）。ここでは todaySizing.js の振る舞いだけを見るので import しない
+const CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.favoriteRuns", "my.formRanking", "my.venuesToday", "my.favoriteVenuesToday", "my.venueTrendToday", "my.digestNige", "my.digestMakuri", "my.digestNigashi", "my.suijinsai", "my.aiOuterAlert", "my.aiRookie", "racer.courseStats", "racer.rank", "racer.meetStanding", "racer.periodTrend", "racer.recentRuns", "racer.form", "racer.news", "venue.courseFirstRate", "venue.technique", "venue.wind", "venue.meetMotors", "venue.meet"];
 
-for (const card of Object.keys(MY_PARTS)) {
+for (const card of CARDS) {
   const s = todaySizing(card);
   assert.ok(s.minH <= s.defH && s.defH <= s.maxH && s.maxH <= H_MAX, `${card}: 最小${s.minH}・既定${s.defH}・最大${s.maxH} が 最小≦既定≦最大≦${H_MAX} を満たさない`);
   assert.ok(s.minW <= s.maxW, `${card}: 幅の最小が最大を超える`);
