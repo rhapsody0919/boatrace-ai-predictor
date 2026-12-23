@@ -56,7 +56,7 @@ export default function MyRaceBeforeStart({ raceId }) {
       <DataRaceTable mine raceId={raceId} venueCode={venueCode} prediction={{ allPlayers: sortedPlayers }}
         rowsFor={(rows) => [...rows.filter((row) => START_ROW_KEYS.includes(row.key)), lateRow]} />
       {/* スタート展示の並びがまだそろっていない（展示ST・進入が出ていない）ときは「未発表」の1行。取得中は出さない */}
-      {!formation && !analysis.pending.motorMaintenance && !analysis.pending.stPredictability && <MyBeforePending nameKey="start" />}
+      {!formation && !analysis.pending.motorMaintenance && !analysis.pending.stPredictability && <MyBeforePending nameKey="start" raceId={raceId} startTime={race.startTime} />}
       {formation && (
         <section className="rbi-card rbi-start-formation">
           <RaceStartFormation rows={formation.map((r) => ({ ...r, fastest: false }))}

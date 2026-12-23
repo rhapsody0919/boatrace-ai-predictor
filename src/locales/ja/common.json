@@ -5543,8 +5543,11 @@
     },
     "exhibitionCourseRow": "展示進入（コース）",
     "beforePending": {
+      "closedBadge": "取得できず",
+      "closedMessage": "{{name}}は取得できていません。",
+      "officialLink": "公式の直前情報で確かめられます",
       "badge": "未発表",
-      "message": "{{name}}はまだ出ていません。公式が発表すると、ここに表示されます",
+      "message": "{{name}}はまだ出ていません。出たあとにページを開き直すと表示されます",
       "exhibition": "展示",
       "weather": "気象",
       "course": "展示進入",

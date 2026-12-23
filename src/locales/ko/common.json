@@ -5543,8 +5543,11 @@
     },
     "exhibitionCourseRow": "전시 진입(코스)",
     "beforePending": {
+      "closedBadge": "수집 못함",
+      "closedMessage": "{{name}}을(를) 가져오지 못했습니다.",
+      "officialLink": "공식 직전 정보에서 확인할 수 있습니다",
       "badge": "미발표",
-      "message": "{{name}}이(가) 아직 나오지 않았습니다. 공식 발표 후 여기에 표시됩니다.",
+      "message": "{{name}}이(가) 아직 나오지 않았습니다. 나온 뒤에 페이지를 다시 열면 표시됩니다.",
       "exhibition": "전시",
       "weather": "기상",
       "course": "전시 진입",

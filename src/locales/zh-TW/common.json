@@ -5543,8 +5543,11 @@
     },
     "exhibitionCourseRow": "展示進場（航道）",
     "beforePending": {
+      "closedBadge": "未取得",
+      "closedMessage": "未能取得{{name}}。",
+      "officialLink": "可在官方賽前資訊確認",
       "badge": "尚未公布",
-      "message": "{{name}}尚未公布。官方公布後會顯示在這裡。",
+      "message": "{{name}}尚未公布。公布後重新開啟頁面即會顯示。",
       "exhibition": "展示",
       "weather": "氣象",
       "course": "展示進場",

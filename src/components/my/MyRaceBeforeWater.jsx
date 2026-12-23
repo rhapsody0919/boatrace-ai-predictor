@@ -28,12 +28,12 @@ export default function MyRaceBeforeWater({ raceId }) {
   const row = base && { ...base, label: t("myBoard.exhibitionCourseRow"), shortLabel: t("myBoard.exhibitionCourseRow") };
   return (
     <div className="my-before my-before--water" data-testid="my-race-before-water">
-      <RaceBeforeInfoTabWeather weather={race.weather} venueCode={venueCode} whenEmpty={<MyBeforePending nameKey="weather" />} />
+      <RaceBeforeInfoTabWeather weather={race.weather} venueCode={venueCode} whenEmpty={<MyBeforePending nameKey="weather" raceId={raceId} startTime={race.startTime} />} />
       {/* 展示進入がまだ無い（行が無い・値が1艇も無い）ときは、空白にせず「未発表」の1行。取得中は出さない */}
       {row && (analysis.pending.motorMaintenance || hasExhibitionCourse(analysis.motorMaintenance)) ? (
         <RaceBeforeInfoTabTable sortedPlayers={sortedPlayers} rows={[row]} detailScroll={scroll} scrollRef={scroll.ref}
           deepLink={() => ""} onLinkClick={() => () => {}} />
-      ) : !analysis.pending.motorMaintenance && <MyBeforePending nameKey="course" />}
+      ) : !analysis.pending.motorMaintenance && <MyBeforePending nameKey="course" raceId={raceId} startTime={race.startTime} />}
     </div>
   );
 }

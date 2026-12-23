@@ -21,7 +21,7 @@ const BEFORE_ROW_KEYS = Object.freeze(["exhibition", "oriLap", "oriTurn", "oriSt
 
 export default function MyRaceBefore({ raceId }) {
   const { t } = useTranslation();
-  const { sortedPlayers, venueCode, loading, failed } = useMyRaceEntry(raceId);
+  const { race, sortedPlayers, venueCode, loading, failed } = useMyRaceEntry(raceId);
   const analysis = useRaceAnalysisData(raceId, { venueCode });
   const originalExhibition = useOriginalExhibition(raceId);
   const { entryWeights } = useEntryWeights(raceId);
@@ -36,7 +36,7 @@ export default function MyRaceBefore({ raceId }) {
     .sort((x, y) => BEFORE_ROW_KEYS.indexOf(x.key) - BEFORE_ROW_KEYS.indexOf(y.key));
   // 展示がまだ出ていない（展示タイムが1艇も無い）ときは、「—」だらけの表でなく「未発表」の1行。取得中は出さない
   if (!analysis.pending.motorMaintenance && !hasExhibitionTime(analysis.motorMaintenance)) {
-    return <div className="my-before" data-testid="my-race-before"><MyBeforePending nameKey="exhibition" /></div>;
+    return <div className="my-before" data-testid="my-race-before"><MyBeforePending nameKey="exhibition" raceId={raceId} startTime={race?.startTime} /></div>;
   }
   return (
     <div className="my-before" data-testid="my-race-before">

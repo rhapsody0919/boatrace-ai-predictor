@@ -5557,8 +5557,11 @@
     },
     "exhibitionCourseRow": "Exhibition entry (course)",
     "beforePending": {
+      "closedBadge": "Unavailable",
+      "closedMessage": "{{name}} could not be retrieved.",
+      "officialLink": "Check the official before-race information",
       "badge": "Not yet out",
-      "message": "{{name}} isn't out yet. It will appear here once the official data is released.",
+      "message": "{{name}} isn't out yet. Reload the page once it is released.",
       "exhibition": "Exhibition data",
       "weather": "Weather",
       "course": "Exhibition entry",
