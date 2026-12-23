@@ -17,9 +17,15 @@
   font-weight: 700;
 }
 
-/* レース詳細のタブの上の行（RacePinRow）。右寄せ。pc: 幅に依らず本文の右端（1440px 以上の2列でも本文の列の中） */
+/* レース詳細の「戻る」の行（RacePinRow）の右端。行の中に置き（ほかの物と重ならない）、768px 以上は上下の余白を負にして
+   行の高さを変えない（44px の押す面は枠の外へはみ出すだけで、タブを押し下げない。pc: 1200px 以上も。
+   e2e/smoke/race-detail-ai-copy-cards.spec.js の「タブを押し下げない」） */
 .race-pin-row {
-  display: flex;
-  justify-content: flex-end;
-  margin: 0 0 8px;
+  margin-left: auto;
+}
+
+@media (min-width: 768px) {
+  .race-detail-back-row .race-pin-row {
+    margin-block: -10px;
+  }
 }

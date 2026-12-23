@@ -3,6 +3,7 @@
  * RaceDetailView.jsx から字のまま移した（ファイルの大きさの上限 400行のため、#4655 の後）
  */
 
+import RacePinRow from "../my/RacePinRow.jsx";
 import { Link } from "react-router-dom";
 
 import TermHintButton from "./TermHintButton.jsx";
@@ -159,6 +160,8 @@ export function RaceDetailHeader({
             <span aria-hidden="true"> ↓</span>
           </button>
         )}
+        {/* 「＋気になる」は戻るの行の右端（今日のレース・ja だけ。公開の旗は RacePinRow が見る）。タブの上に行を足さず、最初の画面に入る（ファン評価 12/24） */}
+        {isToday && <RacePinRow raceId={raceId} />}
       </div>
     </header>
   );
