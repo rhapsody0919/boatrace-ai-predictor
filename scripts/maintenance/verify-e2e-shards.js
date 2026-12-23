@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import {
   listSpecFiles,
   loadShards,
+  selectedShardArgs,
   shardArgs,
   validateShards,
 } from "./e2e-shards.js";
@@ -76,6 +77,49 @@ check(
   (args[3].args.match(/layout/g) ?? []).length,
   1,
 );
+
+// --- 選んだ spec だけの組（範囲 selected） ---
+{
+  const sel = selectedShardArgs(sample, [
+    "layout.spec.js",
+    "new.spec.js",
+    "z.spec.js",
+  ]);
+  check(
+    "選んだ spec だけに絞り、空の組は出さず、番号は全件のまま",
+    sel.map((a) => a.shard),
+    [2, 3, 4],
+  );
+  check(
+    "projects は組のまま残す",
+    sel[0].args,
+    "--project=layout-mobile --project=smoke e2e/layout.spec.js",
+  );
+  check(
+    "残りの組は名指しにする（--grep-invert を使わない）",
+    sel[2].args,
+    "e2e/new.spec.js e2e/z.spec.js",
+  );
+  check(
+    "どの組にも無い spec は残りの組に1回だけ",
+    selectedShardArgs(sample, ["smoke.spec.js"]).map((a) => a.args),
+    ["e2e/smoke.spec.js"],
+  );
+  let threw = false;
+  try {
+    selectedShardArgs(sample, []);
+  } catch {
+    threw = true;
+  }
+  check("選んだ spec が無ければ例外（0件の緑にしない）", threw, true);
+  threw = false;
+  try {
+    selectedShardArgs(sample, ["gone.spec.js"], ["smoke.spec.js"]);
+  } catch {
+    threw = true;
+  }
+  check("今ある spec に無い spec を選んでいたら例外", threw, true);
+}
 
 // --- 分け方の誤り ---
 const specs = ["smoke.spec.js", "layout.spec.js", "a-b.spec.js"];

@@ -8,6 +8,8 @@
  *
  * 使い方（CI）:
  *   node scripts/maintenance/e2e-shards.js --matrix   → matrix={"include":[{"shard":1,"args":"..."}...]} を1行出す
+ *   node scripts/maintenance/e2e-shards.js --matrix --specs <spec の JSON 配列のファイル>
+ *     → 選んだ spec だけの組（selectedShardArgs）。範囲 selected 用（docs/design/e2e-selected-scope/design.md 2章、段 B）
  *
  * 検証: scripts/maintenance/verify-e2e-shards.js
  */
@@ -117,6 +119,39 @@ export function shardArgs(config) {
   });
 }
 
+/**
+ * 選んだ spec だけを流す組の引数（純関数）。組の分け方は shards.json のまま、各組を選んだ spec に絞る。
+ * 残り全部の組（rest）は --grep-invert を使わず、どの組にも名の無い選んだ spec を名指しする
+ * （全件の --list に頼らないので、選んだ spec だけの --list と1回ずつの網羅の検査が合う）。
+ * 空になった組は出さない。組の番号は全件のときの番号のまま（ジョブ名と所要の比べのため）。
+ * @param {string[]} selected e2e/ からの相対の spec
+ * @param {string[]} [specFiles] 今ある spec。渡せば、無い spec を選んでいたら例外（黙って0件の組にしない）
+ */
+export function selectedShardArgs(config, selected, specFiles) {
+  const unknown = specFiles
+    ? selected.filter((f) => !specFiles.includes(f))
+    : [];
+  if (unknown.length > 0)
+    throw new Error(`e2e/ に無い spec: ${unknown.join(", ")}`);
+  const want = new Set(selected);
+  const named = new Set(config.shards.flatMap((s) => (s.rest ? [] : s.specs)));
+  const out = config.shards.flatMap((s, i) => {
+    const specs = s.rest
+      ? [...want].filter((f) => !named.has(f)).sort()
+      : s.specs.filter((f) => want.has(f));
+    if (specs.length === 0) return [];
+    const projects = (s.projects ?? []).map((p) => `--project=${p}`);
+    return [
+      {
+        shard: i + 1,
+        args: [...projects, ...specs.map((f) => `e2e/${f}`)].join(" "),
+      },
+    ];
+  });
+  if (out.length === 0) throw new Error("選んだ spec が1つも無い");
+  return out;
+}
+
 /** 読んで検査する。誤りがあれば例外。 */
 export function loadShards(file = SHARDS_PATH) {
   const config = JSON.parse(readFileSync(file, "utf8"));
@@ -139,7 +174,22 @@ function main() {
     console.error(`NG: ${error.message}`);
     process.exit(1);
   }
-  console.log(`matrix=${JSON.stringify({ include: shardArgs(config) })}`);
+  const i = process.argv.indexOf("--specs");
+  let include;
+  try {
+    include =
+      i < 0
+        ? shardArgs(config)
+        : selectedShardArgs(
+            config,
+            JSON.parse(readFileSync(process.argv[i + 1], "utf8")),
+            listSpecFiles(),
+          );
+  } catch (error) {
+    console.error(`NG: 選んだ spec の組を作れない: ${error.message}`);
+    process.exit(1);
+  }
+  console.log(`matrix=${JSON.stringify({ include })}`);
 }
 
 if (
