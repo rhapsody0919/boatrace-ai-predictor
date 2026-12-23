@@ -17,3 +17,36 @@ for (const path of ["/about", "/ai-prediction"]) {
     expect(box.height, "押せる高さ").toBeGreaterThanOrEqual(44);
   });
 }
+
+// いちばん下まで読んだときに、最後の段落・断り（20歳以上・結果を保証しない）やフッターの字にボタンが被らない
+for (const path of ["/", "/today", "/ai-prediction", "/profile", "/about", "/grandprix", "/blog", "/races", "/winning-technique"]) {
+  test(`${path}: いちばん下で本文とフッターの字に重ならない`, async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) > 768, viewportSkipReason("768px 以下の形を見る"));
+    await page.goto(path);
+    await expect(button(page)).toBeAttached({ timeout: 30000 });
+    await page.waitForTimeout(4000);
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.waitForTimeout(600);
+        return page.evaluate(() => {
+          const btn = document.querySelector(".site-fb-btn");
+          if (getComputedStyle(btn).visibility === "hidden" || getComputedStyle(btn).display === "none") return [];
+          const b = btn.getBoundingClientRect();
+          const hits = [];
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+            const el = t.parentElement;
+            if (!t.textContent.trim() || el.closest(".site-fb") || !el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
+            const range = document.createRange();
+            range.selectNodeContents(t);
+            for (const r of range.getClientRects())
+              if (r.width > 1 && r.left < b.right && r.right > b.left + 1 && r.top < b.bottom && r.bottom > b.top + 1)
+                hits.push(t.textContent.trim().slice(0, 20));
+          }
+          return hits;
+        });
+      }, { timeout: 30000 })
+      .toEqual([]);
+  });
+}

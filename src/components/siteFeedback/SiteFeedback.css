@@ -136,6 +136,12 @@ body.back-to-top-shown .site-fb-btn {
     box-shadow: var(--shadow-md);
   }
 
+  /* いちばん下まで読んだとき、最後の段落・断り（20歳以上・結果を保証しない）やフッターの行が札の下に入らないよう、
+     ページの末尾に札の高さ分の余白を足す（オーナー 2026-12-24） */
+  body:has(.site-fb-btn):not(.race-bottom-nav-shown) {
+    padding-bottom: 6rem;
+  }
+
   /* 隠れるときは文字だけ先に消さず、札ごと薄くする */
   body:not(.race-bottom-nav-shown) .site-fb-btn .site-fb-btn-label,
   body:not(.race-bottom-nav-shown) .site-fb-btn.is-mini .site-fb-btn-label {
