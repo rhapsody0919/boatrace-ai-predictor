@@ -29,6 +29,8 @@ concurrency:
 
 permissions:
   contents: read
+  # 影の判定（e2e-scope の Shadow select）が、master の E2E Nightly の網羅の表（artifact）を読む
+  actions: read
   # 素通し一覧の PR コメントを作成・更新する
   issues: write
   pull-requests: write
@@ -69,6 +71,50 @@ jobs:
             echo "base に e2e-scope.js が無いため全部流します"
             echo "scope=full" | tee -a "$GITHUB_OUTPUT"
           fi
+
+      # 影の判定（段 C、docs/design/e2e-selected-scope/design.md 2章）。流す範囲は変えず、selected なら何を流したかを
+      # artifact e2e-selection に記録する（手のマージの guard-pr-merge.js と、影の比べが読む）。判定のコードは base 側を写し、
+      # 表は master の成功した最新の E2E Nightly の e2e-coverage-map。失敗しても範囲と e2e の結果には響かせない
+      - name: Shadow select
+        id: shadow
+        if: steps.scope.outputs.scope == 'full'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          lib="$RUNNER_TEMP/select-lib"
+          mkdir -p "$lib" "$RUNNER_TEMP/map"
+          for f in e2eSelect e2eSelectInputs relativeImportGraph; do
+            git show "HEAD^1:scripts/lib/$f.js" > "$lib/$f.js"
+          done
+          run_id=$(gh run list --workflow e2e-nightly.yml --branch master --status success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download "$run_id" -n e2e-coverage-map -D "$RUNNER_TEMP/map"
+          map_sha=$(node -p 'require(process.argv[1]).sha' "$RUNNER_TEMP/map/e2e-coverage-map.json")
+          # 表の後の変更を数えるため、表の木を取る（fetch-depth: 2 の外）
+          git fetch -q --no-tags --depth=1 origin "$map_sha"
+          node "$RUNNER_TEMP/e2e-scope.mjs" --config "$RUNNER_TEMP/content-pr-gate.json" --files "$RUNNER_TEMP/e2e-files.txt" \
+            --select-map "$RUNNER_TEMP/map/e2e-coverage-map.json" --select-lib "$lib" > "$RUNNER_TEMP/shadow.txt"
+          RUN_ID="$run_id" node -e '
+            const fs = require("fs");
+            const t = fs.readFileSync(process.env.RUNNER_TEMP + "/shadow.txt", "utf8");
+            const get = (k) => (t.match(new RegExp("^" + k + "=(.*)$", "m")) ?? [])[1];
+            const map = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/map/e2e-coverage-map.json", "utf8"));
+            const shadow = { scope: get("shadow_scope") ?? "full", specs: JSON.parse(get("shadow_specs") ?? "[]") };
+            const record = { scope: "full", shadow, mapSha: map.sha, mapRunId: Number(process.env.RUN_ID), decidedAt: new Date().toISOString() };
+            fs.writeFileSync("e2e-selection.json", JSON.stringify(record));
+            console.log("影の判定: " + shadow.scope + "（" + shadow.specs.length + " spec、表 " + map.sha.slice(0, 9) + "）");
+          ' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload shadow selection
+        if: steps.shadow.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-selection
+          path: e2e-selection.json
+          if-no-files-found: error
+          retention-days: 30
 
       # 組の分け方（e2e/shards.json）を e2e-shard の matrix に直す。誤りがあればここで落とす
       - name: Read e2e shards
