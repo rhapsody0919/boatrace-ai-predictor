@@ -17,6 +17,7 @@ import MyEntryTable from "./MyEntryTable.jsx";
 import MyRaceOdds from "./MyRaceOdds.jsx";
 import { MyEntryRowsButton } from "./MyEntryRowSheet.jsx";
 import { ENTRY_ROW_KEYS, ENTRY_TABLE_CARD, selectedRowKeys } from "../../pure/myEntryRows.js";
+import { raceSizing } from "../../pure/raceSizing.js";
 import {
   MyRaceBeforePart, MyRaceEntryCoursePart, MyRaceNigeLossPart, MyRaceNigeSimPart, MyRacePitReportPart, MyRaceVenueTendencyPart, MyRaceBeforeStartPart, MyRaceBeforeWaterPart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRaceMotorTrendPart, MyRacePeriodAvgStPart, MyRacePeriodTrendPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
   MyRaceCourseAvgStPart, MyRaceCourseFirstRatePart, MyRaceCourseStatsPart, MyRaceCourseTop2RatePart, MyRaceCourseTop3RatePart,
@@ -232,29 +233,6 @@ const entryHead = (t, item) => {
   };
 };
 const EDITABLE = new Set(["default", "saved", "empty"]); // 新しい版・壊れた保存では編集させない（ADR-0108 決定2）
-
-// 部品ごとの最小・既定・最大（列・段）。案で根拠なし、撮りで見て直す（part-sizes-draft、取りまとめ 2026-12-19）
-// 直前情報は 6号艇まで切れない 8段（visual-designer 2026-12-20 P1）、期別は図・級・注記で 9段（最小も）
-const WIDE_PART = { minW: 6, minH: 6, defH: 8, maxW: 12, maxH: 12 };
-const raceSizing = (card) => {
-  if (card === "myRace.before") return { ...WIDE_PART, minH: 8, maxW: 8 }; // 4列の表は全幅にしても右が空くだけ（ファン評価 P3）
-  // スタートは表＋スタート展示の図で約 830px（52h−12px ≥ 中身 → 16段。visual-designer 12/21 P1。defH 10・maxH 12 では図が入らなかった）
-  if (card === "myRace.before.start") return { ...WIDE_PART, minH: 8, defH: 16, maxW: 8, maxH: 16 };
-  // 水面は 4列まで縮めると気象の5枚が折り返して高さを超えるので minW 5
-  if (card === "myRace.before.water") return { minW: 5, minH: 6, defH: 6, maxW: 8, maxH: 10 };
-  // レース詳細の5部品: 1440px の幅 638px の撮りで、部品の高さ（題を含む）は まくられ・差され／逃げシミュレーション 348px → 7段（52h−12）、進入・会場×枠番 525px → 11段。
-  // ピットレポートは未公開・対象外の注記だけだと 77px、公開済みだと約 1120px（22段）なので、既定は 8段・全幅（visual-designer 12/21 P1: 5段だと公開済みの本題が2〜3行しか見えない）にして、残りは本体のスクロールで読ませる。最小は注記が入る 3段
-  if (card === "myRace.nige.loss" || card === "myRace.nige.sim") return { ...WIDE_PART, minH: 7, defH: 7 };
-  if (card === "myRace.entry.course" || card === "myRace.venue.tendency") return { ...WIDE_PART, minH: 8, defH: 11, maxH: 16 };
-  if (card === "myRace.pit.report") return { ...WIDE_PART, minH: 3, defW: 12, defH: 8, maxH: 22 };
-  if (card.startsWith("myRace.period.")) return { minW: 4, minH: 9, defH: 9, maxW: 8, maxH: 12 }; // 4列×8段では注記が半分切れた（4b の審査）
-  // 今節の順位表は 1440px・幅1254px の撮りで題を含め約512px → 10段（52h−12=508 に近い）。6艇の行が切れない最小を 8段にする（幅638pxでは注記が下に回って伸びるので maxH 16）
-  if (card === "myRace.meet.rank") return { ...WIDE_PART, minW: 4, minH: 8, defH: 10, maxH: 16 };
-  if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
-  if (card === "myRace.odds") return { ...WIDE_PART, minW: 6, minH: 10, defW: 12, defH: 14, maxW: 12, maxH: 24 };
-  if (card === ENTRY_TABLE_CARD) return { ...WIDE_PART, minW: 8, defH: 10, maxH: 16 };
-  return WIDE_PART;
-};
 
 /** 並びと編集（今日のボードと同じ操作、race-board.md §5）。知らせは呼び手のトースト。格子の部分は useGridLayoutEdit */
 function useRaceLayoutEdit(toastApi, t, boardRef) {
