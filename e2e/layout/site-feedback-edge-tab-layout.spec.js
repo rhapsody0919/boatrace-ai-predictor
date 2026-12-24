@@ -19,8 +19,10 @@ for (const path of ["/about", "/ai-prediction"]) {
 }
 
 // いちばん下まで読んだときに、最後の段落・断り（20歳以上・結果を保証しない）やフッターの字にボタンが被らない
-for (const path of ["/", "/today", "/ai-prediction", "/profile", "/about", "/grandprix", "/blog", "/races", "/winning-technique"]) {
-  test(`${path}: いちばん下で本文とフッターの字に重ならない`, async ({ page }) => {
+// /blog の組だけ軽い組（--grep @blog）にも入れる。印は配列の側で持つ（試験の本体に記事の道を書くと全組が記事扱いになる）
+const BOTTOM_PAGES = [...["/", "/today", "/ai-prediction", "/profile", "/about", "/grandprix", "/races", "/winning-technique"].map((p) => [p, ""]), ["/blog", " @blog"]];
+for (const [path, tag] of BOTTOM_PAGES) {
+  test(`${path}: いちばん下で本文とフッターの字に重ならない${tag}`, async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) > 768, viewportSkipReason("768px 以下の形を見る"));
     await page.goto(path);
     await expect(button(page)).toBeAttached({ timeout: 30000 });
