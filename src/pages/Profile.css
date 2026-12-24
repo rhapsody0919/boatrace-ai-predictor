@@ -1,410 +1,171 @@
+/* 読み物のページなので、PC（1200px 以上）も1本の列のまま中央に置く（docs/reference/design-system.md の「1本の列」）。
+   720px はこのページの判断で、本文が 17px（1200px 以上）のとき1行が約42字になる（目安、根拠なし） */
 .profile-container {
-    max-width: 900px;
+    max-width: calc(720px + 2 * var(--spacing-4));
     margin: 0 auto;
-    padding: 2rem 1rem;
+    padding: var(--spacing-8) var(--spacing-4);
     min-height: 100vh;
     background: var(--surface-page);
+    color: var(--text-primary);
 }
 
 .profile-header {
-    text-align: center;
-    margin-bottom: 3rem;
+    margin-bottom: var(--spacing-10);
 }
 
 .profile-header h1 {
-    font-size: 2.5rem;
-    margin-bottom: 0.5rem;
-    color: var(--text-primary);
+    font-size: var(--font-size-5xl);
+    line-height: var(--line-height-snug);
+    margin-bottom: var(--spacing-6);
+    text-align: center;
 }
 
-.profile-header p {
-    font-size: 1.2rem;
-    color: var(--text-secondary);
-}
-
-/* 運営の法人の名の行。下の副題（作った人の話）と1つの段落に見えないよう、少し小さくして空ける */
-.profile-header .profile-operator {
-    font-size: 1rem;
-    margin-bottom: 0.5rem;
-}
-
-/* Profile Card */
-.profile-card-section {
-    margin-bottom: 3rem;
+/* 見出しと肩書は語の途中で折らず、まとまりで次の行へ送る */
+.profile-phrase {
+    display: inline-block;
 }
 
 .profile-card {
-    display: flex;
-    gap: 2rem;
-    align-items: center;
     background: var(--surface-card);
-    border: 2px solid var(--border-hairline);
-    border-radius: 16px;
-    padding: 2rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-5);
+    text-align: center;
 }
 
-.profile-image {
-    flex-shrink: 0;
-}
-
-.profile-image img {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid #0ea5e9;
-}
-
-.profile-image-placeholder {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 4rem;
-}
-
-.profile-info {
-    flex: 1;
-}
-
-.profile-name {
-    font-size: 2rem;
-    color: var(--text-primary);
-    margin-bottom: 0.5rem;
-}
-
-.profile-title {
-    font-size: 1.1rem;
+.profile-card p {
+    margin: 0;
+    font-size: var(--font-size-lg);
     color: var(--text-secondary);
-    margin-bottom: 1rem;
 }
 
-.profile-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+/* 役の区別: 開発者（個人）の2行と、運営（法人）の行を線で分ける */
+.profile-card .profile-operator {
+    margin-top: var(--spacing-3);
+    padding-top: var(--spacing-3);
+    border-top: 1px solid var(--border-hairline);
 }
 
-/* 同名クラス: src/pages/Blog.css にも .tag があり(白背景+青文字)、
-   全ページCSSが1バンドルに結合されるためこちらのスコープなしでは衝突する。
-   .profile-tags 配下に限定して両者が干渉しないようにする */
-.profile-tags .tag {
-    /* #0ea5e9背景+白文字は2.77:1でAA未達(axe-core検出)。
-       背景をvar(--color-primary-700)に濃くして白文字のコントラストを確保(5.93:1) */
-    background: var(--color-primary-700);
-    color: white;
-    padding: 0.25rem 0.75rem;
-    border-radius: 20px;
-    font-size: 0.85rem;
+.profile-card .profile-name {
+    margin-bottom: var(--spacing-2);
+    font-size: var(--font-size-4xl);
+    font-weight: 700;
+    color: var(--text-primary);
 }
 
-/* Sections */
 .profile-section {
-    margin-bottom: 3rem;
+    margin-bottom: var(--spacing-10);
 }
 
 .profile-section h2 {
-    font-size: 1.75rem;
-    margin-bottom: 1.5rem;
-    color: var(--text-primary);
-    border-left: 5px solid #0ea5e9;
-    padding-left: 1rem;
+    font-size: var(--font-size-3xl);
+    line-height: var(--line-height-snug);
+    margin-bottom: var(--spacing-4);
+    border-left: 4px solid var(--brand-accent-primary);
+    padding-left: var(--spacing-3);
+}
+
+.profile-section p,
+.profile-section li {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-loose);
 }
 
 .profile-section p {
-    font-size: 1.1rem;
-    line-height: 1.8;
-    color: var(--text-secondary);
-    margin-bottom: 1rem;
+    margin-bottom: var(--spacing-4);
 }
 
-/* Story Timeline */
-.story-timeline {
-    margin-top: 1.5rem;
+/* 段落の最後の行が1〜2字にならないようにする（効かないブラウザは今までどおり） */
+.profile-section p,
+.profile-section li,
+.profile-note p {
+    text-wrap: pretty;
 }
 
-.story-item {
-    display: flex;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--border-hairline);
+.profile-section ul {
+    padding-left: var(--spacing-5);
 }
 
-.story-item:last-child {
-    border-bottom: none;
-}
-
-.story-icon {
-    flex-shrink: 0;
-    width: 60px;
-    height: 60px;
-    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.75rem;
-}
-
-.story-content h3 {
-    font-size: 1.3rem;
+.profile-section a {
     color: var(--text-primary);
-    margin-bottom: 0.75rem;
+    text-decoration: underline;
+    text-decoration-color: var(--brand-accent-primary);
 }
 
-.story-content p {
-    margin: 0;
+/* 本文の中の「ご意見」は、ほかの本文のリンクと同じ見た目 */
+.profile-container .profile-inline {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--brand-accent-primary);
+    cursor: pointer;
 }
 
-.story-example {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    font-style: italic;
-    margin-top: 0.5rem;
-    padding-left: 1rem;
-    border-left: 2px solid var(--border-hairline);
-}
-
-/* Lessons Grid */
-.lessons-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
-    margin-top: 1.5rem;
-}
-
-.lesson-card {
+.profile-container .profile-feedback {
+    min-height: var(--spacing-11);
+    padding: var(--spacing-2) var(--spacing-6);
+    border: 2px solid var(--brand-accent-primary);
+    border-radius: var(--radius-full);
     background: var(--surface-card);
-    border: 2px solid var(--border-hairline);
-    border-radius: 12px;
-    padding: 1.5rem;
-    transition: all 0.3s ease;
-}
-
-.lesson-card:hover {
-    border-color: #0ea5e9;
-    box-shadow: 0 5px 15px rgba(14, 165, 233, 0.1);
-}
-
-.lesson-icon {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
-}
-
-.lesson-card h3 {
-    font-size: 1.2rem;
     color: var(--text-primary);
-    margin-bottom: 0.75rem;
-}
-
-.lesson-card p {
-    font-size: 1rem;
-    color: var(--text-secondary);
-    margin: 0;
-}
-
-.lesson-example {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    font-style: italic;
-    margin-top: 0.5rem;
-    padding-left: 1rem;
-    border-left: 2px solid var(--border-hairline);
-}
-
-/* Experience List */
-.experience-list {
-    margin-top: 1.5rem;
-}
-
-.experience-item {
-    display: flex;
-    gap: 2rem;
-    padding: 1.5rem 0;
-    border-bottom: 1px solid var(--border-hairline);
-}
-
-.experience-item:last-child {
-    border-bottom: none;
-}
-
-.experience-period {
-    flex-shrink: 0;
-    width: 120px;
-    font-size: 0.95rem;
-    /* #0ea5e9はテキスト色として2.5〜2.8:1しかなくAA未達(axe-core検出)。
-       ダークテーマではページ背景も暗転するため、両テーマ・両背景で安全な
-       var(--brand-accent-secondary)に変更 */
-    color: var(--brand-accent-secondary);
+    font-size: var(--font-size-lg);
     font-weight: 600;
+    cursor: pointer;
 }
 
-.experience-content h3 {
-    font-size: 1.2rem;
-    color: var(--text-primary);
-    margin-bottom: 0.5rem;
-}
-
-.experience-content p {
-    font-size: 1rem;
-    color: var(--text-secondary);
-    margin: 0;
-}
-
-/* Social Links */
-.social-links {
+/* 行き先のリンクは横に並べ、指で押せる高さを持たせる */
+.profile-section .profile-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 1.5rem;
-    margin-bottom: 1.5rem;
-}
-
-.social-link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 500;
-    transition: all 0.3s ease;
-}
-
-.social-link.twitter {
-    background: #1a1a1a;
-    color: white;
-}
-
-.social-link.twitter:hover {
-    background: #333;
-}
-
-.social-link.github {
-    background: #24292e;
-    color: white;
-}
-
-.social-link.github:hover {
-    background: #3a3f44;
-}
-
-.social-icon {
-    font-size: 1.2rem;
-}
-
-.contact-note {
-    font-size: 1rem;
-    color: var(--text-secondary);
-}
-
-.contact-note a {
-    /* #0ea5e9はテキスト色として2.5〜2.8:1しかなくAA未達(axe-core検出)。
-       両テーマ・両背景で安全なvar(--brand-accent-secondary)に変更 */
-    color: var(--brand-accent-secondary);
-    text-decoration: underline;
-}
-
-/* CTA */
-.profile-cta {
-    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-    color: white;
-    padding: 3rem 2rem;
-    border-radius: 12px;
-    text-align: center;
-    margin-top: 3rem;
-}
-
-.profile-cta h2 {
-    font-size: 2rem;
-    margin-bottom: 1rem;
-    color: white;
-    border: none;
+    column-gap: var(--spacing-5);
     padding: 0;
+    margin-top: var(--spacing-4);
+    list-style: none;
 }
 
-.profile-cta p {
-    font-size: 1.1rem;
-    margin-bottom: 1.5rem;
-    color: white;
-    opacity: 0.9;
+.profile-links a {
+    display: inline-block;
+    min-width: var(--spacing-11);
+    padding: var(--spacing-2) 0;
+}
+
+.profile-cta {
+    text-align: center;
 }
 
 /* 同名クラス: src/pages/About.css・src/pages/BlogPost.css にも .cta-button があり、
-   全ページCSSが1バンドルに結合されるためスコープなしではバンドル順で衝突する。
-   .profile-container 配下に限定して他ページの定義と干渉しないようにする。
-   あわせて #0ea5e9背景+白文字と同型の白背景+#0ea5e9文字(2.77:1でAA未達、axe-core検出)を
-   About.cssの.cta-button修正と同じvar(--color-primary-700)(5.93:1)で解消 */
+   全ページCSSが1バンドルに結合されるため .profile-container 配下に限定する。
+   白文字との対比は var(--color-primary-700) で 5.93:1（axe-core の指摘で決めた色） */
 .profile-container .cta-button {
-    background: white;
-    color: var(--color-primary-700);
+    background: var(--color-primary-700);
+    color: white;
     border: none;
-    padding: 1rem 2.5rem;
-    font-size: 1.1rem;
+    padding: var(--spacing-3) var(--spacing-8);
+    font-size: var(--font-size-lg);
     font-weight: 600;
-    border-radius: 30px;
+    border-radius: var(--radius-full);
     cursor: pointer;
-    transition: all 0.3s ease;
 }
 
-.profile-container .cta-button:hover {
-    transform: scale(1.05);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+.profile-note {
+    margin-top: var(--spacing-6);
+    text-align: center;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
+.profile-note p {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+@media (min-width: 1200px) {
     .profile-header h1 {
-        font-size: 2rem;
-    }
-
-    .profile-card {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .profile-info {
-        text-align: center;
-    }
-
-    .profile-tags {
-        justify-content: center;
+        font-size: var(--font-size-6xl);
     }
 
     .profile-section h2 {
-        font-size: 1.5rem;
-    }
-
-    .story-item {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-    }
-
-    .story-example,
-    .lesson-example {
-        border-left: none;
-        padding-left: 0;
-    }
-
-    .lessons-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .experience-item {
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    .experience-period {
-        width: auto;
-    }
-
-    .profile-cta h2 {
-        font-size: 1.5rem;
+        font-size: var(--font-size-4xl);
     }
 }
