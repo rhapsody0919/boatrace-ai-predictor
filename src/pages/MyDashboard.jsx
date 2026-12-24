@@ -194,7 +194,8 @@ function MyBanner({ status, items, onAdd, onPickSubject, onPickSet }) {
       <span className="my-dashboard__hint">{t("myBoard.bannerHint")}</span>
       {/* 最初の画面に4つのセット（＋パネルの先頭と同じ札・文）。押すと、そのセットを選んだ状態で足す板が開く（ja だけ） */}
       {i18n.resolvedLanguage === "ja" && <MySetCards left={setsLeft(items)} picked={[]} onPick={onPickSet} />}
-      <SampleStrip items={items} onAdd={onAdd} onPickSubject={onPickSubject} />
+      {/* 見本は ja では出さない（375px で帯が約2倍になり、締切が近いレースが最初の画面から消える。ファン評価・visual-designer P1）。選手・会場の足す先は4つのセットと「＋ パネル」から行ける */}
+      {i18n.resolvedLanguage !== "ja" && <SampleStrip items={items} onAdd={onAdd} onPickSubject={onPickSubject} />}
     </div>
   );
 }
