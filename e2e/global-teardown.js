@@ -38,7 +38,7 @@ export default function globalTeardown(config) {
  * 既存の録画のエントリを、本文を埋め込んだ形で読み出す（部分録画で残す分）。
  * 本文は bodies/ から読み、base64 で持つ（externalizeBodies が同じ sha1 名で書き戻す）
  */
-function readExistingEntries() {
+export function readExistingEntries() {
   if (!existsSync(HAR_PATH)) return [];
   const har = JSON.parse(readFileSync(HAR_PATH, "utf8"));
   return har.log.entries.map((entry) => {

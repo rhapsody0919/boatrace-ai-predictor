@@ -1,4 +1,5 @@
-import { readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import {
   E2E_MODE,
   META_PATH,
@@ -7,6 +8,8 @@ import {
   RECORD_PARTIAL_ENV,
   RECORDED_AT_ENV,
 } from "./fixtures.js";
+import { readExistingEntries } from "./global-teardown.js";
+import { seedRecordCache } from "../scripts/maintenance/e2e-record-seed.js";
 import { ensureRecording } from "../scripts/maintenance/e2e-recording.js";
 
 /** テストを絞り込む引数。これがあると一部のテストしか走らない */
@@ -61,8 +64,10 @@ export function isPartialRun(argv) {
  *
  * 対象を絞った録画（部分録画）は既存の録画に書き足すので、時計も既存の録画時刻に
  * 合わせる（別の時刻で取った応答が混ざると、URLが食い違う）。
+ * 全体の録画も同じ時計のまま、今の録画の応答を残して無い通信だけ足す（ADR-0077、2026-12-24）。
+ * 全部を今の時刻で撮り直すのは E2E_RECORD_FRESH=1 のときだけ
  */
-export default async function globalSetup() {
+export default async function globalSetup(config) {
   // 前回の実行の素通し一覧を持ち越さない
   rmSync(PASSTHROUGH_DIR, { recursive: true, force: true });
   const useLocal = process.env.E2E_RECORDING_SOURCE === "local";
@@ -75,24 +80,39 @@ export default async function globalSetup() {
   // 前回の録画で取った応答を持ち越さない
   rmSync(RECORD_CACHE_DIR, { recursive: true, force: true });
   const partial = isPartialRun(process.argv);
+  if (!partial && process.env.E2E_RECORD_FRESH === "1") {
+    process.env[RECORDED_AT_ENV] = new Date().toISOString();
+    console.log(`[e2e record] 録画時刻: ${process.env[RECORDED_AT_ENV]}`);
+    return;
+  }
+  // 既存の録画に書き足すので、先にその録画を用意する
+  if (!useLocal) await ensureRecording();
+  let meta;
+  try {
+    meta = JSON.parse(readFileSync(META_PATH, "utf8"));
+  } catch (error) {
+    throw new Error(
+      `撮り足しは既存の録画（${META_PATH}）が要る。無ければ E2E_RECORD_FRESH=1 で全体を録画する: ${error.message}`,
+    );
+  }
+  process.env[RECORDED_AT_ENV] = meta.recordedAt;
   if (partial) {
-    // 部分録画は既存の録画に書き足すので、先にその録画を用意する
-    if (!useLocal) await ensureRecording();
-    let recordedAt;
-    try {
-      recordedAt = JSON.parse(readFileSync(META_PATH, "utf8")).recordedAt;
-    } catch (error) {
-      throw new Error(
-        `部分録画は既存の録画（${META_PATH}）に書き足すため、先に全体を録画してください: ${error.message}`,
-      );
-    }
     process.env[RECORD_PARTIAL_ENV] = "1";
-    process.env[RECORDED_AT_ENV] = recordedAt;
     console.log(
-      `[e2e record] 部分録画: 既存の録画時刻 ${recordedAt} に合わせて書き足す`,
+      `[e2e record] 部分録画: 既存の録画時刻 ${meta.recordedAt} に合わせて書き足す`,
     );
     return;
   }
-  process.env[RECORDED_AT_ENV] = new Date().toISOString();
-  console.log(`[e2e record] 録画時刻: ${process.env[RECORDED_AT_ENV]}`);
+  mkdirSync(RECORD_CACHE_DIR, { recursive: true });
+  const seeded = seedRecordCache({
+    entries: readExistingEntries(),
+    meta,
+    env: process.env,
+    baseOrigin: new URL(config.projects[0].use.baseURL).origin,
+    write: (name, content) =>
+      writeFileSync(path.join(RECORD_CACHE_DIR, name), content),
+  });
+  console.log(
+    `[e2e record] 今の録画の ${seeded}件を残し、無い通信だけ足す（録画時刻 ${meta.recordedAt}）`,
+  );
 }
