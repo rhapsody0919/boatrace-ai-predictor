@@ -9,6 +9,7 @@ import { MyDigestNigePart, MyDigestMakuriPart, MyDigestNigashiPart } from "../co
 import { MySuijinsaiPart } from "../components/my/MySuijinsai.jsx";
 import MyAddSheet from "../components/my/MyAddSheet.jsx";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
+import MySaveNotice from "../components/my/MySaveNotice.jsx";
 import MyVenueTrendTodayPart from "../components/my/MyVenueTrendToday.jsx";
 import MyRaceBoard, { MyBoardTabs } from "../components/my/MyRaceBoard.jsx";
 import { useMinWidth } from "../hooks/useMinWidth.js";
@@ -281,6 +282,7 @@ export default function MyDashboard() {
           <h1 className="my-dashboard__title">{t("myBoard.title")}</h1>
         </div>
         <p className="my-dashboard__subtitle">{t("myBoard.subtitle")}</p>
+        <MySaveNotice />
         <MyBoardTabs tab={tab} onPick={pick}>
           {/* 上の入口（screens §3 のタブの行の右端）。スマホではページの末の入口が約3画面下になった（ファン評価 P2）。
               見出しの横に置くと 375px で折り返し、レースのタブでタブの行が 48px 跳ねた */}
