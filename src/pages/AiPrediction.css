@@ -232,13 +232,18 @@
   }
 }
 
-/* 畳む節。見出しの h2 を summary の中に置く。カードの余白は summary に持たせ、カードのどこを押しても開く（押せる高さ44px以上、ui-layout.md） */
+/* 畳む節。見出しの h2 を summary の中に置く。カードの余白は summary に持たせ、カードのどこを押しても開く（押せる高さ44px以上、ui-layout.md）。
+   開閉の印は右端の ▼／▲、開くと区切り線（/today の「締切済み」DigestSection.css と同じ型。印が無く折りたたみと分からなかった、オーナー 2026-12-24） */
 .ai-pred__fold {
   padding: 0;
 }
 
 .ai-pred__fold > summary {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  list-style: none;
   min-height: 2.75rem;
   padding: 1rem;
   box-sizing: border-box;
@@ -246,12 +251,35 @@
   border-radius: var(--radius-lg); /* 押した後のフォーカスの枠をカードの角に合わせる */
 }
 
+.ai-pred__fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-pred__fold > summary::after {
+  content: "▼";
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.ai-pred__fold[open] > summary::after {
+  content: "▲";
+}
+
+.ai-pred__fold[open] > summary {
+  border-bottom: 1px solid var(--border-hairline);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
 .ai-pred__fold > summary h2 {
-  display: inline;
+  grid-column: 1;
   margin: 0;
 }
 
 .ai-pred__fold > summary small {
+  grid-column: 1;
   display: block;
   margin-top: 0.15rem;
   font-weight: normal;
@@ -280,6 +308,11 @@
 .ai-pred__fold > p:not([class]) {
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
+}
+
+/* 区切り線の下の間隔 */
+.ai-pred__fold[open] > summary + * {
+  margin-top: 0.75rem;
 }
 
 /* 当たった割合の表: 件数の少ない行の割合は灰色。「つまり」の文は各行の直後（表は幅いっぱい、日別の表の高さ制限は掛けない） */
@@ -367,12 +400,21 @@
   cursor: pointer;
   font-weight: bold;
 }
-.ai-pred__favlist > summary::before {
-  content: "▶";
-  font-size: 0.75em;
+.ai-pred__favlist > summary {
+  list-style: none;
 }
-.ai-pred__favlist[open] > summary::before {
+.ai-pred__favlist > summary::-webkit-details-marker {
+  display: none;
+}
+/* 開閉の印は下の節（.ai-pred__fold）と同じ（右端、閉じ ▼・開き ▲） */
+.ai-pred__favlist > summary::after {
   content: "▼";
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+.ai-pred__favlist[open] > summary::after {
+  content: "▲";
 }
 /* 139行の一覧が節（PC では2列の片側）を伸ばしきらないよう、枠の中で読み進める */
 .ai-pred__favscroll {
@@ -445,12 +487,14 @@
 .ai-pred__bands > summary::-webkit-details-marker {
   display: none;
 }
-.ai-pred__bands > summary::before {
-  content: "▶";
-  font-size: 0.75em;
-}
-.ai-pred__bands[open] > summary::before {
+.ai-pred__bands > summary::after {
   content: "▼";
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+.ai-pred__bands[open] > summary::after {
+  content: "▲";
 }
 .ai-pred__bandaxis,
 .ai-pred__bandrow {
