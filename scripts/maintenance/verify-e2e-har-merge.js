@@ -18,6 +18,7 @@ import {
   notifyDedupe,
   recordCancelledInJobs,
   RECORD_CUTOFF_HOUR_JST,
+  recordingTag,
   scheduleGate,
 } from "./e2e-recording.js";
 
@@ -178,6 +179,25 @@ check(
       .notify,
   ],
   [false, true],
+);
+
+// --- 時計を据え置いて撮り足した録画: 撮った日とタグは capturedAt で見る
+const carried = {
+  ...adoptedAt("2026-12-05T18:15:00"),
+  capturedAt: jst("2026-12-25T11:00:00").toISOString(),
+};
+check(
+  "今日撮り足して採用済みなら撮らない（recordedAt が古くても）。翌日は撮る",
+  [
+    scheduleGate(jst("2026-12-25T12:47:00"), carried).run,
+    scheduleGate(jst("2026-12-26T10:23:00"), carried).run,
+  ],
+  [false, true],
+);
+check(
+  "タグは撮った時刻から作る。capturedAt の無い前の録画は recordedAt",
+  [recordingTag(carried), recordingTag({ recordedAt: carried.recordedAt })],
+  ["e2e-recording-20261225-1100", "e2e-recording-20261205-1815"],
 );
 
 // --- 同じ日に record が時間切れなら撮らない・JST10時より前は撮らない

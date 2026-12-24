@@ -132,15 +132,14 @@ const jstDate = (d) =>
  *
  * schedule は1日4回（JST10〜17時）起動する。GitHub の schedule は負荷で数時間遅れ、
  * 取りこぼされることもあるため（2026-09-30 は JST11:00 の予定が 17:15 に起動）。
- * - 今日（JST）撮った録画が既に採用済みなら撮らない（その日の後の起動を空振りさせる）
+ * - 今日（JST）撮った録画が既に採用済みなら撮らない（その日の後の起動を空振りさせる）。
+ *   撮った日は capturedAt（実時刻）。recordedAt は再生の時計で、古いままのことがある
  * - 遅れて夜に起動したら撮らない（発走前のレースが少なく、skip が増えて不採用になるだけ）
  */
 export function scheduleGate(now, pointer, todayRuns = null) {
   const today = jstDate(now).slice(0, 10);
-  if (
-    pointer?.recordedAt &&
-    jstDate(pointer.recordedAt).slice(0, 10) === today
-  ) {
+  const capturedAt = pointer?.capturedAt ?? pointer?.recordedAt;
+  if (capturedAt && jstDate(capturedAt).slice(0, 10) === today) {
     // 本命が採用済みで予備が空振りするのは正常なので、通知しない
     return {
       run: false,
@@ -261,8 +260,12 @@ export function collectTodayRuns(now, { gh = ghApi } = {}) {
   });
 }
 
-function tagFor(recordedAt) {
-  const s = jstDate(recordedAt);
+/**
+ * Release のタグ（純関数）。撮った実時刻から作る。再生の時計（recordedAt）を据え置いて
+ * 撮り足すと、recordedAt から作ったタグは既にある Release と衝突する
+ */
+export function recordingTag(meta) {
+  const s = jstDate(meta.capturedAt ?? meta.recordedAt);
   return `${TAG_PREFIX}${s.slice(0, 10).replaceAll("-", "")}-${s.slice(11, 16).replace(":", "")}`;
 }
 
@@ -270,7 +273,7 @@ function publish({ skipped, tests }) {
   const meta = JSON.parse(
     readFileSync(path.join(RECORDINGS_DIR, "meta.json"), "utf8"),
   );
-  const tag = tagFor(meta.recordedAt);
+  const tag = recordingTag(meta);
   const work = path.join(repoRoot, "test-results", ".e2e-recording-publish");
   rmSync(work, { recursive: true, force: true });
   mkdirSync(work, { recursive: true });
@@ -293,7 +296,8 @@ function publish({ skipped, tests }) {
   const notes = [
     "E2E（Playwright）の録画。PRゲートの再生に使う（ADR-0077）。",
     "",
-    `- 録画時刻: ${meta.recordedAt}`,
+    `- 録画時刻（再生の時計）: ${meta.recordedAt}`,
+    `- 撮った時刻: ${meta.capturedAt ?? meta.recordedAt}`,
     `- 応答: ${meta.entries}件`,
     `- 再生での件数: ${tests}件（skip ${skipped}件）`,
     `- sha256: ${digest}`,
@@ -327,6 +331,7 @@ function publish({ skipped, tests }) {
     sha256: digest,
     bytes: buffer.length,
     recordedAt: meta.recordedAt,
+    capturedAt: meta.capturedAt,
     supabaseOrigin: meta.supabaseOrigin,
     entries: meta.entries,
     tests,
