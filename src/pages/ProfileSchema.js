@@ -2,7 +2,7 @@ export const TITLE = "龍神レーダーの運営者・開発者｜作った理�
 export const DESCRIPTION =
   "龍神レーダーの運営は株式会社アーティス、開発者はエンジニアの「らぷそでぃ」です。数字を見て分かる形にしたくて作った理由、数字の出し方の約束、ご意見の送り先をまとめました。";
 /** 本文を最後に直した日。画面の「最終更新」と dateModified はここから出す */
-export const UPDATED_ON = "2026-12-23";
+export const UPDATED_ON = "2026-12-24";
 export const SOCIAL_META = {
   title: TITLE,
   description: DESCRIPTION,
