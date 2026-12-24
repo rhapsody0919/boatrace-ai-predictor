@@ -5761,7 +5761,6 @@
       "raceGroup": {
         "entry": "출주표",
         "odds": "오즈 보기",
-        "before": "직전·최근",
         "pre": "직전",
         "recent": "최근",
         "period": "선수 기별",
