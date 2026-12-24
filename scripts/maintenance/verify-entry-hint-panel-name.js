@@ -1,10 +1,12 @@
-// 守る物: /my の出走表の行の選び（MyEntryRowSheet）の案内文 beforeHint が書くパネル名は、レースのタブの今のパネル名（製品の raceNameKey が引く訳）と一致する。4言語。
+// 守る物: /my の出走表の行の選び（MyEntryRowSheet）の案内文 beforeHint が書くパネル名は、レースのタブの今のパネル名（MyRaceBoard の題が引く訳）と一致する。4言語。
 // 12/23 に「直前情報」と書いたまま、パネル名が「展示」に変わっていた
 import { readFileSync } from "node:fs";
-import { MY_RACE_CARDS, raceNameKey } from "../../src/pure/myRaceParts.js";
+import { MY_RACE_CARDS } from "../../src/pure/myRaceParts.js";
 
 const PANEL_CARD = "myRace.before"; // 展示タイム・展示ST の行が出るパネル（MyRaceBefore.jsx）
 const LANGS = ["ja", "en", "ko", "zh-TW"];
+// MyRaceBoard.jsx の raceNameKey と同じ規則（card の id の「.」を「_」にして myBoard.raceParts. に続ける）
+const raceNameKey = (card) => `myBoard.raceParts.${card.replaceAll(".", "_")}`;
 const get = (obj, path) => path.split(".").reduce((o, k) => o?.[k], obj);
 const problems = [];
 if (!MY_RACE_CARDS.includes(PANEL_CARD)) problems.push(`部品 ${PANEL_CARD} が表に無い。案内文の指す先を確かめ直す`);
