@@ -25,7 +25,7 @@
 }
 
 @media (min-width: 768px) {
-  .race-detail-back-row .race-pin-row {
+  .race-pin-row {
     margin-block: -10px;
   }
 }
