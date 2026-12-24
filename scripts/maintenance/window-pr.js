@@ -266,6 +266,32 @@ function masterGateConfig() {
   }
 }
 
+/** PR の分岐元（master との merge-base）と先頭の一覧（関所の prGateConfigRemovalOnly と同じ読み方）。読めなければ null */
+function prGateConfigs(head) {
+  const ghOrNull = orNull("gh");
+  const base = ghOrNull([
+    "api",
+    `repos/{owner}/{repo}/compare/master...${head}`,
+    "--jq",
+    ".merge_base_commit.sha",
+  ]);
+  if (!base || !/^[0-9a-f]{40}$/.test(base)) return null;
+  const at = (ref) => {
+    const raw = ghOrNull([
+      "api",
+      "-H",
+      "Accept: application/vnd.github.raw",
+      `repos/{owner}/{repo}/contents/${GATE_CONFIG_PATH}?ref=${ref}`,
+    ]);
+    try {
+      return raw === null ? null : JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  };
+  return { base: at(base), head: at(head) };
+}
+
 function landOne(n, ownerApproved, guardPass) {
   const seen = waitSettled(n, ownerApproved, guardPass);
   if (seen.pr.state !== "OPEN") return `${n} ${seen.pr.state}`;
@@ -275,7 +301,10 @@ function landOne(n, ownerApproved, guardPass) {
     files: seen.pr.files.map((f) => f.path),
     checks: seen.checks,
     gateConfig: masterGateConfig(),
-    io: guardIo({ gh: orNull("gh"), git: orNull("git"), root: ROOT }),
+    io: {
+      ...guardIo({ gh: orNull("gh"), git: orNull("git"), root: ROOT }),
+      prGateConfigs: () => prGateConfigs(seen.pr.headRefOid),
+    },
   });
   if (e2e) return `${n} E2E の範囲が足りない（${e2e}） ${seen.pr.title.slice(0, 40)}`;
   while (inFreeze(hhmm())) sleep(60);
