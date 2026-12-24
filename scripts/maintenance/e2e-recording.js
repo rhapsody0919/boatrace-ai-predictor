@@ -39,7 +39,11 @@ import {
   reportProblems,
   skipReasonOf,
 } from "./check-e2e-skips.js";
-import { VIEWPORT_SKIP_PREFIX } from "../../e2e/viewport-skip.js";
+import {
+  dataSkips,
+  reportUnmarkedViewportSkips,
+  viewportSkipJudge,
+} from "./e2e-recording-skips.js";
 import {
   ASSET_NAME,
   CACHE_DIR,
@@ -63,30 +67,9 @@ export {
   readPointer,
 } from "./e2e-recording-fetch.js";
 
+export { unmarkedViewportSkips } from "./e2e-recording-skips.js";
+
 const TAG_PREFIX = "e2e-recording-";
-
-const hasViewportMark = (test) =>
-  test.status === "skipped" &&
-  skipReasonOf(test).startsWith(VIEWPORT_SKIP_PREFIX.trim());
-
-/**
- * 画面幅だけで決まる skip の判定を作る（e2e/viewport-skip.js の印。どの日に撮っても同じ数になる）。
- * 印は付けた側の申告なので、同じテスト（ファイル＋題）がどのプロジェクトでも走っていなければ
- * 画面幅の skip とは扱わない（データ依存の条件に印を付けても、全幅で skip した日は数えに戻る）
- */
-function viewportSkipJudge(tests) {
-  const key = (t) => `${t.file}\u0000${t.title}`;
-  const ranSomewhere = new Set(
-    tests.filter((t) => t.status !== "skipped").map(key),
-  );
-  return (test) => hasViewportMark(test) && ranSomewhere.has(key(test));
-}
-
-/** 画面幅の skip を除いた skip（採用の条件で数えるもの） */
-const dataSkips = (tests) => {
-  const isViewport = viewportSkipJudge(tests);
-  return tests.filter((t) => t.status === "skipped" && !isViewport(t));
-};
 
 /**
  * Playwright の JSON レポートから、全件数・skip・失敗を数える（純関数）。
@@ -479,6 +462,7 @@ async function main() {
           .map((t) => `${t.title} [${t.project}] ${skipReasonOf(t)}`),
       };
       console.log(JSON.stringify(result));
+      reportUnmarkedViewportSkips(report);
       process.exitCode = result.adopt ? 0 : 3;
       return;
     }

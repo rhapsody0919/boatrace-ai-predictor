@@ -99,6 +99,7 @@ HAR は context に登録し、spec 側の `page.route` は page に登録され
 3. 採用条件（`scripts/maintenance/e2e-recording.js judge`）
    - 2 が全件通る（失敗・flaky・テスト外のエラーが0）
    - skip が現行の録画（ポインタに記録した件数）より増えていない。発走前のレースが少ない日に撮ると skip が増えるため。画面幅（プロジェクト）だけで決まる skip は数えない（理由を `e2e/viewport-skip.js` の `viewportSkipReason()` で包む。どの日に撮っても同じ数で、テストを足すたびに増えるため。BOA-929: 含めていた間は 2026-10-24 の3回とも「現行 0件 → 新 28件」で不採用になった）
+     - 2026-12-24 追記: 印は任意になった。`layout-*` の skip は、同じ再生でほかの `layout-*` が同じテスト（ファイル＋題）を走らせていれば、印が無くても数えない（smoke の skip は今までどおり印が要る。除いた印なしの一覧は judge の step summary に出す）。理由: 印の付け忘れで、撮り直しが 12/05 から19日採用されなかった（run 51519307066 では数える skip 139件がすべてこの型。別に再生の失敗48件もあり、skip だけでは採用に至らない）。この決まりが見落とす型: 幅で CSS が崩れて「見えなければ skip」の試験が黙って飛ぶ／読み込みの遅れで一部の project だけ飛ぶ／幅ごとに描く部品が違い、データの薄い日に PC だけ飛ぶ
 4. 採用したら Release に添付してポインタを master に直接 push する（`push-with-retry.sh`。push はアプリ ryujin-bot のトークンで行い、この push で起動しうるワークフローは `[automated]` で終わるコミットでは動かない条件を持つか、paths で `e2e/recording.json` を対象にしていない。当初は GITHUB_TOKEN で push し、他のワークフローを起動しないことに頼っていた）。直近14件を残して古い Release を消す
 5. 採用しなかった・失敗したときは Slack に通知する。PRゲートは現行の録画のまま動き続ける。定期実行の「採用しなかった・撮らなかった」通知は1日1回まで（`e2e-recording.js notify-dedupe`。同じ日に master の別の実行の通知ステップが動いていれば出さない。runs の API は inputs を返さないので、人の起動の通知も数える。確かめられないときは通知する）。2回目以降の結果は各実行の step summary に残る。ワークフロー自体の失敗（push の失敗・record ジョブの失敗等）と、人が起こす `workflow_dispatch`（gate=false）は毎回通知する
 
