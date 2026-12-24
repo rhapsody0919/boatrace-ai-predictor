@@ -1105,3 +1105,42 @@
     grid-row: span var(--my-pack, 1);
   }
 }
+
+/* /my の初回の保存の案内（MyDashboard.jsx の MySaveNotice）。板の上の1行。閉じる×は押す面 44px */
+.my-save-notice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 2px 4px 2px 12px;
+  border: 1px solid var(--color-primary-alpha-30);
+  border-radius: 8px;
+  background: var(--color-primary-alpha-10);
+}
+
+.my-save-notice__text {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.my-save-notice__close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* pc: 板が広い画面を使うので、1行のまま左に寄せる */
+@media (min-width: 1200px) {
+  .my-save-notice__text {
+    font-size: 14px;
+  }
+}

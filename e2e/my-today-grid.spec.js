@@ -12,7 +12,7 @@ const grip = (page, name) => page.getByRole("button", { name: `${name}を動か�
 
 async function open(page, width = 1440) {
   await page.setViewportSize({ width, height: 1000 });
-  await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
+  await page.addInitScript(() => { localStorage.setItem("boatai:cookie-consent", "rejected"); localStorage.setItem("boatai-user:my-save-notice-dismissed", "1"); }); // 初回の保存の案内は閉じた状態（案内が板を押し下げ、取っ手の座標がずれるため）
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   await expect(board(page)).toBeVisible({ timeout: 20000 });
 }
