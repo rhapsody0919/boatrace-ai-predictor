@@ -25,7 +25,9 @@ const io = (shards, pair = null, record = { scope: "full" }) => ({
   gh: (args) => {
     ghCalls++;
     if (record === "fail") return null;
-    return args[0] === "pr" ? "abc" : "51";
+    if (args[0] === "pr") return "abc";
+    if (args[0] === "run" && args[1] === "list") return "51";
+    throw new Error(`想定外の gh の呼び出し: ${args.join(" ")}`);
   },
   download: () => record,
   git: (args) => {
