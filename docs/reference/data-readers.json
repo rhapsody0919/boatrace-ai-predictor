@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3994,
+    "sourceFiles": 3995,
     "filesWithAccess": 384,
     "tableReaders": 1127,
     "tableWriters": 226,
@@ -31943,8 +31943,8 @@
       "kind": "rpc",
       "name": "b",
       "refs": [
-        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:189",
-        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:208"
+        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:258",
+        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:280"
       ]
     },
     {
@@ -32071,9 +32071,9 @@
       "kind": "table",
       "name": "a",
       "refs": [
-        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:186",
-        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:187",
-        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:188"
+        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:253",
+        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:254",
+        "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:255"
       ]
     },
     {

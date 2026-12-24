@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3994 |
+| 読んだファイル | 3995 |
 | 読み書きのあるファイル | 384 |
 | 表の読み手（箇所） | 1127 |
 | 表の書き手（箇所） | 226 |
@@ -2458,7 +2458,7 @@
 
 写しの取得より後のマイグレーションで足したもの、消したもの、別のスキーマ、誤りのどれか。
 
-- rpc `b`: `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:189`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:208`
+- rpc `b`: `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:258`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:280`
 - rpc `compute_course_daily_counts`: `scripts/lib/courseDailyCountsJob.js:46`
 - rpc `compute_popularity_finish_distribution`: `scripts/lib/popularityFinishDistributionJob.js:103`
 - rpc `compute_racer_boat_return_baseline`: `scripts/lib/racerBoatReturnBaselineJob.js:73`
@@ -2476,7 +2476,7 @@
 - rpc `get_slit_course_board`: `src/services/venueQueries3.js:306`
 - rpc `get_waku_nari_baseline`: `src/services/venueQueries4.js:53`
 - rpc `outer_alert_racer_history`: `scripts/daily/generate-rookie-daily.js:190`, `scripts/ml/outer_alert/export.js:107`
-- table `a`: `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:186`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:187`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:188`
+- table `a`: `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:253`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:254`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:255`
 - table `backfill_progress`: `scripts/lib/beforeinfoBackfill/io.js:16`, `scripts/lib/beforeinfoBackfill/io.js:25`, `scripts/lib/beforeinfoBackfill/io.js:41`, `scripts/lib/boatcast/oritenBackfillIo.js:17`, `scripts/lib/boatcast/oritenBackfillIo.js:27` ほか8
 - table `comment_rank_raw_comments`: `scripts/lib/commentRankRawWriter.js:51`, `scripts/lib/commentRankRawWriter.js:57`
 - table `eve_race_deadlines`: `scripts/lib/eveDeadlinesJob.js:80`, `scripts/lib/eveDeadlinesJob.js:274`, `scripts/lib/eveDeadlinesJob.js:399`
