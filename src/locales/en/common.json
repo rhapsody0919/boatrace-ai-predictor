@@ -5618,7 +5618,7 @@
     "title": "Your own dashboard",
     "subtitle": "Deadlines, your favorites' races and more — what you check daily, in one place",
     "saveNotice": {
-      "text": "Your layout is saved only in this browser. If you opened this inside an app such as X or LINE, reopen it in Safari or Chrome before arranging it so it stays.",
+      "text": "Your panel layout, stars and watched races stay only in this browser. If you opened this inside X or LINE, reopen it in Safari or Chrome before using it.",
       "close": "Close"
     },
     "bannerLead": "Add the info you want and arrange it your way.",

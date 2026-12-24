@@ -8,7 +8,7 @@ test("初めて開くと保存の案内が出て、閉じると再読み込み�
   await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   await expect(notice(page)).toBeVisible({ timeout: 30000 });
-  await expect(notice(page)).toContainText("このブラウザの中だけ");
+  await expect(notice(page)).toContainText("このブラウザだけに残る");
   await notice(page).getByRole("button", { name: "閉じる" }).click();
   await expect(notice(page)).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("boatai-user:my-save-notice-dismissed"))).toBe("1");
