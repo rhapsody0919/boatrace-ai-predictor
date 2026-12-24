@@ -5651,7 +5651,7 @@
           "last": "Keep at least one row",
           "failed": "Could not save. Check your browser's storage space",
           "locked": "This layout was saved by a newer version and cannot be changed here",
-          "beforeHint": "Exhibition times, exhibition ST and other pre-race values are in the Pre-race info panel",
+          "beforeHint": "Exhibition times, exhibition ST and other pre-race values are in the Exhibition panel",
           "group": {
             "racer": "Racer",
             "motor": "Motor",
