@@ -406,12 +406,14 @@
 .ai-pred__favlist > summary::-webkit-details-marker {
   display: none;
 }
-/* 開閉の印は下の節（.ai-pred__fold）と同じ意味にする（閉じ ▼・開き ▲） */
-.ai-pred__favlist > summary::before {
+/* 開閉の印は下の節（.ai-pred__fold）と同じ（右端、閉じ ▼・開き ▲） */
+.ai-pred__favlist > summary::after {
   content: "▼";
-  font-size: 0.75em;
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
 }
-.ai-pred__favlist[open] > summary::before {
+.ai-pred__favlist[open] > summary::after {
   content: "▲";
 }
 /* 139行の一覧が節（PC では2列の片側）を伸ばしきらないよう、枠の中で読み進める */
@@ -485,11 +487,13 @@
 .ai-pred__bands > summary::-webkit-details-marker {
   display: none;
 }
-.ai-pred__bands > summary::before {
+.ai-pred__bands > summary::after {
   content: "▼";
-  font-size: 0.75em;
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
 }
-.ai-pred__bands[open] > summary::before {
+.ai-pred__bands[open] > summary::after {
   content: "▲";
 }
 .ai-pred__bandaxis,

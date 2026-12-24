@@ -44,8 +44,8 @@ for (const theme of ["light", "dark"]) {
     const fig = page.getByTestId("ai-pred-bands");
     await expect(fig).toBeVisible({ timeout: 30000 });
     expect(await fig.evaluate((e) => e.open), "初めは開いている").toBe(true);
-    // 開閉の印はページ下の節と同じ意味（閉じ ▼・開き ▲）
-    const mark = () => fig.locator("summary").evaluate((el) => getComputedStyle(el, "::before").content);
+    // 開閉の印はページ下の節と同じ（閉じ ▼・開き ▲）
+    const mark = () => fig.locator("summary").evaluate((el) => getComputedStyle(el, "::after").content);
     expect(await mark()).toBe('"▲"');
     await fig.locator("summary").click();
     expect(await mark()).toBe('"▼"');
