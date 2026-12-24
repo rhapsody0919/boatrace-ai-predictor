@@ -5617,6 +5617,10 @@
     "pageTitle": "My Board | Ryujin Radar",
     "title": "Your own dashboard",
     "subtitle": "Deadlines, your favorites' races and more — what you check daily, in one place",
+    "saveNotice": {
+      "text": "Your panel layout, stars and watched races stay only in this browser. If you opened this inside X or LINE, reopen it in Safari or Chrome before using it.",
+      "close": "Hide this note"
+    },
     "bannerLead": "Add the info you want and arrange it your way.",
     "bannerRest": "This is the starting layout.",
     "newer": "A layout saved by a newer version appears after you reload the page",
