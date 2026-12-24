@@ -111,6 +111,7 @@ export function bundleRecordings(
   writeFileSync(HAR_PATH, JSON.stringify(har, null, 1) + "\n");
   const meta = {
     recordedAt,
+    capturedAt: new Date().toISOString(),
     supabaseOrigin,
     entries: har.log.entries.length,
   };
