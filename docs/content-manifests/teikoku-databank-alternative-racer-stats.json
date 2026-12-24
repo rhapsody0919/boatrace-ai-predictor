@@ -2,17 +2,17 @@
   "schema": "content-pr-manifest/v1",
   "id": "teikoku-databank-alternative-racer-stats",
   "kind": "revision",
-  "ticket": "owner-2026-11-24-teikoku-rewrite",
+  "ticket": "gsc-revision-2026-12-25",
   "paths": [
     "public/blog/teikoku-databank-alternative-racer-stats.md",
     "src/data/blog-posts/teikoku-databank-alternative-racer-stats.json"
   ],
   "files": {
-    "public/blog/teikoku-databank-alternative-racer-stats.md": "6f4315eab6dcf70e6e16a318cb6229d2c420089d8ee5214437b2bdff6b2e40ba",
-    "src/data/blog-posts/teikoku-databank-alternative-racer-stats.json": "caf1f73722679e572a7ae481ae56e306e4b2803487b9616b2811f6dc6e499dd1"
+    "public/blog/teikoku-databank-alternative-racer-stats.md": "ea6e1f2c68a55dcfc83db7b10da9bc1f96e26fe3de893f2678af8c1d8371ea0b",
+    "src/data/blog-posts/teikoku-databank-alternative-racer-stats.json": "6ddc303ab05ea0eddfa9f97df55abfdcbdfb2a584abfad212cf92ff90cb158fc"
   },
-  "content_sha256": "5e4b839639fa61ab2cbd2717dfe58679c8eede0d7b81a6c68c89010af29d3930",
-  "content_at": "2026-11-24T13:36:03.000Z",
+  "content_sha256": "3e6949fea4f207dc8777f94663d8673130a3760becabdee78d497405877ab019",
+  "content_at": "2026-12-25T08:43:10+09:00",
   "judgement_words": [],
   "reviews": [
     {
@@ -21,9 +21,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "5e4b839639fa61ab2cbd2717dfe58679c8eede0d7b81a6c68c89010af29d3930",
-      "model": "claude-sonnet-5-5",
-      "at": "2026-11-24T14:14:03.000Z"
+      "reviewed_sha256": "3e6949fea4f207dc8777f94663d8673130a3760becabdee78d497405877ab019",
+      "model": "sonnet",
+      "at": "2026-12-25T08:46:44+09:00"
     },
     {
       "role": "wording-editor",
@@ -31,9 +31,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "5e4b839639fa61ab2cbd2717dfe58679c8eede0d7b81a6c68c89010af29d3930",
-      "model": "claude-sonnet-5-5",
-      "at": "2026-11-24T14:14:03.000Z"
+      "reviewed_sha256": "3e6949fea4f207dc8777f94663d8673130a3760becabdee78d497405877ab019",
+      "model": "sonnet",
+      "at": "2026-12-25T08:46:44+09:00"
     },
     {
       "role": "fan",
@@ -41,9 +41,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "5e4b839639fa61ab2cbd2717dfe58679c8eede0d7b81a6c68c89010af29d3930",
-      "model": "claude-sonnet-5-5",
-      "at": "2026-11-24T14:14:03.000Z"
+      "reviewed_sha256": "3e6949fea4f207dc8777f94663d8673130a3760becabdee78d497405877ab019",
+      "model": "opus",
+      "at": "2026-12-25T08:46:44+09:00"
     },
     {
       "role": "seo-marketer",
@@ -51,14 +51,14 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "5e4b839639fa61ab2cbd2717dfe58679c8eede0d7b81a6c68c89010af29d3930",
-      "model": "claude-sonnet-5-5",
-      "at": "2026-11-24T14:14:03.000Z"
+      "reviewed_sha256": "3e6949fea4f207dc8777f94663d8673130a3760becabdee78d497405877ab019",
+      "model": "sonnet",
+      "at": "2026-12-25T08:46:44+09:00"
     }
   ],
   "author": {
-    "model": "claude-sonnet-5-5",
-    "lane": "claude-content-rewrite"
+    "model": "claude-fable-5-2",
+    "lane": "routine:seo-article"
   },
-  "created_at": "2026-11-24T14:16:03.000Z"
+  "created_at": "2026-12-25T08:46:45+09:00"
 }
