@@ -263,7 +263,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
   const edit = useRaceLayoutEdit(toastApi, t, boardRef);
   const { status, items, keys, seq, editable, drag, grabbed, order, gripProps, wide, gridOn, gridDrag, positions } = edit;
   const packed = wide && !gridOn && !items.some((it) => Object.values(sizeOf(it)).some((v) => v !== null)); // 大きさを選ばない PC の板は中身の高さで積む（案A）
-  usePackRows(boardRef, packed);
+  usePackRows(boardRef, packed, `${raceId ?? ""}|${status}`); // 板はレースを選んでから出る（選ぶ前は要素が無い）ので、選んだ時・読み終えた時にも測る
   const opened = useRef(false);
   useEffect(() => {
     if (!raceId || opened.current || status === "unread") return;
