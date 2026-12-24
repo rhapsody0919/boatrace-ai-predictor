@@ -32,7 +32,8 @@ export const MY_SETS = Object.freeze([
   // 逃がしやすい選手（digestNigashi）は鉄板寄りで荒れ筋に入れない（docs/knowledge/glossary.md）
   { id: "upset", subject: null, judgement: true, cards: ["my.todayInCaution", "my.aiOuterAlert", "my.digestMakuri", "my.venueTrendToday", "my.upcomingDeadline"] },
   { id: "racer", subject: "racer", judgement: false, cards: ["my.favoriteRuns", "racer.meetStanding", "racer.recentRuns", "racer.periodTrend", "racer.news"] },
-  { id: "venue", subject: "venue", judgement: false, cards: ["my.favoriteVenuesToday", "venue.meet", "venue.meetMotors", "venue.wind", "venue.courseFirstRate"] },
+  // 今節の得点率（venue.meet）は SG・G1・G2 以外の節で「対象外」の1文だけになるので入れず、開催の級に依らず中身が出る決まり手の割合にする（2026-12-25）
+  { id: "venue", subject: "venue", judgement: false, cards: ["my.favoriteVenuesToday", "venue.meetMotors", "venue.wind", "venue.courseFirstRate", "venue.technique"] },
 ]);
 
 const paramsKey = { racer: "racerId", venue: "venueCode" };
