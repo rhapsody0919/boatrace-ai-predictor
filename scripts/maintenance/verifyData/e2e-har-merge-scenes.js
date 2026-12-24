@@ -65,19 +65,21 @@ function scene1() {
     "通知ステップが動いた実行だけを通知済みとみなす",
     [
       notifiedInJobs([
-        { steps: [{ name: `${NOTIFY_STEP_PREFIX} (x)`, conclusion: "success" }] },
+        {
+          steps: [{ name: `${NOTIFY_STEP_PREFIX} (x)`, conclusion: "success" }],
+        },
       ]),
       notifiedInJobs([
-        { steps: [{ name: `${NOTIFY_STEP_PREFIX} (x)`, conclusion: "skipped" }] },
+        {
+          steps: [{ name: `${NOTIFY_STEP_PREFIX} (x)`, conclusion: "skipped" }],
+        },
       ]),
       notifiedInJobs([{ steps: [{ name: "録画", conclusion: "success" }] }]),
       notifiedInJobs(undefined),
     ],
     [true, false, false, false],
   );
-  counts = countResults(
-    report(["expected", "skipped", "unexpected", "flaky"]),
-  );
+  counts = countResults(report(["expected", "skipped", "unexpected", "flaky"]));
   check("件数の数え方（flaky は失敗に数えない）", counts, {
     tests: 4,
     skipped: 1,
@@ -147,11 +149,17 @@ function scene1() {
   );
   check(
     "全件通過・skip 同数なら採用",
-    judgeAdoption({ tests: 10, skipped: 1, failed: 0, errors: 0 }, { skipped: 1 })
-      .adopt,
+    judgeAdoption(
+      { tests: 10, skipped: 1, failed: 0, errors: 0 },
+      { skipped: 1 },
+    ).adopt,
     true,
   );
-  // 2026-12-24: layout-* の印の無い skip は、ほかの layout-* が同じテストを走らせていれば数えない
+  layoutSkipScene();
+}
+
+// 2026-12-24: layout-* の印の無い skip は、ほかの layout-* が同じテストを走らせていれば数えない
+function layoutSkipScene() {
   const bare = { type: "skip", description: "PC の組で幅を変えて見る" };
   const skippedOf = (tests) => {
     const c = countResults(projectReport([["t", tests]]));
@@ -186,24 +194,42 @@ function scene1() {
     "印なしで除いた skip は file・題・project・理由の一覧になる（印ありは載せない）",
     unmarkedViewportSkips(
       projectReport([
-        ["a", [["layout-mobile", "skipped", bare], ["layout-desktop", "expected"]]],
-        ["b", [["layout-mobile", "skipped", vp("PC幅だけ")], ["layout-desktop", "expected"]]],
+        [
+          "a",
+          [
+            ["layout-mobile", "skipped", bare],
+            ["layout-desktop", "expected"],
+          ],
+        ],
+        [
+          "b",
+          [
+            ["layout-mobile", "skipped", vp("PC幅だけ")],
+            ["layout-desktop", "expected"],
+          ],
+        ],
       ]),
     ),
-    ["layout.spec.js · layout.spec.js › a [layout-mobile] PC の組で幅を変えて見る"],
+    [
+      "layout.spec.js · layout.spec.js › a [layout-mobile] PC の組で幅を変えて見る",
+    ],
   );
 }
 function scene2() {
   check(
     "skip が増えたら不採用",
-    judgeAdoption({ tests: 10, skipped: 2, failed: 0, errors: 0 }, { skipped: 1 })
-      .adopt,
+    judgeAdoption(
+      { tests: 10, skipped: 2, failed: 0, errors: 0 },
+      { skipped: 1 },
+    ).adopt,
     false,
   );
   check(
     "失敗があれば不採用",
-    judgeAdoption({ tests: 10, skipped: 0, failed: 1, errors: 0 }, { skipped: 5 })
-      .adopt,
+    judgeAdoption(
+      { tests: 10, skipped: 0, failed: 1, errors: 0 },
+      { skipped: 5 },
+    ).adopt,
     false,
   );
   check(
@@ -227,7 +253,12 @@ function scene2() {
     { method: "GET", url: "/rest/v1/a", test: "x", project: "smoke" },
     { method: "GET", url: "/rest/v1/a", test: "y", project: "smoke" },
     { method: "GET", url: "/rest/v1/a", test: "x", project: "smoke" },
-    { method: "POST", url: "/rest/v1/rpc/b", test: "z", project: "layout-wide" },
+    {
+      method: "POST",
+      url: "/rest/v1/rpc/b",
+      test: "z",
+      project: "layout-wide",
+    },
   ]);
   check("同じ通信は1行にまとめ、テストを重複なく並べる", rows[0].tests, [
     "[smoke] x",
