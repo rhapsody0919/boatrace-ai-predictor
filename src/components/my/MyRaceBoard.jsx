@@ -36,11 +36,10 @@ import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
 import { useLayoutActions } from "../../hooks/useMyBoardEdit.js";
 import { cellStyle, partCell, useGridLayoutEdit } from "../../hooks/useGridLayoutEdit.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
-import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
+import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount, raceNameKey } from "../../pure/myRaceParts.js";
 import { trackEvent } from "../../utils/analytics.js";
 
 // card の id の「.」は i18next の区切りなので、訳のキーでは「_」にする
-const raceNameKey = (card) => `myBoard.raceParts.${card.replaceAll(".", "_")}`;
 
 // card の id → 中身（MyRaceParts.jsx）。props は { raceId, item }（item は保存の1部品。出走表は選んだ行を持つ）。ここに無い部品は仮の1行
 const RACE_PART_BODIES = Object.freeze({

@@ -1,13 +1,18 @@
-// 守る物: /my の出走表の行の選び（MyEntryRowSheet）の案内文 beforeHint が書くパネル名は、レースのタブの今のパネル名（myBoard.raceParts.myRace_before）と一致する。4言語。
+// 守る物: /my の出走表の行の選び（MyEntryRowSheet）の案内文 beforeHint が書くパネル名は、レースのタブの今のパネル名（製品の raceNameKey が引く訳）と一致する。4言語。
 // 12/23 に「直前情報」と書いたまま、パネル名が「展示」に変わっていた
 import { readFileSync } from "node:fs";
+import { MY_RACE_CARDS, raceNameKey } from "../../src/pure/myRaceParts.js";
 
+const PANEL_CARD = "myRace.before"; // 展示タイム・展示ST の行が出るパネル（MyRaceBefore.jsx）
 const LANGS = ["ja", "en", "ko", "zh-TW"];
+const get = (obj, path) => path.split(".").reduce((o, k) => o?.[k], obj);
 const problems = [];
+if (!MY_RACE_CARDS.includes(PANEL_CARD)) problems.push(`部品 ${PANEL_CARD} が表に無い。案内文の指す先を確かめ直す`);
 for (const lang of LANGS) {
-  const my = JSON.parse(readFileSync(new URL(`../../src/locales/${lang}/common.json`, import.meta.url), "utf8")).myBoard;
-  const panel = my.raceParts.myRace_before;
-  const hint = my.raceBody.entry.rows.beforeHint;
+  const dict = JSON.parse(readFileSync(new URL(`../../src/locales/${lang}/common.json`, import.meta.url), "utf8"));
+  const panel = get(dict, raceNameKey(PANEL_CARD));
+  const hint = get(dict, "myBoard.raceBody.entry.rows.beforeHint");
+  if (typeof panel !== "string" || typeof hint !== "string") { problems.push(`${lang}: パネル名か案内文の訳が無い`); continue; }
   // 「展示タイム」のように文の中の語と取り違えないよう、パネル名として書かれた形（鉤括弧・en は「名 panel」）で見る
   const named = lang === "en" ? `${panel} panel` : `「${panel}」`;
   if (!hint.includes(named)) problems.push(`${lang}: beforeHint「${hint}」に、今のパネル名 ${named} が無い`);

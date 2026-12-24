@@ -8,6 +8,9 @@ import { parseRaceId } from "./raceId.js";
 
 export const MY_RACE_SCENE = "myRace";
 
+/** 部品（card の id）の名の訳のキー。足す板・題・案内文が同じ名を引く */
+export const raceNameKey = (card) => `myBoard.raceParts.${card.replaceAll(".", "_")}`;
+
 /** 部品の id（race-board.md §3 の表の順。足す板のまとまり: 直前・直近／選手の期別／今節／モーター／想定コース） */
 export const MY_RACE_CARDS = Object.freeze([
   "myRace.before", "myRace.before.start", "myRace.before.water", "myRace.recent10",
