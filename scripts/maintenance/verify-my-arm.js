@@ -49,8 +49,8 @@ assert.equal(showMyHeader("off", { today: "2027-01-01", until }), true);
 assert.equal(showMyHeader("on", win), true);
 assert.equal(showMyHeader(null, win), true);
 
-// 公開の前（featureFlags の MY_DASHBOARD_PUBLIC=false・MY_ARM_UNTIL=null を既定で読む）は組を作らない
-recordMyArm(new Date("2026-12-10T03:00:00Z"));
+// 公開の前（isPublic=false・until=null）は組を作らない。公開（T6、2026-12-24）で featureFlags の既定が変わったので、引数で明示する
+recordMyArm(new Date("2026-12-10T03:00:00Z"), { isPublic: false, until: null });
 assert.equal(saved.has(MY_ARM_KEY), false, "公開の前は組を作らない");
 recordMyArm(new Date("2026-12-10T03:00:00Z"), { isPublic: false, until, rand: 0 });
 assert.equal(saved.has(MY_ARM_KEY), false, "終わりの日が入っていても、公開の前は組を作らない");

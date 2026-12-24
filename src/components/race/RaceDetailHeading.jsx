@@ -3,6 +3,10 @@
  * RaceDetailView.jsx から字のまま移した（ファイルの大きさの上限 400行のため、#4655 の後）
  */
 
+import { useLocation } from "react-router-dom";
+import { MY_DASHBOARD_PUBLIC } from "../../config/featureFlags";
+import { parseLangFromPath } from "../../config/languages.js";
+import RacePinButton from "../my/RacePinButton.jsx";
 import { Link } from "react-router-dom";
 
 import TermHintButton from "./TermHintButton.jsx";
@@ -116,6 +120,9 @@ export function RaceDetailHeader({
   date,
   raceListLink,
 }) {
+  // 「＋気になる」は公開の旗が立ち、ja のページの今日のレースだけ（/my は ja だけのページ）
+  const { pathname } = useLocation();
+  const pinVisible = MY_DASHBOARD_PUBLIC && isToday && parseLangFromPath(pathname).lng === "ja";
   return (
     <header className="page-header">
       <h1>
@@ -159,6 +166,8 @@ export function RaceDetailHeader({
             <span aria-hidden="true"> ↓</span>
           </button>
         )}
+        {/* 「＋気になる」は戻るの行の右端（条件は上の pinVisible）。タブの上に行を足さず、最初の画面に入る（ファン評価 12/24） */}
+        {pinVisible && <span className="race-pin-row"><RacePinButton raceId={raceId} /></span>}
       </div>
     </header>
   );

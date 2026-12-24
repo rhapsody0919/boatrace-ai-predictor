@@ -20,6 +20,8 @@ test("選手の進入コース別成績が選手ページの節と同じ値で�
 
   await page.goto("/racer/4320", { waitUntil: "domcontentloaded" });
   await expect(sectionOf(page)).toBeVisible({ timeout: 30000 });
+  // 選手ページの節には公開（T6）から「＋マイボードに足す」のボタンが入る。/my の部品には無いので、ボタンだけ隠して節の中身を比べる
+  await sectionOf(page).locator(".my-add-part").evaluateAll((els) => els.forEach((el) => { el.style.display = "none"; }));
   const theirs = (await sectionOf(page).innerText()).replace(/\s+/g, " ").trim();
   expect(mine).toBe(theirs);
 });
