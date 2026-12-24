@@ -16,7 +16,7 @@ const menu = (page, name) => part(page, name).getByRole("button", { name: `${nam
 /** 1440px で開き、モーターを左上へ動かして格子に入れる。動かした後の置き場を返す */
 async function openPlaced(page) {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.addInitScript(() => { localStorage.setItem("boatai:cookie-consent", "rejected"); localStorage.setItem("boatai-user:my-save-notice-dismissed", "1"); }); // 初回の保存の案内は閉じた状態（案内が板を押し下げ、取っ手の座標がずれるため）
+  await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
   await expect(board(page)).toBeVisible({ timeout: 20000 });
   // 展示の部品は読み込み中の高さ（240px）から表に替わって高さが変わる。取っ手の位置を測る前に表を待つ（ずれると掴み損ねる）
