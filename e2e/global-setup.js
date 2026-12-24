@@ -9,7 +9,7 @@ import {
   RECORDED_AT_ENV,
 } from "./fixtures.js";
 import { readExistingEntries } from "./global-teardown.js";
-import { seedRecordCache } from "./record-seed.js";
+import { seedRecordCache } from "../scripts/maintenance/e2e-record-seed.js";
 import { ensureRecording } from "../scripts/maintenance/e2e-recording.js";
 
 /** テストを絞り込む引数。これがあると一部のテストしか走らない */

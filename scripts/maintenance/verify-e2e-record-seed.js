@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mergeHarLogs } from "../../e2e/har-merge.js";
-import { seedFiles, seedRecordCache } from "../../e2e/record-seed.js";
+import { seedFiles, seedRecordCache } from "./e2e-record-seed.js";
 
 const BASE = "http://localhost:4321";
 const DB = "https://x.supabase.co";

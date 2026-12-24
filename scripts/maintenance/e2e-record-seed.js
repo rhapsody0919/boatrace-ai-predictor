@@ -3,7 +3,11 @@
  * recordThrough（fixtures.js）はキャッシュにあれば取りに行かないので、古い応答が勝つ
  */
 import { createHash } from "node:crypto";
-import { canonicalUrl, harKey, LOCAL_ORIGIN_PLACEHOLDER } from "./har-merge.js";
+import {
+  canonicalUrl,
+  harKey,
+  LOCAL_ORIGIN_PLACEHOLDER,
+} from "../../e2e/har-merge.js";
 
 /**
  * 録画のエントリ（本文は埋め込み済み）を、キャッシュに置くファイル名と中身にする（純関数）。
