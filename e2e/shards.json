@@ -3,7 +3,7 @@
     "E2E の組の分け方の正本（BOA-929・BOA-769、ADR-0100）。e2e-smoke-test.yml の e2e-shard、e2e-rerecord.yml の replay、check-e2e-shard-coverage.js がこれを読む（scripts/maintenance/e2e-shards.js）。",
     "specs: e2e/ からの spec のパス。projects: 指定すればそのプロジェクトだけを走らせる（smoke プロジェクトは名に layout.spec.js を含む spec（e2e/layout/*-layout.spec.js）を無視し、layout-* はそれだけに当たるので、layout の一部の幅と他の spec を同じ組に混ぜるときは smoke も並べる）。最後の組は rest: true で、上の組に書いた spec を除く残り全部（新しい spec は自動でここに入る）。",
     "所要は run 51613204425・51602240539・51594965556（2026-12-24、全件8組の成功3本）の list の行の秒を spec×project ごとに中央値にした worker 秒（リトライ込み、合計 8,794。2026-12-25 に分け直し）。各組は並列2で、固定の手間（checkout・npm ci・browser・build・後片付け）は約75秒。所要の見込み ≒ 75秒＋worker 秒÷2＋数十秒。",
-    "組の目安: 1〜7組は各 約1,130、rest は約900（新しい spec の受け皿として軽め）。spec を足して rest が重くなったら、実測し直して 1〜7組へ名指しで移す（貪欲法）。projects のある2・3組に足してよいのは layout でない spec だけ。組の数（8）を変えると所要の関所も変わる。"
+    "組の目安: 1〜7組は各 約1,130、rest は約900（新しい spec の受け皿として軽め）。spec を足して rest が重くなったら、実測し直して 1〜7組へ名指しで移す（貪欲法）。2・3組は projects で幅を分ける。layout の spec は両方に、layout でない spec はどちらか一方に書く（片方だけの layout は、走った後の網羅の検査まで抜けに気づかない）。組の数（8）を変えると所要の関所も変わる。"
   ],
   "shards": [
     {
