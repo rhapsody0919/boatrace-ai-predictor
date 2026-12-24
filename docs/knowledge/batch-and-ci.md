@@ -102,6 +102,11 @@
 - PGliteの時刻固定はJSのDateだけでなくSQLの now() もassertする。BOA-1211の使用版ではDB作成前の mock.timers.enable({apis:['Date'],now}) がSQLにも効き、created_at の順を試す箇所は時計を進める必要があった（2026-10-31、verify-sns-send-runner.js・verify-sns-metrics-runner.js）。
 
 ## E2E
+- 手元で E2E が「30秒で出ない」「goto が時間切れ」になるときは、CI と同じ配り方で回す: `npm run build:e2e` の後に `E2E_SERVE=preview` を付ける（`E2E_REPLAY_STRICT=1`・`VITE_SUPABASE_ANON_KEY=e2e-local-dummy` は build にも付ける）。既定の dev サーバーは負荷の高い手元で1本50秒前後かかる（2026-12-24、load average 110/8コアで `my-race-grid-keep.spec.js` 4本が dev は2本落ちて4.4分、preview は全部通って31秒）
+- 録画の撮り直しは 12/05 の版から採用されていない（新しいクエリは本番へ素通しする）。主な理由は、spec が録画の日のデータ（`2026-12-05` を含む spec が50本）を前提にして新しい録画の再生で落ちることと、画面幅の skip に `viewportSkipReason` を付けていない spec があること（2026-12-24、e2e-rerecord.yml の judge の記録 run 51519307066: 失敗48・数える skip 139）
+- `locator.all()` で数えてから順に触る試験は、読み込み中だけある要素が混じると数が減って時間切れになる。数える前に読み込みの終わりを待つ（2026-12-24、`sonar-heading-no-overlap.spec.js`）
+- verify の偽のデータを実時刻の「n分前」で作ると、日付で分ける判定が JST 0時の直後だけ赤になる。時刻は固定する（2026-12-24、`verify-job-watch.js`）
+- PR の CI は起動した時点の master との merge commit を検査し、回し直し（rerun）でも同じ commit のまま。master で直った赤は、master を取り込んで push するまで残る（2026-12-24、#5537 と #5539）
 - dev サーバーと e2e は本番と別の経路を通る。EDGE_API_BASE="" で /api/predictions/{date} が index.html を返し、Supabase 直のフォールバックになる。本番は Edge API→RPC。両者の差（BOA-304 の weather、BOA-254 の cancellationStatus）は e2e で検知できない（2026-09-19、memory technical_e2e_depends_on_live_supabase_flakiness_2026_09_19。録画の導入後の扱いは要確認）
 - e2e が無関係な多数のページで落ちたら、①worktree に .env.local が無い（build は無くても通る）②Supabase の障害（REST だけ止まることがある）③マシンの負荷、の順に疑う。再実行で落ちる顔ぶれが変われば揺らぎ、同じなら環境かコード（2026-09-24、memory technical_e2e_false_failures_supabase_incident_and_load）
 - 「本日のレース」を前提にしたテストは、日付が変わってから朝の morning-init までの間に落ちる。まず当日の races があるか確かめる（2026-09-20、memory project_data_foundation_orchestration_2026_09_19）
