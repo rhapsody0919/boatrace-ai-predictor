@@ -61,7 +61,11 @@ test("昨日の本命の着順: 結果の確定したレースだけを締切の
   const fav = page.getByTestId("ai-pred-fav");
   await expect(fav).toBeVisible({ timeout: 30000 });
   await expect(fav.locator("summary")).toHaveText("本命の着順を全4レース見る"); // 結果の無い5場4Rは数えない
+  // 開閉の印はページ下の節と同じ意味（閉じ ▼・開き ▲）
+  const mark = () => fav.locator("summary").evaluate((el) => getComputedStyle(el, "::before").content);
+  expect(await mark()).toBe('"▼"');
   await fav.locator("summary").click();
+  expect(await mark()).toBe('"▲"');
   const rows = fav.getByTestId("ai-pred-fav-row");
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText("10:40");

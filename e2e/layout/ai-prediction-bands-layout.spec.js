@@ -44,6 +44,12 @@ for (const theme of ["light", "dark"]) {
     const fig = page.getByTestId("ai-pred-bands");
     await expect(fig).toBeVisible({ timeout: 30000 });
     expect(await fig.evaluate((e) => e.open), "初めは開いている").toBe(true);
+    // 開閉の印はページ下の節と同じ意味（閉じ ▼・開き ▲）
+    const mark = () => fig.locator("summary").evaluate((el) => getComputedStyle(el, "::before").content);
+    expect(await mark()).toBe('"▲"');
+    await fig.locator("summary").click();
+    expect(await mark()).toBe('"▼"');
+    await fig.locator("summary").click();
     // 5号艇の低: 12日 × 2件 + 最後の日の外れ1件 = 25件中12件。除外の行は数えない
     await expect(page.getByTestId("ai-pred-band-5-0")).toContainText("25件中12件");
     await expect(page.getByTestId("ai-pred-band-6-2")).toContainText("24件中12件");

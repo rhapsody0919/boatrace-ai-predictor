@@ -400,12 +400,19 @@
   cursor: pointer;
   font-weight: bold;
 }
+.ai-pred__favlist > summary {
+  list-style: none;
+}
+.ai-pred__favlist > summary::-webkit-details-marker {
+  display: none;
+}
+/* 開閉の印は下の節（.ai-pred__fold）と同じ意味にする（閉じ ▼・開き ▲） */
 .ai-pred__favlist > summary::before {
-  content: "▶";
+  content: "▼";
   font-size: 0.75em;
 }
 .ai-pred__favlist[open] > summary::before {
-  content: "▼";
+  content: "▲";
 }
 /* 139行の一覧が節（PC では2列の片側）を伸ばしきらないよう、枠の中で読み進める */
 .ai-pred__favscroll {
@@ -479,11 +486,11 @@
   display: none;
 }
 .ai-pred__bands > summary::before {
-  content: "▶";
+  content: "▼";
   font-size: 0.75em;
 }
 .ai-pred__bands[open] > summary::before {
-  content: "▼";
+  content: "▲";
 }
 .ai-pred__bandaxis,
 .ai-pred__bandrow {
