@@ -14,9 +14,12 @@ const pcOf = async (page, card) => (await stored(page))?.items.find((it) => it.c
 
 async function open(page, width = 1440) {
   await page.setViewportSize({ width, height: 1000 });
-  await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
+  await page.addInitScript(() => { localStorage.setItem("boatai:cookie-consent", "rejected"); localStorage.setItem("boatai-user:my-save-notice-dismissed", "1"); }); // 初回の保存の案内は閉じた状態から始める（案内が板を押し下げる）
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
   await expect(board(page)).toBeVisible({ timeout: 20000 });
+  // 読み込みが終わるまで待つ。部品が伸びると、測った後の取っ手の座標がずれて掴み損ねる（my-race-grid-keep と同じ）
+  await expect(part(page, DEFAULT[0]).locator(".drt-table")).toBeVisible({ timeout: 30000 });
+  await expect(board(page).locator("[aria-busy='true']")).toHaveCount(0, { timeout: 30000 });
 }
 
 /** el の中心を押し、dx・dy だけ動かして離す（Esc を挟むなら離す前に押す） */
