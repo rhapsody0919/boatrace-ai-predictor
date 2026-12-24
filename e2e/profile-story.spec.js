@@ -59,6 +59,16 @@ test.describe("運営者と開発者のページ", () => {
     );
   });
 
+  test("データの出どころに展示とオッズがあり、「など」で他の出どころを閉じない", async ({
+    page,
+  }) => {
+    await expect(
+      page.locator(".profile-section p", { hasText: "をもとに、当サイトが" }),
+    ).toHaveText(
+      "ボートレース公式サイトで公表の出走表・直前情報（展示）・オッズ・結果などをもとに、当サイトが集計しています。",
+    );
+  });
+
   test("実績のリンクの札は、行き先のページの呼び名と同じ", async ({ page }) => {
     await expect(page.locator('.profile-links a[href="/accuracy"]')).toHaveText(
       "イン崩れ注意度の実績",

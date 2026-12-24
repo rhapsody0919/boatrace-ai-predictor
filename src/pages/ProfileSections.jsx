@@ -124,7 +124,7 @@ export function ProfileStorySections() {
       <section className="profile-section">
         <h2>データの出どころ</h2>
         <p>
-          ボートレース公式サイトで公表の出走表・結果をもとに、当サイトが集計しています。
+          ボートレース公式サイトで公表の出走表・直前情報（展示）・オッズ・結果などをもとに、当サイトが集計しています。
         </p>
       </section>
     </>
