@@ -13,7 +13,17 @@ const CONFIG = JSON.parse(
 );
 const REPO = "o/r";
 const WATCHED = ".github/workflows/e2e-live.yml";
-const NOW = Date.now();
+// scan の「今」を固定する。実時刻で「n分前」の run を作ると、JST 0時の直後は前の日の run になり、同じ日だけの rerun の確かめが赤になる
+const NOW = Date.parse("2026-10-20T03:00:00Z"); // JST 12:00
+const RealDate = Date;
+class FixedDate extends RealDate {
+  constructor(...args) {
+    super(...(args.length ? args : [NOW]));
+  }
+  static now() {
+    return NOW;
+  }
+}
 const iso = (minAgo) => new Date(NOW - minAgo * 60_000).toISOString();
 const YAML = "jobs:\n  e2e-live:\n    timeout-minutes: 60\n";
 const MARK = (id, kind) => `<!-- job-watch:${kind}:${id}:1 -->`;
@@ -139,6 +149,7 @@ async function runScan(s) {
   });
   delete process.env.GITHUB_OUTPUT;
   globalThis.fetch = fakeGithub(s, requests);
+  globalThis.Date = FixedDate;
   const errors = [];
   console.log = () => {};
   console.error = (...a) => errors.push(a.map(String).join(" "));
@@ -153,6 +164,7 @@ async function runScan(s) {
     error = e.message;
   } finally {
     globalThis.fetch = saved.fetch;
+    globalThis.Date = RealDate;
     process.exit = saved.exit;
     console.log = saved.log;
     console.error = saved.error;
