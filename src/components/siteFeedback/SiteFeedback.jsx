@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useRootClass } from "../../hooks/useRootClass";
 import { trackEvent } from "../../utils/analytics";
 import {
   feedbackPageType,
@@ -152,6 +153,8 @@ export default function SiteFeedback() {
     lang: i18n.resolvedLanguage ?? i18n.language,
   });
   const hidden = isFeedbackHiddenPath(pathname);
+  // ボタンを出すページだけ末尾に余白を足す印（SiteFeedback.css）
+  useRootClass("body", "site-fb-shown", !hidden);
 
   const openPanel = (opener) => {
     // 送った後に ×・閉じる 以外で閉じていた（画面を移った・送っている間に閉じた）なら、空の入力から始める

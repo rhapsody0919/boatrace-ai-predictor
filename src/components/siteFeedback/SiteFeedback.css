@@ -138,7 +138,7 @@ body.back-to-top-shown .site-fb-btn {
 
   /* いちばん下まで読んだとき、最後の段落・断り（20歳以上・結果を保証しない）やフッターの行が札の下に入らないよう、
      ページの末尾に札の高さ分の余白を足す（オーナー 2026-12-24） */
-  body:has(.site-fb-btn):not(.race-bottom-nav-shown) {
+  body.site-fb-shown:not(.race-bottom-nav-shown) {
     padding-bottom: 6rem;
   }
 
