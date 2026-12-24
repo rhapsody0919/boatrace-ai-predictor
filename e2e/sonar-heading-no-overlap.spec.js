@@ -78,7 +78,9 @@ for (const width of [375, 768, 1440]) {
   test(`${width}px: 龍神ソナーの見出しが直後の説明に重ならない（3タブ）`, async ({ page }) => {
     const section = await open(page, width);
     await expect(section.locator(".af-cards").first()).toBeVisible();
-    // 折り畳みを開いて中の見出しも測る
+    // 折り畳みを開いて中の見出しも測る。「AIの見立て」は読み込み中だけ折り畳みで、応答（ここでは準備中の1文）の後に消える。
+    // 消える前に数えると、数えた数より少なくなって存在しない番号を待ち続ける
+    await expect(section.locator("details.af-ai")).toHaveCount(0);
     for (const d of await section.locator("details.af-details").all()) {
       if (!(await d.evaluate((el) => el.open))) await d.locator("> summary").click();
     }
