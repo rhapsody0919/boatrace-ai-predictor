@@ -15,14 +15,19 @@ const gateConfig = {
 };
 let gitCalls = 0;
 let pairCalls = 0;
-const io = (shards, pair = null) => ({
+let ghCalls = 0;
+// CI の記録: record が null なら artifact が無い（段 C より前の実行）、"fail" なら gh で読めない
+const io = (shards, pair = null, record = { scope: "full" }) => ({
   prGateConfigs: () => {
     pairCalls++;
     return pair;
   },
-  gh: () => {
-    throw new Error("gh を呼ばない（CI の記録は読まない）");
+  gh: (args) => {
+    ghCalls++;
+    if (record === "fail") return null;
+    return args[0] === "pr" ? "abc" : "51";
   },
+  download: () => record,
   git: (args) => {
     gitCalls++;
     assert.equal(args[0], "show");
@@ -34,8 +39,8 @@ const io = (shards, pair = null) => ({
 const ok = (k) => ({ name: `e2e-shard (${k})`, state: "SUCCESS" });
 const e2e = { name: "e2e", state: "SUCCESS" };
 const full3 = [e2e, ok(1), ok(2), ok(3)];
-const block = (files, checks, shards = 3, config = gateConfig, pair = null) =>
-  landE2eBlock({ pr: 7, files, checks, gateConfig: config, io: io(shards, pair) });
+const block = (files, checks, shards = 3, config = gateConfig, pair = null, record) =>
+  landE2eBlock({ pr: 7, files, checks, gateConfig: config, io: io(shards, pair, record) });
 let n = 0;
 const check = (name, fn) => {
   fn();
@@ -102,6 +107,25 @@ check("一覧を変えない差分・一覧の外のパスがある差分では�
   block(["zz-light/a.html"], [e2e]);
   assert.match(block([GATE_CONFIG_PATH, "src/x.jsx"], [e2e], 3, gateConfig, { base, head: removed }), /全部の組が成功していません/);
   assert.equal(pairCalls, 0);
+});
+
+check("全部流すべき差分では CI の記録を読み、記録が無い・全部流した記録なら組の数を見る", () => {
+  ghCalls = 0;
+  assert.equal(block(["src/x.jsx"], full3, 3, gateConfig, null, null), null);
+  assert.ok(ghCalls > 0);
+  assert.match(block(["src/x.jsx"], [e2e, ok(1), ok(2)], 3, gateConfig, null, null), /成功した e2e-shard は 2 組/);
+  ghCalls = 0;
+  block(["zz-light/a.html"], [e2e]);
+  assert.equal(ghCalls, 0);
+});
+
+check("CI の記録を gh で読めないときは、組がそろっていても止める（記録なしと取り違えない）", () => {
+  assert.match(block(["src/x.jsx"], full3, 3, gateConfig, null, "fail"), /確かめられません/);
+});
+
+check("CI が絞った記録で、選び直しに使う表を取れないときは止める", () => {
+  const selected = { scope: "selected", specs: ["a.spec.js"], mapRunId: "9", mapSha: "m", decidedAt: "2026-12-24T00:00:00Z" };
+  assert.match(block(["src/x.jsx"], full3, 3, gateConfig, null, selected), /全部流すべき差分です|流さなかった spec/);
 });
 
 console.log(`OK: land の E2E の範囲（${n}）`);

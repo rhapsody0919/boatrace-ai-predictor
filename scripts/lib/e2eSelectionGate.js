@@ -6,6 +6,7 @@
  *   { scope: "full" | "selected", specs: string[], mapSha, mapRunId, decidedAt }（上げるのは段 C。それまでは記録が無く、組の数だけを見る）
  * 判定は純関数、読み取り（gh・git）は呼ぶ側が渡す。
  */
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -57,28 +58,63 @@ export function judgeE2eSelection(pr, { ci, mine, checks, expectedShards }) {
   );
 }
 
+/** 選び直しの材料を読む木（関所・land の作業の木は古い master・別の枝のことがあるため、取り込んだ master で選ぶ） */
+export const SELECT_TREE_REF = "origin/master";
+/** 取り出す場所: spec（e2e）・spec が読む src と docs・src が import する data（モデルの JSON）。src が別の場所を import し始めたら足す */
+const SELECT_TREE_DIRS = ["e2e", "src", "docs", "data"];
+
 /**
- * 読み取りの道具。guard-pr-merge.js は gh・git を渡す。download は run の artifact の JSON（無ければ null）、
- * inputs は選ぶ材料（既定は root の木から gatherSelectInputs）。試験は download・inputs を差し替える
+ * 読み取りの道具。guard-pr-merge.js・window-pr.js は gh・git（失敗は null を返す形）を渡す。
+ * download は run の artifact の JSON。artifact が無い（期限切れを含む）ときだけ null、一覧や中身を読めないときは例外
+ * （取得の失敗を「記録なし」と取り違えて組の数だけの確かめへ落とさない）。
+ * inputs は選ぶ材料。root の作業の木でなく SELECT_TREE_REF の木を一時フォルダへ出して集める。試験は download・inputs を差し替える
  */
 export function guardIo({ gh, git, root }) {
   return {
     gh,
     git,
     download(runId, name) {
+      const listed = gh([
+        "api",
+        `repos/{owner}/{repo}/actions/runs/${runId}/artifacts?per_page=100`,
+        "--jq",
+        `[.artifacts[] | select(.name == "${name}" and (.expired | not))] | length`,
+      ]);
+      if (listed === null || !/^\d+$/.test(listed))
+        throw new Error(`run ${runId} の artifact の一覧を gh で読めない`);
+      if (listed === "0") return null;
       const dir = mkdtempSync(path.join(tmpdir(), "e2e-artifact-"));
       try {
         if (
           gh(["run", "download", String(runId), "-n", name, "-D", dir]) === null
         )
-          return null;
+          throw new Error(`run ${runId} の ${name} を gh で落とせない`);
         return JSON.parse(readFileSync(path.join(dir, `${name}.json`), "utf8"));
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
     },
-    inputs: () => gatherSelectInputs(root),
+    inputs: () => treeInputs(root, SELECT_TREE_REF),
   };
+}
+
+/** ref の木の SELECT_TREE_DIRS を一時フォルダへ出し、その木から選ぶ材料を集める（git archive の1回で出す） */
+function treeInputs(root, ref) {
+  const dir = mkdtempSync(path.join(tmpdir(), "e2e-select-tree-"));
+  try {
+    const tar = path.join(dir, "tree.tar");
+    execFileSync(
+      "git",
+      ["-C", root, "archive", "-o", tar, ref, ...SELECT_TREE_DIRS],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    );
+    const tree = path.join(dir, "tree");
+    execFileSync("mkdir", [tree]);
+    execFileSync("tar", ["-xf", tar, "-C", tree]);
+    return gatherSelectInputs(tree);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 /** PR の先頭の E2E Smoke Test の実行から CI の記録を読む。記録が無ければ null（段 C より前の実行） */

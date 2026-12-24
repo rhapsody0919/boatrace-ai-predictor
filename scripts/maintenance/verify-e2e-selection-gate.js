@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {
   checkE2eSelection,
   expectedShardCount,
+  guardIo,
   judgeE2eSelection,
   SHARDS_FILE,
 } from "../lib/e2eSelectionGate.js";
@@ -229,6 +230,23 @@ check("gh で実行を読めなければ止める（記録なしと取り違え�
     )?.decision,
     "deny",
   );
+});
+check("artifact が無いときだけ記録なし（null）、一覧・中身を読めなければ例外", () => {
+  const calls = [];
+  const dl = (listed, got) =>
+    guardIo({
+      gh: (args) => {
+        calls.push(args[0]);
+        return args[0] === "api" ? listed : got;
+      },
+      git: () => null,
+      root: "/proj",
+    }).download("51", "e2e-selection");
+  assert.equal(dl("0", "x"), null);
+  assert.deepEqual(calls, ["api"]);
+  assert.throws(() => dl(null, "x"), /一覧を gh で読めない/);
+  assert.throws(() => dl("oops", "x"), /一覧を gh で読めない/);
+  assert.throws(() => dl("1", null), /落とせない/);
 });
 
 let failed = 0;

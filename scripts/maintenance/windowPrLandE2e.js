@@ -34,7 +34,11 @@ export function landE2eBlock({ pr, files, checks, gateConfig, io }) {
   const scoped = judgeE2eScope(String(pr), scope, checks);
   if (scoped) return scoped.reason;
   if (scope !== "full") return null;
-  return checkE2eSelection(String(pr), files, checks, io)?.reason ?? null;
+  // land はフックの30秒の上限の外なので、CI の記録（artifact）も読む（段 D で CI が絞ったときの ⊆ の確かめ）
+  return (
+    checkE2eSelection(String(pr), files, checks, io, { readCi: true })?.reason ??
+    null
+  );
 }
 
 /** 関所の masterE2eScope と同じ判定（一覧の変更が外すだけなら、一覧のパスを軽い組に当たるものとして扱う） */
