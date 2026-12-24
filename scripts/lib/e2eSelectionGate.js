@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { selectE2eSpecs } from "./e2eSelect.js";
-import { gatherSelectInputs } from "./e2eSelectInputs.js";
+import { gatherDiffs, gatherSelectInputs } from "./e2eSelectInputs.js";
 
 export const E2E_SELECTION_ARTIFACT = "e2e-selection";
 const MAP_ARTIFACT = "e2e-coverage-map";
@@ -109,7 +109,8 @@ export function loadCiSelection(pr, { gh, download }) {
   ]);
   if (runId === null) throw new Error("E2E Smoke Test の実行を gh で読めない");
   if (!/^\d+$/.test(runId)) return null;
-  return download(runId, E2E_SELECTION_ARTIFACT);
+  const record = download(runId, E2E_SELECTION_ARTIFACT);
+  return record && { ...record, headSha: head };
 }
 
 /** CI と同じ網羅の表（mapRunId の artifact）で、master の木から選び直す。選び直せなければ例外 */
@@ -128,7 +129,17 @@ export function reselect(ci, files, { git, download, inputs }) {
     "origin/master",
   ]);
   if (since === null) throw new Error("表の後の変更を git で読めない");
+  // 訳の JSON の差分の本文。PR の先頭が手元に無ければ gatherDiffs が投げる（全部流す側）
+  const diffs = files.some((f) => f.startsWith("src/locales/"))
+    ? gatherDiffs(
+        files,
+        git(["merge-base", "origin/master", ci.headSha]),
+        ci.headSha,
+        git,
+      )
+    : {};
   return selectE2eSpecs({
+    diffs,
     changed: files,
     map,
     now: Date.parse(ci.decidedAt),

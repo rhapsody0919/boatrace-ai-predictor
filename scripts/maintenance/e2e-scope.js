@@ -131,16 +131,21 @@ function argOf(name) {
 async function shadowSelect(files, mapPath, libDir, base = "HEAD^1") {
   const lib = (name) => import(pathToFileURL(path.join(libDir, name)).href);
   const { selectE2eSpecs } = await lib("e2eSelect.js");
-  const { gatherSelectInputs } = await lib("e2eSelectInputs.js");
+  const { gatherSelectInputs, gatherDiffs } = await lib("e2eSelectInputs.js");
   const map = JSON.parse(readFileSync(mapPath, "utf8"));
-  const changedSinceMap = execFileSync(
-    "git",
-    ["diff", "--name-only", "--no-renames", map.sha, base],
-    {
+  const git = (args) =>
+    execFileSync("git", args, {
       encoding: "utf8",
+      maxBuffer: 1 << 26,
       stdio: ["ignore", "pipe", "pipe"],
-    },
-  )
+    });
+  const changedSinceMap = git([
+    "diff",
+    "--name-only",
+    "--no-renames",
+    map.sha,
+    base,
+  ])
     .split("\n")
     .filter(Boolean);
   const changed = [...new Set(files.map((f) => f.trim()).filter(Boolean))];
@@ -149,6 +154,7 @@ async function shadowSelect(files, mapPath, libDir, base = "HEAD^1") {
     map,
     now: Date.now(),
     changedSinceMap,
+    diffs: gatherDiffs(changed, base, "HEAD", git),
     ...gatherSelectInputs(process.cwd()),
   });
 }

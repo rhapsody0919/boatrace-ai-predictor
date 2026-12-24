@@ -8,7 +8,7 @@
  *   - 束の上の関数（最初の範囲が束の頭から終わりまで）は除く
  *   - 数が1以上の関数の、最初の範囲の startOffset だけを src へ戻す（関数の中の分岐の範囲は使わない）
  * 訳のキーと CSS のファイルは、網羅のビルドが記録した分を spec ごとの和として別に載せる（i18nKeys・cssFiles、
- * scripts/lib/e2eCoverageBuild.js、docs/design/e2e-selected-scope/design.md 8章）。選別に使うのは段 A3 から。
+ * scripts/lib/e2eCoverageBuild.js、docs/design/e2e-selected-scope/design.md 8章）。訳のキーは scripts/lib/e2eSelect.js が引く。
  */
 import path from "node:path";
 import { originalPositionFor } from "@jridgewell/trace-mapping";

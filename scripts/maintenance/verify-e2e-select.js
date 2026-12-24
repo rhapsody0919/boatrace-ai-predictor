@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { nodeSrcSpecifiers, selectE2eSpecs } from "../lib/e2eSelect.js";
-import { gatherSelectInputs } from "../lib/e2eSelectInputs.js";
+import { gatherDiffs, gatherSelectInputs } from "../lib/e2eSelectInputs.js";
 
 const NOW = Date.parse("2026-12-21T12:00:00Z");
 const MAP = {
@@ -168,6 +168,119 @@ check("材料: Node 側の閉包・直の import・入口の spec", () => {
   assert.deepEqual(r.specFiles, ["n.spec.js"]);
   assert.ok(r.mustRun.length > 0);
 });
+
+// 訳の JSON（設計 8.1）。例のパスは実在しない
+const JA = "src/locales/zz/common.json";
+const KEY_MAP = {
+  ...MAP,
+  specs: {
+    ...MAP.specs,
+    ...Object.fromEntries([0, 1, 2, 3, 4].map((i) => [`x${i}.spec.js`, []])),
+  },
+  i18nKeys: {
+    ...Object.fromEntries(
+      [0, 1, 2, 3, 4].map((i) => [`x${i}.spec.js`, ["nav"]]),
+    ),
+    "a.spec.js": ["race.title", "race.count"],
+    "b.spec.js": ["race.steps.0"],
+    "c.spec.js": ["venue.name"],
+    "d.spec.js": ["venue.info"],
+    "e.spec.js": ["other.x"],
+  },
+};
+const WORDS = {
+  race: { title: "t", count_other: "n", steps: ["1"], dead: "x" },
+  venue: { name: "v", info: { wind: "w", more: { x: "y" } } },
+  lone: { key: "k" },
+};
+const TEXT = JSON.stringify(WORDS);
+const words = (base, head, extra = {}) =>
+  pick([JA], { map: KEY_MAP, diffs: { [JA]: { base, head } }, ...extra });
+const edit = (change) => {
+  const next = structuredClone(WORDS);
+  change(next);
+  return words(TEXT, JSON.stringify(next));
+};
+const picked = (r, names) => {
+  assert.equal(r.scope, "selected", JSON.stringify(r));
+  const want = names.map((n) => `${n}.spec.js`).concat("own-context.spec.js");
+  assert.deepEqual(r.specs, want.sort());
+};
+const stopped = (r, why) => {
+  assert.equal(r.scope, "full", JSON.stringify(r));
+  assert.match(r.reasons[0], why);
+};
+const keyCases = [
+  ["変えたキー", (j) => (j.race.title = "u"), ["a"]],
+  ["複数形の接尾辞を外す", (j) => (j.race.count_other = "m"), ["a"]],
+  ["記録が親の組（returnObjects）", (j) => (j.venue.info.more.x = "z"), ["d"]],
+  ["記録が変えたキーの下", (j) => j.race.steps.push("2"), ["b"]],
+  ["組を文字に。足した側は同じ親も", (j) => (j.venue.info = "f"), ["c", "d"]],
+  ["記録の無いキーは同じ親", (j) => delete j.race.dead, ["a", "b"]],
+  ["足したキーは同じ親", (j) => (j.race.fresh = "f"), ["a", "b"]],
+];
+for (const [name, change, expected] of keyCases)
+  check(`訳: ${name}`, () => picked(edit(change), expected));
+
+const unused = /使った spec が無い/;
+const fullKeyCases = [
+  ["親も使われていないキー", () => edit((j) => (j.lone.key = "z")), unused],
+  [
+    "親も使われていない足したキー",
+    () => edit((j) => (j.lone.more = "z")),
+    unused,
+  ],
+  ["最上位の足したキー", () => edit((j) => (j.brand = "z")), unused],
+  ["壊れた JSON", () => words(TEXT, "{"), /読めない/],
+  ["言語の追加", () => words(null, TEXT), /読めない/],
+  ["本文が無い", () => words(TEXT, TEXT, { diffs: {} }), /読めない/],
+  ["古い表", () => words(TEXT, TEXT, { map: MAP }), /古い表/],
+  [
+    "空の表",
+    () => words(TEXT, TEXT, { map: { ...MAP, i18nKeys: {} } }),
+    /古い表/,
+  ],
+  [
+    "直に読む src",
+    () => words(TEXT, TEXT, { importers: { [JA]: ["src/pages/A.jsx"] } }),
+    /直に読む/,
+  ],
+];
+for (const [name, run, why] of fullKeyCases)
+  check(`訳を full に倒す: ${name}`, () => stopped(run(), why));
+
+check("訳: 記録の無い spec と、Node 側で JSON を読む spec も流す", () => {
+  const i18nKeys = { ...KEY_MAP.i18nKeys };
+  delete i18nKeys["x0.spec.js"];
+  const head = TEXT.replace('"t"', '"u"');
+  const r = words(TEXT, head, {
+    map: { ...KEY_MAP, i18nKeys },
+    nodeImports: { "c.spec.js": [JA] },
+  });
+  picked(r, ["a", "c", "x0"]);
+});
+check(
+  "材料: 差分の本文は ref ごとに読み、無いファイルは null、失敗は投げる",
+  () => {
+    const blobs = { [`head:${JA}`]: "j" };
+    const git = ([cmd, ...rest]) => {
+      if (cmd === "show") return blobs[rest[0]];
+      return `${rest[1]}:${rest[3]}` in blobs ? "x" : "";
+    };
+    assert.deepEqual(
+      gatherDiffs([JA, "src/pages/A.jsx"], "base", "head", git),
+      {
+        [JA]: { base: null, head: "j" },
+      },
+    );
+    assert.throws(
+      () => gatherDiffs([JA], "base", "head", () => null),
+      /git ls-tree/,
+    );
+    const noShow = ([cmd]) => (cmd === "show" ? null : "x");
+    assert.throws(() => gatherDiffs([JA], "base", "head", noShow), /git show/);
+  },
+);
 
 let failed = 0;
 for (const [name, fn] of cases) {

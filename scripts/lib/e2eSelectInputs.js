@@ -3,6 +3,7 @@
  *   - nodeImports: spec が Node 側で読む src・docs（相対の import の閉包と、"../docs/…" の文字）
  *   - importers:   src のファイル → それを直に import する src のファイル（定数だけ読む画面の漏れを塞ぐ）
  *   - specFiles:   今ある spec（消えた spec を選ばない）
+ * diffs（gatherDiffs）は訳の JSON の base と head の中身。
  * e2e-scope.js から base の側の写しとして呼ぶので、import は同じディレクトリの2つ（./e2eSelect.js・./relativeImportGraph.js）と node の組み込みだけ。
  */
 import { readdirSync } from "node:fs";
@@ -32,6 +33,28 @@ export function listSpecs(root) {
     .map((f) => String(f).split(path.sep).join("/"))
     .filter((f) => f.endsWith(".spec.js"))
     .sort();
+}
+
+/**
+ * 訳の JSON の差分の本文（selectE2eSpecs の diffs）。その ref に無いファイルは null、git が失敗したら投げる
+ * @param {string[]} paths PR の差分のパス
+ * @param {(args: string[]) => string | null} git
+ */
+export function gatherDiffs(paths, base, head, git) {
+  const run = (args) => {
+    const out = git(args);
+    if (out === null) throw new Error(`git ${args.join(" ")} が失敗した`);
+    return out;
+  };
+  const at = (ref, p) =>
+    run(["ls-tree", "--name-only", ref, "--", p]).trim()
+      ? run(["show", `${ref}:${p}`])
+      : null;
+  return Object.fromEntries(
+    paths
+      .filter((p) => /^src\/locales\/.+\.json$/.test(p))
+      .map((p) => [p, { base: at(base, p), head: at(head, p) }]),
+  );
 }
 
 /** spec の指定（`../src/x`・`/src/x`・`../docs/x`）→ 木の中の絶対パス。解けなければ null */
