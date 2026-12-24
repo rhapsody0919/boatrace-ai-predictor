@@ -9,6 +9,7 @@ import {
   NOTIFY_STEP_PREFIX,
   countResults,
   judgeAdoption,
+  unmarkedViewportSkips,
 } from "../e2e-recording.js";
 import { summarize, toMarkdown, MARKER } from "../report-e2e-passthrough.js";
 
@@ -150,8 +151,48 @@ function scene1() {
       .adopt,
     true,
   );
+  // 2026-12-24: layout-* の印の無い skip は、ほかの layout-* が同じテストを走らせていれば数えない
+  const bare = { type: "skip", description: "PC の組で幅を変えて見る" };
+  const skippedOf = (tests) => {
+    const c = countResults(projectReport([["t", tests]]));
+    return [c.skipped, c.viewportSkipped];
+  };
+  check(
+    "印なしでも mobile の skip は、desktop が走っていれば除く",
+    skippedOf([
+      ["layout-mobile", "skipped", bare],
+      ["layout-desktop", "expected"],
+    ]),
+    [0, 1],
+  );
+  check(
+    "印なしで全部の layout が skip なら数える（smoke が走っていても）",
+    skippedOf([
+      ["layout-mobile", "skipped", bare],
+      ["layout-desktop", "skipped", bare],
+      ["smoke", "expected"],
+    ]),
+    [2, 0],
+  );
+  check(
+    "印なしの smoke の skip は、layout が走っていても数える",
+    skippedOf([
+      ["smoke", "skipped", bare],
+      ["layout-desktop", "expected"],
+    ]),
+    [1, 0],
+  );
+  check(
+    "印なしで除いた skip は file・題・project・理由の一覧になる（印ありは載せない）",
+    unmarkedViewportSkips(
+      projectReport([
+        ["a", [["layout-mobile", "skipped", bare], ["layout-desktop", "expected"]]],
+        ["b", [["layout-mobile", "skipped", vp("PC幅だけ")], ["layout-desktop", "expected"]]],
+      ]),
+    ),
+    ["layout.spec.js · layout.spec.js › a [layout-mobile] PC の組で幅を変えて見る"],
+  );
 }
-
 function scene2() {
   check(
     "skip が増えたら不採用",

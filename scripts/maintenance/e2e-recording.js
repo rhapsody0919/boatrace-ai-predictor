@@ -26,6 +26,7 @@
 
 import { execFileSync } from "node:child_process";
 import {
+  appendFileSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -69,17 +70,32 @@ const hasViewportMark = (test) =>
   test.status === "skipped" &&
   skipReasonOf(test).startsWith(VIEWPORT_SKIP_PREFIX.trim());
 
+const isLayout = (test) => test.project.startsWith("layout-");
+
 /**
- * 画面幅だけで決まる skip の判定を作る（e2e/viewport-skip.js の印。どの日に撮っても同じ数になる）。
- * 印は付けた側の申告なので、同じテスト（ファイル＋題）がどのプロジェクトでも走っていなければ
- * 画面幅の skip とは扱わない（データ依存の条件に印を付けても、全幅で skip した日は数えに戻る）
+ * 画面幅だけで決まる skip の判定を作る（どの日に撮っても同じ数になるので、数えない）。同じ再生で、同じテスト（ファイル＋題）が
+ *   - layout-* の skip: ほかの layout-* のプロジェクトで走った（印は任意。印を求めていた間、12/05 から19日不採用。ADR-0077）
+ *   - それ以外（smoke）の skip: 印（e2e/viewport-skip.js）があり、どこかのプロジェクトで走った
+ * どの幅でも走っていなければ、印があっても数える（データ依存の条件に印を付けても、全幅で skip した日は数えに戻る）
  */
 function viewportSkipJudge(tests) {
   const key = (t) => `${t.file}\u0000${t.title}`;
-  const ranSomewhere = new Set(
-    tests.filter((t) => t.status !== "skipped").map(key),
-  );
-  return (test) => hasViewportMark(test) && ranSomewhere.has(key(test));
+  const ran = tests.filter((t) => t.status !== "skipped");
+  const ranSomewhere = new Set(ran.map(key));
+  const ranInLayout = new Set(ran.filter(isLayout).map(key));
+  return (test) =>
+    test.status === "skipped" &&
+    ((isLayout(test) && ranInLayout.has(key(test))) ||
+      (hasViewportMark(test) && ranSomewhere.has(key(test))));
+}
+
+/** 印が無いのに画面幅の skip として除いた物（黙って除かないよう、一覧を step summary に出す） */
+export function unmarkedViewportSkips(report) {
+  const tests = flattenTests(report);
+  const isViewport = viewportSkipJudge(tests);
+  return tests
+    .filter((t) => isViewport(t) && !hasViewportMark(t))
+    .map((t) => `${t.file} · ${t.title} [${t.project}] ${skipReasonOf(t)}`);
 }
 
 /** 画面幅の skip を除いた skip（採用の条件で数えるもの） */
@@ -479,6 +495,13 @@ async function main() {
           .map((t) => `${t.title} [${t.project}] ${skipReasonOf(t)}`),
       };
       console.log(JSON.stringify(result));
+      // stdout は JSON だけ（workflow が jq で読む）。一覧は summary に直に足す
+      const excluded = unmarkedViewportSkips(report);
+      if (process.env.GITHUB_STEP_SUMMARY && excluded.length > 0)
+        appendFileSync(
+          process.env.GITHUB_STEP_SUMMARY,
+          `\n<details><summary>画面幅の skip として除いた印の無い ${excluded.length}件</summary>\n\n${excluded.map((x) => `- ${x}`).join("\n")}\n</details>\n`,
+        );
       process.exitCode = result.adopt ? 0 : 3;
       return;
     }
