@@ -3,8 +3,6 @@
  * recordThrough（fixtures.js）はキャッシュにあれば取りに行かないので、古い応答が勝つ
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
-import path from "node:path";
 import { canonicalUrl, harKey, LOCAL_ORIGIN_PLACEHOLDER } from "./har-merge.js";
 
 /**
@@ -36,7 +34,7 @@ export function seedFiles(entries, baseOrigin) {
 /**
  * 種をキャッシュに書く。0件と、接続先が録画と違うとき（/rest の種が全部外れ、黙って全部撮り直しになる）は止める
  */
-export function seedRecordCache({ entries, meta, env, baseOrigin, cacheDir }) {
+export function seedRecordCache({ entries, meta, env, baseOrigin, write }) {
   const origin = env.VITE_SUPABASE_URL && new URL(env.VITE_SUPABASE_URL).origin;
   if (origin && meta.supabaseOrigin && origin !== meta.supabaseOrigin)
     throw new Error(
@@ -47,8 +45,6 @@ export function seedRecordCache({ entries, meta, env, baseOrigin, cacheDir }) {
     throw new Error(
       "種にできる応答が今の録画に1件も無い。全部撮り直すなら E2E_RECORD_FRESH=1",
     );
-  mkdirSync(cacheDir, { recursive: true });
-  for (const { name, har } of files)
-    writeFileSync(path.join(cacheDir, name), JSON.stringify(har));
+  for (const { name, har } of files) write(name, JSON.stringify(har));
   return files.length;
 }

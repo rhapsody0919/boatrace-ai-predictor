@@ -1,4 +1,5 @@
-import { readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import {
   E2E_MODE,
   META_PATH,
@@ -102,12 +103,14 @@ export default async function globalSetup(config) {
     );
     return;
   }
+  mkdirSync(RECORD_CACHE_DIR, { recursive: true });
   const seeded = seedRecordCache({
     entries: readExistingEntries(),
     meta,
     env: process.env,
     baseOrigin: new URL(config.projects[0].use.baseURL).origin,
-    cacheDir: RECORD_CACHE_DIR,
+    write: (name, content) =>
+      writeFileSync(path.join(RECORD_CACHE_DIR, name), content),
   });
   console.log(
     `[e2e record] 今の録画の ${seeded}件を残し、無い通信だけ足す（録画時刻 ${meta.recordedAt}）`,

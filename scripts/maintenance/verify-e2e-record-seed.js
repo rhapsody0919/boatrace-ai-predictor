@@ -1,9 +1,6 @@
 // 録画の撮り足しの種が、record の引く鍵と一致し、4xx と接続先違いを持ち込まないことを守る（ADR-0077）
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { mergeHarLogs } from "../../e2e/har-merge.js";
 import { seedFiles, seedRecordCache } from "../../e2e/record-seed.js";
 
@@ -48,32 +45,25 @@ assert.deepEqual(
   [["http://localhost:0/api/a", 200]],
 );
 
-const dir = mkdtempSync(path.join(tmpdir(), "e2e-seed-"));
-try {
-  const options = {
-    entries: [entry(`${DB}/rest/v1/t`)],
-    meta: { supabaseOrigin: DB },
-    env: { VITE_SUPABASE_URL: `${DB}/` },
-    baseOrigin: BASE,
-    cacheDir: dir,
-  };
-  assert.equal(seedRecordCache(options), 1);
-  const [name] = readdirSync(dir);
-  const saved = JSON.parse(readFileSync(path.join(dir, name), "utf8"));
-  assert.equal(saved.log.entries[0].response.content.text, "e30=");
-  assert.throws(
-    () =>
-      seedRecordCache({
-        ...options,
-        env: { VITE_SUPABASE_URL: "https://y.supabase.co" },
-      }),
-    /違う/,
-  );
-  assert.throws(
-    () => seedRecordCache({ ...options, entries: [] }),
-    /1件も無い/,
-  );
-} finally {
-  rmSync(dir, { recursive: true, force: true });
-}
+const written = [];
+const options = {
+  entries: [entry(`${DB}/rest/v1/t`)],
+  meta: { supabaseOrigin: DB },
+  env: { VITE_SUPABASE_URL: `${DB}/` },
+  baseOrigin: BASE,
+  write: (name, content) => written.push([name, JSON.parse(content)]),
+};
+assert.equal(seedRecordCache(options), 1);
+assert.equal(written[0][0], `${sha1(`GET ${DB}/rest/v1/t `)}.har`);
+assert.equal(written[0][1].log.entries[0].response.content.text, "e30=");
+assert.throws(
+  () =>
+    seedRecordCache({
+      ...options,
+      env: { VITE_SUPABASE_URL: "https://y.supabase.co" },
+    }),
+  /違う/,
+);
+assert.throws(() => seedRecordCache({ ...options, entries: [] }), /1件も無い/);
+assert.equal(written.length, 1, "止めたときは何も書かない");
 console.log("OK: E2E 録画の種まき");
