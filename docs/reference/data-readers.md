@@ -935,12 +935,12 @@
   - `scripts/maintenance/restore-entries-branch-hometown.js:119` select(helper:upsertChangedRows)
   - `scripts/maintenance/verify-analogy-v16.js:321` rest(rest) [is_absent, race_id] （検査）
   - `scripts/maintenance/verify-data-readers.js:369` select(embed) [racer_id] （検査）
-  - `scripts/maintenance/verify-e2e-har-merge.js:47` rest(rest) [race_id] （検査）
   - `scripts/maintenance/verify-e2e-har-merge.js:48` rest(rest) [race_id] （検査）
-  - `scripts/maintenance/verify-e2e-har-merge.js:52` rest(rest) [race_id] （検査）
+  - `scripts/maintenance/verify-e2e-har-merge.js:49` rest(rest) [race_id] （検査）
   - `scripts/maintenance/verify-e2e-har-merge.js:53` rest(rest) [race_id] （検査）
-  - `scripts/maintenance/verify-e2e-har-merge.js:57` rest(rest) [name, race_id] （検査）
+  - `scripts/maintenance/verify-e2e-har-merge.js:54` rest(rest) [race_id] （検査）
   - `scripts/maintenance/verify-e2e-har-merge.js:58` rest(rest) [name, race_id] （検査）
+  - `scripts/maintenance/verify-e2e-har-merge.js:59` rest(rest) [name, race_id] （検査）
   - `scripts/maintenance/verify-morning-post-material.js:92` rest(rest) [racer_id] （検査）
   - `scripts/maintenance/verify-pretest-row-pick.js:93` select(embed) [racer_id] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:48` rest(rest) [*] （検査）

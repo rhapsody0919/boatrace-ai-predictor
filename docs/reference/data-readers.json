@@ -7793,15 +7793,6 @@
           "test": true
         },
         {
-          "ref": "scripts/maintenance/verify-e2e-har-merge.js:47",
-          "op": "rest",
-          "via": "rest",
-          "columns": [
-            "race_id"
-          ],
-          "test": true
-        },
-        {
           "ref": "scripts/maintenance/verify-e2e-har-merge.js:48",
           "op": "rest",
           "via": "rest",
@@ -7811,7 +7802,7 @@
           "test": true
         },
         {
-          "ref": "scripts/maintenance/verify-e2e-har-merge.js:52",
+          "ref": "scripts/maintenance/verify-e2e-har-merge.js:49",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -7829,7 +7820,16 @@
           "test": true
         },
         {
-          "ref": "scripts/maintenance/verify-e2e-har-merge.js:57",
+          "ref": "scripts/maintenance/verify-e2e-har-merge.js:54",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "race_id"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-e2e-har-merge.js:58",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -7839,7 +7839,7 @@
           "test": true
         },
         {
-          "ref": "scripts/maintenance/verify-e2e-har-merge.js:58",
+          "ref": "scripts/maintenance/verify-e2e-har-merge.js:59",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -8908,12 +8908,12 @@
             "scripts/maintenance/delete-phantom-race-days.js:112",
             "scripts/maintenance/racelist-backfill-load.js:199",
             "scripts/maintenance/verify-analogy-v16.js:321",
-            "scripts/maintenance/verify-e2e-har-merge.js:47",
             "scripts/maintenance/verify-e2e-har-merge.js:48",
-            "scripts/maintenance/verify-e2e-har-merge.js:52",
+            "scripts/maintenance/verify-e2e-har-merge.js:49",
             "scripts/maintenance/verify-e2e-har-merge.js:53",
-            "scripts/maintenance/verify-e2e-har-merge.js:57",
+            "scripts/maintenance/verify-e2e-har-merge.js:54",
             "scripts/maintenance/verify-e2e-har-merge.js:58",
+            "scripts/maintenance/verify-e2e-har-merge.js:59",
             "scripts/maintenance/verifyData/sns-today-plan-v3-race-db.js:106",
             "scripts/maintenance/verifyData/sns-today-plan-v3-race-db.js:108",
             "scripts/sns/pushSetsuKiryokuShortStore.js:119",
