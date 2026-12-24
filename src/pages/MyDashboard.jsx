@@ -8,6 +8,7 @@ import { MyTodayOuterAlertPart, MyTodayRookiePart } from "../components/my/MyTod
 import { MyDigestNigePart, MyDigestMakuriPart, MyDigestNigashiPart } from "../components/my/MyDigestParts.jsx";
 import { MySuijinsaiPart } from "../components/my/MySuijinsai.jsx";
 import MyAddSheet from "../components/my/MyAddSheet.jsx";
+import { MySetCards } from "../components/my/MyAddSets.jsx";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
 import MySaveNotice from "../components/my/MySaveNotice.jsx";
 import MyVenueTrendTodayPart from "../components/my/MyVenueTrendToday.jsx";
@@ -26,6 +27,7 @@ import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { itemKey } from "../pure/indicatorLayout.js";
 import { MyVenueTechniquePart, MyVenueWindPart, MyVenueMeetMotorsPart, MyVenueMeetPart } from "../components/my/MyVenueParts.jsx";
 import { MyRacerRankPart, MyRacerMeetStandingPart, MyRacerPeriodTrendPart, MyRacerRecentRunsPart, MyRacerFormPart, MyRacerNewsPart } from "../components/my/MyRacerParts.jsx";
+import { MY_SETS, setLeft } from "../pure/addSheetDraft.js";
 import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE, todayGroupOf } from "../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../pure/myRaceParts.js";
 import { todaySizing } from "../pure/todaySizing.js";
@@ -156,6 +158,8 @@ function PartBody({ card, params }) {
 const SAMPLE_CARDS = ["racer.courseStats", "venue.courseFirstRate"];
 const needsSubject = (card) => MY_PARTS[card].subject === "racer" || MY_PARTS[card].subject === "venue";
 const SAMPLE_MAX = 4;
+// 帯のセットの札の「あと N 部品」。足す板の札と同じ数え方（今の板にまだ無い部品）
+const setsLeft = (items) => Object.fromEntries(MY_SETS.map((set) => [set.id, setLeft(set, new Set(items.map((it) => it.card)), [])]));
 
 /** 既定の帯の中の見本（screens §3「何を足せるかを物で見せる」）。まだ入っていない部品を4つまで横に流し、押せばその場で足す */
 function SampleStrip({ items, onAdd, onPickSubject }) {
@@ -180,8 +184,8 @@ function SampleStrip({ items, onAdd, onPickSubject }) {
   );
 }
 
-function MyBanner({ status, items, onAdd, onPickSubject }) {
-  const { t } = useTranslation();
+function MyBanner({ status, items, onAdd, onPickSubject, onPickSet }) {
+  const { t, i18n } = useTranslation();
   if (status === "newer") return <div className="my-dashboard__banner">{t("myBoard.newer")}</div>;
   if (status !== "default") return null;
   return (
@@ -189,7 +193,10 @@ function MyBanner({ status, items, onAdd, onPickSubject }) {
       <b>{t("myBoard.bannerLead")}</b>
       {t("myBoard.bannerRest")}
       <span className="my-dashboard__hint">{t("myBoard.bannerHint")}</span>
-      <SampleStrip items={items} onAdd={onAdd} onPickSubject={onPickSubject} />
+      {/* 最初の画面に4つのセット（＋パネルの先頭と同じ札・文）。押すと、そのセットを選んだ状態で足す板が開く（ja だけ） */}
+      {i18n.resolvedLanguage === "ja" && <MySetCards left={setsLeft(items)} picked={[]} onPick={onPickSet} />}
+      {/* 見本は ja では出さない（375px で帯が約2倍になり、締切が近いレースが最初の画面から消える。ファン評価・visual-designer P1）。選手・会場の足す先は4つのセットと「＋ パネル」から行ける */}
+      {i18n.resolvedLanguage !== "ja" && <SampleStrip items={items} onAdd={onAdd} onPickSubject={onPickSubject} />}
     </div>
   );
 }
@@ -296,7 +303,7 @@ export default function MyDashboard() {
         {!today && <MyRaceBoard raceId={raceId} entry={entry} toastApi={toastApi}
           sheetOpen={Boolean(sheet)} onSheet={(open) => setSheet(open ? { subject: null } : null)} />}
         {today && <MyBanner status={status} items={items} onAdd={(item) => addPart(item, () => {})}
-          onPickSubject={(card) => setSheet({ subject: card })} />}
+          onPickSubject={(card) => setSheet({ subject: card })} onPickSet={(set) => setSheet({ subject: null, set })} />}
         {!today ? null : status === "empty" ? (
           <div className="my-dashboard__empty">
             <p>{t("myBoard.empty")}</p>
@@ -311,7 +318,7 @@ export default function MyDashboard() {
         )}
         {today && status !== "empty" && addButton("my-dashboard__add")}
         {today && sheet && (
-          <MyAddSheet items={items} initialSubject={sheet.subject} toastApi={toastApi} onClose={() => setSheet(null)}
+          <MyAddSheet items={items} initialSubject={sheet.subject} initialSet={sheet.set ?? null} toastApi={toastApi} onClose={() => setSheet(null)}
             onAdded={() => trackMyEffect("add")} />
         )}
         <p className="my-dashboard__age">{t("home.aiIntro.ageNotice")}</p>

@@ -233,12 +233,16 @@ function useSubjectFocus(sheetRef, subject) {
 }
 
 /** groups・kind を渡すとレースボードの板（race-board.md §5。主語・気になるレースの段は無い） */
-export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
+// 最初の画面の帯のセットの札から開くとき、そのセットの段（主語の要るセットは主語を選ぶ段、要らないセットはできるボード）の view
+const firstSetView = (set) => (set ? { step: set.subject ? "subject" : "preview", set } : null);
+
+export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialSubject = null, initialSet, groups = GROUPS, kind = TODAY_KIND }) {
   const { t, i18n } = useTranslation();
   const ja = i18n.resolvedLanguage === "ja";
   const shown = visibleGroups(groups, ja);
   const [pinsHint, setPinsHint] = useState(false);
-  const [setView, setSetView] = useState(null); // セットの段（主語選び・できるボード）。null ならカードの段
+  // セットの段（主語選び・できるボード）。null ならカードの段。最初の画面の帯のセットの札から開くときは、そのセットの段で開く
+  const [setView, setSetView] = useState(() => firstSetView(initialSet));
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
   const sheetRef = useRef(null);

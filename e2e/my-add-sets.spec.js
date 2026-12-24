@@ -22,7 +22,7 @@ for (const width of [375, 1440]) {
     await expect(sheet(page).getByRole("heading", { name: "自分好みのダッシュボードを作ろう" })).toBeVisible();
     await expect(sheet(page).locator(".my-add-sets__card")).toHaveCount(4);
     const before = await stored(page, "layout");
-    await expect(card(page, "穴狙い派")).toContainText("3つの部品"); // 帯の「足す 3」と同じ数
+    await expect(card(page, "穴狙い派")).toContainText("3つのパネル"); // 帯の「足す 3」と同じ数
     await card(page, "穴狙い派").click();
     // 押すと、できるボード（5つの部品。もう入っている2つは「入っている」）を見せる。まだ足す予定には入らない
     const rows = sheet(page).getByTestId("my-set-preview").locator("[data-card]");
