@@ -244,7 +244,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
   // 各艇の選手に印を持たせて行へ渡す（行の文脈を増やさない）
   const players = [...(prediction?.allPlayers ?? [])]
     .sort((a, b) => a.number - b.number)
-    .map((p) => ({ ...p, showLocalDiff: true }));
+    .map((p) => ({ ...p, showLocalDiff: true, hideMotorNo: mine }));
   // 想定コース1着率の行は枠別情報タブの6艇の表と同じフック・同じ行から取る（BOA-1296）
   const courseStats = useSixBoatCourseStats({
     raceDate: raceId?.slice(0, 10),
@@ -292,7 +292,8 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
         : [row],
     )
     .map((row) => withPeriodNote(t, row));
-  const shown = rowsFor(rows);
+  // /my の出走表にはボートの行を出さない（依頼の範囲はレース詳細と一覧のカード）
+  const shown = rowsFor(mine ? rows.filter((row) => row.key !== "boat") : rows);
 
   return (
     <div className="data-race-table" id={mine ? undefined : "data-race-table"}>

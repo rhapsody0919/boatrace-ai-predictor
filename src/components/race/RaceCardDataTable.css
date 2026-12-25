@@ -1,5 +1,5 @@
 /* RaceCardDataTable - レース一覧カード内のミニ出走表
-   勝率・当地・モーターの3行は常時表示、残りは折りたたみ。
+   勝率・当地・モーター・ボートの4行は常時表示、残りは折りたたみ。
    DataRaceTable.cssと同じトークン・配色パターンを踏襲する */
 
 .rcdt {
@@ -73,6 +73,12 @@
 
 .rcdt-cell {
   color: var(--text-primary);
+}
+
+/* 常時表示の行の番号（号機・ボート）は値と同じ字の大きさ。.drt-sub の 12px だと狭いカードで率より大きくなる */
+.rcdt-table tbody:not(.rcdt-collapsed-rows) .drt-sub {
+  font-size: inherit;
+  white-space: nowrap;
 }
 
 /* 開いた行の「今節前走」（6着／6コース／11/25 11R）と「部品交換」の札（リング×1）は、

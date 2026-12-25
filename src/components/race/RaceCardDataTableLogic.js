@@ -1,5 +1,5 @@
 // RaceCardDataTable の純な計算（並び・行の振り分け・セルの class）
-export const ALWAYS_VISIBLE_KEYS = ["winRate", "localWinRate", "motor"];
+export const ALWAYS_VISIBLE_KEYS = ["winRate", "localWinRate", "motor", "boat"];
 
 export const sortPlayers = (players) =>
   [...(players ?? [])].sort((a, b) => a.number - b.number);
