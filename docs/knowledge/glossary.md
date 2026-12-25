@@ -52,6 +52,7 @@
 - サービス名・見出しに運・幸運系の語（「福」等）を使わない。データで見せる差別化の軸と逆向きになる（2026-08-19、memory boatai_rebrand_investigation_2026_08_19）
 - meta・llms.txt に「高精度」「的中率」等の精度を誇る語を戻さない。scripts/maintenance/verify-no-accuracy-claims-in-meta.js が CI で止める（2026-10-05、memory ai_agent_era_strategy_2026_10_05、PR #1264・#1265）
   - 2026-12-20 に宣伝の線で的中率・回収率・「高精度」を許した（marketing-guideline.md、#5258）後も、meta・OGP・JSON-LD・llms.txt は別の線として止めたままにする（検索の結果に出る文は誇大の疑いを受けやすい。オーナー 2026-12-20）
+- 「連勝」は続けて1着のときだけ使う。対戦相手より前でゴールしただけなら「N戦続けて先着」。「SGを初めて勝った」は SG の優勝に読めるので、レースの1着なら「SGで初めての1着」と書く（2026-12-25、wording-editor、yt-kaisetsu-2027-01 の親子の回・クイーンズクライマックスの回）
 
 ## content-qa との分担
 - content-qa はブログ記事の公開前6観点（.claude/commands/publish-blog.md）の合否判定。wording-editor は画面・モック・SNS・spec を含む全ての文の言葉の相談と、禁止語・誇大・対訳の判定。ブログの公開前は content-qa、言い換え案は wording-editor（2026-10-11、オーケストレーター依頼）
