@@ -30,8 +30,8 @@ export function linesWith(buf, marks = MARKS) {
   return [...starts].sort((a, b) => a[0] - b[0]).map(([start, stop]) => buf.toString("utf8", start, stop));
 }
 
-/** 会話記録1本の、本人の言葉の行と、読めなかった行の数 */
-export async function readRows(file, chunkSize = 4 << 20) {
+/** 会話記録1本（Buffer の塊の列）の、本人の言葉の行と、読めなかった行の数 */
+export async function readRows(chunks) {
   const rows = [];
   let malformed = 0;
   const take = (buf) => {
@@ -45,7 +45,7 @@ export async function readRows(file, chunkSize = 4 << 20) {
     }
   };
   let rest = [];
-  for await (const chunk of createReadStream(file, { highWaterMark: chunkSize })) {
+  for await (const chunk of chunks) {
     const cut = chunk.lastIndexOf(10) + 1;
     if (cut === 0) {
       rest.push(chunk); // 1行がまだ終わらない
@@ -66,11 +66,12 @@ export function selectRows(rows, since) {
 }
 
 /** symlink と大文字小文字の違いを解いた実際の場所。まだ無い部分はそのまま足す */
-const realOf = (p) => (existsSync(p) ? realpathSync.native(p) : path.join(realOf(path.dirname(p)), path.basename(p)));
+const realOf = (p, disk) => (disk.exists(p) ? disk.real(p) : path.join(realOf(path.dirname(p), disk), path.basename(p)));
+const DISK = { exists: existsSync, real: realpathSync.native };
 
 /** 許した置き場（root）の下か */
-export const isUnder = (out, root) => {
-  const rel = path.relative(realOf(path.resolve(root)), realOf(path.resolve(out)));
+export const isUnder = (out, root, disk = DISK) => {
+  const rel = path.relative(realOf(path.resolve(root), disk), realOf(path.resolve(out), disk));
   return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
 };
 
@@ -89,7 +90,7 @@ async function main(argv) {
     .flatMap((d) => readdirSync(path.join(base, d)).filter((f) => f.endsWith(".jsonl")).map((f) => path.join(base, d, f)))
     .filter((f) => statSync(f).mtimeMs >= fromMs);
   const read = [];
-  for (const f of files) read.push(await readRows(f));
+  for (const f of files) read.push(await readRows(createReadStream(f, { highWaterMark: 4 << 20 })));
   const all = read.flatMap((r) => r.rows);
   const rows = selectRows(all, since);
   const count = (kind) => rows.filter((r) => r.kind === kind).length;
