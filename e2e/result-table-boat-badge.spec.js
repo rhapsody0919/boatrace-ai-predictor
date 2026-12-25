@@ -14,8 +14,9 @@ for (const theme of ["light", "dark"]) {
     await page.locator(".race-tabs-btn", { hasText: /^結果$/ }).click();
     const chips = page.locator(".rr-boat-chip");
     await expect(chips.first()).toBeVisible({ timeout: 30000 });
-    // 着順の表の6艇と、払戻金の組番の艇番が全部 BoatBadge
-    expect(await chips.count()).toBeGreaterThan(6);
+    // 着順の表の6艇と、払戻金の組番の艇番が全部 BoatBadge。
+    // 最初の札が見えた時点では描画の途中で、数えると3個のことがあった（夜間の全件 12/22・12/24 に赤、回し直しで緑）。揃うまで数え直す
+    await expect.poll(() => chips.count(), { timeout: 30000 }).toBeGreaterThan(6);
     const shapes = await chips.evaluateAll((els) =>
       els.map((el) => ({ badge: el.classList.contains("rol-boat-badge"), radius: getComputedStyle(el).borderTopLeftRadius })),
     );
