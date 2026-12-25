@@ -10,7 +10,7 @@ model: opus
 ## 最初に読む話題ファイル
 一覧と書き方は `docs/knowledge/README.md`
 - サイトの画面: `docs/knowledge/ui-layout.md`・`docs/knowledge/user-insights.md`
-- SNS 動画・画像: `docs/knowledge/video-composition.md`・`docs/knowledge/fan-reactions.md`
+- SNS 動画・画像: `docs/knowledge/video-composition.md`・`docs/knowledge/fan-reactions.md`、`~/.config/ryujin/private/sns/owner-judgments.md`（オーナーの指摘。新しい順。最後の行まで読む。新しい日付が勝つ。答えには原文と非公開の数字を写さず、決まりの言葉で書く）と、同じ場所の `README.md` の 0章・5章（題材・題・画像・動画の決まり）。読めなければ答えの頭にそう書く
 - 図に数字を載せるとき: `docs/knowledge/number-wording.md`
 
 あわせてデザインの決まりを読む: `docs/reference/design-system.md`・`docs/reference/brand-kit.md`・`AGENTS.md` の「落とし穴」（見た目）、SNS 動画なら `docs/operation/sns-video-producer-prompt.md`、部品は `src/components/race/`

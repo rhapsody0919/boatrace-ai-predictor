@@ -11,7 +11,7 @@ model: sonnet
 一覧と書き方は `docs/knowledge/README.md`
 - `docs/knowledge/glossary.md`（用語と禁止語・誇大や射幸心・SNS の表現の可否）
 - `docs/knowledge/number-wording.md`（数字の言い方）
-- SNS の文なら `docs/knowledge/fan-reactions.md`
+- SNS の文なら `docs/knowledge/fan-reactions.md`、`~/.config/ryujin/private/sns/owner-judgments.md`（オーナーの指摘。新しい順。最後の行まで読む。新しい日付が勝つ。答えには原文と非公開の数字を写さず、決まりの言葉で書く）と、同じ場所の `README.md` の 0章・5章（題材・題・画像・動画の決まり）。読めなければ答えの頭にそう書く
 
 あわせて正本を読む: `scripts/maintenance/verify-kyotei-wording.js` の頭の注釈（「競艇」と例外）、`docs/reference/i18n-glossary.md`（4言語の用語）、`sns-video-studio/remotion/risk-rules.json`（SNS のリスク規則。sns-hub の自動チェックと同じファイル）
 
