@@ -2,6 +2,7 @@
  * 締切前の再予想（5・6号艇アラート、ADR-0117）の判定と書く行（純粋関数）。読み書きと木の評価は呼び手。
  *   - previousRaceWeather: R−1 の気象の出所（ADR「気象の取り方」の1〜2。無ければ null＝まだ無い）
  *   - liveDecision: 書く・待つ・書かない（ADR「書かない条件」）
+ *   - windowReason・exhibitionReady: liveDecision と読み手（材料を読むレースの絞り込み）が共有する窓と展示の条件
  *   - liveRow: outer_alert_live の1行（docs/design/outer-boats-alert/live-db-draft.md の列）
  * 時刻は races.start_time（締切予定、JST）を基準にする（raceFactsMain.js の conditionSourceOf と同じ）。
  */
@@ -43,6 +44,16 @@ export function previousRaceWeather({ raceDate, venueCode, prevStartTime, prevCo
 
 const MISSING = Object.freeze({ src: "missing", weather: null, observedAt: null });
 
+/** 展示と出走表を読まなくても書かないと分かる理由。窓の中でまだ書いていなければ null */
+export function windowReason({ written, deadline, now }) {
+  if (written) return "already_written";
+  if (!Number.isFinite(deadline)) return "no_deadline";
+  return now >= deadline - LIVE_TIMING.cutoffMinutes * MIN ? "window_missed" : null;
+}
+
+/** 6艇の展示タイムがそろったか */
+export const exhibitionReady = (exTimes) => Array.isArray(exTimes) && exTimes.length === 6 && exTimes.every((t) => typeof t === "number" && !Number.isNaN(t));
+
 /**
  * 書く・待つ・書かない。
  * @param {{ now: number, deadline: number, written: boolean, morning: { racer_ids: number[], x_morning: object|null }|null,
@@ -50,15 +61,14 @@ const MISSING = Object.freeze({ src: "missing", weather: null, observedAt: null 
  * @returns {{ act: "write"|"wait"|"skip", reason: string, weather?: object }}
  */
 export function liveDecision(s) {
-  if (s.written) return { act: "skip", reason: "already_written" };
-  if (!Number.isFinite(s.deadline)) return { act: "skip", reason: "no_deadline" };
-  if (s.now >= s.deadline - LIVE_TIMING.cutoffMinutes * MIN) return { act: "skip", reason: "window_missed" };
+  const out = windowReason(s);
+  if (out) return { act: "skip", reason: out };
   if (!s.morning) return { act: "skip", reason: "no_morning_row" };
   if (!s.morning.x_morning) return { act: "skip", reason: "no_x_morning" };
   if (s.absent) return { act: "skip", reason: "absent" };
   const same = Array.isArray(s.racerIds) && s.racerIds.length === 6 && s.racerIds.every((id, i) => id === s.morning.racer_ids[i]);
   if (!same) return { act: "skip", reason: "racer_changed" };
-  if (!Array.isArray(s.exTimes) || s.exTimes.length !== 6 || s.exTimes.some((t) => typeof t !== "number" || Number.isNaN(t)))
+  if (!exhibitionReady(s.exTimes))
     return { act: "wait", reason: "exhibition" };
   if (s.weather) return { act: "write", reason: s.weather.src, weather: s.weather };
   if (s.now < s.deadline - LIVE_TIMING.weatherWaitMinutes * MIN) return { act: "wait", reason: "weather" };
