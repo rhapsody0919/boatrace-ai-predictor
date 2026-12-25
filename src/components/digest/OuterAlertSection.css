@@ -32,7 +32,8 @@
 .outer-alert__pct { font-size: var(--font-size-md); font-variant-numeric: tabular-nums; }
 /* 着。3着内は ✓ つきの緑（6号艇の艇色の緑とは背景のある札で区別）、圏外は枠なしの灰字（ダークで枠が溶ける） */
 .outer-alert__rank { font-weight: 700; font-size: var(--font-size-md); color: var(--text-secondary); padding: 0 0.5rem; }
-.outer-alert__rank--hit { background: var(--color-success-bg); color: var(--color-success-text); border-radius: 999px; }
+/* 地は --color-success-bg（16%）だと字との明暗差が 4.5:1 を割る（ライト 4.08・ダーク 4.49、E2E Live で 2026-12-24）。8% でライト 4.56・ダーク 5.2 */
+.outer-alert__rank--hit { background: color-mix(in srgb, var(--color-success-text) 8%, transparent); color: var(--color-success-text); border-radius: 999px; }
 .outer-alert__fold { margin-top: 0.5rem; }
 .outer-alert__fold summary {
   display: flex; align-items: center; justify-content: center; min-height: 44px; list-style: none;
