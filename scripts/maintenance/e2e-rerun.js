@@ -19,6 +19,9 @@
  * e2e-shard の timeout-minutes は 45分（2026-10-27、docs/design/ci-minutes-reduction/design.md 2.4）で、時間切れの結論は
  * cancelled（FAILED_CONCLUSIONS に入る）。50分の判定は timeout が効かなかったときの予備。
  *
+ * 再実行は run を作った時の merge commit を検査し直すので、その後に master で直った失敗は直らない。
+ * run の後に master の e2e/ が変わっていれば、判定の行に一言添える（再実行は止めない。揺れは再実行で通る）。
+ *
  * ワークフロー（workflow_run で再実行するジョブ）にしなかった理由:
  *   - 「止まったまま終わらない」は、そのワークフローの中からは検知できない（自分が止まっている）。
  *     外から見るには定期実行のワークフローが要り、Actions の分を毎回使う
@@ -137,6 +140,16 @@ export function judgeE2eRun({
   };
 }
 
+/** run の後に master の e2e/ が変わっていたときに添える文。変わっていなければ空。 */
+export function staleBaseNote(commits) {
+  if (!commits?.length) return "";
+  const latest = commits[0].commit.message.split("\n")[0];
+  return (
+    `\n  注意: この run の後に master の e2e/ が変わっています（${commits.length}件以上、直近: ${latest}）。` +
+    "再実行は古い base のままなので、直った失敗なら master を取り込んで push してください"
+  );
+}
+
 /** gh を実行して標準出力を返す。失敗したら意味のあるメッセージ付きで投げる。 */
 function gh(args) {
   try {
@@ -186,7 +199,7 @@ function latestRun(headSha) {
     "databaseId,createdAt",
   ]);
   if (runs.length === 0) return null;
-  const { databaseId } = runs.sort((a, b) =>
+  const { databaseId, createdAt } = runs.sort((a, b) =>
     b.createdAt.localeCompare(a.createdAt),
   )[0];
   const view = ghJson([
@@ -210,8 +223,26 @@ function latestRun(headSha) {
           ]).jobs,
         )
       : [];
-  return { id: databaseId, run: view, jobs: view.jobs, previousFailed };
+  return {
+    id: databaseId,
+    createdAt,
+    run: view,
+    jobs: view.jobs,
+    previousFailed,
+  };
 }
+
+const masterE2eCommitsSince = (since) =>
+  ghJson([
+    "api",
+    `repos/{owner}/{repo}/commits?sha=master&path=e2e&since=${since}&per_page=5`,
+  ]);
+
+/** 終わった run にだけ添える（実行が無い・実行中は空） */
+const noteFor = (found) =>
+  found?.run.conclusion
+    ? staleBaseNote(masterE2eCommitsSince(found.createdAt))
+    : "";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -273,18 +304,23 @@ async function main() {
         console.log(`#${number} ${label}${runRef}: ${verdict.reason}`);
         continue;
       }
+      const note = noteFor(found);
       if (
         applyMode &&
         (verdict.action === "rerun" || verdict.action === "cancel-rerun")
       ) {
         await apply(verdict.action, found.id);
-        console.log(`#${number} ${label} 実行済み${runRef}: ${verdict.reason}`);
+        console.log(
+          `#${number} ${label} 実行済み${runRef}: ${verdict.reason}${note}`,
+        );
       } else {
         const hint =
           verdict.action === "rerun" || verdict.action === "cancel-rerun"
             ? "（--apply で実行）"
             : "";
-        console.log(`#${number} ${label}${runRef}: ${verdict.reason}${hint}`);
+        console.log(
+          `#${number} ${label}${runRef}: ${verdict.reason}${hint}${note}`,
+        );
       }
     } catch (e) {
       errors += 1;
