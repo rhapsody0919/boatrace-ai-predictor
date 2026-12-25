@@ -261,16 +261,16 @@ export function buildMotorRow(c) {
         if (allZero && motorUsageCount(row) === null) return "—";
         // /my の出走表は号機を出さない（hideMotorNo は DataRaceTable の mine）。値が「—」の艇（新モーター等）は今のまま号機も出さない
         return (
-          <NumberedValue t={t} n={p.hideMotorNo ? null : p.motorNumber}>
-            {/* 単位は別の要素にし、狭い一覧カードでは一回り小さくする（RaceCardDataTable.css、BOA-586） */}
-            <span>
+          numberedValue(t, p.hideMotorNo ? null : p.motorNumber,
+            /* 単位は別の要素にし、狭い一覧カードでは一回り小さくする（RaceCardDataTable.css、BOA-586） */
+            <span key="rate">
               {motor.text(p).text}
               <span className="drt-unit">{motor.text(p).unit}</span>
-            </span>
-            {mixed && motor.values.get(p.number)?.source === "official" && (
-              <span className="drt-sub">{t("dataTable.periodOfficial")}</span>
-            )}
-          </NumberedValue>
+            </span>,
+            mixed && motor.values.get(p.number)?.source === "official" && (
+              <span key="source" className="drt-sub">{t("dataTable.periodOfficial")}</span>
+            ),
+          )
         );
       },
     },
@@ -279,7 +279,7 @@ export function buildMotorRow(c) {
 }
 
 // モーターの号機・ボートの番号は率の下に同じ形で出す（番号が無ければ出さない）
-function NumberedValue({ t, n, children }) {
+function numberedValue(t, n, ...children) {
   return (
     <span className="drt-value">
       {children}
@@ -307,12 +307,12 @@ function buildBoatRow(c) {
     render: (p) => {
       const rate = allZero ? null : rateOf(p);
       return (
-        <NumberedValue t={t} n={p.boatNumber}>
-          <span>
+        numberedValue(t, p.boatNumber,
+          <span key="rate">
             {rate === null ? EMPTY : rate.toFixed(1)}
             {rate !== null && <span className="drt-unit">%</span>}
-          </span>
-        </NumberedValue>
+          </span>,
+        )
       );
     },
   };
