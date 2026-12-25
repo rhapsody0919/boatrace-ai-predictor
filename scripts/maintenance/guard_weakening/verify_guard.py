@@ -299,12 +299,13 @@ def static_problems(text: str) -> List[str]:
     if WRITE_RE.search(body):
         out.append("fs の書き・消す関数の呼び出しがある（新しい verify では不可）")
     if FS_IMPORT_RE.search(body) and READ_RE.search(body):
-        code = [m.group(2) for m in LITERAL_RE.finditer(IMPORT_SPEC_RE.sub("", body)) if CODE_LIT_RE.search(m.group(2))]
+        no_import = IMPORT_SPEC_RE.sub("", body)  # import の指定は本文の読みではない
+        code = [m.group(2) for m in LITERAL_RE.finditer(no_import) if CODE_LIT_RE.search(m.group(2))]
         if code:  # HR34 審査 P0: scripts/ も製品にしたので、import の指定でない .js 等のパスを fs と並べたら本文の読みとみなす
             out.append(f"コードのファイルの本文を fs で読んでいる疑い（{code[0][:60]}。import して振る舞いを試す）")
-        for m in LITERAL_RE.finditer(body):
+        for m in LITERAL_RE.finditer(no_import):
             if SRC_LIT_RE.search(m.group(2)) or m.group(2) in ("src", "api"):
-                window = body[m.start(): m.end() + 240].split(";")[0]
+                window = no_import[m.start(): m.end() + 240].split(";")[0]
                 if not ALLOWED_WINDOW_RE.search(window):
                     out.append(f"src/・api/ の本文を fs で読んでいる疑い（{m.group(2)[:60]}。許すのは CSS の値・locales）")
                     break
@@ -1403,6 +1404,30 @@ def _insert_json(text: str, entries: Sequence[Tuple[str, str]]) -> Tuple[Optiona
     return new, ""
 
 
+def _leaf_paths(d: object, prefix: str = "") -> Dict[str, Tuple[str, ...]]:
+    """JSON の中の文字列の値を、ドット区切りの鍵 → 鍵の並びで返す"""
+    out: Dict[str, Tuple[str, ...]] = {}
+    if isinstance(d, dict):
+        for k, v in d.items():
+            name = f"{prefix}{k}"
+            if isinstance(v, str):
+                out[name] = (k,)
+            else:
+                out.update({n: (k,) + p for n, p in _leaf_paths(v, name + ".").items()})
+    return out
+
+
+def _replaced_json(text: str, paths: Sequence[Tuple[str, ...]], value: str) -> bytes:
+    """paths の値だけを value に差し替えた JSON"""
+    d = json.loads(text)
+    for path in paths:
+        cur = d
+        for k in path[:-1]:
+            cur = cur[k]
+        cur[path[-1]] = value
+    return (json.dumps(d, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
 def _css_rule(i: int, h: str, word: str) -> Optional[str]:
     """1行の規則。語が { } 改行・コメントの記号を含むとき: 語自体が1行の釣り合った規則ならそのまま、でなければ捨てる（P1-3）"""
     w = word.strip()
@@ -1524,6 +1549,25 @@ def data_gate(runner: Runner, script_rel: str, strings: Sequence[str], regexes: 
             p = run_one("json", list(entries), b_json, {str(jf): bn.encode("utf-8")}, lambda g: [{"key": k, "word": w} for k, w in g][:6])  # type: ignore[misc]
             if p:
                 problems.append(p)
+    # 鍵を名指しで読む verify は、知らない鍵を足しても落ちない。名指しした鍵の値を差し替え、対照は別の鍵の値を差し替える
+    if jf and not rec["killed"].get("json"):  # type: ignore[union-attr]
+        for f in sorted((runner.repo / "src/locales").rglob("*.json")):
+            text = f.read_text(encoding="utf-8")
+            try:
+                leaves = _leaf_paths(json.loads(text))
+            except ValueError:
+                continue
+            named = sorted({w for w in strings if w in leaves})
+            if not named:
+                continue
+            rel = _rel(f, runner.repo)
+            other = next((p for n, p in leaves.items() if n not in named), None)
+            p = run_one("json-key", list(named), lambda items: {rel: _replaced_json(text, [leaves[str(n)] for n in items], benign)},
+                        {rel: _replaced_json(text, [other], benign)} if other else None, lambda g: [{"file": rel, "key": n} for n in g][:6])
+            if p:
+                problems.append(p)
+            if rec["killed"]["json-key"]:  # type: ignore[index]
+                break
     cf = targets.get("css")
     if cf:
         orig_css = (runner.repo / str(cf)).read_text(encoding="utf-8")
