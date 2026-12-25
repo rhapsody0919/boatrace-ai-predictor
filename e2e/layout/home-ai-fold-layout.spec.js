@@ -91,6 +91,7 @@ test("トップの AI予想の節は、スマホは畳んでも中身が DOM に
   await expect(page.getByTestId("ai-picks-disc")).toBeVisible();
   if (!mobile) return;
   for (const card of [alert, rookie]) {
+    await expect(card.locator(".outer-alert__next"), "閉じた間の次の1件はレースへ行ける").toHaveAttribute("href", /\/race\//);
     const toggle = card.locator(".outer-alert__toggle");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");

@@ -200,12 +200,12 @@ export default function OuterRookieCard({ compact = false, mobile = false }) {
         </p>
       ) : (
         <>
-          <MobileFold fold={fold} name="今日走る新人" label={open.length === 0 ? "結果を見る" : "出走を見る"} next={open[0]}>
+          <MobileFold fold={fold} name="今日走る新人" label={`${Math.min(FIRST_SHOWN, items.length)}人を見る`} next={open[0]}>
             <RookieList items={items.slice(0, FIRST_SHOWN)} />
           </MobileFold>
           {compact && (
             <Link to={localize("/today#outer-rookie")} className="outer-alert__more">
-              今日走る新人の残りは「今日のデータ」へ ›
+              今日走る新人の{fold.open ? "残り" : "全員"}は「今日のデータ」へ ›
             </Link>
           )}
           {!compact && items.length > FIRST_SHOWN && (

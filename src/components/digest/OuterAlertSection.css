@@ -71,10 +71,15 @@
 /* トップのスマホの畳み（MobileFold.jsx）。閉じ開きでボタンの位置を自分で保つので、ブラウザの位置合わせは切る */
 .outer-alert__card { overflow-anchor: none; }
 .outer-alert__toggle {
-  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 0.25rem;
+  display: flex; align-items: center; justify-content: center; width: 100%; max-width: 720px; min-height: 44px; margin-top: 0.25rem;
   font: inherit; font-size: var(--font-size-sm); font-weight: 700; color: var(--text-primary);
   background: var(--surface-band); border: 1px solid var(--border-hairline); border-radius: 999px; cursor: pointer;
 }
+.outer-alert__next {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.4rem; max-width: 720px; min-height: 44px; position: relative; padding-right: 1rem;
+  font-size: var(--font-size-sm); color: var(--text-primary); text-decoration: none;
+}
+.outer-alert__next::after { content: "›"; position: absolute; right: 0; color: var(--text-secondary); }
 /* PC（1200px 以上）: 2枚（外枠のアラート・今日走る新人）を横に並べる。縦に積むと、一覧が 720px で止まって右が空き、
    トップでは場所取りの「画面の高さ」がカードの下に空きとして残った（2026-12-13）。
    取得の失敗の札はそのカードのマスに置く（またぐと残りの1枚が片方の列だけに入り、右が空く）。列の間はモックの目測の約 2rem。

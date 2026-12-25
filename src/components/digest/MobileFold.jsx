@@ -5,10 +5,14 @@
  */
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { useLocalizedPath } from "../../hooks/useLocalizedPath";
+import BoatBadge from "../race/BoatBadge";
 
-/** next: 閉じている間だけ見せる次の1件（無ければ出さない） */
+/** next: 閉じている間だけ見せる次の1件のレース（無ければ出さない） */
 export default function MobileFold({ fold, name, label, next, children }) {
   const { t } = useTranslation();
+  const localize = useLocalizedPath();
   // 閉じると上の中身が消えてボタンが画面の上へ飛ぶので、押した位置に残るように送り直す
   const onClick = (e) => {
     const button = e.currentTarget;
@@ -19,9 +23,13 @@ export default function MobileFold({ fold, name, label, next, children }) {
   return (
     <>
       {!fold.open && next && (
-        <p className="outer-alert__lead">
-          次は {next.start_time} <span translate="no">{t(`venues.${next.venue_code}`)} {next.race_number}R {next.boat}号艇 {next.name}</span>
-        </p>
+        <Link to={localize(`/race/${next.race_id}?tab=aiPrediction`)} className="outer-alert__next">
+          <span>次は締切 <b>{next.start_time}</b></span>
+          <span translate="no">{t(`venues.${next.venue_code}`)} {next.race_number}R</span>
+          <span role="img" aria-label={`${next.boat}号艇`}><BoatBadge n={next.boat} size="sm" /></span>
+          <span translate="no">{next.name}</span>
+          {next.note && <span>{next.note}</span>}
+        </Link>
       )}
       <div id={fold.id} hidden={!fold.open}>{children}</div>
       {fold.on && (

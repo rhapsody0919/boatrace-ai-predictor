@@ -120,7 +120,8 @@ function AlertList({ items, entries, finish = null }) {
 }
 
 /** 朝の予想の前（0:00〜）に、昨日の結果を添える。0件・取得の失敗では偽の「アラートなし」を出さない（失敗は失敗として出す） */
-function YesterdayRecap() {
+function YesterdayRecap({ mobile }) {
+  const fold = useMobileFold(mobile);
   const [state, setState] = useState({ status: "loading" });
   useEffect(() => {
     let alive = true;
@@ -147,7 +148,9 @@ function YesterdayRecap() {
         <b>昨日（{md}）のアラート {state.items.length}件</b>
         <span>確定 {done.n}件中{done.hit}件が3着内（締切の遅い3件を下に）</span>
       </p>
-      <AlertList items={state.items.slice(-3)} entries={state.entries} finish={state.finish} />
+      <MobileFold fold={fold} name="昨日のアラート" label="昨日の結果を見る">
+        <AlertList items={state.items.slice(-3)} entries={state.entries} finish={state.finish} />
+      </MobileFold>
     </div>
   );
 }
@@ -166,22 +169,22 @@ function ClosedRecap({ closed, done, entries, finish }) {
 }
 
 /** 朝の予想の前（0:00〜）。偽の「アラートなし」を出さず、昨日の結果を添える */
-function NotReady({ compact }) {
+function NotReady({ compact, mobile }) {
   return (
     <>
       <p className="outer-alert__empty" data-testid="outer-alert-not-ready">
         今日の予想は朝（8時ごろ）に出ます。
       </p>
-      <YesterdayRecap />
+      <YesterdayRecap mobile={mobile} />
       {compact && <TodayLink />}
     </>
   );
 }
 
-/** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
-/** 畳みの外の「次の1件」に選手名を足す */
-const withName = (it, entries) => it && { ...it, name: entries.get(it.race_id)?.get(it.boat)?.name };
+/** 畳みの外の「次の1件」に選手名と過去の割合を足す */
+const withName = (it, entries) => it && { ...it, name: entries.get(it.race_id)?.get(it.boat)?.name, note: `過去 ${pct(it.past.hit, it.past.n)}` };
 
+/** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
 function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold }) {
   return (
     <>
@@ -193,7 +196,9 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
             : "今日の分はすべて締切を過ぎました"}
         </span>
       </p>
-      <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : "レースを見る"} next={withName(open[0], entries)}>
+      {/* 締切の後の成績は、畳んでいても見せる */}
+      {!fold.open && phase === "closed" && done.n > 0 && <p className="outer-alert__lead">確定 {done.n}件中{done.hit}件が3着内</p>}
+      <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : `締切の近い${Math.min(TOP_OPEN, open.length)}件を見る`} next={withName(open[0], entries)}>
         {phase === "upcoming" && <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} />}
         {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish }} />}
       </MobileFold>
@@ -231,7 +236,7 @@ function TodayCard({ items, entries, finish, compact, mobile = false }) {
         外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${LEAD_EXPLANATION}${DETAIL_EXPLANATION}` : LEAD_EXPLANATION}${racerLabelNote()}`} />
       </h2>
       {(phase === "upcoming" || phase === "closed") && <p className="outer-alert__note">{HOME_AI_TAB_TIE.outer}</p>}
-      {phase === "notReady" && <NotReady compact={compact} />}
+      {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
       {phase === "none" && (
         <p className="outer-alert__empty">
           今日はアラートのレースがありません（全国の全レースを見て、基準を超えた艇がいませんでした）。
