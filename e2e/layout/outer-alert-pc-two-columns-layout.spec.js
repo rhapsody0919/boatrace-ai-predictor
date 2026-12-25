@@ -1,5 +1,5 @@
 // PC（1200px 以上）のトップと /today で、「外枠が絡みやすいレース」と「今日走る新人」を横に2枚並べ、トップのカードの下に
-// 画面1枚ぶんの場所取りの空きを残さず、読み込みの後に下の会場の一覧をずらさない（2026-12-13 の公開の後、1440px で一覧の右に約 450px、
+// 画面1枚ぶんの場所取りの空きを残さず、読み込みで会場の一覧をずらさない（2026-12-13 の公開の後、1440px で一覧の右に約 450px、
 // トップの夜にカードの下へ画面1枚ぶんの空きが出た）。表の行は日で変わるので REST を差し替える
 import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
@@ -71,10 +71,7 @@ async function serve(page, { empty = false, delayMs = 0 } = {}) {
 
 const box = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
 
-// トップの場所取り（OuterAlertSection.css の .outer-alert--top、PC）。読み込みの後も外さない（外すと上の節が縮み、下の一覧がずれる）
-const TOP_RESERVE = 360;
-
-async function expectTwoColumns(page, url) {
+async function expectTwoColumns(page) {
   const section = page.locator("#outer-alert");
   await expect(page.getByTestId("outer-rookie-today")).toBeVisible({ timeout: 30000 });
   const s = await box(section);
@@ -84,11 +81,11 @@ async function expectTwoColumns(page, url) {
   expect(r.x, "新人は外枠の右").toBeGreaterThan(a.x + a.w);
   expect(a.w, "1枚は節の幅の半分ほど").toBeLessThan(s.w * 0.55);
   expect(r.x + r.w, "右の端は節の中").toBeLessThanOrEqual(s.x + s.w + 1);
-  // 場所取りの空きを残さない: 節の高さは高い方のカードと同じ（トップは 360px の場所取りまで）
+  // 場所取りの空きを残さない: 節の高さは高い方のカードと同じ（トップも会場の一覧の下に置き、場所取りをしない）
   // 2枚の下の断り書き（2列をまたぐ1つ）までが中身。その下に空きを残さない
   const disc = page.getByTestId("outer-alert-disc");
   const bottom = Math.max(a.y + a.h, r.y + r.h, (await disc.count()) ? await box(disc).then((d) => d.y + d.h) : 0);
-  expect(s.h, "カードと断り書きの下に空きを残さない").toBeLessThan(Math.max(bottom - s.y, url === "/" ? TOP_RESERVE : 0) + 2);
+  expect(s.h, "カードと断り書きの下に空きを残さない").toBeLessThan(bottom - s.y + 2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "横にはみ出さない").toBe(true);
 }
 
@@ -98,7 +95,7 @@ for (const url of ["/", "/today"]) {
       test.skip((page.viewportSize()?.width ?? 0) < 1200, viewportSkipReason("PC（1200px 以上）の並びを見る"));
       await serve(page, { empty });
       await page.goto(url);
-      await expectTwoColumns(page, url);
+      await expectTwoColumns(page);
     });
   }
 }
@@ -110,19 +107,37 @@ test("PC のトップは、2枚が後から着いても会場の一覧をずら�
     await page.setViewportSize(size);
     await serve(page, { empty: true, delayMs: 800 });
     await page.addInitScript(() => {
-      window.__shift = 0;
+      window.__shifts = [];
       new PerformanceObserver((list) => {
-        for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shift += e.value;
+        for (const e of list.getEntries()) {
+          if (e.hadRecentInput) continue;
+          const moved = (e.sources ?? []).map((x) => `${x.node?.className ?? "?"} ${Math.round(x.previousRect.y)}->${Math.round(x.currentRect.y)}`);
+          window.__shifts.push({ at: e.startTime, value: e.value, moved });
+        }
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".home-caution-entry")).toBeVisible({ timeout: 25000 });
-    const before = await box(page.locator(".home-today-board"));
+    // 会場の一覧は最初の画面に在り（2枚はその下、オーナー 2026-12-25 の案A）、2枚が着いても見出しも一覧も動かない
+    const title = page.locator(".home-today-board > .home-venue-grid-title");
+    const grid = page.locator(".home-today-board > .venue-grid");
+    await expect(page.getByTestId("outer-rookie-today")).toHaveCount(0);
+    const before = { title: await box(title), grid: await box(grid) };
+    // 2枚が着くことの影響だけを数える（それより前の右の列の読み込みの動きは、ここでは見ない）
+    const arrivedFrom = await page.evaluate(() => performance.now());
+    expect(before.title.y, `${size.width}px: 一覧の見出しは最初の画面の中`).toBeLessThan(size.height);
     await expect(page.getByTestId("outer-rookie-today")).toBeVisible({ timeout: 30000 });
     await page.waitForTimeout(1000);
-    const after = await box(page.locator(".home-today-board"));
-    // 一覧は読み込みの前も後も画面の外（画面の外の動きは layout-shift に入らない）
-    expect(before.y, `${size.width}px: 読み込みの前の一覧は画面の外`).toBeGreaterThanOrEqual(size.height);
-    expect(after.y, `${size.width}px: 読み込みの後の一覧も画面の外`).toBeGreaterThanOrEqual(size.height);
+    const after = { title: await box(title), grid: await box(grid) };
+    for (const k of ["title", "grid"]) {
+      expect(Math.abs(after[k].y - before[k].y), `${size.width}px: ${k} は縦に動かない`).toBeLessThan(1);
+      expect(Math.abs(after[k].h - before[k].h), `${size.width}px: ${k} の高さは変わらない`).toBeLessThan(1);
+    }
+    expect((await box(page.locator("#outer-alert"))).y, `${size.width}px: 2枚は会場の一覧の下`).toBeGreaterThanOrEqual(after.grid.y + after.grid.h);
+    // CLS の「良」の上限 0.1 より小さい目安（根拠なし。home-outer-alert-order-cls と同じ）
+    const shifts = await page.evaluate(() => window.__shifts);
+    console.log(`${size.width}px の layout-shift: ${JSON.stringify(shifts)}`);
+    const late = shifts.filter((e) => e.at >= arrivedFrom);
+    expect(late.reduce((sum, e) => sum + e.value, 0), `${size.width}px: 2枚が着いた後の layout-shift ${JSON.stringify(late)}`).toBeLessThan(0.02);
   }
 });
