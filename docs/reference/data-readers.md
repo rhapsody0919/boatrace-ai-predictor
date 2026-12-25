@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4001 |
+| 読んだファイル | 4002 |
 | 読み書きのあるファイル | 384 |
-| 表の読み手（箇所） | 1127 |
+| 表の読み手（箇所） | 1129 |
 | 表の書き手（箇所） | 226 |
 | RPC の呼び手（箇所） | 73 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 358 |
@@ -417,7 +417,7 @@
   - `scripts/lib/beforeinfoBackfill/io.js:64` select [adjustment_weight, boat_number, exhibition_course, exhibition_time, is_absent, parts_changed, propeller_change, race_id, start_flag, start_timing, tilt, today_weight]
   - `scripts/lib/exhibitionJobParts.js:70` select(helper:upsertChangedRows)
   - `scripts/lib/exhibitionRunForRaces.js:212` select [exhibition_time, race_id, start_timing]
-  - `scripts/lib/outerAlertLive.js:43` select(helper:fetchAll)
+  - `scripts/lib/outerAlertLive.js:81` select(helper:byIds)
   - `scripts/lib/predictionRaceFetch.js:153` select(helper:selectByRaceIds)
   - `scripts/lib/predictionWriteRows.js:132` select(helper:upsertChangedRows)
   - `scripts/lib/sns/todayDigestStatus.js:39` rest(rest) [boat_number, is_absent, race_id]
@@ -796,7 +796,7 @@
   - `scripts/analysis/verify-turn-prediction-accuracy-v6.js:90` select [race_id, wave_height, wind_speed]
   - `scripts/analysis/verify-volatility-predictive-power.js:72` select [race_id, wave_height, wind_speed]
   - `scripts/lib/analogyV16Exhibition.js:191` rest(rest) [race_id, wave_height, weather, weather_observed_at, wind_direction, wind_speed]
-  - `scripts/lib/outerAlertLive.js:45` select(helper:fetchAll)
+  - `scripts/lib/outerAlertLive.js:91` select(helper:byIds)
   - `scripts/lib/pointRankRun.js:161` select [race_id, series_day]
   - `scripts/lib/predictionRaceFetch.js:152` select(helper:selectByRaceIds)
   - `scripts/lib/raceConditionsWriter.js:44` select(helper:upsertChangedRows)
@@ -894,7 +894,7 @@
   - `scripts/lib/factsWindowGuard.js:65` select(helper:countOf)
   - `scripts/lib/morningDigestFetch.js:79` select [boat_number, grade, is_absent, motor_2rate, motor_number, player_name, race_id, racer_id]
   - `scripts/lib/motorPretestRows.js:134` select [race_id, racer_id]
-  - `scripts/lib/outerAlertLive.js:44` select(helper:fetchAll)
+  - `scripts/lib/outerAlertLive.js:90` select(helper:byIds)
   - `scripts/lib/pitReportWrite.js:75` select [boat_number, race_id, racer_id]
   - `scripts/lib/predictionRaceFetch.js:151` select(helper:selectByRaceIds)
   - `scripts/lib/predictionWriteRows.js:94` select(helper:upsertChangedRows)
@@ -1630,7 +1630,7 @@
   - `scripts/lib/inCautionHealth.js:137` select [cancellation_status, race_id]
   - `scripts/lib/morningDigestFetch.js:57` select [race_date, race_grade, race_id, race_number, start_time, venue_code]
   - `scripts/lib/motorPretestRows.js:112` select [cancellation_status, race_date, race_id, venue_code]
-  - `scripts/lib/outerAlertLive.js:42` select(helper:fetchAll)
+  - `scripts/lib/outerAlertLive.js:69` select(helper:fetchAll)
   - `scripts/lib/pageHtmlPurge.js:52` select [cancellation_status, race_id, venue_code]
   - `scripts/lib/pitReportJob.js:157` select [race_date, race_grade, race_id, race_number, start_time]
   - `scripts/lib/pitReportJob.js:232` select [race_date, race_grade, race_id, race_number, start_time]
@@ -2486,8 +2486,8 @@
 - table `growth_url_inspection`: `scripts/lib/growth/urlInspection.js:98`, `scripts/lib/growth/urlInspection.js:109`, `scripts/lib/growth/urlInspection.js:119`
 - table `kb_archive_extra`: `scripts/lib/beforeinfoBackfill/io.js:48`, `scripts/lib/boatcast/oritenBackfillIo.js:76`, `scripts/lib/boatcast/oritenBackfillIo.js:93`
 - table `outer_alert_daily`: `scripts/daily/generate-rookie-daily.js:245`, `scripts/daily/generate-rookie-daily.js:246`, `scripts/daily/generate-rookie-daily.js:263`, `scripts/daily/generate-rookie-daily.js:266`, `scripts/maintenance/backfill-outer-alert-nonrookie-base.js:47` ほか7
-- table `outer_alert_live`: `scripts/lib/outerAlertLive.js:66`
-- table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:137`, `scripts/lib/pageHtmlPurge.js:51`, `src/services/predictionQueries5.js:27`, `src/services/predictionQueries5.js:96`, `src/services/predictionQueries5.js:117` ほか1
+- table `outer_alert_live`: `scripts/lib/outerAlertLive.js:76`, `scripts/lib/outerAlertLive.js:113`
+- table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:137`, `scripts/lib/outerAlertLive.js:49`, `scripts/lib/pageHtmlPurge.js:51`, `src/services/predictionQueries5.js:27`, `src/services/predictionQueries5.js:96` ほか2
 - table `race_facts`: `scripts/daily/calculate-venue-grade-stats.js:196`, `scripts/lib/beforeinfoBackfill/io.js:33`, `scripts/lib/boatcast/oritenBackfillIo.js:42`, `scripts/lib/raceFactsWrite.js:33`, `scripts/lib/raceresultBackfill/io.js:55` ほか1
 - table `race_result_weather`: `scripts/lib/raceresultBackfill/io.js:38`, `scripts/lib/raceresultBackfill/io.js:47`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`

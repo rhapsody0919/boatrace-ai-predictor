@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4001,
+    "sourceFiles": 4002,
     "filesWithAccess": 384,
-    "tableReaders": 1127,
+    "tableReaders": 1129,
     "tableWriters": 226,
     "rpcCallers": 73,
     "nameMentions": 358,
@@ -1535,9 +1535,9 @@
           ]
         },
         {
-          "ref": "scripts/lib/outerAlertLive.js:43",
+          "ref": "scripts/lib/outerAlertLive.js:81",
           "op": "select",
-          "via": "helper:fetchAll",
+          "via": "helper:byIds",
           "columns": []
         },
         {
@@ -6434,9 +6434,9 @@
           ]
         },
         {
-          "ref": "scripts/lib/outerAlertLive.js:45",
+          "ref": "scripts/lib/outerAlertLive.js:91",
           "op": "select",
-          "via": "helper:fetchAll",
+          "via": "helper:byIds",
           "columns": []
         },
         {
@@ -7479,9 +7479,9 @@
           ]
         },
         {
-          "ref": "scripts/lib/outerAlertLive.js:44",
+          "ref": "scripts/lib/outerAlertLive.js:90",
           "op": "select",
-          "via": "helper:fetchAll",
+          "via": "helper:byIds",
           "columns": []
         },
         {
@@ -17157,7 +17157,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/outerAlertLive.js:42",
+          "ref": "scripts/lib/outerAlertLive.js:69",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -30944,7 +30944,7 @@
       "reachableFiles": 30,
       "writes": {
         "outer_alert_live": [
-          "scripts/lib/outerAlertLive.js:66"
+          "scripts/lib/outerAlertLive.js:113"
         ],
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -32187,7 +32187,8 @@
       "kind": "table",
       "name": "outer_alert_live",
       "refs": [
-        "scripts/lib/outerAlertLive.js:66"
+        "scripts/lib/outerAlertLive.js:76",
+        "scripts/lib/outerAlertLive.js:113"
       ]
     },
     {
@@ -32195,6 +32196,7 @@
       "name": "outer_alert_predictions",
       "refs": [
         "scripts/daily/generate-outer-alert.js:137",
+        "scripts/lib/outerAlertLive.js:49",
         "scripts/lib/pageHtmlPurge.js:51",
         "src/services/predictionQueries5.js:27",
         "src/services/predictionQueries5.js:96",
