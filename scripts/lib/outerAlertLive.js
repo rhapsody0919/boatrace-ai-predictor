@@ -3,7 +3,8 @@
  * R−1 の気象が来た（か待ちの期限を過ぎた）レースの木を評価し、outer_alert_live に1回だけ書く（ON CONFLICT DO NOTHING）。
  * 判定と行は src/pure/outerAlertLiveDecide.js、木の評価は outerAlertLiveTrifecta.js。画面はまだ読まない（書くだけ）。
  * 読む量: 先に races だけを読み、窓の中で未書き込みのレースが無ければ終える。材料は展示が6艇そろったレースの分だけ。
- * 朝の予想は insert のみで書き換わらないので、温まっている関数の中で日付ごと・レースごとに持つ（無い行と x_morning が null の行は読み直す）。
+ * 朝の予想は温まっている関数の中で日付ごと・レースごとに持つ（無い行と x_morning が null の行は読み直す）。
+ * 表を消して作り直す手順（plan.md の公開の条件）があるので、持った行は毎回 generated_at を照らし、違えば捨てて読み直す。
  * モード（scrape_job_state の job='outer_alert_live'）: off は何もしない、shadow は計算だけ、live は書く。
  * x_morning の列か outer_alert_live の表がまだ無い DB（マイグレーション 243 の前）では、何も書かず not_ready を返す。
  */
@@ -44,11 +45,19 @@ export function supabaseIo(client = supabase) {
   async function readMorning(date, ids) {
     if (morningCache.date !== date) morningCache = { date, rows: new Map() };
     const cached = morningCache.rows;
+    const read = (columns, raceIds) =>
+      checked("outer_alert_predictions", client.from("outer_alert_predictions").select(columns).in("race_id", raceIds).order("race_id"));
+    const held = ids.filter((id) => cached.has(id));
+    if (held.length > 0) {
+      const res = await read("race_id,generated_at", held);
+      if (res.notReady) return res;
+      const current = new Map(res.data.map((r) => [r.race_id, r.generated_at]));
+      for (const id of held) if (current.get(id) !== cached.get(id).generated_at) cached.delete(id);
+    }
     const missing = ids.filter((id) => !cached.has(id));
     let fresh = [];
     if (missing.length > 0) {
-      const res = await checked("outer_alert_predictions", client.from("outer_alert_predictions")
-        .select("race_id,racer_ids,x_morning,model_version,p_top3_rookie").in("race_id", missing).order("race_id"));
+      const res = await read("race_id,racer_ids,x_morning,model_version,p_top3_rookie,generated_at", missing);
       if (res.notReady) return res;
       fresh = res.data;
       for (const r of fresh) if (r.x_morning) cached.set(r.race_id, r);

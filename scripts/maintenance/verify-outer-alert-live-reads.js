@@ -1,4 +1,4 @@
-// 締切前の再予想の読み手が、窓の中で未書き込みのレースが無ければ races（と書いた印）より先を読まず、材料は展示のそろったレースと前のレースの分だけを読んで書く行が変わらず、朝の予想を日付ごとに持ち（無い行は読み直し、日付が変わると読み直す）こと
+// 締切前の再予想の読み手が、窓の中で未書き込みのレースが無ければ races（と書いた印）より先を読まず、材料は展示のそろったレースと前のレースの分だけを読んで書く行が変わらず、朝の予想を日付ごとに持ち（無い行・作り直された行は読み直し、日付が変わると読み直す）こと
 import assert from "node:assert/strict";
 import { compileModel } from "../../src/pure/lgbmTreeEval.js";
 import { MORNING_COLS } from "../../src/pure/outerAlertLiveFeatures.js";
@@ -22,7 +22,7 @@ const tables = (d = D) => ({
   exhibition_data: [...six(id(1, d), () => ({ exhibition_time: 6.7 })), ...six(id(2, d), (b) => ({ exhibition_time: 6.7 + b / 100 }))],
   race_entries: [1, 2, 3].flatMap((rn) => six(id(rn, d), (b) => ({ racer_id: 10 + b }))),
   race_conditions: [{ race_id: id(1, d), wind_speed: 3, wave_height: 2, wind_direction: "東", weather_observed_at: `${d}T09:11:00+09:00` }],
-  outer_alert_predictions: [1, 2, 3].map((rn) => ({ race_id: id(rn, d), racer_ids: [11, 12, 13, 14, 15, 16], x_morning: { cols: MORNING_COLS, rows: x }, model_version: "c1", p_top3_rookie: Array(6).fill(null) })),
+  outer_alert_predictions: [1, 2, 3].map((rn) => ({ race_id: id(rn, d), racer_ids: [11, 12, 13, 14, 15, 16], x_morning: { cols: MORNING_COLS, rows: x }, model_version: "c1", p_top3_rookie: Array(6).fill(null), generated_at: `${d}T07:40:00+09:00` })),
 });
 
 /** 読み（表と race_id の絞り）と書いた行を記録する偽のクライアント */
@@ -32,15 +32,16 @@ function fake(db) {
     from: (table) => {
       const filters = [];
       let ids = null;
+      let columns = "";
       const q = {
-        select: () => q,
+        select: (c) => ((columns = c), q),
         order: () => q,
         range: () => q,
         eq: (col, v) => (filters.push((r) => (r[col] ?? r.race_id.slice(0, 10)) === v), q),
         in: (col, v) => ((ids = [...v]), filters.push((r) => v.includes(r[col])), q),
         upsert: (rows) => (log.inserted.push(...rows), { select: async () => ({ data: rows, error: null }) }),
         then: (ok, ng) => {
-          log.reads.push({ table, ids });
+          log.reads.push({ table, ids, columns });
           return Promise.resolve({ data: db[table].filter((r) => filters.every((f) => f(r))), error: null }).then(ok, ng);
         },
       };
@@ -88,23 +89,42 @@ assert.deepEqual(idsOf("race_entries"), [id(2)]);
 assert.deepEqual(idsOf("race_conditions"), [id(2), id(1)]);
 assert.equal(r.inserted.length, 1);
 assert.equal(r.inserted[0].wx_src, "prev_result");
-const whole = { morning: db.outer_alert_predictions, written: [], races: db.races, exh: db.exhibition_data, entries: db.race_entries, conds: db.race_conditions };
-const inserted = [];
-await createOuterAlertLiveRun(() => ({ loadDay: async () => whole, loadModels: async () => models, insert: async (row) => (inserted.push(row), 1) }))({
-  mode: "live", now: () => new Date(`${D}T09:55:00+09:00`),
-});
-assert.deepEqual(r.inserted, inserted);
+/** 同じ材料を1日分丸ごと渡したときに書く行 */
+async function wholeRows(t, hhmm) {
+  const day = { morning: t.outer_alert_predictions, written: [], races: t.races, exh: t.exhibition_data, entries: t.race_entries, conds: t.race_conditions };
+  const inserted = [];
+  await createOuterAlertLiveRun(() => ({ loadDay: async () => day, loadModels: async () => models, insert: async (row) => (inserted.push(row), 1) }))({
+    mode: "live", now: () => new Date(`${D}T${hhmm}:00+09:00`),
+  });
+  return inserted;
+}
+assert.deepEqual(r.inserted, await wholeRows(db, "09:55"));
+
+// 欠場・x_morning が null・気象の待ち・締切4分前の欠けでも、書く行は丸ごと渡したときと同じ
+for (const [change, hhmm, count] of [
+  [(t) => t.exhibition_data.forEach((e) => (e.is_absent = e.race_id === id(2) && e.boat_number === 1)), "09:55", 0],
+  [(t) => (t.outer_alert_predictions[1].x_morning = null), "09:55", 0],
+  [(t) => (t.race_conditions = []), "10:15", 0],
+  [(t) => (t.race_conditions = []), "10:17", 1],
+]) {
+  const t = tables();
+  change(t);
+  const got = (await setup(t)(hhmm)).inserted;
+  assert.equal(got.length, count);
+  assert.deepEqual(got, await wholeRows(t, hhmm));
+}
 
 // 朝の予想: 2回目は読み直さない。日付が変わると読み直す
 const two = tables();
 const next = tables("2026-12-21");
 for (const k of Object.keys(two)) two[k] = [...two[k], ...next[k]];
 tick = setup(two);
-assert.ok((await tick("09:55", "shadow")).tables.includes("outer_alert_predictions"));
+const readMorning = (res) => res.reads.some((q) => q.columns.includes("x_morning"));
+assert.ok(readMorning(await tick("09:55", "shadow")));
 r = await tick("09:57", "shadow");
-assert.ok(!r.tables.includes("outer_alert_predictions"));
+assert.ok(!readMorning(r));
 assert.equal(r.out.report.computed, 1);
-assert.ok((await tick("09:55", "shadow", "2026-12-21")).tables.includes("outer_alert_predictions"));
+assert.ok(readMorning(await tick("09:55", "shadow", "2026-12-21")));
 
 // 朝の生成が遅れて行が無い間は持たず、次の回に読み直して書く
 const late = tables();
@@ -114,5 +134,16 @@ tick = setup(late);
 assert.equal((await tick("09:55")).inserted.length, 0);
 late.outer_alert_predictions = morning;
 assert.equal((await tick("09:57")).inserted.length, 1);
+
+// 朝の表を作り直した（generated_at が変わる）ら、新しい x_morning で書く
+const rebuilt = tables();
+tick = setup(rebuilt);
+const before = (await tick("09:55")).inserted;
+rebuilt.outer_alert_predictions = rebuilt.outer_alert_predictions.map((p) => ({
+  ...p, generated_at: `${D}T09:56:00+09:00`, x_morning: { cols: MORNING_COLS, rows: x.map((row) => [7 - row[0], ...row.slice(1)]) },
+}));
+const after = (await tick("09:57")).inserted;
+assert.notDeepEqual(after[0].p_win, before[0].p_win);
+assert.deepEqual(after, await wholeRows(rebuilt, "09:57"));
 
 console.log("verify-outer-alert-live-reads: OK");
