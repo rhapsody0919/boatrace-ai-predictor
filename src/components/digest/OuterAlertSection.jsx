@@ -16,9 +16,10 @@ import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
 import TodayFold from "./TodayFold";
-import { MobileFoldButton, useMobileFold } from "./MobileFold.jsx";
+import MobileFold from "./MobileFold.jsx";
+import { useMobileFold, usePicksDay, useTodayAlerts } from "../../hooks/useAiSectionData.js";
 import { useMinWidth } from "../../hooks/useMinWidth.js";
-import { getAiPicksDay, getOuterAlertDay } from "../../services/predictionQueries5.js";
+import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
   alertResultLabel as resultLabel,
   judgeAlerts,
@@ -26,7 +27,7 @@ import {
   splitByDeadline,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
-import { ADULT_NOTE, filterPicks, listPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
+import { ADULT_NOTE, filterPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import { trackEvent } from "../../utils/analytics.js";
 import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
@@ -47,32 +48,6 @@ const DETAIL_EXPLANATION = `3着内の割合は、2024年1月〜2025年12月2日
 
 const fmt = (n) => n.toLocaleString("ja-JP");
 const pct = (hit, n) => `${Math.round((hit / n) * 100)}%`;
-
-function useTodayAlerts() {
-  const [state, setState] = useState({ status: "loading" });
-  useEffect(() => {
-    let alive = true;
-    getOuterAlertDay(getTodayJST())
-      .then(
-        (day) =>
-          alive &&
-          setState({
-            status: "ok",
-            items: listAlerts(day),
-            entries: day.entries,
-            finish: day.finishByRace,
-          }),
-      )
-      .catch((error) => {
-        console.error("外枠が絡みやすいレースを読み込めませんでした:", error);
-        if (alive) setState({ status: "error" });
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return state;
-}
 
 /** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
 export function AlertRow({ it, entries, result = null, labels = [] }) {
@@ -204,16 +179,6 @@ function NotReady({ compact }) {
 }
 
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
-/** スマホの畳みの外に見せる「次の1件」。開くと一覧と重なるので消す */
-function NextAlert({ next, entries }) {
-  const { t } = useTranslation();
-  return (
-    <p className="outer-alert__lead">
-      次は {next.start_time} <span translate="no">{t(`venues.${next.venue_code}`)} {next.race_number}R {next.boat}号艇 {entries.get(next.race_id)?.get(next.boat)?.name}</span>
-    </p>
-  );
-}
-
 function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold }) {
   return (
     <>
@@ -225,12 +190,10 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
             : "今日の分はすべて締切を過ぎました"}
         </span>
       </p>
-      {!fold.open && open.length > 0 && <NextAlert next={open[0]} entries={entries} />}
-      <div id={fold.id} hidden={!fold.open}>
+      <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : "レースを見る"} next={open[0] && { ...open[0], name: entries.get(open[0].race_id)?.get(open[0].boat)?.name }}>
         {phase === "upcoming" && <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} />}
         {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish }} />}
-      </div>
-      <MobileFoldButton fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : "レースを見る"} />
+      </MobileFold>
       {compact && <TodayLink />}
       {!compact && open.length > FIRST_OPEN && (
         <TodayFold minWidth={1200} className="outer-alert__fold" label={`締切前の残り ${open.length - FIRST_OPEN}件`} ariaLabel="締切前の残りのアラート">
@@ -315,18 +278,6 @@ function TodayLink() {
 // 今日の AI予想（承認モック版14、オーナー 2026-12-10）。最初は締切の近い3レースと「残りを見る」（トップも /today も）
 const PICKS_EXPLANATION =
   "朝の出走表と前日までの走から、艇ごとに「1着になる見込み」を計算したものです。艇番の順に並べ、いちばん高い艇を枠で囲んでいます。レースを押すと、2着以内・3着以内の見込みなどを見られます。毎朝1回作り、締切の後は書き換えません。";
-
-function usePicksDay() {
-  const [state, setState] = useState({ status: "loading" });
-  useEffect(() => {
-    let alive = true;
-    getAiPicksDay(getTodayJST())
-      .then((day) => alive && setState({ status: "ok", items: listPicks(day) }))
-      .catch((error) => { console.error("今日の AI予想を読み込めませんでした:", error); if (alive) setState({ status: "error" }); });
-    return () => { alive = false; };
-  }, []);
-  return state;
-}
 
 // 畳んだ行（hidden）は1行の文だけ（DOM の大きさと絞りの INP のため。#5374 の計測）。開く（見える）とチップに置き換わる。
 // memo: 絞りで見え方が変わらない行は描き直さない。Link は同じ位置・同じ種類で保ち、開いてもフォーカスと key を失わない
