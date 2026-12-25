@@ -259,21 +259,63 @@ export function buildMotorRow(c) {
         const values = cand.motor.map((c) => c.value).filter((v) => v !== null);
         const allZero = values.length > 0 && values.every((v) => v === 0);
         if (allZero && motorUsageCount(row) === null) return "—";
+        // /my の出走表は号機を出さない（hideMotorNo は DataRaceTable の mine）。値が「—」の艇（新モーター等）は今のまま号機も出さない
         return (
-          <span className="drt-value">
-            {/* 単位は別の要素にし、狭い一覧カードでは一回り小さくする（RaceCardDataTable.css、BOA-586） */}
-            <span>
+          numberedValue(t, p.hideMotorNo ? null : p.motorNumber,
+            /* 単位は別の要素にし、狭い一覧カードでは一回り小さくする（RaceCardDataTable.css、BOA-586） */
+            <span key="rate">
               {motor.text(p).text}
               <span className="drt-unit">{motor.text(p).unit}</span>
-            </span>
-            {mixed && motor.values.get(p.number)?.source === "official" && (
-              <span className="drt-sub">{t("dataTable.periodOfficial")}</span>
-            )}
-          </span>
+            </span>,
+            mixed && motor.values.get(p.number)?.source === "official" && (
+              <span key="source" className="drt-sub">{t("dataTable.periodOfficial")}</span>
+            ),
+          )
         );
       },
     },
+    buildBoatRow(c),
   ];
+}
+
+// モーターの号機・ボートの番号は率の下に同じ形で出す（番号が無ければ出さない）
+function numberedValue(t, n, ...children) {
+  return (
+    <span className="drt-value">
+      {children}
+      {n ? <span className="drt-sub">{t("dataTable.equipmentNo", { n })}</span> : null}
+    </span>
+  );
+}
+
+// ボート（船体）の番号と公式の出走表の2連率。値は出走表の行そのもの（players）で、追加の取得は無い。
+// 効き目を確かめていないので最良の金は付けない
+function buildBoatRow(c) {
+  const { t, players } = c;
+  const rateOf = (p) => (p.boat2Rate ? Number(p.boat2Rate) : null);
+  // 全艇0%（ボートの入れ替え直後で実績なし）は、モーターの行と同じく「—」と注記
+  const known = players.map(rateOf).filter((v) => v !== null);
+  const allZero = known.length > 0 && known.every((v) => v === 0);
+  return {
+    key: "boat",
+    label: t("dataTable.rowBoat"),
+    shortLabel: t("dataTable.rowBoatShort"),
+    tab: null,
+    best: null,
+    note: allZero ? t("dataTable.motorResetNote") : t("dataTable.periodOfficial"),
+    noteNarrowOnly: !allZero,
+    render: (p) => {
+      const rate = allZero ? null : rateOf(p);
+      return (
+        numberedValue(t, p.boatNumber,
+          <span key="rate">
+            {rate === null ? EMPTY : rate.toFixed(1)}
+            {rate !== null && <span className="drt-unit">%</span>}
+          </span>,
+        )
+      );
+    },
+  };
 }
 
 export function buildFormRow(c) {
