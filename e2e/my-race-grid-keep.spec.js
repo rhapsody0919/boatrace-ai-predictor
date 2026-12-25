@@ -2,6 +2,7 @@
 // 足す・外す→元に戻す・「＋気になる」の後も、動かした部品の pc はそのまま。格子の ⋯ の幅±・高さ± はキーボードで大きさを変える手段（#5249 の P2）。
 // 録画の日は 2026-12-05、時計 18:15 JST（住之江 11R は今日のレースなので「＋気になる」が出る）
 import { test, expect } from "./fixtures.js";
+import { settled } from "./settled.js";
 
 const KEY = "boatai-user:layout:myRace";
 const RACE = "/my?race=2026-12-05-12-11";
@@ -23,6 +24,13 @@ async function openPlaced(page) {
   await expect(part(page, DEFAULT[0]).locator(".drt-table")).toBeVisible({ timeout: 30000 });
   // 期別・今節・モーターの部品も読み込みが終わるまで待つ。押している間に部品が伸びると取っ手の座標がずれる（#5337・#5339 の 8/8）
   await expect(board(page).locator("[aria-busy='true']")).toHaveCount(0, { timeout: 30000 });
+  // 期別とモーターの読み込み中の字・板の上の札は aria-busy を持たず、上の待ちを通り抜ける。この spec の1レース分の
+  // 取得は録画に無く CI では素通しになり、届く時刻が実行ごとに変わる。取得が止み、部品の位置と大きさが動かなくなってから測る
+  await page.waitForLoadState("networkidle");
+  await settled(() => page.locator(".my-part").evaluateAll((els) => els.map((el) => {
+    const r = el.getBoundingClientRect();
+    return [r.x, r.y, r.width, r.height].map(Math.round);
+  })));
   const grip = page.getByRole("button", { name: `${DEFAULT[3]}を動かす` });
   const g = await grip.boundingBox();
   const top = (await part(page, DEFAULT[0]).boundingBox()).y;
