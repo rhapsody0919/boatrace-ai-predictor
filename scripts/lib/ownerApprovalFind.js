@@ -6,6 +6,12 @@
 
 const REMINDER = /<system-reminder>[\s\S]*?<\/system-reminder>/g;
 
+/** 作業中に送った文は user の行でなく attachment（queued_command）に残る。user の行と同じ形にそろえる */
+const unqueue = (d) =>
+  d?.type === "attachment" && d.attachment?.type === "queued_command"
+    ? { ...d, type: "user", origin: d.attachment.origin, message: { content: d.attachment.prompt } }
+    : d;
+
 /** 人が手で打った文か。origin.kind=human の user 行だけ（tool_result・他セッションの転送・要約・通知・サブエージェント内は除く）。 */
 function typedText(d) {
   if (d.type !== "user" || d.origin?.kind !== "human") return null;
@@ -36,7 +42,8 @@ function cardQa(d) {
 }
 
 /** 1行（パース済み）をオーナーの言葉の行に。該当しなければ null。 */
-function rowOf(d) {
+export function rowOf(line) {
+  const d = unqueue(line);
   const qa = cardQa(d);
   if (qa) return { ...baseOf(d), kind: "card", qa };
   const text = typedText(d ?? {});
