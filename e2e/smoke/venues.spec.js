@@ -211,7 +211,8 @@ test.describe("開催場一覧ページ（venue-list-redesign）", () => {
     const alwaysLabels = await firstCard
       .locator(".rcdt-label-cell")
       .allTextContents();
-    expect(alwaysLabels).toEqual(["勝率", "当地", "モーター"]);
+    // モーターの下にボートの番号と2連率の行を足した（オーナー 2026-12-25）。常時表示は4行
+    expect(alwaysLabels).toEqual(["勝率", "当地", "モーター", "ボート"]);
 
     // 折りたたみは開く前は残りの指標（勝率の変化等）が存在しない（行名は「調子」から「勝率変化」へ、G1 束6④b）
     await expect(firstCard.locator("tr", { hasText: "勝率変化" })).toHaveCount(0);
@@ -230,7 +231,9 @@ test.describe("開催場一覧ページ（venue-list-redesign）", () => {
     // BOA-815で平均STを公式と直近30走の2行にしたため17→18行になる
     // （直前情報タブへの分離はDataRaceTable専用のbuildBasicIndicatorRows経由のみで、
     // このカードは従来通りbuildIndicatorRows＝全指標を使うため件数は変わらず増える）
-    expect(expandedLabels.length).toBe(18);
+    // ボートの行を足して18→19行（オーナー 2026-12-25）
+    expect(expandedLabels.length).toBe(19);
+    expect(expandedLabels.slice(0, 4)).toEqual(["勝率", "当地", "モーター", "ボート"]);
   });
 
   test("非開催の会場カードは「本日開催なし」でリンクを持たない", async ({
