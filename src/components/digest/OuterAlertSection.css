@@ -1,10 +1,7 @@
 /* トップと /today の「外枠が絡みやすいレース」（OuterAlertSection.jsx、承認モック outer-boats-alert 4版）。色は意味トークンだけ。昨日の結果・直近30日は次の PR */
 .outer-alert { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
-/* トップの2枚（アラート・新人）は読み込みの後に入り、高さは中身で約 700〜1,500px（375px）と大きく変わる。
-   決まった高さの場所取りではずれが残るので、枠に「画面の高さ − ヘッダー」を最小として取り、下の会場の一覧を読み込みの前から
-   画面の外に置く。画面の外の動きは layout-shift に入らない（e2e/layout/home-deadline-night-cls-layout.spec.js）。
-   中身が短い日（夜・0件）は枠の下が空く。72px はヘッダーの高さ（375px の実測で 71px）。枠はヘッダーより下から始まるので、これで一覧は画面の外になる */
-.outer-alert--top { min-height: calc(100svh - 72px); align-content: start; }
+/* トップは会場の一覧の下に置く（オーナー 2026-12-25）。読み込みの後に入っても最初の画面の外なので、高さの場所取りはしない */
+.outer-alert--top { margin-top: 1.25rem; }
 .outer-alert__card {
   background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-md);
   padding: 1rem; color: var(--text-primary); min-width: 0;
@@ -73,9 +70,6 @@
 .outer-rookie__dot--over { fill: var(--surface-card); stroke: var(--text-primary); stroke-width: 1.4; }
 /* PC（1200px 以上）: 2枚（外枠のアラート・今日走る新人）を横に並べる。縦に積むと、一覧が 720px で止まって右が空き、
    トップでは場所取りの「画面の高さ」がカードの下に空きとして残った（2026-12-13）。
-   トップの場所取りは 360px に縮めて残す（2枚の低い日の高さに近い）。読み込みの後に外すと、上の節が縮んで下の会場の一覧が
-   上へずれ、「会場の一覧へ」で送った先が外れる（e2e/home-favorite-fallback.spec.js、ブラウザのスクロールの補いは効かなかった）。
-   360px でも、会場の一覧は読み込みの前から 1280×800・1440×900・1920×1080 の画面の外にある（下の節の上端が約 800px）。
    取得の失敗の札はそのカードのマスに置く（またぐと残りの1枚が片方の列だけに入り、右が空く）。列の間はモックの目測の約 2rem。
    断りの下の 3rem（375px のご意見のボタン向け）は PC ではカードの下の空きになるので外す。
    「昨日の結果」「新人の節目」のカードができたら、承認モック（mock/approved-1440.jpg）の組に並べ直す */
@@ -83,7 +77,6 @@
   /* 列は2つで固定（中身は常にこの2枚で、件数で変わらない。新人は読み込みの間も見出しだけのカードで右を取る OuterRookieCard.jsx）。
      auto-fit にすると、新人の読み込みの間はアラートが全幅になり、新人が着いた時に半分へ縮んでずれる */
   .outer-alert { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-items: stretch; }
-  .outer-alert--top { min-height: 360px; }
   .outer-alert__disc { margin-bottom: 0; grid-column: 1 / -1; }
   /* 開いた畳みは隣のカードの高さまで（TodayFold.css）。開いたカードだけ縦の flex にして、一覧を残りの高さで送る */
   .outer-alert__card:has(.today-fold--scroll[open]) { display: flex; flex-direction: column; }
@@ -134,3 +127,5 @@
   .ai-picks__wait { min-height: 19rem; }
   .ai-picks__expand { max-width: none; }
 }
+/* トップの区画の h2 の大きさ（App.css の .race-list-section h2）がカードの見出しに及び、上の「24会場の開催状況」より大きくなるので戻す */
+.app .race-list-section .outer-alert__card h2 { margin: 0 0 0.15rem; font-size: var(--font-size-lg); }
