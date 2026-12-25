@@ -60,6 +60,14 @@ function BoardVenueGrid({ t, localize, venuesData, nowHHMM, nextOpenDates, loadi
   );
 }
 
+// AI予想の3節（ja だけ）は会場の一覧の後（オーナー 2026-12-25、案A）。[案内の前, 案内の後] のどちらか一方に返す。
+// PC は右の列の案内を DOM で先に置き、Tab・読み上げの順を「一覧 → 右の列 → AI」にする。key で同じ要素のまま移す（取り直さない）
+function useHomeAiSlots(language) {
+  const pc = useMinWidth(1200);
+  const ai = isOuterAlertEnabled() && language === "ja" && <OuterAlertSection key="ai" compact />;
+  return pc ? [null, ai] : [ai, null];
+}
+
 // 会場の一覧と案内の包み
 function HomeTodayBoard({
   t,
@@ -75,10 +83,7 @@ function HomeTodayBoard({
   const { racers, venues: favVenues } = useFavorites();
   const hasFavorites = racers.length > 0 || favVenues.length > 0;
   const venueGridReady = !loading && !error;
-  // AI予想の3節（ja だけ）は会場の一覧の後（オーナー 2026-12-25、案A）。PC は右の列の案内を DOM で先に置き、
-  // Tab・読み上げの順を「一覧 → 右の列 → AI」にする。key で同じ要素のまま移す（取り直さない）
-  const pc = useMinWidth(1200);
-  const aiSection = isOuterAlertEnabled() && i18n.language === "ja" && <OuterAlertSection key="ai" compact />;
+  const [aiBeforeGuide, aiAfterGuide] = useHomeAiSlots(i18n.language);
   // ☆の選手の今日の出走（GS04-6〜8）。出走の行は予測の応答を自分で読む
   // （venuesData は racerId を持たない）。venuesData は代わりの表示
   // （☆の会場・今日の SG・G1）だけに使う
@@ -99,7 +104,7 @@ function HomeTodayBoard({
 
         <BoardVenueGrid {...{ t, localize, venuesData, nowHHMM, nextOpenDates, loading, error }} />
 
-        {!pc && aiSection}
+        {aiBeforeGuide}
 
         {isFirstVisit && i18n.language === "ja" ? (
           <FirstVisitGuideCard />
@@ -107,7 +112,7 @@ function HomeTodayBoard({
           <IntroBanner />
         )}
 
-        {pc && aiSection}
+        {aiAfterGuide}
 
         {venueGridReady && (
           <>
