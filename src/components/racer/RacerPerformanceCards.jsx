@@ -8,6 +8,7 @@ import { officialPeriodOf } from "../../pure/basicInfoStatsPeriodMeet.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import { getDaysAgoJST } from "../../pure/jstDate.js";
 import { getRacerTermStats } from "../../services/racerQueries7.js";
+import { RACE_PAGE_FROM } from "../../utils/analogySimilarDisplay.js";
 import { termChartValues, termsAfterOfficial } from "../../pure/racerTermProgress.js";
 
 // 選手ページの成績・調子（RacerPerformanceStats）のカード（選手調子・平均ST・会場×枠番の固定時）と勝率の推移
@@ -63,7 +64,8 @@ function AvgStCard({ officialAvgSt, aggregatedStats }) {
             {aggregatedStats.total_races > 0
               ? `（${aggregatedStats.total_races}走中${Math.round(aggregatedStats.flying_rate * aggregatedStats.total_races)}本）`
               : ""}
-            <TermHintButton termKey="racerFlyingRate" period="2025年12月以降" />
+            {/* F率は日次の集計（aggregate-racer-stats.js）で730日の窓を通らないので、記録の始まりだけから出す */}
+            <TermHintButton termKey="racerFlyingRate" period={`${slashDate(RACE_PAGE_FROM)}以降`} />
           </span>
         )}
       </div>
