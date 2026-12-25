@@ -52,7 +52,14 @@ function PlainLabel({ row, deepLink, onLinkClick }) {
       ) : (
         <LabelText row={row} />
       )}
-      <TermHintButton termKey={row.key} />
+      <TermHintButton termKey={row.hintKey ?? row.key} />
+      {row.periodNote && (
+        <span
+          className={`drt-label-note${row.periodNoteNarrowOnly ? " drt-label-note--narrow" : ""}`}
+        >
+          {row.periodNote}
+        </span>
+      )}
     </>
   );
 }

@@ -48,7 +48,12 @@ import { formatCapturedAtJst } from "../../utils/formatters";
 import { hasDistinctTurnTime } from "../../utils/turnTimeVenues";
 import { parseRaceId } from "../../utils/raceId";
 import { useBeforeInfoFetches } from "./RaceBeforeInfoTabFetch";
-import { avgWithRuns, buildExtraRows, hasNoMeetComparison } from "./RaceBeforeInfoTabRows";
+import {
+  avgWithRuns,
+  buildExtraRows,
+  hasNoMeetComparison,
+  withEquipmentRows,
+} from "./RaceBeforeInfoTabRows";
 import { buildReliabilityRows } from "./exhibitionReliabilityRows";
 import RaceBeforeInfoTabChart from "./RaceBeforeInfoTabChart";
 import RaceBeforeInfoTabWeather from "./RaceBeforeInfoTabWeather";
@@ -235,13 +240,18 @@ function buildTableView(ctx) {
   const turnTimeDiffers = hasDistinctTurnTime(parseRaceId(raceId)?.venueCode);
   const rows = [
     ...(exhibitionCourseRow ? [exhibitionCourseRow] : []),
-    ...buildBeforeInfoRows({
+    ...withEquipmentRows({
+      rows: buildBeforeInfoRows({
+        t,
+        players: sortedPlayers,
+        analysis,
+        pending: analysis.pending,
+        originalExhibition,
+        entryWeights,
+      }),
       t,
       players: sortedPlayers,
       analysis,
-      pending: analysis.pending,
-      originalExhibition,
-      entryWeights,
     }),
     ...buildReliabilityRows({ t, raceId, sortedPlayers, runsByRacer: exhibitionReliability }),
     ...extraRows,
