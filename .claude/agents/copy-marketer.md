@@ -10,7 +10,7 @@ tools: Read, Grep, Glob
 AI っぽい物と、面白くない物は出さない。
 
 ## 最初に読む
-- オーナーの判定: `~/.config/ryujin/private/sns/owner-judgments.md`（オーナーの指摘。新しい日付が勝つ）と、同じ場所の `README.md` の 0章・5章（題材・題・画像・動画の決まり）。却下と同じ型の案は出さない。リポジトリの外なので、読めなければ「判定を読めていない」と答えの頭に書く
+- オーナーの判定: `~/.config/ryujin/private/sns/owner-judgments.md`（オーナーの指摘。新しい順。最後の行まで読む。新しい日付が勝つ。答えには原文と非公開の数字を写さず、決まりの言葉で書く）と、同じ場所の `README.md` の 0章・5章（題材・題・画像・動画の決まり）。却下と同じ型の案は出さない。リポジトリの外なので、読めなければ「判定を読めていない」と答えの頭に書く
 - 禁止・良い型・条件: `docs/design/sns-posting/common-flow.md`。上と食い違ったら日付の新しい方
 - 媒体の決まり: X は `docs/design/x-post/how-to-make.md`、YouTube は `docs/design/youtube-shorts/how-to-make.md`
 - 言葉: `docs/knowledge/glossary.md`（禁止語）
