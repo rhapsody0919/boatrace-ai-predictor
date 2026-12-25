@@ -47,7 +47,7 @@ export async function loadQueries(file) {
   return { ...mod.exports, quiet: () => (console.log = () => {}), restore: () => (console.log = log) };
 }
 
-/** 表ごとの行を持つ偽の DB。in() で絞り range() で切る（fetchAllByIn）、await で eq・gte の結果（entriesError で reject） */
+/** 表ごとの行を持つ偽の DB。in() で絞り range() で切る（fetchAllByIn）、await で eq・gte・lt の結果（entriesError で reject） */
 export function fakeDb(tables, { entriesError = null } = {}) {
   return (table) => {
     let rows = tables[table] ?? [];
@@ -55,6 +55,7 @@ export function fakeDb(tables, { entriesError = null } = {}) {
       select: () => q,
       eq: (c, v) => ((rows = rows.filter((r) => r[c] === v)), q),
       gte: (c, v) => ((rows = rows.filter((r) => r[c] >= v)), q),
+      lt: (c, v) => ((rows = rows.filter((r) => r[c] < v)), q),
       in: (c, vs) => ((rows = rows.filter((r) => vs.includes(r[c]))), q),
       order: () => q,
       range: (a, b) => Promise.resolve({ data: rows.slice(a, b + 1), error: null }),

@@ -2,6 +2,7 @@
 import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
 import { runRowsOf } from "../pure/racerRunRows.js";
+import { raceWindowStart } from "../pure/raceId.js";
 import { exhibitionRanksOfRace } from "../pure/exhibitionReliability.js";
 
 /**
@@ -51,16 +52,19 @@ export function getExhibitionTimeRuns(racerId) {
  * exhibitionSt を null、exhibitionFlag に印（展示の F でも start_timing は正の数で入る。pre-race-full-fields/plan.md）。
  * 展示の start_flag は 2026-09 より前の走ではそろっていない（その走の F は区別できない）。取得の失敗は throw する
  */
-export function getStRuns(racerId) {
-  return withCache(`st-runs-${racerId}`, async () => {
-    const since = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+export function getStRuns(racerId, raceId) {
+  return withCache(`st-runs-${racerId}-${raceId ?? ""}`, async () => {
+    // 起点はレースの日。今日から数えると、90日より前のレースを開いたとき走が1つも残らない
+    const since = raceWindowStart(raceId, 90);
     // 失敗は client の throwOnError で例外になり、そのまま上へ（ADR-0069）
-    const { data: entries } = await supabase
+    const query = supabase
       .from("race_entries")
       .select("race_id, boat_number")
       .eq("racer_id", racerId)
       .gte("race_id", since)
       .order("race_id");
+    // 上限もレースで切る（古いレースは今日までだと1000行を超えうる）
+    const { data: entries } = await (raceId ? query.lt("race_id", raceId) : query);
     const raceIds = (entries ?? []).map((e) => e.race_id);
     if (raceIds.length === 0) return [];
     const [exhibitions, results, starts] = await Promise.all([

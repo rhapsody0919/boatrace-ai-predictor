@@ -214,6 +214,7 @@ async function loadBreakdown({
 
 async function loadTrend({
   drillDownRacer,
+  raceId,
   setLoading,
   setError,
   setTrendData,
@@ -222,7 +223,7 @@ async function loadTrend({
   try {
     setLoading(true);
     setError(null);
-    const data = await getStRuns(drillDownRacer);
+    const data = await getStRuns(drillDownRacer, raceId);
     setTrendData(data);
   } catch (err) {
     setError(err.message || t("analysis.dataLoadError"));
@@ -292,7 +293,7 @@ function StPredictabilityChart({
 
   useEffect(() => {
     if (drillDownRacer === null) return;
-    loadTrend({ drillDownRacer, setLoading, setError, setTrendData, t });
+    loadTrend({ drillDownRacer, raceId: selectedRace, setLoading, setError, setTrendData, t });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drillDownRacer]);
 
