@@ -3,7 +3,9 @@ name: E2E Live (本番データ)
 # PRゲート（e2e-smoke-test.yml）は録画の再生で決定的に実行する（BOA-466、ADR-0077）。
 # その代わり、本番データ・実時刻でしか出ない不具合（RPCの応答形の変化、当日データの
 # 欠け、時刻に依存する表示）はPRでは検知できなくなる。それを拾うため、開催時間帯に
-# 本番データで同じE2Eを1日1回実行し、失敗をSlackに流す。
+# 本番データで e2e/smoke/ の spec を1日1回実行し、失敗をSlackに流す。
+# layout などは流さない: 録画の日の開催・日時を前提にした試験が多く、本番データでは毎回約100件が赤だった
+# （ADR-0077 の 2026-12-25 の追記）。全件は PR ゲートと E2E Nightly が録画で流す。
 #
 # JST 14:00 に置くのは、ほぼ全会場が開催中で、当日のデータに依存する表示（開催場一覧・
 # 締切前のレース等）を本番データで確かめられる時間帯だから。発走前のレースでしか出ない
@@ -49,8 +51,10 @@ jobs:
         id: shards
         # shell を書かない run は pipefail が無く、node の失敗が tee の0に隠れる
         run: |
+          # 流すのは e2e/smoke/ の spec 全部（フォルダから作るので、足した spec は自動で入る）
+          node -e 'console.log(JSON.stringify(require("fs").readdirSync("e2e/smoke").filter((f) => f.endsWith(".spec.js")).map((f) => "smoke/" + f)))' > "$RUNNER_TEMP/live-specs.json"
           set -euo pipefail
-          node scripts/maintenance/e2e-shards.js --matrix | tee -a "$GITHUB_OUTPUT"
+          node scripts/maintenance/e2e-shards.js --matrix --specs "$RUNNER_TEMP/live-specs.json" | tee -a "$GITHUB_OUTPUT"
 
   e2e-live:
     needs: shards
@@ -174,7 +178,7 @@ jobs:
         id: skips
         # 組が全部成功したのにレポートが無い（merge-reports の異常）ときも走らせて落とす（黙って skip にしない）
         if: always() && (needs.e2e-live.result == 'success' || hashFiles('e2e-results.json') != '')
-        run: node scripts/maintenance/check-e2e-skips.js
+        run: node scripts/maintenance/check-e2e-skips.js --projects=smoke
 
       # 分け方（matrix、e2e/shards.json）が全テストを1回ずつ走らせたか（PR ゲートの集約と同じ検査）
       - name: Check shard coverage
@@ -186,7 +190,7 @@ jobs:
           E2E_LIVE: '1'
           PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-list.json
         run: |
-          npx playwright test --list --reporter=json
+          npx playwright test --list --reporter=json e2e/smoke/
           node scripts/maintenance/check-e2e-shard-coverage.js e2e-list.json e2e-results.json
 
       # 前の完了 run の赤（artifact e2e-red-keys）と比べ、Slack に出すかを決める（scripts/maintenance/e2e-new-reds.js、
@@ -229,7 +233,7 @@ jobs:
         run: |
           PAYLOAD=$(jq -n --arg summary "$SUMMARY" --arg url "$RUN_URL" --arg reds "${REDS:-}" '
             (":rotating_light: *本番データでのE2Eが失敗しました*\n" + $reds + "\n") as $head
-            | ("\nPRゲートは録画の再生で走るため、本番データ側の変化（RPCの応答形・当日データの欠け・時刻依存の表示）はここでしか検知できません。データ側の正常な変化が原因なら `npm run test:e2e:record` で録画を撮り直してください。\n<" + $url + "|実行ログ>") as $tail
+            | ("\nPRゲートは録画の再生で走るため、本番データ側の変化（RPCの応答形・当日データの欠け・時刻依存の表示）はここでしか検知できません。流すのは e2e/smoke/ の spec だけです（layout と /today・/my の本番データでの確かめは無し）。\n<" + $url + "|実行ログ>") as $tail
             | {
                 attachments: [{
                   color: "#c0392b",

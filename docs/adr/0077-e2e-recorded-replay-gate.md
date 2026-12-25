@@ -69,10 +69,10 @@
 - 残り（約65件。1件ずつの trace は見ていない）: 主な型は、特定の会場の開催を前提にした試験と、録画の日時を期待に直に書いた試験（「18:15 時点」「12/4まで」）。会場の例は `/venue/12` のレースのカード、住之江の選び。作りから、本番データ・実時刻では通らない
 - 起動の時刻: 定時は JST 14:00 だが、実際の起動は直近8回で 19:30〜21:45（GitHub の schedule の遅れ）。昼の開催は終わっている
 
-直す案（どれも守りのファイルで、未適用）:
+直す案（どれも守りのファイル。案2は適用、案1・3は未適用）:
 
 1. 起動を `e2e-rerecord` と同じ Vercel Cron の dispatch にして JST 14:00 に走らせる（`api/cron/`・`vercel.json`）
-2. live で流すのを `e2e/smoke/` の spec に絞る（`e2e-live.yml` が `e2e-shards.js --matrix --specs` に一覧を渡す。直近4回で `e2e/smoke/` の中で落ちたのは `contrast` と `analysis-1` の2本だけ。`/today`・`/my`・layout の本番データでの確かめは外れる。system-architect の審査の推奨）
+2. 【適用（2026-12-25、オーナー承認は窓口からの伝聞）】live で流すのは `e2e/smoke/` の spec だけ（`e2e-live.yml` がフォルダから一覧を作り `e2e-shards.js --matrix --specs` に渡す。足した spec は自動で入る。直近4回で `e2e/smoke/` の中で落ちたのは `contrast` と `analysis-1` の2本だけ）。外れるのは `/today`・`/my` と layout の本番データでの確かめ（録画の全件は PR ゲートと E2E Nightly に残る）
 3. live・record では広告・計測の host への通信を止める（`e2e/fixtures.js`。#5555 と二重の守り）
 
 ### 4. 既存の個別 `page.route` は優先される
