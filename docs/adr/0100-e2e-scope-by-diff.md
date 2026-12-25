@@ -105,3 +105,7 @@ ADR-0077（録画の再生と時計の固定）は変えない。軽い組も同
   - 決定3（判定は base 側、guard が master の一覧で判定し直す）は変えない。guard は selected を full と同じく `e2e-shard` が全部成功で見る
 - **予定（段5）: none を手の一覧から「E2E の閉包の外」へ**。e2e/・src/・playwright*.config.js・vite.config.js から `scripts/lib/relativeImportGraph.js` の reach で辿れる物＋index.html・public/・package*.json・e2e-smoke-test.yml・e2e-scope.js・content-pr-gate.json の外だけが none。辿れないときは full。11/3〜11/7 の full 171 run 中 37 run・1,639分が閉包の外（hq の実測）。hq の maker-merge の required_checks を同じ日に入れる
 - 変えないもの: 必須は集約 `e2e` 1本、paths フィルタは使わない、`pull_request_target` は使わない、ADR-0077（どう流すか）
+
+## 追記（2026-12-25）: 組の数と中身は e2e/shards.json が正
+
+決定4の「5組」と表は 2026-10-23 の分け方。2026-12-16 から8組で、中身も所要の実測で分け直している（直近は #5548）。今の数と中身はこの文書に書き写さず、`e2e/shards.json` を読む。
