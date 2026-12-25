@@ -16,8 +16,13 @@ export const getCookieConsent = () => localStorage.getItem(CONSENT_KEY);
 export const setCookieConsent = (value) =>
   localStorage.setItem(CONSENT_KEY, value);
 
+// 手元と CI（localhost）では本物の広告を読み込まない。E2E Live と録画は外部通信を止めないので、
+// 同意ありの試験が本番の広告ユニットを要求していた（2026-12-25）
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+
 // AdSense動的ロード
 export const initAdSense = () => {
+  if (LOCAL_HOSTS.includes(window.location.hostname)) return;
   if (document.querySelector('script[src*="adsbygoogle"]')) return;
   const script = document.createElement("script");
   script.async = true;
