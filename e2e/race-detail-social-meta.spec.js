@@ -17,6 +17,9 @@ const socialSelectors = [
 async function openVenueCount(page) {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle");
+  // 読み込み中の枠も .venue-grid-card なので、枠が消える前に数えると0件になる
+  await expect(page.locator(".venue-grid-card").first()).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".venue-grid-skeleton-card")).toHaveCount(0, { timeout: 30000 });
   return page.locator(".venue-grid-card--open").count();
 }
 

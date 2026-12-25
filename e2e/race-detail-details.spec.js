@@ -60,6 +60,12 @@ test.describe("レース詳細の表示の細部", () => {
     const firstBar = chart.locator(".recharts-bar-rectangle path").first();
     expect(await firstBar.getAttribute("stroke")).not.toBe("none");
     await chart.scrollIntoViewIfNeeded();
+    // 棒は読み込みの後に描き直され、掴んだ要素が DOM から外れて hover が「見えない」で落ちた（夜間の全件 12/18・12/21、回し直しで緑）。
+    // 棒の位置と高さが2回続けて同じになってから乗せる
+    await settled(async () => {
+      const box = await firstBar.boundingBox();
+      return box && box.height > 0 ? [box.x, box.y, box.height] : null;
+    });
     await firstBar.hover({ force: true });
     const tip = chart.locator(".recharts-tooltip-wrapper");
     await expect(tip).toContainText("展示タイム");
