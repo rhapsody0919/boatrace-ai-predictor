@@ -12,7 +12,7 @@ name: E2E Live (本番データ)
 # 組に分ける（docs/design/ci-minutes-reduction/design.md 2.4・4 段1）: 1ジョブで全件を流していた間は
 # 2026-10-20〜26 の7回とも60分の上限で取り消され、本番データでの検知が働いていなかった。全件は
 # 再生でも合計 約8,600 worker 秒（2 workers で約72分）あり、1台では収まらない。PR ゲートと同じ
-# e2e/shards.json の5組に分け（e2e-shards.js --matrix）、report が組の結果をまとめて1回だけ通知する。
+# e2e/shards.json の組に分け（e2e-shards.js --matrix）、report が組の結果をまとめて1回だけ通知する。
 # ワークフローの名前は変えない（job-watch.yml の workflows の一覧が名前で引く）。
 
 on:
