@@ -14,6 +14,8 @@ import { racerLabelNote, useRacerLabelsByRow } from "../../hooks/useRacerLabelsB
 import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import TodayFold from "./TodayFold";
+import MobileFold from "./MobileFold.jsx";
+import { useMobileFold } from "../../hooks/useAiSectionData.js";
 import { getRookiesToday } from "../../services/predictionQueries5.js";
 import { listRookiesClosed, listRookiesToday } from "../../pure/outerAlertRookieToday.js";
 import { rookiePhase } from "../../pure/outerAlertPhase.js";
@@ -161,8 +163,9 @@ function RookieList({ items }) {
 }
 
 /** compact: トップ用（3人と /today への入口）。/today は3人と残りを畳む */
-export default function OuterRookieCard({ compact = false }) {
+export default function OuterRookieCard({ compact = false, mobile = false }) {
   const data = useRookies();
+  const fold = useMobileFold(mobile);
   const localize = useLocalizedPath();
   // 読み込みの間も見出しだけのカードで右の列を取る。返さないと PC の2列の右が空き、着いた時に右へカードが入る（#4883 の CI、2026-12-14）
   if (data.status === "loading") {
@@ -197,10 +200,12 @@ export default function OuterRookieCard({ compact = false }) {
         </p>
       ) : (
         <>
-          <RookieList items={items.slice(0, FIRST_SHOWN)} />
+          <MobileFold fold={fold} name="今日走る新人" label={`${Math.min(FIRST_SHOWN, items.length)}人を見る`} next={open[0]}>
+            <RookieList items={items.slice(0, FIRST_SHOWN)} />
+          </MobileFold>
           {compact && (
             <Link to={localize("/today#outer-rookie")} className="outer-alert__more">
-              今日走る新人の残りは「今日のデータ」へ ›
+              今日走る新人の{fold.open ? "残り" : "全員"}は「今日のデータ」へ ›
             </Link>
           )}
           {!compact && items.length > FIRST_SHOWN && (
@@ -208,7 +213,7 @@ export default function OuterRookieCard({ compact = false }) {
               <RookieList items={items.slice(FIRST_SHOWN)} />
             </TodayFold>
           )}
-          <p className="outer-alert__note">図の縦は0〜60%。点線は、記録上のデビューから2年以内の新人全体の、月ごとの3着以内の割合。</p>
+          <p className="outer-alert__note" hidden={!fold.open}>図の縦は0〜60%。点線は、記録上のデビューから2年以内の新人全体の、月ごとの3着以内の割合。</p>
         </>
       )}
     </section>

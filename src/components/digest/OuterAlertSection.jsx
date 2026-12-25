@@ -16,7 +16,10 @@ import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
 import TodayFold from "./TodayFold";
-import { getAiPicksDay, getOuterAlertDay } from "../../services/predictionQueries5.js";
+import MobileFold from "./MobileFold.jsx";
+import { useMobileFold, usePicksDay, useTodayAlerts } from "../../hooks/useAiSectionData.js";
+import { useMinWidth } from "../../hooks/useMinWidth.js";
+import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
   alertResultLabel as resultLabel,
   judgeAlerts,
@@ -24,14 +27,15 @@ import {
   splitByDeadline,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
-import { ADULT_NOTE, filterPicks, listPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
-import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
+import { ADULT_NOTE, filterPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
+import { getNowHHMMJST, getYesterdayJST } from "../../utils/dateUtils";
 import { trackEvent } from "../../utils/analytics.js";
 import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
 import "./OuterAlertSection.css";
 
 const FIRST_OPEN = 6; // 同じ /today のイン崩れの一覧と同じ件数
 const TOP_OPEN = 3; // トップは締切の近い3件と /today への入口（オーナー 2026-12-10「質問3は b」）
+const MOBILE_PICKS_OPEN = 2; // トップのスマホの AI予想で最初に見せる件数（オーナー 2026-12-25、案A）
 // 全国の全レースの3着内の割合（研究の確認の期 2024-01-01〜2025-12-02、新人の艇を除く。帯の実績と同じ期間）
 const BASE_TOP3 = { 5: "38.2%", 6: "30.4%" };
 
@@ -44,32 +48,6 @@ const DETAIL_EXPLANATION = `3着内の割合は、2024年1月〜2025年12月2日
 
 const fmt = (n) => n.toLocaleString("ja-JP");
 const pct = (hit, n) => `${Math.round((hit / n) * 100)}%`;
-
-function useTodayAlerts() {
-  const [state, setState] = useState({ status: "loading" });
-  useEffect(() => {
-    let alive = true;
-    getOuterAlertDay(getTodayJST())
-      .then(
-        (day) =>
-          alive &&
-          setState({
-            status: "ok",
-            items: listAlerts(day),
-            entries: day.entries,
-            finish: day.finishByRace,
-          }),
-      )
-      .catch((error) => {
-        console.error("外枠が絡みやすいレースを読み込めませんでした:", error);
-        if (alive) setState({ status: "error" });
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return state;
-}
 
 /** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
 export function AlertRow({ it, entries, result = null, labels = [] }) {
@@ -142,7 +120,8 @@ function AlertList({ items, entries, finish = null }) {
 }
 
 /** 朝の予想の前（0:00〜）に、昨日の結果を添える。0件・取得の失敗では偽の「アラートなし」を出さない（失敗は失敗として出す） */
-function YesterdayRecap() {
+function YesterdayRecap({ mobile }) {
+  const fold = useMobileFold(mobile);
   const [state, setState] = useState({ status: "loading" });
   useEffect(() => {
     let alive = true;
@@ -169,7 +148,9 @@ function YesterdayRecap() {
         <b>昨日（{md}）のアラート {state.items.length}件</b>
         <span>確定 {done.n}件中{done.hit}件が3着内（締切の遅い3件を下に）</span>
       </p>
-      <AlertList items={state.items.slice(-3)} entries={state.entries} finish={state.finish} />
+      <MobileFold fold={fold} name="昨日のアラート" label="昨日の結果を見る">
+        <AlertList items={state.items.slice(-3)} entries={state.entries} finish={state.finish} />
+      </MobileFold>
     </div>
   );
 }
@@ -188,20 +169,23 @@ function ClosedRecap({ closed, done, entries, finish }) {
 }
 
 /** 朝の予想の前（0:00〜）。偽の「アラートなし」を出さず、昨日の結果を添える */
-function NotReady({ compact }) {
+function NotReady({ compact, mobile }) {
   return (
     <>
       <p className="outer-alert__empty" data-testid="outer-alert-not-ready">
         今日の予想は朝（8時ごろ）に出ます。
       </p>
-      <YesterdayRecap />
+      <YesterdayRecap mobile={mobile} />
       {compact && <TodayLink />}
     </>
   );
 }
 
+/** 畳みの外の「次の1件」に選手名と過去の割合を足す */
+const withName = (it, entries) => it && { ...it, name: entries.get(it.race_id)?.get(it.boat)?.name, note: `過去の3着内 ${pct(it.past.hit, it.past.n)}` };
+
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
-function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact }) {
+function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold }) {
   return (
     <>
       <p className="outer-alert__count">
@@ -212,8 +196,12 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
             : "今日の分はすべて締切を過ぎました"}
         </span>
       </p>
-      {phase === "upcoming" && <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} />}
-      {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish }} />}
+      {/* 締切の後の成績は、畳んでいても見せる */}
+      {!fold.open && phase === "closed" && done.n > 0 && <p className="outer-alert__lead">確定 {done.n}件中{done.hit}件が3着内</p>}
+      <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : `締切の近い${Math.min(TOP_OPEN, open.length)}件を見る`} next={withName(open[0], entries)}>
+        {phase === "upcoming" && <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} />}
+        {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish }} />}
+      </MobileFold>
       {compact && <TodayLink />}
       {!compact && open.length > FIRST_OPEN && (
         <TodayFold minWidth={1200} className="outer-alert__fold" label={`締切前の残り ${open.length - FIRST_OPEN}件`} ariaLabel="締切前の残りのアラート">
@@ -236,7 +224,8 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
   );
 }
 
-function TodayCard({ items, entries, finish, compact }) {
+function TodayCard({ items, entries, finish, compact, mobile = false }) {
+  const fold = useMobileFold(mobile);
   const nowHHMM = getNowHHMMJST();
   const split = splitByDeadline(items, nowHHMM);
   const done = judgeAlerts(split.closed, finish);
@@ -247,14 +236,14 @@ function TodayCard({ items, entries, finish, compact }) {
         外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${LEAD_EXPLANATION}${DETAIL_EXPLANATION}` : LEAD_EXPLANATION}${racerLabelNote()}`} />
       </h2>
       {(phase === "upcoming" || phase === "closed") && <p className="outer-alert__note">{HOME_AI_TAB_TIE.outer}</p>}
-      {phase === "notReady" && <NotReady compact={compact} />}
+      {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
       {phase === "none" && (
         <p className="outer-alert__empty">
           今日はアラートのレースがありません（全国の全レースを見て、基準を超えた艇がいませんでした）。
         </p>
       )}
       {(phase === "upcoming" || phase === "closed") && (
-        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact }} />
+        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold }} />
       )}
       <p className="outer-alert__notbuy">
         3着内に入りやすいかの目安で、舟券の買い目ではありません。
@@ -298,18 +287,6 @@ function TodayLink() {
 const PICKS_EXPLANATION =
   "朝の出走表と前日までの走から、艇ごとに「1着になる見込み」を計算したものです。艇番の順に並べ、いちばん高い艇を枠で囲んでいます。レースを押すと、2着以内・3着以内の見込みなどを見られます。毎朝1回作り、締切の後は書き換えません。";
 
-function usePicksDay() {
-  const [state, setState] = useState({ status: "loading" });
-  useEffect(() => {
-    let alive = true;
-    getAiPicksDay(getTodayJST())
-      .then((day) => alive && setState({ status: "ok", items: listPicks(day) }))
-      .catch((error) => { console.error("今日の AI予想を読み込めませんでした:", error); if (alive) setState({ status: "error" }); });
-    return () => { alive = false; };
-  }, []);
-  return state;
-}
-
 // 畳んだ行（hidden）は1行の文だけ（DOM の大きさと絞りの INP のため。#5374 の計測）。開く（見える）とチップに置き換わる。
 // memo: 絞りで見え方が変わらない行は描き直さない。Link は同じ位置・同じ種類で保ち、開いてもフォーカスと key を失わない
 const PickRow = memo(function PickRow({ it, hidden = false }) {
@@ -352,7 +329,7 @@ const PickRow = memo(function PickRow({ it, hidden = false }) {
 });
 
 /** 絞り・一覧・「残りを見る」（状態はここ）。items は1件以上 */
-function PicksList({ items, nowHHMM, allInDom }) {
+function PicksList({ items, nowHHMM, allInDom, first }) {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState(null);
   const [venue, setVenue] = useState(null);
@@ -360,8 +337,10 @@ function PicksList({ items, nowHHMM, allInDom }) {
   const openCount = filterPicks(items, { onlyOpen: true, venue: null, nowHHMM }).length;
   const onlyOpen = chosen ?? openCount > 0; // 全部の締切の後は、初めから「全部」で開く
   const shown = filterPicks(items, { onlyOpen, venue, nowHHMM });
-  const visible = expanded ? shown : shown.slice(0, PICKS_TOP_OPEN);
+  const visible = expanded ? shown : shown.slice(0, first);
   const visibleIds = new Set(visible.map((it) => it.race_id));
+  // トップのスマホで見せない3件目も DOM に置く（リンクを減らさない）
+  const inDom = allInDom ? items : shown.slice(0, Math.max(visible.length, PICKS_TOP_OPEN));
   const pick = (set, v) => { set(v); setExpanded(false); };
   return (
     <>
@@ -378,13 +357,13 @@ function PicksList({ items, nowHHMM, allInDom }) {
       </div>
       {shown.length === 0 && <p className="outer-alert__empty">この条件のレースはありません。</p>}
       {/* 全レースを DOM に作り、見せない行は hidden で畳む（生の HTML の本文と同じ全件を /today の画面にも置く。docs/design/raw-html-body/design.md §12.1）。トップ（compact）は今のまま */}
-      <ol className="ai-picks__list" hidden={shown.length === 0}>{(allInDom ? items : visible).map((it) => <PickRow key={it.race_id} it={it} hidden={!visibleIds.has(it.race_id)} />)}</ol>
+      <ol className="ai-picks__list" hidden={shown.length === 0}>{inDom.map((it) => <PickRow key={it.race_id} it={it} hidden={!visibleIds.has(it.race_id)} />)}</ol>
       {shown.length > visible.length && <button type="button" className="outer-alert__more ai-picks__expand" onClick={() => setExpanded(true)}>{onlyOpen ? "締切前の" : ""}残り {shown.length - visible.length}R を見る</button>}
     </>
   );
 }
 
-function TodayAiPicks({ data, compact }) {
+function TodayAiPicks({ data, compact, mobile }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const nowHHMM = getNowHHMMJST();
@@ -399,7 +378,7 @@ function TodayAiPicks({ data, compact }) {
       {data.status === "ok" && items.length === 0 && (
         <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? "今日の予想は朝（8時ごろ）に出ます。" : "今日の AI予想が出ているレースはありません。"}</p>
       )}
-      {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} allInDom={!compact} />}
+      {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} allInDom={!compact} first={mobile ? MOBILE_PICKS_OPEN : PICKS_TOP_OPEN} />}
       {data.status !== "loading" && (
         <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
           {t("home.disclaimer")}。{" "}
@@ -415,12 +394,14 @@ function TodayAiPicks({ data, compact }) {
 export default function OuterAlertSection({ compact = false }) {
   const data = useTodayAlerts();
   const picks = usePicksDay();
+  const wide = useMinWidth(1200);
+  const mobile = compact && !wide; // 畳むのはトップのスマホだけ
   // 2枚（アラート・新人）と断りは、AI予想の取得が済んでから出す。先に出すと、後から入るAI予想の節に押し下げられる（トップの CLS）
   const settled = picks.status !== "loading" && data.status !== "loading";
   return (
     // トップ（compact）は2枚とも読み込みの後に入るので、枠に画面の高さを先に取り、下の会場の一覧を初めから画面の外に置く（CLS）
     <div className={compact ? "outer-alert outer-alert--top" : "outer-alert"} id="outer-alert">
-      <TodayAiPicks data={picks} compact={compact} />
+      <TodayAiPicks data={picks} compact={compact} mobile={mobile} />
       {picks.status !== "loading" && data.status === "error" && (
         <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
       )}
@@ -430,10 +411,11 @@ export default function OuterAlertSection({ compact = false }) {
           entries={data.entries}
           finish={data.finish}
           compact={compact}
+          mobile={mobile}
         />
       )}
       {/* 新人の節はアラートの取得が済んでから出す。先に出すと、後から上に入るアラートの節に押し下げられる（夜のトップの CLS 0.10、2026-12-13） */}
-      {settled && <OuterRookieCard compact={compact} />}
+      {settled && <OuterRookieCard compact={compact} mobile={mobile} />}
       {/* 断りはアラートの取得が済んでから出す（先に出すと、後から上に入る2枚に押し下げられる） */}
       {settled && <Disclaimer />}
     </div>
