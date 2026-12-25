@@ -8,6 +8,11 @@ import {
   DEFAULT_LANGUAGE,
   LANGUAGE_STORAGE_KEY,
 } from "./config/languages";
+import { racerAllPeriodLabel } from "./pure/racerHistoryWindow.js";
+import { RACE_PAGE_FROM } from "./utils/analogySimilarDisplay.js";
+
+// 訳の {{recordSince}}: 当サイトの走から出す集計（730日の窓）の初日（2025/12/3 の形）。直書きにすると窓が記録の始まりを越えた日から誤りになる
+const recordSince = racerAllPeriodLabel({ recordFrom: RACE_PAGE_FROM, now: new Date() }).tag.replace("〜", "");
 
 // 翻訳リソースを SUPPORTED_LANGUAGES から動的に構築
 // （言語追加 = config/languages.js への追記 + locales/{lng}/common.json の作成のみ）
@@ -60,6 +65,7 @@ i18n
     interpolation: {
       // ReactはXSS対策済みのためエスケープ不要
       escapeValue: false,
+      defaultVariables: { recordSince },
     },
     react: {
       useSuspense: false,
