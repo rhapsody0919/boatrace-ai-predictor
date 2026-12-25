@@ -107,9 +107,13 @@ test("PC のトップは、2枚が後から着いても会場の一覧をずら�
     await page.setViewportSize(size);
     await serve(page, { empty: true, delayMs: 800 });
     await page.addInitScript(() => {
-      window.__shift = 0;
+      window.__shifts = [];
       new PerformanceObserver((list) => {
-        for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shift += e.value;
+        for (const e of list.getEntries()) {
+          if (e.hadRecentInput) continue;
+          const moved = (e.sources ?? []).map((x) => `${x.node?.className ?? "?"} ${Math.round(x.previousRect.y)}->${Math.round(x.currentRect.y)}`);
+          window.__shifts.push({ at: e.startTime, value: e.value, moved });
+        }
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -119,6 +123,8 @@ test("PC のトップは、2枚が後から着いても会場の一覧をずら�
     const grid = page.locator(".home-today-board > .venue-grid");
     await expect(page.getByTestId("outer-rookie-today")).toHaveCount(0);
     const before = { title: await box(title), grid: await box(grid) };
+    // 2枚が着くことの影響だけを数える（それより前の右の列の読み込みの動きは、ここでは見ない）
+    const arrivedFrom = await page.evaluate(() => performance.now());
     expect(before.title.y, `${size.width}px: 一覧の見出しは最初の画面の中`).toBeLessThan(size.height);
     await expect(page.getByTestId("outer-rookie-today")).toBeVisible({ timeout: 30000 });
     await page.waitForTimeout(1000);
@@ -129,6 +135,9 @@ test("PC のトップは、2枚が後から着いても会場の一覧をずら�
     }
     expect((await box(page.locator("#outer-alert"))).y, `${size.width}px: 2枚は会場の一覧の下`).toBeGreaterThanOrEqual(after.grid.y + after.grid.h);
     // CLS の「良」の上限 0.1 より小さい目安（根拠なし。home-outer-alert-order-cls と同じ）
-    expect(await page.evaluate(() => window.__shift), `${size.width}px: layout-shift の合計`).toBeLessThan(0.02);
+    const shifts = await page.evaluate(() => window.__shifts);
+    console.log(`${size.width}px の layout-shift: ${JSON.stringify(shifts)}`);
+    const late = shifts.filter((e) => e.at >= arrivedFrom);
+    expect(late.reduce((sum, e) => sum + e.value, 0), `${size.width}px: 2枚が着いた後の layout-shift ${JSON.stringify(late)}`).toBeLessThan(0.02);
   }
 });
