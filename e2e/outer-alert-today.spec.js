@@ -156,3 +156,18 @@ test("断りは外枠・新人の2枚で1つだけ出す", async ({ page }) => {
   await expect(page.getByText("今日の結果を保証するものではありません")).toHaveCount(1);
   await expect(page.getByText("日本国内に住む20歳以上の方だけができます")).toHaveCount(1);
 });
+
+// 当たりの札「✓ N着」は結果が出た後にしか出ず、録画の色の検査（smoke/contrast）に写らない
+for (const theme of ["light", "dark"]) {
+  test(`当たりの札の字は地と 4.5:1 以上（${theme}）`, async ({ page }) => {
+    const { default: AxeBuilder } = await import("@axe-core/playwright");
+    await serve(page);
+    await page.addInitScript((t) => localStorage.setItem("ryujin-radar-theme", t), theme);
+    await page.goto("/today?outer=1");
+    const done = page.getByTestId("outer-alert-today").locator(".outer-alert__fold--done");
+    await done.locator("summary").click({ timeout: 30000 });
+    await expect(done.locator(".outer-alert__rank--hit")).toContainText("2着");
+    const { violations } = await new AxeBuilder({ page }).include(".outer-alert__rank--hit").withRules(["color-contrast"]).analyze();
+    expect(violations.flatMap((v) => v.nodes.map((n) => n.any[0]?.message))).toEqual([]);
+  });
+}
