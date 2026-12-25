@@ -19,7 +19,7 @@ const loadedOn = (hostname) => {
   return appended.map((el) => new URL(el.src).hostname);
 };
 
-for (const host of ["localhost", "127.0.0.1", "[::1]"]) {
+for (const host of ["localhost", "127.0.0.1", "[::1]", "app.localhost"]) {
   assert.deepEqual(loadedOn(host), [], `${host} では読み込まない`);
 }
 assert.deepEqual(loadedOn("www.boat-ai.jp"), ["pagead2.googlesyndication.com"]);
