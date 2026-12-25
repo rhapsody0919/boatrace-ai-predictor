@@ -4,7 +4,12 @@
  * 固定の入力で検査する。gh・GitHub・実時刻には触らない。
  */
 
-import { failedJobNames, judgeE2eRun, stuckJobNames } from "./e2e-rerun.js";
+import {
+  failedJobNames,
+  judgeE2eRun,
+  staleBaseNote,
+  stuckJobNames,
+} from "./e2e-rerun.js";
 
 const failures = [];
 let checked = 0;
@@ -26,6 +31,19 @@ const job = (name, status, conclusion, startedMinutesAgo = 10) => ({
   startedAt: minutesAgo(startedMinutesAgo),
 });
 const action = (input) => judgeE2eRun({ now: NOW, ...input }).action;
+
+// --- run の後に master の e2e/ が変わった ---
+check("変わっていなければ何も添えない", staleBaseNote([]), "");
+const note = staleBaseNote([
+  { commit: { message: "fix: 揺れを直す (#1)\n\n本文" } },
+]);
+check(
+  "件数と直近の題、取り込みの案内を出す",
+  ["1件以上", "fix: 揺れを直す (#1)", "取り込んで push", "本文"].map((w) =>
+    note.includes(w),
+  ),
+  [true, true, true, false],
+);
 
 // --- 成功・実行中 ---
 check(
