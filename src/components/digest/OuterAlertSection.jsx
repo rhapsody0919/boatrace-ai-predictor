@@ -182,7 +182,7 @@ function NotReady({ compact, mobile }) {
 }
 
 /** 畳みの外の「次の1件」に選手名と過去の割合を足す */
-const withName = (it, entries) => it && { ...it, name: entries.get(it.race_id)?.get(it.boat)?.name, note: `過去 ${pct(it.past.hit, it.past.n)}` };
+const withName = (it, entries) => it && { ...it, name: entries.get(it.race_id)?.get(it.boat)?.name, note: `過去の3着内 ${pct(it.past.hit, it.past.n)}` };
 
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
 function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold }) {
