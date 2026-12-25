@@ -19,3 +19,10 @@ guard_direction.py・verify_guard.py と、その試験（tests/test_guard_direc
 
 この写しだけのファイル: spec_guard.py（e2e の spec の比較）・run.py（CI の入口。3つの判定を束ねる）・mut_lock.py（hq の変異のロックの代わり。verify_guard.py が import する名前を置くだけで、GitHub Actions の上では何も取らない）・tests/test_spec_guard.py・tests/test_run.py。
 hq の側で元を直したら、同じ PR の形でこの写しを上書きする（上の置き換えだけを当てる）。
+
+## 写しの後にこのリポジトリで変えた所
+
+hq は閉じたので（2026-11-22）、この写しが正になった。hq から写し直すときは次を当て直す。
+
+- 2026-12-25 `verify_guard.py` の `static_problems`: src/・api/ の本文の読みの判定で、import の指定を数えない（src を import して fs でデータを読む verify が誤って落ちた）
+- 2026-12-25 `verify_guard.py` の `data_gate`: locales の鍵をドット区切りで名指しする verify は、その鍵の値を差し替える変異でも落とせたら通す（対照は別の鍵の値）。末尾に鍵を足すだけでは絶対に落ちなかった

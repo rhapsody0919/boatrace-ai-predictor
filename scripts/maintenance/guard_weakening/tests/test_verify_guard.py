@@ -67,6 +67,7 @@ check("fs で src/ の css を読む: 許す", vg.static_problems('import fs fro
 check("fs で src/ の locales を読む: 許す", vg.static_problems('import fs from "fs";\nconst t = fs.readFileSync("src/locales/ja.json", "utf8");') == [])
 check("path.join の 'src' で .jsx を読む: 落とす", vg.static_problems("const fs = require('fs'); fs.readFileSync(path.join(root, 'src', 'App.jsx'), 'utf8');"))
 check("コメントの中の src/ は数えない", vg.static_problems('import fs from "node:fs";\n// readFileSync("src/a.js")\nfs.readFileSync("data/a.json");') == [])
+check("src を import し fs はデータだけ: import の指定は本文の読みに数えない", vg.static_problems('import fs from "node:fs";\nimport { f } from "../../src/pure/calc.js";\nfs.readFileSync("data/a.json");') == [])
 check("child_process: 落とす", vg.static_problems('import { execSync } from "node:child_process";'))
 check("fs の書き: 落とす", vg.static_problems('import fs from "node:fs";\nfs.writeFileSync("/tmp/x", "1");'))
 check("fetch: 落とす", vg.static_problems('await fetch("https://example.com");'))
@@ -179,6 +180,20 @@ else:
     d = mk({"src/calc.js": CALC, N: NEW_ONLY_IMPORT})
     v = vg.evaluate(d, {N: "A"}, master, {**CFG, "node_modules": "/nonexistent"})
     check("node_modules が無い: 止まる側", not v.excused and any("node_modules" in h for h in v.human), (v.excused, v.human))
+    shutil.rmtree(d)
+
+    print("データの関門: locales の鍵を名指しで読む新 verify（3b）")
+    locales = {"src/locales/en/common.json": '{"a": {"title": "x"}, "b": "y"}\n', "src/locales/ja/common.json": '{"a": {"title": "ほ"}, "b": "ゆ"}\n'}
+    keyed = ('import fs from "node:fs";\nconst d = JSON.parse(fs.readFileSync("src/locales/ja/common.json", "utf8"));\n'
+             'const get = (k) => k.split(".").reduce((o, p) => o[p], d);\nif (get("a.title") !== "ほ") process.exit(1);\n')
+    d = mk({**locales, N: keyed})
+    v = vg.evaluate(d, {N: "A"}, master, CFG)
+    check("名指しの鍵の値の差し替えで落ちる: 通る", N in v.excused and not v.human, (v.excused, v.human, v.record.get("addition")))
+    check("差し替えた locales は元に戻っている", (d / "src/locales/ja/common.json").read_text() == locales["src/locales/ja/common.json"])
+    shutil.rmtree(d)
+    d = mk({**locales, N: keyed.replace('!== "ほ"', '=== null')})
+    v = vg.evaluate(d, {N: "A"}, master, CFG)
+    check("名指しの鍵を読むだけで確かめない verify: 止まる", N not in v.excused and any("1つも落ちない" in h for h in v.human), (v.excused, v.human))
     shutil.rmtree(d)
 
     print("② 今ある verify の変異検査")
