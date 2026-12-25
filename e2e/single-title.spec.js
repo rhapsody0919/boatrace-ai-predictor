@@ -21,12 +21,15 @@ const titleCount = (page) =>
       ).length,
   );
 
-const titleTexts = (page) =>
-  page.evaluate(() =>
-    Array.from(document.querySelectorAll("title"))
-      .filter((el) => !el.closest("svg"))
-      .map((el) => el.textContent),
-  );
+// title の文と document.title は同じ瞬間に読む。データが届くと title は書き換わるので、
+// 2回に分けて読むと間で変わって食い違う（/racer/4444 の勝率、2026-12-25 の CI で2回）
+const titleSnapshot = (page) =>
+  page.evaluate(() => ({
+    text: Array.from(document.querySelectorAll("title")).find(
+      (el) => !el.closest("svg"),
+    )?.textContent,
+    documentTitle: document.title,
+  }));
 
 test.describe("head の title は1つ @blog", () => {
   for (const path of PAGES) {
@@ -35,9 +38,9 @@ test.describe("head の title は1つ @blog", () => {
     }) => {
       await page.goto(path);
       await expect.poll(() => titleCount(page)).toBe(1);
-      const [text] = await titleTexts(page);
+      const { text, documentTitle } = await titleSnapshot(page);
       expect(text).not.toBe("");
-      expect(await page.title()).toBe(text);
+      expect(documentTitle).toBe(text);
     });
   }
 
