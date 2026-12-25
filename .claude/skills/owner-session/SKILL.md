@@ -98,7 +98,7 @@ master の検査（Quality Gates・Post-merge Checks の push の run）が赤�
 | `seo-marketer` | ブログ記事の検索の意図・title と description・見出し・内部リンク・食い合い・構造化データ・SPA とボット向け HTML の制約（P0〜P3） | 記事の新規公開・改稿前（`content-qa`・`wording-editor`・ファンのレビューと並べて） |
 | `copy-marketer` | X・YouTube のコピー（画像の題・本文の1行目・YouTube の題・サムネイルの文字・ショートの冒頭）をファン目線のマーケターとして作り、選ぶ | SNS の投稿をオーナーに見せる前（書いた本人とは別に。`docs/design/sns-posting/common-flow.md`） |
 
-上の7（`data-scientist` 以下）は、定義に書いた `docs/knowledge/` の話題ファイル（一覧は `docs/knowledge/README.md`）を最初に読み、答えの最後に「知見ノートに足す行」を出す。呼んだ側が話題に合うファイルへ書き写す（1行1知見、日付と根拠つき、鍵・個人情報は書かない）。知見の正本は `docs/knowledge/` の1か所で、写しを作らない。ファンの知見は `docs/knowledge/fan-reactions.md` を `discussion-panel` が読む。note は当面ノート（`docs/knowledge/note.md`）だけで担当を置かない。`boatrace-fan-reviewer`・`content-qa`・`design-reviewer`・`data-accuracy-verifier`・`user-proxy-reviewer`・`mock-diff-checker` も、定義に書いた話題ファイルを最初に読む。`spec-ambiguity-detector`・`second-opinion-reviewer` は独立性のために読む範囲をわざと絞っているので、話題ファイルを足さない。
+上の7（`data-scientist` 以下）は、定義に書いた `docs/knowledge/` の話題ファイル（一覧は `docs/knowledge/README.md`）を最初に読み、答えの最後に「知見ノートに足す行」を出す。呼んだ側が話題に合うファイルへ書き写す（1行1知見、日付と根拠つき、鍵・個人情報は書かない）。知見の正本は `docs/knowledge/` の1か所で、写しを作らない（オーナーの原文と非公開の数字だけは `~/.config/ryujin/private/<話題>/`。ADR-0121）。ファンの知見は `docs/knowledge/fan-reactions.md` を `discussion-panel` が読む。note は当面ノート（`docs/knowledge/note.md`）だけで担当を置かない。`boatrace-fan-reviewer`・`content-qa`・`design-reviewer`・`data-accuracy-verifier`・`user-proxy-reviewer`・`mock-diff-checker` も、定義に書いた話題ファイルを最初に読む。`spec-ambiguity-detector`・`second-opinion-reviewer` は独立性のために読む範囲をわざと絞っているので、話題ファイルを足さない。
 
 いずれも読み取り専用で、修正は親セッションが行う。定義に無い一回限りの調査は、Agent tool へ直接プロンプトを渡す。
 
