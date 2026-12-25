@@ -94,9 +94,17 @@ assert.equal(s2.exTimes[2], null);
 assert.equal(raceState(d2.races[0], d2, at("09:55")).weather.src, "missing");
 
 // 既定の読み手: 列・表が無いエラーだけ not_ready、ほかのエラーは throw
-const client = (error) => ({ from: () => ({ select: () => ({ eq: () => ({ order: async () => ({ data: null, error }) }) }) }) });
-assert.deepEqual(await supabaseIo(client({ code: "42703", message: "column x_morning does not exist" })).loadDay(D), { notReady: "outer_alert_predictions: 42703" });
-assert.deepEqual(await supabaseIo(client({ code: "PGRST205", message: "no table" })).loadDay(D), { notReady: "outer_alert_predictions: PGRST205" });
-await assert.rejects(supabaseIo(client({ code: "57014", message: "timeout" })).loadDay(D), /outer_alert_predictions の取得に失敗/);
+// races・書いた印・展示は読めて、朝の予想でエラーになる偽のクライアント
+const client = (error) => ({
+  from: (table) => {
+    const rows = { races: day().races, outer_alert_live: [], exhibition_data: day().exh }[table];
+    const q = { then: (ok, ng) => Promise.resolve(rows ? { data: rows, error: null } : { data: null, error }).then(ok, ng) };
+    for (const m of ["select", "eq", "in", "order", "range"]) q[m] = () => q;
+    return q;
+  },
+});
+assert.deepEqual(await supabaseIo(client({ code: "42703", message: "column x_morning does not exist" })).loadDay(D, at("09:55")), { notReady: "outer_alert_predictions: 42703" });
+assert.deepEqual(await supabaseIo(client({ code: "PGRST205", message: "no table" })).loadDay(D, at("09:55")), { notReady: "outer_alert_predictions: PGRST205" });
+await assert.rejects(supabaseIo(client({ code: "57014", message: "timeout" })).loadDay(D, at("09:55")), /outer_alert_predictions の取得に失敗/);
 
 console.log("verify-outer-alert-live-run: OK");
