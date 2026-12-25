@@ -52,7 +52,14 @@ function PlainLabel({ row, deepLink, onLinkClick }) {
       ) : (
         <LabelText row={row} />
       )}
-      <TermHintButton termKey={row.key} />
+      <TermHintButton termKey={row.hintKey ?? row.key} />
+      {row.periodNote && (
+        <span
+          className={`drt-label-note${row.periodNoteNarrowOnly ? " drt-label-note--narrow" : ""}`}
+        >
+          {row.periodNote}
+        </span>
+      )}
     </>
   );
 }
@@ -99,7 +106,7 @@ function TableRow({ row, sortedPlayers, deepLink, onLinkClick }) {
   const gaps = row.tiers ? exhibitionGapToFastest(row.values) : null;
   return (
     <tr>
-      <td className="drt-label-cell">
+      <td className={`drt-label-cell${row.wrapLabel ? " rbi-label-wrap" : ""}`}>
         {row.turnMark ? (
           <TurnMarkLabel row={row} />
         ) : (

@@ -121,7 +121,7 @@ test.describe("レース詳細の広い画面（BOA-612）", () => {
     const wrapper = page.locator(".rbi-card .drt-table-wrapper").first();
     await expect(wrapper).toBeVisible({ timeout: 30000 });
     // 今節の一周・まわり足・直線まで、15行がそろってから測る（読み込み前は行が少ない）
-    await expect(wrapper.locator("tbody tr")).toHaveCount(18, { timeout: 30000 });
+    await expect(wrapper.locator("tbody tr")).toHaveCount(20, { timeout: 30000 });
     await page.waitForTimeout(1000);
     const m = await wrapper.evaluate((el) => ({
       sh: el.scrollHeight,

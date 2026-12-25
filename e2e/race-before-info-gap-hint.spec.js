@@ -19,7 +19,7 @@ for (const width of [375, 1440]) {
     await page.goto(RACE);
     await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
     const table = page.locator(".drt-table").first();
-    await expect(table.locator("tbody tr")).toHaveCount(18, { timeout: 30000 });
+    await expect(table.locator("tbody tr")).toHaveCount(20, { timeout: 30000 });
 
     const popover = page.locator(".term-hint__popover");
     for (const label of ["展示タイム", "一周", "まわり足"]) {

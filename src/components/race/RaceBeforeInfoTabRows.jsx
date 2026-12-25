@@ -8,6 +8,7 @@ import {
   SMALL_SAMPLE_THRESHOLD,
 } from "../../pure/basicInfoStats.js";
 import { bestOf } from "../../utils/bestOf";
+import { buildMotorRow, buildRowContext } from "./raceIndicatorsRowDefs";
 
 const smallSampleClass = (n) =>
   n !== null && n > 0 && n < SMALL_SAMPLE_THRESHOLD ? "drt-n-small-sample" : "";
@@ -218,4 +219,26 @@ export function buildExtraRows({
     // 取れた種別のぶんだけ行を作り、096未適用・未取得のときは行ごと出さない
     ...meetOriginalRows,
   ];
+}
+
+/**
+ * 展示タイムの行のすぐ下に、モーターとボートの号機・2連率の行を差し込む（オーナー 2026-12-25）。
+ * 行はデータ出走表と同じ定義（値・号機・名前・札が同じ）。2つの効き目を一度に見るためで、食い違いの印は付けない（stat-findings.md）
+ */
+export function withEquipmentRows({ rows, t, players, analysis }) {
+  const equipment = buildMotorRow(
+    buildRowContext({ t, players, analysis, pending: analysis.pending }),
+  ).map((row) => ({
+    ...row,
+    // 名の下の期間・出所の札。データ出走表と同じく、モーターの広い画面の名には「（過去90日）」があるので札は狭い幅だけ
+    periodNote:
+      row.note ?? (row.key === "motor" ? t("dataTable.periodPast90") : null),
+    periodNoteNarrowOnly: row.note ? row.noteNarrowOnly : true,
+    // 「モーター2連率（公式・節の時点）」は1行だと 768px で表が 68px はみ出すので、行名を折れるようにする
+    wrapLabel: true,
+  }));
+  const at = rows.findIndex((row) => row.key === "exhibition") + 1;
+  return at === 0
+    ? [...rows, ...equipment]
+    : [...rows.slice(0, at), ...equipment, ...rows.slice(at)];
 }
