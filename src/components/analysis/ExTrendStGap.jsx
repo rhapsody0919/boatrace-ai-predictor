@@ -36,11 +36,11 @@ export default function ExTrendStGap({ racerId, raceId }) {
   const { t } = useTranslation();
   // 結果は取得した時の鍵（選手・再読み込み）と一緒に持つ。鍵が今と違えば読み込み中（effect の中で state を空にしない）
   const [reload, setReload] = useState(0);
-  const key = `${racerId}:${reload}`;
+  const key = `${racerId}:${raceId}:${reload}`;
   const [result, setResult] = useState({ key: null, rows: undefined });
   useEffect(() => {
     let alive = true;
-    getStRuns(racerId)
+    getStRuns(racerId, raceId)
       .then((data) => alive && setResult({ key, rows: data }))
       .catch((err) => {
         console.error("Failed to load ST runs for the exhibition trend:", err);

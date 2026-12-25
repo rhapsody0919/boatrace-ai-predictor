@@ -48,6 +48,19 @@ check("展示の F は展示ST を null にして印（正の数の 0.09 を遅�
 check("本番の出遅れは本番ST を null にして L", st[3]?.actualSt === null && st[3]?.actualFlag === "L" && st[3]?.exhibitionSt === 0.11, JSON.stringify(st[3]));
 check("本番の F は actualFlag も F", st[1]?.actualFlag === "F");
 
+// 90日より前のレースを開く: 起点はそのレースの日、そのレースより後は読まない
+const old1 = `${daysAgo(200)}-06-09`;
+const oldRace = `${daysAgo(190)}-06-09`;
+const after = `${daysAgo(180)}-06-09`;
+globalThis.__fakeSb = fakeDb({
+  race_entries: [old1, oldRace, after].map((race_id) => ({ racer_id: 9999, race_id, boat_number: 1 })),
+  exhibition_data: [old1, oldRace, after].map((race_id) => ({ race_id, boat_number: 1, start_timing: 0.1 })),
+  race_results: [],
+  race_start_timings: [],
+});
+const past = await getStRuns(9999, oldRace);
+check("古いレースはそのレースの日から90日", past.map((r) => r.raceId).join() === old1, JSON.stringify(past.map((r) => r.raceId)));
+
 globalThis.__fakeSb = fakeDb({}, { entriesError: "boom-st" });
 check("出走の読みの失敗は throw", await getStRuns(8888).then(() => false, (e) => /boom-st/.test(e.message)));
 
