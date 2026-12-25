@@ -13,7 +13,8 @@ const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)
 const pcOf = async (page, card) => (await stored(page))?.items.find((it) => it.card === card)?.pc;
 
 async function open(page, width = 1440) {
-  await page.setViewportSize({ width, height: 1000 });
+  // 高さ 1000px だと4つ目の部品の取っ手が画面の外に出ることがあり（字の高さで前後する）、押しても何にも当たらない
+  await page.setViewportSize({ width, height: 1400 });
   await page.addInitScript(() => { localStorage.setItem("boatai:cookie-consent", "rejected"); localStorage.setItem("boatai-user:my-save-notice-dismissed", "1"); }); // 初回の保存の案内は閉じた状態から始める（案内が板を押し下げる）
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
   await expect(board(page)).toBeVisible({ timeout: 20000 });
