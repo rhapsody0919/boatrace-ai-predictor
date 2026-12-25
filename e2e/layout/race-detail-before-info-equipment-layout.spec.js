@@ -14,6 +14,11 @@ for (const width of [375, 1440]) {
       .filter({ has: page.locator(".drt-label-cell", { hasText: "ボート" }) });
     await expect(boat.locator("td.drt-cell")).toHaveCount(6, { timeout: 60_000 });
     await expect(boat.locator("td.drt-cell").first()).toContainText("No.");
+    // モーターの行は取得が後から届く。骨組みのまま幅を測らない
+    const motor = page
+      .locator(".race-before-info-tab .drt-table tbody tr")
+      .filter({ has: page.locator(".drt-label-cell", { hasText: "モーター" }) });
+    await expect(motor.locator("td.drt-cell").first()).toContainText("No.", { timeout: 60_000 });
     const overflow = await page
       .locator(".race-before-info-tab .drt-table-wrapper")
       .evaluate((e) => e.scrollWidth - e.clientWidth);
