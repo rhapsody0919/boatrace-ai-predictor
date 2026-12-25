@@ -8,6 +8,9 @@ import { test, expect, fetchRecorded } from "./fixtures.js";
 const DIGEST_FIXED_DATE = "2026-09-22";
 
 async function openNigashi(page, edit = (rows) => rows) {
+  // 件数の後ろの「うち確定N件」は結果が届いてから付く。届く速さで件数の文が変わり、録画に結果が入ると
+  // 常に付いて落ちた（2026-12-25 の撮り直し）。この試験は一覧に出る艇の確かめなので、結果は届かせない
+  await page.route("**/rest/v1/race_results*", (route) => route.abort());
   await page.route("**/rest/v1/morning_digest_rows*", async (route) => {
     const response = await fetchRecorded(route);
     const rows = await response.json();
