@@ -14,7 +14,8 @@ import { racerLabelNote, useRacerLabelsByRow } from "../../hooks/useRacerLabelsB
 import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import TodayFold from "./TodayFold";
-import { MobileFoldButton, useMobileFold } from "./MobileFold.jsx";
+import MobileFold from "./MobileFold.jsx";
+import { useMobileFold } from "../../hooks/useAiSectionData.js";
 import { getRookiesToday } from "../../services/predictionQueries5.js";
 import { listRookiesClosed, listRookiesToday } from "../../pure/outerAlertRookieToday.js";
 import { rookiePhase } from "../../pure/outerAlertPhase.js";
@@ -165,7 +166,6 @@ function RookieList({ items }) {
 export default function OuterRookieCard({ compact = false, mobile = false }) {
   const data = useRookies();
   const fold = useMobileFold(mobile);
-  const { t } = useTranslation();
   const localize = useLocalizedPath();
   // 読み込みの間も見出しだけのカードで右の列を取る。返さないと PC の2列の右が空き、着いた時に右へカードが入る（#4883 の CI、2026-12-14）
   if (data.status === "loading") {
@@ -200,15 +200,9 @@ export default function OuterRookieCard({ compact = false, mobile = false }) {
         </p>
       ) : (
         <>
-          {!fold.open && open.length > 0 && (
-            <p className="outer-alert__lead">
-              次は {open[0].start_time} <span translate="no">{t(`venues.${open[0].venue_code}`)} {open[0].race_number}R {open[0].boat}号艇 {open[0].name}</span>
-            </p>
-          )}
-          <div id={fold.id} hidden={!fold.open}>
+          <MobileFold fold={fold} name="今日走る新人" label={open.length === 0 ? "結果を見る" : "出走を見る"} next={open[0]}>
             <RookieList items={items.slice(0, FIRST_SHOWN)} />
-          </div>
-          <MobileFoldButton fold={fold} name="今日走る新人" label={open.length === 0 ? "結果を見る" : "出走を見る"} />
+          </MobileFold>
           {compact && (
             <Link to={localize("/today#outer-rookie")} className="outer-alert__more">
               今日走る新人の残りは「今日のデータ」へ ›

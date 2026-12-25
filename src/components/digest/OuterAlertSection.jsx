@@ -28,7 +28,7 @@ import {
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
 import { ADULT_NOTE, filterPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
-import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
+import { getNowHHMMJST, getYesterdayJST } from "../../utils/dateUtils";
 import { trackEvent } from "../../utils/analytics.js";
 import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
 import "./OuterAlertSection.css";
@@ -179,6 +179,9 @@ function NotReady({ compact }) {
 }
 
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
+/** 畳みの外の「次の1件」に選手名を足す */
+const withName = (it, entries) => it && { ...it, name: entries.get(it.race_id)?.get(it.boat)?.name };
+
 function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold }) {
   return (
     <>
@@ -190,7 +193,7 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
             : "今日の分はすべて締切を過ぎました"}
         </span>
       </p>
-      <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : "レースを見る"} next={open[0] && { ...open[0], name: entries.get(open[0].race_id)?.get(open[0].boat)?.name }}>
+      <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : "レースを見る"} next={withName(open[0], entries)}>
         {phase === "upcoming" && <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} />}
         {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish }} />}
       </MobileFold>
