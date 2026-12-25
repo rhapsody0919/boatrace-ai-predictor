@@ -40,6 +40,9 @@ test("スマホ: 会場の一覧は近道の直下で、AI予想は一覧の後"
   expect(b.ai.top).toBeGreaterThanOrEqual(b.grid.bottom);
   expect(await domAfter(page, ".venue-grid", "#outer-alert")).toBe(true);
   await expect(page.locator("#ai-picks h2")).toContainText("今日の AI予想");
+  // AI の節の見出しが、上の「24会場の開催状況」より大きくならない（区画の h2 の大きさが及んでいた）
+  const size = (s) => page.locator(s).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(await size("#ai-picks h2")).toBeLessThanOrEqual(await size(".home-venue-grid-title"));
 });
 
 test("PC: 会場の一覧は近道の直下、AI予想は一覧の下に全幅で、DOM は右の列の案内の後", async ({ page }) => {

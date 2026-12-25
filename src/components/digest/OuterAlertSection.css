@@ -128,4 +128,4 @@
   .ai-picks__expand { max-width: none; }
 }
 /* トップの区画の h2 の大きさ（App.css の .race-list-section h2）がカードの見出しに及び、上の「24会場の開催状況」より大きくなるので戻す */
-.app .race-list-section .outer-alert__card h2 { margin: 0 0 0.15rem; font-size: var(--font-size-lg); }
+.outer-alert--top .outer-alert__card > h2:first-child { margin: 0 0 0.15rem; font-size: var(--font-size-lg); }
