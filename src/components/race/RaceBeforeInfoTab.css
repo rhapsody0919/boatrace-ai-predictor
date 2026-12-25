@@ -285,3 +285,9 @@
 .rbi-start-formation .rr-formation-caption {
   margin-bottom: var(--spacing-2);
 }
+
+/* モーター・ボートの行名は長いので、幅が足りないときは区切りで折る（768px で表が横にはみ出した） */
+.race-before-info-tab .drt-table .drt-label-cell.rbi-label-wrap {
+  white-space: normal;
+  word-break: keep-all;
+}

@@ -1,11 +1,11 @@
-// 直前情報のモーター・ボートの行が、375px と 1440px で6艇の列ごと横にはみ出さずに出る
+// 直前情報のモーター・ボートの行が、375・768・1440px で6艇の列ごと横にはみ出さずに出る
 import { test, expect } from "../fixtures.js";
 
 test.describe.configure({ timeout: 180_000 });
 
 const PATH = "/race/2026-09-21-05-12?tab=beforeInfo";
 
-for (const width of [375, 1440]) {
+for (const width of [375, 768, 1440]) {
   test(`${width}px: モーター・ボートの行がある表が横にはみ出さない`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(PATH, { waitUntil: "domcontentloaded" });

@@ -106,7 +106,7 @@ function TableRow({ row, sortedPlayers, deepLink, onLinkClick }) {
   const gaps = row.tiers ? exhibitionGapToFastest(row.values) : null;
   return (
     <tr>
-      <td className="drt-label-cell">
+      <td className={`drt-label-cell${row.wrapLabel ? " rbi-label-wrap" : ""}`}>
         {row.turnMark ? (
           <TurnMarkLabel row={row} />
         ) : (

@@ -234,6 +234,8 @@ export function withEquipmentRows({ rows, t, players, analysis }) {
     periodNote:
       row.note ?? (row.key === "motor" ? t("dataTable.periodPast90") : null),
     periodNoteNarrowOnly: row.note ? row.noteNarrowOnly : true,
+    // 「モーター2連率（公式・節の時点）」は1行だと 768px で表が 68px はみ出すので、行名を折れるようにする
+    wrapLabel: true,
   }));
   const at = rows.findIndex((row) => row.key === "exhibition") + 1;
   return at === 0
