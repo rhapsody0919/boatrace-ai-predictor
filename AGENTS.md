@@ -52,10 +52,10 @@ boatAI はボートレースの AI 予想サービス（React 19・Vite・react-
 
 - `playwright`・`vite build` を `npm run` の外で回すときは `run-heavy.sh` を通し、playwright は `--workers=1`。書けない環境は `RYUJIN_HEAVY_LOCK_DIR` を向ける
 - Node の版は `.nvmrc`（24）と package.json の engines（24.x、Vercel の本番もこの版）。手元も CI もこの版で回す
-- E2E は録画を再生し時計を録画の時刻に固定する（`e2e/fixtures.js` の `test` と `fetchRecorded`）。録画に無い `/rest/v1/*`・`/api/*` は本番へ素通しする。Codex は手元で playwright を回さない。verify も期待を今の時刻に依らせず、時刻の区切り（正時・日付）をまたぐ確かめは区切りに依る確かめの後に置く（#3424 が毎時0〜10分に master を赤にした）
-- 画面の確認は手元の dev サーバーと Playwright で行う（DOM の照合とスクリーンショット。ライトとダークの両方）。一時ファイルは消す。本番（www.boat-ai.jp）をブラウザで開くときは Cookie の同意を拒否にし、広告を押さない（同意すると GA4 と AdSense に数えられ、無効なトラフィックになる。12/3 に PV と広告の表示が水増しされた、オーナー 2026-12-04）
+- E2E は録画を再生し時計を録画の時刻に固定する（`e2e/fixtures.js` の `test` と `fetchRecorded`）。録画に無い `/rest/v1/*`・`/api/*` は本番へ素通しする。Codex は手元で playwright を回さない。verify も期待を今の時刻に依らせず、時刻の区切り（正時・日付）をまたぐ確かめは区切りに依る確かめの後に置く
+- 画面の確認は手元の dev サーバーと Playwright で行う（DOM の照合とスクリーンショット。ライトとダークの両方）。一時ファイルは消す。本番（www.boat-ai.jp）をブラウザで開くときは Cookie の同意を拒否にし、広告を押さない（同意すると GA4 と AdSense に数えられ、無効なトラフィックになる）
 
-## 構造と依存の向き（リアーキテクチャ、オーナー 2026-11-10）
+## 構造と依存の向き
 
 ```
 画面層   src/pages → src/components/<領域>/ → src/hooks
@@ -93,7 +93,7 @@ Node 側  api → api/_lib → scripts/lib → scripts/lib/pure → src/pure
 - 断り: 予測を出す新しい UI には「結果を保証しない」（ja common.json の `disclaimer`）、新しい案内・多言語のページには「投票は日本国内に住む20歳以上だけ」を入れる（欠けは P0）
 - i18n: 言語の接頭辞は `src/config/languages.js` の `localizePath`・`parseLangFromPath` だけで付け外しし、ページ内の `<Link>` にも付ける。新しいページは ja 専用（`TRANSLATED_PATHS` に足さない。翻訳は票が言うときだけ、オーナー 2026-11-06）。選手名等の固有名詞に `translate="no"`
 - 見た目: 色・大きさは `src/styles/design-tokens.css` の変数。ページ背景に直接乗る文字は意味トークン（`--text-*`・`--surface-*`）、生の色（`--color-gray-*`）は自前の背景を持つ要素だけ（ダークで消える）。新しい CSS のクラス名はページ・部品に固有に。PC: 画面の PR は、スマホと同じ PR で PC（1200px 以上）の形を `docs/reference/design-system.md` の「PC（1200px 以上）」の型で決め、375px と 1440px の撮り（ライト・ダーク）を `visual-designer` とファン評価に渡す（Codex は撮らず、PC の型を PR 本文に書く）。スマホだけで出さない（オーナー 2026-12-16）
-- 書く前に引く: ヘルパーは `docs/reference/shared-logic-index.md`（同じ関数の再実装の fix が26件あった）、棚卸し・台帳は `docs/reference/inventory-index.md`（11/30 に同じ棚卸しの作り直しが2回）。あれば作らず行 ID でつなぐ。新しい棚卸しには頭か節の頭に `<!-- inventory: … -->` の印を付ける
+- 書く前に引く: ヘルパーは `docs/reference/shared-logic-index.md`、棚卸し・台帳は `docs/reference/inventory-index.md`。あれば作らず行 ID でつなぐ。新しい棚卸しには頭か節の頭に `<!-- inventory: … -->` の印を付ける
 - 生成物（`docs/reference/display-coverage.md`・`shared-logic-index.md` 等）を PR に含めない。master へのマージの後に CI が作り直す
 
 ## PR の決まり
