@@ -35,7 +35,7 @@
 | Codex の PR（`codex/*`） | Codex | review.yml（Anthropic） | hq の `codex-pr.py` が出した PR を review.yml が審査する。Codex の自己検証の結果は合否の根拠にしない（Codex の開発は 2026-11-06 の D1 で止めた） |
 
 - Claude のセルフレビュー（`/code-review`）は、Codex の審査の前に行う
-- `second-opinion-reviewer`（`.claude/agents/`）は、Codex が止まっているときの代わりとしてだけ使う
+- `second-opinion-reviewer`（`.claude/agents/`）は、後戻りしにくい意思決定・分析の結論の検証に使う（PR の審査には使わない。手順は `.claude/skills/owner-session/SKILL.md`）
 - Codex に回す範囲は `docs/operation/codex-backlog.md`「回すもの・回さないもの」（2026-10-24）。`src/` の画面の作業も回す。`codex/*` には Vercel Preview が無いので、画面の確認は窓口が手元で撮る
 - マージは、機械と審査役が CI の見張り・再実行（1回まで）・審査を済ませた PR を、窓口が行う。手順と段階は `.claude/skills/owner-session/SKILL.md`「マージしてよい範囲」に従う
 - 手元で Codex に diff を審査させる旧方式（`/codex-review`）は削除した
