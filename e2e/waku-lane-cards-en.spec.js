@@ -94,6 +94,39 @@ test("/en/ のまくられ・差されは、選手名のほかに日本語が混
   expect(text).not.toMatch(/[぀-ヿ一-龯]/);
 });
 
+// カード自身の取得失敗（records===null）の分岐。/my の失敗の試験は、カードを出す前の部品の失敗（InlineFetchError）を見る
+test("走の取得に失敗したら2枚とも alert を出し、0走の文に倒さない", async ({ page }) => {
+  await stubRacerScopedRuns(page, [], { fail: true });
+  await page.goto(RACE);
+  await page.locator(".race-tabs-btn", { hasText: /^Lane Stats$/ }).click();
+  const loss = page.getByTestId("course1-loss");
+  await expect(loss.getByRole("alert")).toHaveText("Could not load Makuri (taken) / Sashi (taken) in starting course 1.", { timeout: 40000 });
+  const nigashi = page.getByTestId("nigashi-card");
+  await expect(nigashi.getByRole("alert").first()).toHaveText("Could not load the runs lost to a nige from course 2.");
+  for (const card of [loss, nigashi]) {
+    await expect(card).not.toContainText("has no runs");
+    await expect(card.locator(".course1-loss-row")).toHaveCount(0);
+  }
+});
+
+test("6艇の表を当地に替えても、まくられ・差されの値は変わらず、期間の違いの断りが当地の文に替わる", async ({ page }) => {
+  await open(page, runsOf([
+    ...Array(25).fill({ course: 1, rank1: 1, technique: "逃げ" }),
+    ...Array(5).fill({ course: 1, rank1: 3, technique: "まくり" }),
+    ...Array(4).fill({ course: 1, rank1: 2, technique: "差し" }),
+  ]));
+  const card = page.getByTestId("course1-loss");
+  const values = card.locator(".course1-loss-row dd");
+  await expect(values.first()).toContainText("5 of 34 races");
+  const before = await values.allTextContents();
+  const note = card.locator(".course1-loss-period");
+  await expect(note).toContainText("(last 3 terms, official) cover a different period");
+  await page.locator(".six-boat-course button", { hasText: /^This venue$/ }).click();
+  await expect(note).toContainText("covers only this venue, while this card covers all venues");
+  await expect(note).not.toContainText("last 3 terms, official");
+  expect(await values.allTextContents()).toEqual(before);
+});
+
 test("1440px: 下の3枚は同じ行に並ぶ", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const card = await open(page, course2({ nigashi: 3, other: 2 }));
