@@ -4,6 +4,7 @@ import { recordsBeforeRace } from "../../pure/basicInfoStats.js";
 import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
 import SixBoatCourseTable, { SixBoatCourseNotesPc } from "./SixBoatCourseTable";
+import CourseKimariteCard from "./CourseKimariteCard";
 import RaceStConsiderationCard from "./RaceStConsiderationCard";
 import WakuRecentRunsSixBoats from "./WakuRecentRunsSixBoats";
 import { deriveCellView, periodAnchorOf } from "./RaceWakuInfoTabData";
@@ -161,6 +162,12 @@ export default function RaceWakuInfoTabBody({
         </DetailCard>
       </div>
       <SixBoatCourseNotesPc period={sixBoatPeriod} />
+      <CourseKimariteCard
+        raceId={raceId}
+        players={sortedPlayers}
+        recordsByRacer={scopedBefore}
+        maintenanceRows={maintenanceRows}
+      />
 
       <MiddleCards
         players={sortedPlayers}
