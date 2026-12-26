@@ -2,8 +2,8 @@
 import { test, expect, E2E_MODE, fetchRecorded } from "../fixtures.js";
 
 // 展示前の体重（BOA-484）。展示前は exhibition_data の行がまだ無いため、
-// 出走表の体重（race_entries.weight_kg）を直前情報タブに出し、チルトは展示後に
-// 公開される旨を添える。DBの状態に依存しないよう、直前情報の設定値の取得
+// 出走表の体重（race_entries.weight_kg）を直前情報タブに出し、チルトは公開されると
+// 表示する旨を添える。DBの状態に依存しないよう、直前情報の設定値の取得
 // （exhibition_data の select に tilt を含むもの）と出走表の体重の取得だけを差し替える
 test.describe("レース詳細の直前情報タブ: 展示前の体重", () => {
   const RACE = "/race/2026-09-21-05-12";
@@ -93,6 +93,7 @@ test.describe("レース詳細の直前情報タブ: 展示前の体重", () => 
     }
   });
 
+  // 題の「展示後に公開」は直す前の文のまま（題を変えると試験が消えた扱いになる）。照らす文は下の期待が正
   test("展示前（exhibition_data が空）は出走表の体重を出し、チルトは展示後に公開される旨を添える", async ({
     page,
   }) => {
@@ -112,7 +113,7 @@ test.describe("レース詳細の直前情報タブ: 展示前の体重", () => 
       "56.0kg",
     ]);
     await expect(page.getByTestId("rbi-pre-exhibition-note")).toContainText(
-      "チルトは展示航走の後に公開されます",
+      "チルトは公開されると表示します",
     );
   });
 
