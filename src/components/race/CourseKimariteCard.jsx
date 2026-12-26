@@ -91,6 +91,7 @@ function NigashiRow({ column, baseline, span }) {
           {!b ? STATE_LABEL[column.state] : b.n === 0 ? "0走" : `${b.n}走中${b.count}走・${b.pct}%`}
         </b>
         {baseline?.pct != null && <span>全国{baseline.pct}%</span>}
+        {baseline === null && <span role="alert">全国の値は取得できません</span>}
       </td>
     </tr>
   );
@@ -119,8 +120,9 @@ function Legend({ columns, national }) {
   );
 }
 
-function hintText(national) {
+function hintText(national, baseline) {
   return [
+    baseline?.to && `2コースの逃がしの全国の値は${slash(baseline.from)}〜${slash(baseline.to)}の集計です。`,
     national &&
       `色は、全国の同じコースとの差が、走数から見て偶然のぶれだけでは説明しにくいマスだけに付けます（${KIMARITE_MIN_RUNS}走以上）。級や相手の差も含みます。外のコースは全国の率が低いため、全国より低い側の色は付きにくいです。全国の値は${slash(national.from)}〜${slash(national.to)}の全レースで、選手の期間とは違います。過去のレースを開いたときは、全国の値にそのレースより後の走も入ることがあります。`,
     "2コースの逃がしには色を付けていません（選手ごとの差が出にくい数字のため）。実際の進入コースは翌日に入るので、直近の走が入っていないことがあります。",
@@ -172,7 +174,7 @@ function CourseKimarite({ raceDate, players, recordsByRacer, maintenanceRows }) 
     <section className="rwit-card ckm" data-testid="course-kimarite">
       <h3 className="rwit-card-title">
         コース別の決まり手
-        <TermHintButton termKey="courseKimarite" explanation={hintText(national)} />
+        <TermHintButton termKey="courseKimarite" explanation={hintText(national, baseline)} />
       </h3>
       <p className="ckm-lead">
         各選手の過去の走の記録で、このレースの6艇どうしの対戦の数字ではありません。率は、そのコースを走った回数に対する割合です。
