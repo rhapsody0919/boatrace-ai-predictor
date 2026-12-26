@@ -54,6 +54,7 @@ function DetailCard({ t, players, selectedPlayer, onFocusBoat, children }) {
 
 // 2列の下のカード。6艇の枠のコースでの直近10走（R-33。1艇ずつ押す帯を6艇並べて比べる）と ST考察
 function MiddleCards({
+  raceId,
   players,
   scopedBefore,
   venueCode,
@@ -65,6 +66,12 @@ function MiddleCards({
 }) {
   return (
     <>
+      <CourseKimariteCard
+        raceId={raceId}
+        players={players}
+        recordsByRacer={scopedBefore}
+        maintenanceRows={maintenanceRows}
+      />
       <WakuRecentRunsSixBoats
         players={players}
         scopedBefore={scopedBefore}
@@ -162,14 +169,9 @@ export default function RaceWakuInfoTabBody({
         </DetailCard>
       </div>
       <SixBoatCourseNotesPc period={sixBoatPeriod} />
-      <CourseKimariteCard
-        raceId={raceId}
-        players={sortedPlayers}
-        recordsByRacer={scopedBefore}
-        maintenanceRows={maintenanceRows}
-      />
 
       <MiddleCards
+        raceId={raceId}
         players={sortedPlayers}
         scopedBefore={scopedBefore}
         venueCode={venueCode}
