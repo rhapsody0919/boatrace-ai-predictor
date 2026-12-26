@@ -170,6 +170,9 @@ function CourseKimarite({ raceDate, players, recordsByRacer, maintenanceRows }) 
     raceDate,
     national,
   });
+  // 全艇の走がそろうまで期間は押せない。同じタブの選んだ選手の表の「今期」の行より先に押せると、
+  // 名前で押す操作（読み込み直後のタップ）がこちらに落ちる
+  const loading = columns.some((c) => c.state === "loading");
   return (
     <section className="rwit-card ckm" data-testid="course-kimarite">
       <h3 className="rwit-card-title">
@@ -181,7 +184,7 @@ function CourseKimarite({ raceDate, players, recordsByRacer, maintenanceRows }) 
       </p>
       <div className="ckm-periods" role="group" aria-label="集計の期間">
         {KIMARITE_PERIODS.map((key) => (
-          <button key={key} type="button" aria-pressed={period === key} onClick={() => setPeriod(key)}>
+          <button key={key} type="button" disabled={loading} aria-pressed={period === key} onClick={() => setPeriod(key)}>
             {PERIOD_LABEL[key]}
           </button>
         ))}
