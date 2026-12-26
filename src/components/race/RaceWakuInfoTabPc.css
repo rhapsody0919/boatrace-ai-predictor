@@ -147,4 +147,31 @@
   .rwit-lower > div.race-split > .race-split__side {
     margin: 0;
   }
+
+  /* 日本語の画面は下の段が逃げのカード1枚（全幅）。見出し・母数・詳しくを左、2〜6コースの棒を右（720px まで）に置く */
+  .rwit-lower > .rwit-lower-single .nsc-card {
+    display: grid;
+    grid-template-columns: minmax(340px, 1fr) minmax(0, 720px);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: var(--spacing-8);
+    align-content: start;
+  }
+
+  .rwit-lower > .rwit-lower-single .nsc-card > * {
+    grid-column: 1;
+  }
+
+  .rwit-lower > .rwit-lower-single .nsc-card > .nsc-section-label {
+    grid-area: 1 / 2;
+    margin-top: 0;
+  }
+
+  .rwit-lower > .rwit-lower-single .nsc-card > .nsc-rows {
+    grid-area: 2 / 2 / -1 / 3;
+  }
+
+  /* 768px 以上の棒の上限 360px（隣の2枚とそろえる長さ）は、全幅の1枚では外す */
+  .rwit-lower > .rwit-lower-single .nsc-card .nsc-track {
+    max-width: none;
+  }
 }
