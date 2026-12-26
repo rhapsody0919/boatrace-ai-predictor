@@ -39,6 +39,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/clientKey.js` | ブラウザごとの匿名の識別番号（乱数の uuid v4）。個人と結びつけず、匿名の声の重複除外と連投の制限だけに使う | newUuidV4, readOrCreateClientKey |
 | `src/pure/compareBaseline.js` | 数字に「基準との比べ」「6艇の中の比べ」を付けるための判定（意味づけ、2026-11-26 オーナー承認）。 | judgeRateVsBaseline, judgeMeanVsBaseline, toneOf, rankTiers, Z_LINE ほか1件 |
 | `src/pure/courseGridStats.js` | — | buildCourseGrid, getCourseRecentRuns, buildTodayCourseRows, allPeriodRange, termRowRange ほか6件 |
+| `src/pure/courseKimarite.js` | コース別の決まり手の6艇の表（枠別情報タブ）の集計。純関数。 | orderByCourse, periodRecords, countCourse, nationalRate, judgeCell ほか5件 |
 | `src/pure/dataFormat.js` | 表とグラフの数字の書き方（docs/reference/design-system.md「表とグラフ」決まり5・6、 | EMPTY, SMALL_SAMPLE_N, fixed, formatWinRate, rateParts ほか5件 |
 | `src/pure/dateResultsList.js` | 開催日の全場の結果・配当の一覧（/races/:date）の行を、その日の予想データ（getPredictions の races）から組む純関数。 | buildDateResultsList, hasAnyResult, RESULT_ROW |
 | `src/pure/dayEntrantStats.js` | 今日出走する選手の勝率の分布（基本情報タブの勝率バーに「今日の真ん中」の線を引く、意味づけ 2026-11-28）。 | collectDayEntrantValues, dayDistribution, withDayScale, DAY_MIN_RACERS |
@@ -926,4 +927,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 877 ファイル / export 4646 件。
+対象 878 ファイル / export 4656 件。
