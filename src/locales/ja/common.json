@@ -1915,7 +1915,7 @@
     "rowExhibitionCourse": "展示進入",
     "rowExhibitionCourseShort": "展示進入",
     "entryDistTitle": "この枠からの進入コース",
-    "entryDistNote": "今回と同じ枠番で出走したとき、本番で何コースに入ったか（2025年12月以降の集計）",
+    "entryDistNote": "今回と同じ枠番で出走したとき、本番で何コースに入ったか（{{recordSince}}以降の集計）",
     "entryDistWaku": "枠なり {{rate}}%",
     "entryDistMovedIn": "前づけ {{rate}}%",
     "entryDistRuns": "{{frame}}枠で{{n}}走",
