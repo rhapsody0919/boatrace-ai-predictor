@@ -2,17 +2,15 @@
  "schema": "content-pr-manifest/v1",
  "id": "suji-funaken-guide",
  "kind": "revision",
- "ticket": "BOA-1715",
+ "ticket": "owner-2026-12-27",
  "paths": [
-  "public/blog/suji-funaken-guide.md",
-  "src/data/blog-posts/suji-funaken-guide.json"
+  "public/blog/suji-funaken-guide.md"
  ],
  "files": {
-  "public/blog/suji-funaken-guide.md": "2cc0a4afd7e4f3ffd4731dd368afab1e9fdb41f1cf64696f4e96d938ec479afa",
-  "src/data/blog-posts/suji-funaken-guide.json": "84b8c95e78519eefcc389b15ac4006cf07a23cf0e7dad0242be51d925a726812"
+  "public/blog/suji-funaken-guide.md": "bdacd42ca6689db49a18f7959ccbaa12cb7f5127bd4e89049070a6f4c5c0f094"
  },
- "content_sha256": "9516608c3b25146564867a4a9aa0718e1863cce46e9342032ae5e7b67b538b99",
- "content_at": "2026-12-04T06:19:08+09:00",
+ "content_sha256": "5d34d6116739847298ba313148a7b9e8314eee92ab24f4336a11417b92d33776",
+ "content_at": "2026-12-27T07:58:11+09:00",
  "judgement_words": [],
  "reviews": [
   {
@@ -21,9 +19,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "9516608c3b25146564867a4a9aa0718e1863cce46e9342032ae5e7b67b538b99",
+   "reviewed_sha256": "5d34d6116739847298ba313148a7b9e8314eee92ab24f4336a11417b92d33776",
    "model": "sonnet",
-   "at": "2026-12-04T06:20:51+09:00"
+   "at": "2026-12-27T08:03:27+09:00"
   },
   {
    "role": "wording-editor",
@@ -31,9 +29,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "9516608c3b25146564867a4a9aa0718e1863cce46e9342032ae5e7b67b538b99",
+   "reviewed_sha256": "5d34d6116739847298ba313148a7b9e8314eee92ab24f4336a11417b92d33776",
    "model": "sonnet",
-   "at": "2026-12-04T06:20:46+09:00"
+   "at": "2026-12-27T08:03:27+09:00"
   },
   {
    "role": "fan",
@@ -41,9 +39,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "9516608c3b25146564867a4a9aa0718e1863cce46e9342032ae5e7b67b538b99",
+   "reviewed_sha256": "5d34d6116739847298ba313148a7b9e8314eee92ab24f4336a11417b92d33776",
    "model": "opus",
-   "at": "2026-12-04T06:21:50+09:00"
+   "at": "2026-12-27T08:03:27+09:00"
   },
   {
    "role": "seo-marketer",
@@ -51,14 +49,14 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "9516608c3b25146564867a4a9aa0718e1863cce46e9342032ae5e7b67b538b99",
+   "reviewed_sha256": "5d34d6116739847298ba313148a7b9e8314eee92ab24f4336a11417b92d33776",
    "model": "sonnet",
-   "at": "2026-12-04T06:20:23+09:00"
+   "at": "2026-12-27T08:03:27+09:00"
   }
  ],
  "author": {
-  "model": "claude-opus-5-5",
-  "lane": "routine:seo-article"
+  "model": "claude-opus-5-6",
+  "lane": "claude-blog"
  },
- "created_at": "2026-12-04T06:21:51+09:00"
+ "created_at": "2026-12-27T08:03:27+09:00"
 }
