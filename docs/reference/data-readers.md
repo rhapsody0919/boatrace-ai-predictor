@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4011 |
-| 読み書きのあるファイル | 384 |
-| 表の読み手（箇所） | 1129 |
+| 読んだファイル | 4013 |
+| 読み書きのあるファイル | 385 |
+| 表の読み手（箇所） | 1131 |
 | 表の書き手（箇所） | 226 |
 | RPC の呼び手（箇所） | 73 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 358 |
@@ -134,7 +134,7 @@
 | [venue_motor_stats](#t-venue_motor_stats) | table | anon 可 | 6 | 1 | data_health_table_rows |  | venue_motor_stats |  |
 | [venue_rules](#t-venue_rules) | table | service だけ | 0 | 0 |  |  |  |  |
 | [venue_technique_period_stats](#t-venue_technique_period_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
-| [venues](#t-venues) | table | anon 可 | 21 | 3 | data_health_nightly_freshness | update_venue_stats |  |  |
+| [venues](#t-venues) | table | anon 可 | 23 | 3 | data_health_nightly_freshness | update_venue_stats |  |  |
 | [watson_predictions](#t-watson_predictions) | table | anon 可 | 1 | 1 |  |  |  |  |
 | [winning_technique_stats](#t-winning_technique_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
 
@@ -2404,10 +2404,12 @@
 - 本体で書く RPC: update_venue_stats
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: __a
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/gold-best-of-six/load_kb.py:18`, `scripts/analysis/gold-best-of-six/load_kb.py:22`, `scripts/analysis/k-course-st-rest-days/load_kb.py:13`, `scripts/analysis/k-course-st-rest-days/load_kb.py:17`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:10`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:14`, `scripts/analysis/motor-trend-window/analyze.py:72`, `scripts/analysis/motor-trend-window/analyze.py:90`, `scripts/analysis/wall-course23/extract-runs.py:24`, `scripts/analysis/wall-course23/extract-runs.py:28`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:24`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:28`, `scripts/ml/analogy/b1_win_s_vs_f.py:87`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:23`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:40`
-- 読み手（21）: 
-  - `scripts/analysis/venue-summary-stats/count-venue-techniques.mjs:64` select [cluster, code]
+- 読み手（23）: 
+  - `scripts/analysis/venue-summary-stats/count-venue-techniques.mjs:68` select [cluster, code]
   - `scripts/lib/predictionRaceFetch.js:8` select [avg_first_win_rate, code]
   - `scripts/maintenance/update-venue-stats.js:81` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
+  - `scripts/maintenance/verify-pg-read-client.js:73` select [cluster, code] （検査）
+  - `scripts/maintenance/verify-pg-read-client.js:98` select [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:41` rest(rest) [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:42` rest(rest) [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:45` rest(rest) [code] （検査）
