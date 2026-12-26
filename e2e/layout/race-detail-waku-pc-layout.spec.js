@@ -1,6 +1,8 @@
 // 枠別情報タブの PC の並び（オーナー承認 2026-11-25、src/components/race/RaceWakuInfoTabPc.css）。
-// 1200px 以上: 上は6艇表（左）と選んだ選手のコース別成績（右）の2列、下の3枚は3列。
+// 1200px 以上: 上は6艇表（左）と選んだ選手のコース別成績（右）の2列、下の段は逃げのカード1枚。
 // 1199px 以下: 今の縦並びのまま（右の見出しは出さない）
+// 下の段は、日本語の画面ではまくられ・差されと逃がし率の2枚を外して逃げのカード1枚の全幅（オーナー 2026-12-26）。
+// 表の無い en・ko・zh-TW の3列は、日本語以外の画面の試験が見る
 import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
@@ -51,7 +53,7 @@ const boxOf = (page, selector) =>
   });
 
 test.describe("レイアウト: 枠別情報の PC の並び", () => {
-  test("1200px 以上は上が左右2列・下が3列で、横にはみ出さない", async ({
+  test("1200px 以上は上が左右2列・下が全幅で、横にはみ出さない", async ({
     page,
   }) => {
     test.skip(
@@ -84,16 +86,16 @@ test.describe("レイアウト: 枠別情報の PC の並び", () => {
       .evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(new Set(chipTops).size, "チップの行の数").toBe(2);
 
-    // 下の3枚は同じ行に並ぶ
-    const lower = await page
-      .locator(".rwit-lower > .race-split")
-      .evaluate((split) =>
-        [...split.querySelectorAll(":scope > .race-split__main > *, :scope > .race-split__side")]
-          .filter((e) => e.getBoundingClientRect().height > 0)
-          .map((e) => Math.round(e.getBoundingClientRect().top)),
-      );
-    expect(lower.length, "下のカードの数").toBe(3);
-    expect(Math.max(...lower) - Math.min(...lower), "下の3枚の上端").toBeLessThan(2);
+    // 下の段は逃げのカード1枚で全幅。棒は右の列（720px まで）に置き、伸ばしすぎない
+    const nsc = await boxOf(page, ".rwit-lower .nsc-card");
+    const split = await boxOf(page, ".rwit-lower > .race-split");
+    expect(Math.abs(nsc.w - split.w), "逃げのカードは全幅").toBeLessThan(2);
+    const rows = await boxOf(page, ".rwit-lower .nsc-rows");
+    const title = await boxOf(page, ".rwit-lower .nsc-title");
+    const rate = await boxOf(page, ".rwit-lower .nsc-rate");
+    expect(nsc.x + nsc.w - (rate.x + rate.w), "棒の右を大きく空けない").toBeLessThan(40);
+    expect(rows.x, "棒は見出しの右の列").toBeGreaterThan(title.x + 200);
+    expect(rows.w, "棒の幅").toBeLessThanOrEqual(720);
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

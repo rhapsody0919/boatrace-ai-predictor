@@ -211,7 +211,6 @@
         "layout/weather-in-escape-ranking-layout.spec.js",
         "my-race-grid-keep.spec.js",
         "race-before-info-reliability.spec.js",
-        "race-detail-course1-loss.spec.js",
         "racer-page-seo.spec.js",
         "venue-characteristics-details.spec.js"
       ]
@@ -238,7 +237,7 @@
         "my-race-tab.spec.js", "nav-menu-names.spec.js", "nige-outcome-grid.spec.js", "page-head-handoff.spec.js",
         "race-before-info-gold-prev-lap-only.spec.js", "race-before-info-less-text.spec.js", "race-before-info-position-dots.spec.js", "race-before-info-start-formation.spec.js",
         "race-card-period-top2.spec.js", "race-detail-accident-rate.spec.js", "race-detail-card-course-diff.spec.js", "race-detail-local-diff.spec.js",
-        "race-detail-loss-bars.spec.js", "race-detail-period-fallback.spec.js", "race-detail-six-boat-gray-notes.spec.js", "race-detail-six-boat-no-entry.spec.js",
+        "race-detail-period-fallback.spec.js", "race-detail-six-boat-gray-notes.spec.js", "race-detail-six-boat-no-entry.spec.js",
         "race-detail-wide-screen.spec.js", "race-entrants-strip.spec.js", "race-meet-pretest-of.spec.js",
         "race-meet-spark-notes-help.spec.js", "race-meet-spark-signed-zero.spec.js", "race-pc-rail-sample-note.spec.js", "race-result-refund.spec.js",
         "race-tab-sub-label.spec.js", "racer-boat-table-runs.spec.js", "racer-course-filter-hint.spec.js", "racer-first-view-summary.spec.js",
@@ -252,7 +251,7 @@
         "thinking-assist-fact-card-rank.spec.js", "thinking-assist-feat-chip-rank-5.spec.js", "thinking-assist-feat-chip-rank.spec.js", "today-featured-racer-link.spec.js",
         "today-racer-links.spec.js", "venue-day-summary-no-accent.spec.js", "venue-day-water-strip.spec.js",
         "venue-meet-band-landing.spec.js", "venue-meet-motors.spec.js", "venue-page-no-jump.spec.js", "venue-race-list-social-meta.spec.js",
-        "venue-summary-diff-hint.spec.js", "venue-today-ratebars.spec.js", "waku-course-national-rates.spec.js", "waku-no-kimarite-section.spec.js",
+        "venue-summary-diff-hint.spec.js", "venue-today-ratebars.spec.js", "waku-course-national-rates.spec.js", "waku-removed-cards.spec.js",
         "waku-recent-runs-six-boats.spec.js", "waku-recent-six-selected-mark.spec.js", "weather-in-escape.spec.js", "winning-technique-tab-groups.spec.js",
         "winning-technique-tips.spec.js"
       ]
@@ -280,7 +279,7 @@
         "outcome-distribution-no-jump.spec.js", "outer-alert-rookie-today.spec.js", "race-basic-accident-legend-period.spec.js", "race-before-info-gap-hint.spec.js",
         "race-before-info-hint-length.spec.js", "race-before-info-unverified-no-best.spec.js", "race-card-period-grades.spec.js", "race-card-period-pick.spec.js",
         "race-card-st30-trend.spec.js", "race-deadline-not-today.spec.js", "race-detail-boat-focus.spec.js", "race-detail-mobile-table.spec.js",
-        "race-detail-nigashi-baseline-latest.spec.js", "race-detail-nigashi.spec.js", "race-detail-readability-fixes.spec.js", "race-detail-social-meta.spec.js",
+        "race-detail-readability-fixes.spec.js", "race-detail-social-meta.spec.js",
         "race-detail-st-gap-label.spec.js", "race-detail-tabs.spec.js", "race-meet-runs-legend.spec.js", "race-meet-st-late-start.spec.js",
         "race-meet-st-period.spec.js", "race-result-popularity.spec.js", "race-small-sample-muted.spec.js", "race-venue-tab-head.spec.js",
         "racer-filter-scope.spec.js", "racer-form-delta-bars.spec.js", "racer-form-ranking-link.spec.js", "retired-racecard-tab-redirect.spec.js",
