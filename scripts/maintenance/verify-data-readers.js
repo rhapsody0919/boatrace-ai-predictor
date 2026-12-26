@@ -21,7 +21,7 @@ import {
   scrapeJobWriters,
   sqlTableRefs,
 } from "../lib/dataReaders.js";
-import { generate } from "./generate-data-readers.js";
+import { generate, ledgerChanged } from "./generate-data-readers.js";
 import { runDataReadersScenes1, runDataReadersScenes2 } from "./verifyData/data-readers-scenes.js";
 
 const failures = [];
@@ -388,6 +388,18 @@ await fetch(\`\${U}/rest/v1/\${base}\`);`).map((a) => a.line),
 
 // ---- 後半の場面（verifyData/data-readers-scenes.js） ----
 runDataReadersScenes2({ check, known });
+
+// ---- 書き直すかの判定（行番号と読んだファイル数だけの差は書かない） ----
+const ledgerText = (ref, line, files, readers) => ({
+  json: JSON.stringify({ sourceFiles: files, readers }, null, 2) + `\n"ref": "${ref}"\n"line": ${line}`,
+  md: `| 読んだファイル | ${files} |\n| ${ref} |`,
+});
+const before = ledgerText("src/a.js:10", 10, 100, 2);
+check("行番号と件数だけの差", ledgerChanged(before, ledgerText("src/a.js:12", 12, 101, 2)), false);
+check("読み手の数の差", ledgerChanged(before, ledgerText("src/a.js:10", 10, 100, 3)), true);
+check("読み手のファイルの差", ledgerChanged(before, ledgerText("src/b.js:10", 10, 100, 2)), true);
+check("md だけの差", ledgerChanged(before, { ...before, md: `${before.md}注記` }), true);
+check("今の台帳が無い", ledgerChanged({ json: null, md: before.md }, before), true);
 
 if (failures.length) {
   console.error(
