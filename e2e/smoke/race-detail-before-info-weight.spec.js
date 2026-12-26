@@ -93,7 +93,8 @@ test.describe("レース詳細の直前情報タブ: 展示前の体重", () => 
     }
   });
 
-  test("展示前（exhibition_data が空）は出走表の体重を出し、チルトは公開されると表示する旨を添える", async ({
+  // 題の「展示後に公開」は直す前の文のまま（題を変えると試験が消えた扱いになる）。照らす文は下の期待が正
+  test("展示前（exhibition_data が空）は出走表の体重を出し、チルトは展示後に公開される旨を添える", async ({
     page,
   }) => {
     await routeUnfinished(page);
