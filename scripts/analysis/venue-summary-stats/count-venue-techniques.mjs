@@ -15,17 +15,17 @@
  *   race_facts（technique・finish_order の先頭＝1着艇）＋ run_facts（1着艇の course）。kb と本体の両方の期間（ADR-0113、
  *   scripts/lib/venueSummaryFacts.js。古い表との差はその頭の注釈）
  *   1着艇の進入コースが不明なレースは、決まり手の集計には入れ、コースの集計からは外す
- * 使い方: node --env-file=.env.local scripts/analysis/venue-summary-stats/count-venue-techniques.mjs [--to=2026-10-30] [--out=path] [--national-js=path]
+ * 使い方: node --env-file=$HOME/.config/ryujin/private/ro-db.env scripts/analysis/venue-summary-stats/count-venue-techniques.mjs [--to=2026-10-30] [--out=path] [--national-js=path]
+ * env SUPABASE_RO_DB_URL があれば claude_ro の READ ONLY で読む。無ければ管理者の鍵（--env-file=.env.local）。集計と出力は同じ
  * --national-js を渡すと、直近12か月の全国のコース×決まり手を画面の静的なファイル（src/data/courseTechniqueNational.js）にも書く
  */
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { supabase } from "../../lib/supabaseClient.js";
+import { openRoReadClient } from "../../lib/pgReadClient.js";
 import { fetchVenueSummaryRacesFromFacts } from "../../lib/venueSummaryFacts.js";
 import { renderCourseTechniqueNational } from "../../lib/pure/courseTechniqueNational.js";
-
-if (!supabase) throw new Error("Supabase の環境変数が無い");
 
 const ARGS = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")));
 const TO = ARGS.to ?? "2026-10-30";
@@ -58,12 +58,17 @@ const W = {
   "12m_prev_month": { from: FETCH_FROM, to: TO_PREV },
 };
 
-// { date, venue, tech, wc（1着艇の進入コース or null）, ww（1着艇の枠番） }。読む前に facts が古い表を埋めているかを確かめる
-const { races, skipped } = await fetchVenueSummaryRacesFromFacts(supabase, FETCH_FROM, TO);
+const ro = process.env.SUPABASE_RO_DB_URL ? await openRoReadClient(process.env.SUPABASE_RO_DB_URL) : null;
+const db = ro?.client ?? supabase;
+if (!db) throw new Error("SUPABASE_RO_DB_URL も Supabase の管理者の鍵も無い");
 
-const venuesRes = await supabase.from("venues").select("code,cluster").order("code");
+// { date, venue, tech, wc（1着艇の進入コース or null）, ww（1着艇の枠番） }。読む前に facts が古い表を埋めているかを確かめる
+const { races, skipped } = await fetchVenueSummaryRacesFromFacts(db, FETCH_FROM, TO);
+
+const venuesRes = await db.from("venues").select("code,cluster").order("code");
 if (venuesRes.error) throw new Error("venues の読み取りに失敗: " + venuesRes.error.message);
 const clusterOf = Object.fromEntries(venuesRes.data.map((v) => [v.code, v.cluster]));
+await ro?.close();
 
 function wilson(k, n, z = 1.96) {
   if (!n) return [null, null];
