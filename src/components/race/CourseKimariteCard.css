@@ -1,5 +1,5 @@
 /* 枠別情報タブのコース別の決まり手の表（ckm-） */
-.rwit-card.ckm { padding: var(--spacing-3) var(--spacing-2); }
+.race-waku-info-tab .ckm { padding: var(--spacing-3) var(--spacing-2); }
 .ckm-lead,
 .ckm-note-foot { margin: 0 0 var(--spacing-2); font-size: var(--font-size-xs); color: var(--text-secondary); line-height: 1.6; }
 .ckm-note-foot { margin: var(--spacing-1) 0 0; }
@@ -49,7 +49,7 @@
 }
 @media (min-width: 1200px) {
   .ckm-foot-row { display: none; }
-  .rwit-card.ckm { padding: var(--spacing-4); }
+  .race-waku-info-tab .ckm { padding: var(--spacing-4); }
   .ckm-name { font-size: var(--font-size-base); }
   .ckm-box { max-width: 150px; margin: 0 auto; }
   .ckm-pct { font-size: var(--font-size-3xl); }
