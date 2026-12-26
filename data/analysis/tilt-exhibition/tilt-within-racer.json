@@ -1,0 +1,11 @@
+{
+  "measuredAt": "2026-12-26",
+  "script": "scripts/analysis/tilt-exhibition/tilt-within-racer.sql",
+  "period": ["2026-09-22", "2026-12-25"],
+  "compare": "同じ選手・モーター・会場の、チルト2〜3度の走りと0度以下の走り",
+  "rows": [
+    { "kind": "展示タイム", "racers": 54, "pairs": 105, "diffSec": -0.0813, "se": 0.0051, "faster": 53 },
+    { "kind": "まわり足", "racers": 54, "pairs": 104, "diffSec": 0.1101, "se": 0.0215, "faster": 7 },
+    { "kind": "一周", "racers": 53, "pairs": 103, "diffSec": 0.2072, "se": 0.0473, "faster": 11 }
+  ]
+}
