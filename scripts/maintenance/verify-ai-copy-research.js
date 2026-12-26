@@ -22,11 +22,13 @@ const LANGS = ["ja", "en", "ko", "zh-TW"];
 const loadLocale = (lang) => createRequire(import.meta.url)(`../../src/locales/${lang}/common.json`);
 const lookup = (dict, key) =>
   key.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), dict);
-// i18next の t の、この節で使う範囲だけ（既定値・{{}} の差し込み）
+// i18next の t の、この節で使う範囲だけ（既定値・{{}} の差し込み）。
+// recordSince は src/i18n.js の defaultVariables と同じく、呼び手が渡さなくても差し込まれる（値は固定の例）
+const DEFAULT_VARIABLES = { recordSince: "2025/12/3" };
 const makeT = (dict) => (key, arg) => {
   const found = lookup(dict, key);
   const template = typeof found === "string" ? found : typeof arg === "string" ? arg : key;
-  const params = arg && typeof arg === "object" ? arg : {};
+  const params = { ...DEFAULT_VARIABLES, ...(arg && typeof arg === "object" ? arg : {}) };
   return template.replace(/\{\{(\w+)\}\}/g, (_, n) =>
     params[n] === undefined ? `{{${n}}}` : String(params[n]));
 };
@@ -186,7 +188,7 @@ for (const lang of LANGS) {
   };
   const noRacer = players.map((p) => (p.number === 4 ? { ...p, racerId: null } : p));
   const entry = entryLines(t, noRacer, records, RACE_ID)?.join("\n") ?? "";
-  check(at("進入: 見出しと注記"), entry.startsWith(`### ${dict.aiCopy.researchEntryHeading}\n- ${dict.beforeInfo.entryDistNote}`), entry);
+  check(at("進入: 見出しと注記"), entry.startsWith(`### ${dict.aiCopy.researchEntryHeading}\n- ${t("beforeInfo.entryDistNote")}`), entry);
   if (ja) {
     check("[ja] 進入: 前づけ0は書かない", entry.includes("- 1号艇 選手1: 枠なり 100% / 1枠で5走\n"), entry);
     check("[ja] 進入: 枠なり・前づけ・走数", entry.includes("- 2号艇 選手2: 枠なり 70% / 前づけ 30% / 2枠で10走\n"), entry);
