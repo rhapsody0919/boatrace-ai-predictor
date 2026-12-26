@@ -4,6 +4,7 @@ import { recordsBeforeRace } from "../../pure/basicInfoStats.js";
 import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
 import SixBoatCourseTable, { SixBoatCourseNotesPc } from "./SixBoatCourseTable";
+import CourseKimariteCard from "./CourseKimariteCard";
 import RaceStConsiderationCard from "./RaceStConsiderationCard";
 import WakuRecentRunsSixBoats from "./WakuRecentRunsSixBoats";
 import { deriveCellView, periodAnchorOf } from "./RaceWakuInfoTabData";
@@ -53,6 +54,7 @@ function DetailCard({ t, players, selectedPlayer, onFocusBoat, children }) {
 
 // 2列の下のカード。6艇の枠のコースでの直近10走（R-33。1艇ずつ押す帯を6艇並べて比べる）と ST考察
 function MiddleCards({
+  raceId,
   players,
   scopedBefore,
   venueCode,
@@ -64,6 +66,12 @@ function MiddleCards({
 }) {
   return (
     <>
+      <CourseKimariteCard
+        raceId={raceId}
+        players={players}
+        recordsByRacer={scopedBefore}
+        maintenanceRows={maintenanceRows}
+      />
       <WakuRecentRunsSixBoats
         players={players}
         scopedBefore={scopedBefore}
@@ -163,6 +171,7 @@ export default function RaceWakuInfoTabBody({
       <SixBoatCourseNotesPc period={sixBoatPeriod} />
 
       <MiddleCards
+        raceId={raceId}
         players={sortedPlayers}
         scopedBefore={scopedBefore}
         venueCode={venueCode}
