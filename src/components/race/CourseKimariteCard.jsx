@@ -6,6 +6,7 @@
  */
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
+import InlineFetchError from "../InlineFetchError";
 import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
 import { useNigashiBaseline } from "../../hooks/useNigashiBaseline";
@@ -67,12 +68,12 @@ function HeadCell({ column }) {
   return (
     <th scope="col">
       <span className="ckm-course">{course === null ? "欠場" : `${course}コース`}</span>
-      <BoatBadge n={player.number} size="sm" />
+      <BoatBadge n={player.number} />
       <span className="ckm-name" translate="no">
         {family}
         {given.length > 0 && <><br className="ckm-sp" />{given.join("")}</>}
       </span>
-      <span className={`ckm-runs${state === "ok" && n < KIMARITE_MIN_RUNS ? " is-muted" : ""}`}>
+      <span className={`ckm-runs${state === "ok" && n < KIMARITE_MIN_RUNS ? " is-muted" : ""}${state === "error" ? " is-error" : ""}`}>
         {state === "ok" ? `${n}走` : state === "absent" ? "" : STATE_LABEL[state]}
       </span>
     </th>
@@ -80,14 +81,14 @@ function HeadCell({ column }) {
 }
 
 function NigashiRow({ column, baseline, span }) {
-  const b = column?.nigashi;
-  if (!b) return null;
+  if (!column) return null;
+  const b = column.nigashi;
   return (
     <tr>
       <td colSpan={span} className="ckm-note">
         2コースの逃がし（1コースに逃げられた走）<br className="ckm-sp" />
-        <b className={b.n < KIMARITE_MIN_RUNS ? "is-muted" : ""}>
-          {b.n === 0 ? "0走" : `${b.n}走中${b.count}走・${b.pct}%`}
+        <b className={b?.n < KIMARITE_MIN_RUNS ? "is-muted" : ""}>
+          {!b ? STATE_LABEL[column.state] : b.n === 0 ? "0走" : `${b.n}走中${b.count}走・${b.pct}%`}
         </b>
         {baseline?.pct != null && <span>全国{baseline.pct}%</span>}
       </td>
@@ -98,11 +99,14 @@ function NigashiRow({ column, baseline, span }) {
 function Legend({ columns, national }) {
   const ok = columns.filter((c) => c.state === "ok");
   if (ok.length === 0) return null;
+  // 取れていない艇があるうちは「色が無い」理由を言い切らない（走数が足りる艇が残っているかもしれない）
+  const complete = columns.every((c) => c.state === "ok" || c.state === "absent");
   const dirs = new Set(ok.flatMap((c) => Object.values(c.cells).map((cell) => cell.dir)));
   dirs.delete(null);
   if (dirs.size === 0) {
+    if (national && !complete) return null;
     let text = "偶然のぶれだけでは説明しにくい差はありません";
-    if (!national) text = "全国の値は準備中のため、色は付けていません";
+    if (!national) text = "決まり手ごとの全国の値は準備中のため、色は付けていません";
     else if (ok.every((c) => c.n < KIMARITE_MIN_RUNS)) text = "この期間は走数が少なく、色を付けた所はありません";
     return <p className="ckm-legend">{text}</p>;
   }
@@ -119,7 +123,7 @@ function hintText(national) {
   return [
     national &&
       `色は、全国の同じコースとの差が、走数から見て偶然のぶれだけでは説明しにくいマスだけに付けます（${KIMARITE_MIN_RUNS}走以上）。級や相手の差も含みます。外のコースは全国の率が低いため、全国より低い側の色は付きにくいです。全国の値は${slash(national.from)}〜${slash(national.to)}の全レースで、選手の期間とは違います。過去のレースを開いたときは、全国の値にそのレースより後の走も入ることがあります。`,
-    "上の6艇の表（公式の値）とは期間が違うため、走数は合いません。2コースの逃がしには色を付けていません（選手ごとの差が出にくい数字のため）。実際の進入コースは翌日に入るので、直近の走が入っていないことがあります。",
+    "2コースの逃がしには色を付けていません（選手ごとの差が出にくい数字のため）。実際の進入コースは翌日に入るので、直近の走が入っていないことがあります。",
   ].filter(Boolean).join("");
 }
 
@@ -145,7 +149,7 @@ function Table({ columns, baseline }) {
           </Fragment>
         ))}
         <tr className="ckm-foot-row">
-          {columns.map((c) => <td key={c.player.number}><BoatBadge n={c.player.number} size="sm" /></td>)}
+          {columns.map((c) => <td key={c.player.number}><BoatBadge n={c.player.number} /></td>)}
         </tr>
       </tbody>
     </table>
@@ -183,12 +187,12 @@ function CourseKimarite({ raceDate, players, recordsByRacer, maintenanceRows }) 
       </div>
       <Legend columns={columns} national={national} />
       {columns.some((c) => c.state === "error") && (
-        <p className="ckm-legend" role="alert">一部の選手の走の記録を取得できませんでした</p>
+        <InlineFetchError message="一部の選手の走の記録を取得できませんでした" />
       )}
       <Table columns={columns} baseline={baseline} />
       <p className="ckm-note-foot">
         {fromExhibition ? "展示の進入の順に並べています。" : "進入は枠なりと仮定（展示の進入が出たら入れ替わります）。"}
-        {KIMARITE_MIN_RUNS}走未満は灰の字。色が無い所は、全国と同じという意味ではありません。差し・まくり・まくり差しの段に、抜き・恵まれは含みません。
+        {KIMARITE_MIN_RUNS}走未満は灰の字。{national && "色が無い所は、全国と同じという意味ではありません。"}1着率を除き、抜き・恵まれは含みません。上の6艇の表とは期間が違うため、走数は一致しません。
       </p>
     </section>
   );

@@ -27,6 +27,7 @@
 .ckm-sub,
 .ckm-diff { font-size: var(--font-size-table-min); color: var(--text-secondary); line-height: 1.35; white-space: nowrap; }
 .ckm-diff { color: var(--text-primary); font-weight: var(--font-weight-bold); }
+.ckm-runs.is-error { color: var(--text-primary); }
 .ckm-box.is-muted span,
 .ckm-runs.is-muted,
 .ckm-note b.is-muted { color: var(--text-muted); }
@@ -42,9 +43,12 @@
   .ckm-nar { display: inline; }
   .ckm-table tr.ckm-band th:first-child { font-size: var(--font-size-table-min); white-space: nowrap; padding-inline: 0; }
 }
-@media (min-width: 1200px) {
-  .ckm-foot-row,
+/* 600px から（目安、根拠なし）は1列が約95px以上あり、折らなくても入る */
+@media (min-width: 600px) {
   .ckm-sp { display: none; }
+}
+@media (min-width: 1200px) {
+  .ckm-foot-row { display: none; }
   .rwit-card.ckm { padding: var(--spacing-4); }
   .ckm-name { font-size: var(--font-size-base); }
   .ckm-box { max-width: 150px; margin: 0 auto; }
