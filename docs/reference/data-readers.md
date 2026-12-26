@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4005 |
+| 読んだファイル | 4008 |
 | 読み書きのあるファイル | 384 |
 | 表の読み手（箇所） | 1129 |
 | 表の書き手（箇所） | 226 |
@@ -2405,7 +2405,7 @@
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: __a
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/gold-best-of-six/load_kb.py:18`, `scripts/analysis/gold-best-of-six/load_kb.py:22`, `scripts/analysis/k-course-st-rest-days/load_kb.py:13`, `scripts/analysis/k-course-st-rest-days/load_kb.py:17`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:10`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:14`, `scripts/analysis/motor-trend-window/analyze.py:72`, `scripts/analysis/motor-trend-window/analyze.py:90`, `scripts/analysis/wall-course23/extract-runs.py:24`, `scripts/analysis/wall-course23/extract-runs.py:28`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:24`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:28`, `scripts/ml/analogy/b1_win_s_vs_f.py:87`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:23`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:40`
 - 読み手（21）: 
-  - `scripts/analysis/venue-summary-stats/count-venue-techniques.mjs:62` select [cluster, code]
+  - `scripts/analysis/venue-summary-stats/count-venue-techniques.mjs:64` select [cluster, code]
   - `scripts/lib/predictionRaceFetch.js:8` select [avg_first_win_rate, code]
   - `scripts/maintenance/update-venue-stats.js:81` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
   - `scripts/maintenance/verify-sb-relay-fetch.js:41` rest(rest) [code] （検査）

@@ -241,6 +241,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 
 | ファイル | 役割 | 主なexport |
 | --- | --- | --- |
+| `scripts/lib/pure/courseTechniqueNational.js` | コース別の決まり手の表の色の物差し（全国の同じコースの値）を数える。純関数。 | countCourseTechniques, renderCourseTechniqueNational, COURSE_TECHNIQUE_NATIONAL |
 | `scripts/lib/pure/morningImageA.js` | — | sheetHtml, answerHtml |
 | `scripts/lib/pure/morningImageB.js` | — | rookiesHtml, finalHtml, clipTitle |
 | `scripts/lib/pure/morningMaterial.js` | 毎朝の /today の X 投稿（docs/design/morning-post-rebuild）の材料の形と、材料から選ぶ部品（純関数）。 | topCaution, alertsShown, monthsSince, rookiesShown, isAfter ほか1件 |
@@ -925,4 +926,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 876 ファイル / export 4643 件。
+対象 877 ファイル / export 4646 件。
