@@ -35,6 +35,9 @@
  *     stale=true と候補を出す手順（書き手は窓口。11/22 で止まった、2026-11-26 オーナーの指摘）
  * 13) siteFeedback… ご意見ボックスの新着の件数（直近24時間・7日、最も多かった時間）。時ごとの件数の表
  *     site_feedback_hourly だけを読み、本文は読まない。窓口が朝夜のまとめに1行で出す（2026-11-26 オーナー決定）
+ * 14) harnessPrune… 規則の文書（AGENTS.md・.claude の入口と owner-session）の前回の削りから30日（目安、根拠なし）
+ *     以上なら stale=true と行・バイト・日付つきの行の数を出す（docs/proposal/harness-rule-prune-2026-12-22.md の M3）
+ * 15) visualAssetAge… 使い方の画像・動画などの視覚素材が90日以上古い件数（check-visual-asset-age.js）
  *
  * 使い方: node scripts/maintenance/session-start-check.js [--json]
  */
@@ -43,6 +46,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import { checkHarnessPrune } from "./content-ops-checks/check-harness-prune.js";
 import { checkContentIndexCoverage } from "./content-ops-checks/check-content-index-coverage.js";
 import { checkVisualAssetAge } from "./content-ops-checks/check-visual-asset-age.js";
 import { checkQualityBacklog } from "./content-ops-checks/check-quality-backlog.js";
@@ -195,6 +199,7 @@ async function main() {
     schemaSnapshot,
     siteUpdates,
     siteFeedback,
+    harnessPrune,
   ] = await Promise.all([
     checkDailyPostStatus("data/analysis/x-posts/history.json"),
     checkRacerNewsPending(),
@@ -221,6 +226,7 @@ async function main() {
     checkSchemaSnapshot(),
     checkSiteUpdatesFreshness(),
     checkSiteFeedbackReceived(),
+    checkHarnessPrune(),
   ]);
 
   const staleVisualAssets = visualAssetAge.assets.filter(
@@ -254,6 +260,7 @@ async function main() {
     schemaSnapshot,
     siteUpdates,
     siteFeedback,
+    harnessPrune,
   };
 
   if (process.argv.includes("--json")) {
