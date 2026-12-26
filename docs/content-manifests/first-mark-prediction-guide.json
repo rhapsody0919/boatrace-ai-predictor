@@ -1,0 +1,78 @@
+{
+ "schema": "content-pr-manifest/v1",
+ "id": "first-mark-prediction-guide",
+ "kind": "revision",
+ "ticket": "owner-2026-12-27",
+ "paths": [
+  "public/blog/first-mark-prediction-guide-en.md",
+  "public/blog/first-mark-prediction-guide-ko.md",
+  "public/blog/first-mark-prediction-guide-zh-tw.md",
+  "public/blog/first-mark-prediction-guide.md",
+  "public/images/blog/first-mark-kimarite-donut-en.jpg",
+  "public/images/blog/first-mark-kimarite-donut-ja.jpg",
+  "public/images/blog/first-mark-kimarite-donut-ko.jpg",
+  "public/images/blog/first-mark-kimarite-donut-zh-tw.jpg",
+  "src/data/blog-posts/first-mark-prediction-guide.json"
+ ],
+ "files": {
+  "public/blog/first-mark-prediction-guide-en.md": "6da2c32ed257e347a75e10197ec6ea610dd71ea0a9a93409bb8a99df4c119cf9",
+  "public/blog/first-mark-prediction-guide-ko.md": "f16dfc7b3542047626ad7da83c7aac6aa4947759a8dea3f01419cb7fbb8d9bc6",
+  "public/blog/first-mark-prediction-guide-zh-tw.md": "f83c413e00eebac6d607095243c8531db5b729428d6d3c06e56003b923f44fe6",
+  "public/blog/first-mark-prediction-guide.md": "29cca3792fc3399837827f66188da24b703d2c8d260ec4b34b95f0325d28cf38",
+  "public/images/blog/first-mark-kimarite-donut-en.jpg": "fbfd289bc418f3a93e79eecb1114d2ad72f2ad1aa467850c22738de203260ce0",
+  "public/images/blog/first-mark-kimarite-donut-ja.jpg": "7528f75e26c1dbb0845e191856f11644924e373b0feeaa8f7aece7e3799b6bf9",
+  "public/images/blog/first-mark-kimarite-donut-ko.jpg": "2ca0d28db8f167d6d503727712ac81213dc9df30c4f250a42dbdb9fc7090249f",
+  "public/images/blog/first-mark-kimarite-donut-zh-tw.jpg": "60e92da7aa969b0cfa99065dc45d2971278497daf74d718f491a71da8dee73ef",
+  "src/data/blog-posts/first-mark-prediction-guide.json": "c6529cbddbcd4691f3c5f8501e15e2d4c3e8a50fa131e25c6e0121a41e714e23"
+ },
+ "content_sha256": "458ca696ade2842fbf4c11c73f65808ec4e9013454f8313a0d8c80aac52bf659",
+ "content_at": "2026-12-27T08:16:43+09:00",
+ "judgement_words": [],
+ "reviews": [
+  {
+   "role": "content-qa",
+   "agent": "content-qa",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "458ca696ade2842fbf4c11c73f65808ec4e9013454f8313a0d8c80aac52bf659",
+   "model": "sonnet",
+   "at": "2026-12-27T08:18:22+09:00"
+  },
+  {
+   "role": "wording-editor",
+   "agent": "wording-editor",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "458ca696ade2842fbf4c11c73f65808ec4e9013454f8313a0d8c80aac52bf659",
+   "model": "sonnet",
+   "at": "2026-12-27T08:18:22+09:00"
+  },
+  {
+   "role": "fan",
+   "agent": "boatrace-fan-reviewer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "458ca696ade2842fbf4c11c73f65808ec4e9013454f8313a0d8c80aac52bf659",
+   "model": "opus",
+   "at": "2026-12-27T08:18:22+09:00"
+  },
+  {
+   "role": "seo-marketer",
+   "agent": "seo-marketer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "458ca696ade2842fbf4c11c73f65808ec4e9013454f8313a0d8c80aac52bf659",
+   "model": "sonnet",
+   "at": "2026-12-27T08:18:22+09:00"
+  }
+ ],
+ "author": {
+  "model": "claude-opus-5-6",
+  "lane": "claude-blog"
+ },
+ "created_at": "2026-12-27T08:18:22+09:00"
+}
