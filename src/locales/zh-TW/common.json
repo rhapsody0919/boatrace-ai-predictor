@@ -2624,7 +2624,7 @@
     "rowExhibitionCourse": "展示進場",
     "rowExhibitionCourseShort": "展示進場",
     "entryDistTitle": "從此艇號的進場水道",
-    "entryDistNote": "以與本場相同艇號出賽時，正式比賽實際進入的水道（2025年12月以後的統計）",
+    "entryDistNote": "以與本場相同艇號出賽時，正式比賽實際進入的水道（{{recordSince}}以後的統計）",
     "entryDistWaku": "照艇號 {{rate}}%",
     "entryDistMovedIn": "往內搶道 {{rate}}%",
     "entryDistRuns": "{{frame}}號艇出賽{{n}}場",

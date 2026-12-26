@@ -2630,7 +2630,7 @@
     "rowExhibitionCourse": "Exhibition entry",
     "rowExhibitionCourseShort": "Ex. entry",
     "entryDistTitle": "Entry course from this lane",
-    "entryDistNote": "Which course the racer actually took when starting from the same lane as today (races since Dec 2025)",
+    "entryDistNote": "Which course the racer actually took when starting from the same lane as today (races since {{recordSince}})",
     "entryDistWaku": "Stayed {{rate}}%",
     "entryDistMovedIn": "Moved in {{rate}}%",
     "entryDistRuns": "{{n}} races from lane {{frame}}",

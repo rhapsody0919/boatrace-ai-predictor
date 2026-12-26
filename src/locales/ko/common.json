@@ -2624,7 +2624,7 @@
     "rowExhibitionCourse": "전시 진입",
     "rowExhibitionCourseShort": "전시 진입",
     "entryDistTitle": "이 정번에서의 진입 코스",
-    "entryDistNote": "이번과 같은 정번으로 출주했을 때 본 레이스에서 몇 코스로 진입했는지(2025년 12월 이후 집계)",
+    "entryDistNote": "이번과 같은 정번으로 출주했을 때 본 레이스에서 몇 코스로 진입했는지({{recordSince}} 이후 집계)",
     "entryDistWaku": "정번대로 {{rate}}%",
     "entryDistMovedIn": "안쪽 진입 {{rate}}%",
     "entryDistRuns": "{{frame}}정번 {{n}}주",

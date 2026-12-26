@@ -36,8 +36,8 @@ test.describe("レース詳細の直前情報タブ: この枠からの進入コ
     await expect(
       page.locator(".drt-table .drt-label-full", { hasText: "平均進入順" }),
     ).toHaveCount(0);
-    // 注記は集計期間の実態（2025年12月以降）を書く。「過去2年間の集計」とは言わない
-    await expect(card).toContainText("2025年12月以降");
+    // 注記は集計期間の実態（2025年12月以降。初日は値から差し込む）を書く。「過去2年間の集計」とは言わない
+    await expect(card).toContainText("2025/12/3以降");
     await expect(page.locator(".rbi-note").first()).not.toContainText(
       "過去2年間の集計",
     );
