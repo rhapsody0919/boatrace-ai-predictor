@@ -170,8 +170,8 @@ function CourseKimarite({ raceDate, players, recordsByRacer, maintenanceRows }) 
     raceDate,
     national,
   });
-  // 全艇の走がそろうまで期間は押せない。同じタブの選んだ選手の表の「今期」の行より先に押せると、
-  // 名前で押す操作（読み込み直後のタップ）がこちらに落ちる
+  // 期間のボタンは全艇の走がそろってから出す。同じタブの選んだ選手の表の「今期」の行より先に出すと、
+  // 名前で押す操作（読み込み直後のタップ）がこちらに落ちる（e2e の race-detail-course-1 が落ちた）
   const loading = columns.some((c) => c.state === "loading");
   return (
     <section className="rwit-card ckm" data-testid="course-kimarite">
@@ -183,8 +183,8 @@ function CourseKimarite({ raceDate, players, recordsByRacer, maintenanceRows }) 
         各選手の過去の走の記録で、このレースの6艇どうしの対戦の数字ではありません。率は、そのコースを走った回数に対する割合です。
       </p>
       <div className="ckm-periods" role="group" aria-label="集計の期間">
-        {KIMARITE_PERIODS.map((key) => (
-          <button key={key} type="button" disabled={loading} aria-pressed={period === key} onClick={() => setPeriod(key)}>
+        {!loading && KIMARITE_PERIODS.map((key) => (
+          <button key={key} type="button" aria-pressed={period === key} onClick={() => setPeriod(key)}>
             {PERIOD_LABEL[key]}
           </button>
         ))}
