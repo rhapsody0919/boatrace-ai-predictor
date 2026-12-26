@@ -2,7 +2,7 @@
 /**
  * generate-data-readers.js — データの読み手の台帳 docs/reference/data-readers.{json,md} を作る。
  *
- *   node scripts/maintenance/generate-data-readers.js            # 作って書く
+ *   node scripts/maintenance/generate-data-readers.js            # 作って書く（行番号と読んだファイル数だけの差なら書かない）
  *   node scripts/maintenance/generate-data-readers.js --dry-run  # 作るだけで書かない（件数を出す）
  *   node scripts/maintenance/generate-data-readers.js --check    # コミット済みの台帳と一致するか（違えば終了コード1）
  *
@@ -108,31 +108,54 @@ export function generate() {
   };
 }
 
+// 行番号と読んだファイル数は、読み手の増減がなくてもほぼ毎回の push で動く（ADR-0078 の追記）
+const NOISE = [
+  [/(\.(?:js|jsx|mjs|cjs|ts|tsx|py)):\d+/g, "$1"],
+  [/("(?:line|sourceFiles)": )\d+/g, "$1"],
+  [/(\| 読んだファイル \| )\d+/g, "$1"],
+];
+const withoutNoise = (text) =>
+  NOISE.reduce((t, [pattern, to]) => t.replace(pattern, to), text);
+
+/** 今の台帳（読めなければ null）と作り直した台帳が、雑音の他で違うか。違えば json と md の両方を書く */
+export function ledgerChanged(prev, next) {
+  return ["json", "md"].some(
+    (k) => prev[k] === null || withoutNoise(prev[k]) !== withoutNoise(next[k]),
+  );
+}
+
+function readOrNull(file) {
+  try {
+    return readFileSync(path.join(ROOT, file), "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT") return null;
+    throw e;
+  }
+}
+
 function main() {
   const args = process.argv.slice(2);
   const { ledger, json, md } = generate();
+  const changed = ledgerChanged(
+    { json: readOrNull(LEDGER_JSON), md: readOrNull(LEDGER_MD) },
+    { json, md },
+  );
   if (args.includes("--check")) {
-    const stale = [
-      [LEDGER_JSON, json],
-      [LEDGER_MD, md],
-    ].filter(([file, text]) => {
-      try {
-        return readFileSync(path.join(ROOT, file), "utf8") !== text;
-      } catch {
-        return true;
-      }
-    });
-    if (stale.length) {
+    if (changed) {
       console.error(
-        `generate-data-readers: 台帳が今のコードと合わない: ${stale.map(([f]) => f).join(", ")}。node scripts/maintenance/generate-data-readers.js で作り直す`,
+        `generate-data-readers: 台帳が今のコードと合わない: ${LEDGER_JSON}・${LEDGER_MD}。node scripts/maintenance/generate-data-readers.js で作り直す`,
       );
       process.exit(1);
     }
-    console.log("generate-data-readers: 台帳は今のコードと一致");
+    console.log("generate-data-readers: 台帳は今のコードと一致（行番号と読んだファイル数は比べない）");
     return;
   }
   console.log(JSON.stringify(ledger.counts));
   if (args.includes("--dry-run")) return;
+  if (!changed) {
+    console.error("generate-data-readers: 行番号と読んだファイル数の他に変わりがないので書かない");
+    return;
+  }
   writeFileSync(path.join(ROOT, LEDGER_JSON), json);
   writeFileSync(path.join(ROOT, LEDGER_MD), md);
   console.error(`generate-data-readers: ${LEDGER_JSON}・${LEDGER_MD} に書いた`);
