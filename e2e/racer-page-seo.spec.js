@@ -125,7 +125,7 @@ test("F率には走数を添え、「?」で期間と、公式の期別成績の
   await expect(fRate).toContainText(/（\d+走中\d+本）/);
   await fRate.locator("button").click();
   const note = page.getByRole("note");
-  await expect(note).toContainText("2025年12月以降");
+  await expect(note).toContainText("2025/12/3以降");
   await expect(note).toContainText("公式の期別成績の F の回数とは別の集計");
 });
 

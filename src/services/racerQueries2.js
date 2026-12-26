@@ -30,12 +30,10 @@ export function getRacerVenueStats(racerId) {
 
       // 過去2年分を対象（他のracer_id単体集計は90〜180日窓だが、
       // 会場別成績は会場ごとの出走機会自体が少ないため長めに取る）。
-      // 窓は730日だが、DBは2025-12-02からしか無いので実際はそれ以降になる。
-      // 画面の注記は「2025年12月以降・最大過去2年」と開始月を直書きしている
-      // （BOA-503。getRacerScopedRaceStats/getRacerRaceHistoryも同じ窓）。
-      // 2027-12-03以降は窓の始点がデータの開始日を越えて直書きが誤りになるため、
-      // その時点で注記（locales の basicInfo/wakuInfo.periodCaveat、
-      // beforeInfo.detailTableNote、locales の termHints.*、RacerPerformanceStats.jsx）を見直す
+      // 窓は730日だが、DBは2025-12-02からしか無いので実際はそれ以降になる（BOA-503。
+      // getRacerScopedRaceStats/getRacerRaceHistoryも同じ窓）。画面の期間の始まりは、窓の初日と記録の始まりの
+      // 遅い方を値から出す（src/i18n.js の {{recordSince}}、racerAllPeriodLabel）。beforeInfo.detailTableNote など
+      // 「2025年12月」の直書きが残る訳は、窓の初日が記録の始まりを越える 2027-12-03 以降に誤りになる
       const cutoffStr = racerHistoryCutoff();
 
       const entries = await fetchRacerEntriesSince(

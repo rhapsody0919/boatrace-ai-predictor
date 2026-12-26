@@ -1105,7 +1105,7 @@
     "todayCourseHeading": "Expected start in this race: course {{course}}",
     "wakuNariAssumption": "assuming a straight start from the assigned lane",
     "todayCourseFromExhibition": "from the exhibition lap",
-    "periodAll": "every race in our data (since Dec 2025, up to the past two years)",
+    "periodAll": "every race in our data (since {{recordSince}}, up to the past two years)",
     "wakuNariRate": "This racer starts from the assigned lane {{rate}}% of the time (last {{n}} races)",
     "wakuNariBase": ". All racers, matched to this racer's boat numbers: {{base}}%",
     "wakuNariBaseHigh": " (this racer is higher)",
@@ -1118,14 +1118,14 @@
     "recentFinishesNoteScoped": "Runs from course {{course}} (the course actually entered) {{scope}}: last {{n}}",
     "sixBoatRecent": {
       "title": "Last 10 runs from each boat's lane course",
-      "sub": "Each boat's recent finishes from the same course as today's lane (since Dec 2025)",
+      "sub": "Each boat's recent finishes from the same course as today's lane (since {{recordSince}})",
       "since": "{{date}}–",
       "hint": "Tap a cell to see that run's venue, race and stage"
     },
     "recentScope": {
       "term": "in the current term",
       "prevTerm": "in the previous term",
-      "current": "since Dec 2025",
+      "current": "since {{recordSince}}",
       "last3m": "in the last 3 months",
       "last1m": "in the last month",
       "local": "at this venue",
@@ -1195,11 +1195,11 @@
       "fetchError": "Could not load course records for the last 3 terms.",
       "skippedPeriod": "Terms with no starts excluded",
       "periodLabel": "Period",
-      "noteLocal": "This venue = our data (since December 2025) at this venue, counted by the actual entry course. Select a row to show that racer's record by course.",
+      "noteLocal": "This venue = our data (since {{recordSince}}) at this venue, counted by the actual entry course. Select a row to show that racer's record by course.",
       "noteLocalMore": "Difference = gap from this venue's 1st-place rate for the same course (no colors).",
       "localFetchError": "Could not load this venue's results",
       "noPeriods": "No official period record yet (e.g. a rookie)",
-      "noLocalRuns": "No runs at this venue (since Dec 2025)",
+      "noLocalRuns": "No runs at this venue (since {{recordSince}})",
       "noEntryRecent": "0 runs from course {{course}}",
       "noEntryLocal": "0 runs from course {{course}} at this venue",
       "courseSeparator": ", ",
@@ -1208,7 +1208,7 @@
     },
     "tenkai": {
       "title": "Race flow clues",
-      "hint": "Facts from the races this racer has run at each expected course.\nBars show the breakdown of races won (color = winning technique). The vertical line is the average, over each race this racer ran, of the share of races at the same venue, grade and course won by makuri (nige for course 1). For courses 2 to 6 it is compared with the thin makuri-only band under the bar. Makuri-zashi and sashi have no average to compare with.\n\"Wins by makuri-type boats from outside\" is a fact about the line-up, not about a racer. Among past races with the same combination of classes by boat number, it shows how many were won by makuri or makuri-zashi from courses 3–6 (and, within that, from courses 4–6). The vertical line is the rate over all races.\nData on the boat rows is from December 2025. Under 30 runs the text is gray and the bar hatched, since chance swings are large. These are past figures and do not guarantee results.",
+      "hint": "Facts from the races this racer has run at each expected course.\nBars show the breakdown of races won (color = winning technique). The vertical line is the average, over each race this racer ran, of the share of races at the same venue, grade and course won by makuri (nige for course 1). For courses 2 to 6 it is compared with the thin makuri-only band under the bar. Makuri-zashi and sashi have no average to compare with.\n\"Wins by makuri-type boats from outside\" is a fact about the line-up, not about a racer. Among past races with the same combination of classes by boat number, it shows how many were won by makuri or makuri-zashi from courses 3–6 (and, within that, from courses 4–6). The vertical line is the rate over all races.\nData on the boat rows is from {{recordSince}}. Under 30 runs the text is gray and the bar hatched, since chance swings are large. These are past figures and do not guarantee results.",
       "courseFromExhibition": "Ordered by exhibition entry",
       "courseAssumed": "Ordered by boat number (switches when the exhibition entry is out)",
       "exhibitionError": "Couldn't load exhibition data. Ordered by boat number",
@@ -1235,9 +1235,9 @@
       "under30": ", under 30 runs",
       "expected": "All racers, same conditions: {{technique}} {{pct}}%",
       "expectedError": "Couldn't load the same-conditions average",
-      "empty": "No runs at course {{course}} since December 2025",
+      "empty": "No runs at course {{course}} since {{recordSince}}",
       "fetchError": "Couldn't load this racer's runs",
-      "foot": "Covers this racer's runs since December 2025 (by actual entry course; actual entry arrives around noon the next day, so the latest runs may be missing). The same-conditions average is the all-time average in the table; when you open a past race, runs after that race are included. Bars show only wins by nige, makuri, sashi and makuri-zashi, not nuki or megumare wins."
+      "foot": "Covers this racer's runs since {{recordSince}} (by actual entry course; actual entry arrives around noon the next day, so the latest runs may be missing). The same-conditions average is the all-time average in the table; when you open a past race, runs after that race are included. Bars show only wins by nige, makuri, sashi and makuri-zashi, not nuki or megumare wins."
     }
   },
   "aiPredictionTab": {
@@ -2630,7 +2630,7 @@
     "rowExhibitionCourse": "Exhibition entry",
     "rowExhibitionCourseShort": "Ex. entry",
     "entryDistTitle": "Entry course from this lane",
-    "entryDistNote": "Which course the racer actually took when starting from the same lane as today (races since Dec 2025)",
+    "entryDistNote": "Which course the racer actually took when starting from the same lane as today (races since {{recordSince}})",
     "entryDistWaku": "Stayed {{rate}}%",
     "entryDistMovedIn": "Moved in {{rate}}%",
     "entryDistRuns": "{{n}} races from lane {{frame}}",
@@ -4824,7 +4824,7 @@
     "courseRate": "1st-place rate (wins/starts) over the last year of races from this boat number (lane)",
     "tilt": "A smaller angle is said to favor acceleration out of the turn, a larger one top speed. We have not yet checked how this value relates to finishing positions",
     "adjustmentWeight": "Racers lighter than the minimum carry this weight, so body weight plus this equals the minimum",
-    "wakuAllPeriod": "The population differs from the win rate on the official site. The current and previous terms split on May 1 and Nov 1, the same as the official terms, but only races this site recorded (from December 2025) are included.",
+    "wakuAllPeriod": "The population differs from the win rate on the official site. The current and previous terms split on May 1 and Nov 1, the same as the official terms, but only races this site recorded (from {{recordSince}}) are included.",
     "wakuNationalRow": "Results of all racers who started from this course. About the same period of our data as the \"All time\" row above (all racers exclude this race day), not narrowed by venue or class.",
     "wakuNariBaseline": "All racers' rate of entering the assigned course for each boat number, weighted by how many races this racer started with each boat number. Outer boat numbers enter as assigned less often, so the boat numbers are matched before comparing. Same period of our data as this racer, not narrowed by venue. \"Higher\" or \"lower\" is shown only when the gap is beyond chance. Races where the racer moved inward or was pushed outward both count as not entering as assigned.",
     "todayWeight": "Lighter is said to be an advantage. In our past data, adding it to the other values did not improve how well finishes could be foreseen",
@@ -4834,8 +4834,8 @@
     "exhibitionCourse": {
       "reading": "The official pre-race value as published. Courses that differ from the boat number are colored and marked as moving inside (e.g. maezuke) or outside. The actual race entry may differ"
     },
-    "entryCourseDistribution": "How often the boat entered from each course in the race itself, across races where it started from the same boat number as today (since Dec 2025, up to the past 2 years). Wakunari = the course matching the boat number; maezuke = moving into a course inside the boat number. Bars are shown faded for boats with fewer than 6 races",
-    "exhibitionTopRate": "1st-place rate, top-2 rate and top-3 rate, limited to races where this boat had the outright fastest exhibition time (since Dec 2025, up to the past 2 years)",
+    "entryCourseDistribution": "How often the boat entered from each course in the race itself, across races where it started from the same boat number as today (since {{recordSince}}, up to the past 2 years). Wakunari = the course matching the boat number; maezuke = moving into a course inside the boat number. Bars are shown faded for boats with fewer than 6 races",
+    "exhibitionTopRate": "1st-place rate, top-2 rate and top-3 rate, limited to races where this boat had the outright fastest exhibition time (since {{recordSince}}, up to the past 2 years)",
     "meetExhibitionTrend": "The exhibition time from the previous race and the average exhibition time this meet (since the racer started using this motor)",
     "motorVenueRank": "Venue rank counts the top-2 rate in the {{venue}} official site's motor records. The bar is the official top-2 rate from the race card (series start); because the sources differ, bar length and rank can disagree. At some venues it only changes at the end of a meet.",
     "meetOriLap": "Previous race this meet and the meet average. Smaller suggests better speed. Available before this race's exhibition is published",
@@ -5494,7 +5494,7 @@
     "section": {
       "toMyBoard": "Arrange on My board",
       "title": "Favorite racers' races",
-      "lead": "{{running}} of your {{racers}} favorite racers are racing today in {{races}} races (by deadline). Stats are by boat number across all venues since December 2025",
+      "lead": "{{running}} of your {{racers}} favorite racers are racing today in {{races}} races (by deadline). Stats are by boat number across all venues since {{recordSince}}",
       "deadline": "Deadline",
       "meet": "This meet",
       "meetFirstDay": "First day (no results)",
@@ -5503,7 +5503,7 @@
       "linkRacer": "Racer page",
       "linkSonar": "Ryujin Sonar",
       "linkAssist": "Thinking Assist",
-      "note": "Stats match “Results by boat number (site totals since December 2025, all venues)” on the racer page. Results for this meet run from oldest to newest; gold borders mark 1st and 2nd place. Favorites are saved in this device's browser and are lost if you clear its data.",
+      "note": "Stats match “Results by boat number (site totals since {{recordSince}}, all venues)” on the racer page. Results for this meet run from oldest to newest; gold borders mark 1st and 2nd place. Favorites are saved in this device's browser and are lost if you clear its data.",
       "showMore_one": "Show {{count}} more",
       "showMore_other": "Show {{count}} more",
       "pastRuns_one": "{{count}} past deadline",
@@ -5687,7 +5687,7 @@
       "recent10": {
         "placeholder": "Contents come in the next version",
         "empty": "No racers found for this race",
-        "scope": "Runs before this race, all courses (since December 2025)"
+        "scope": "Runs before this race, all courses (since {{recordSince}})"
       },
       "period": {
         "placeholder": "Contents come in the next version"
