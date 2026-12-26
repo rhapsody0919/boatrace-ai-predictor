@@ -28,7 +28,8 @@ const BAND = {
 const STATE_LABEL = { loading: "読み込み中", error: "取得できません", absent: "欠場" };
 
 const slash = (date) => date.replaceAll("-", "/");
-const natText = (v) => (v < 10 ? v.toFixed(1) : String(Math.round(v))) + "%";
+// ちょうど0件は「0%」（「0.0%」だと丸めで0に見える少数があるように読める）
+const natText = (v) => (v === 0 || v >= 10 ? String(Math.round(v)) : v.toFixed(1)) + "%";
 
 // 選んだ期間で実際に数える日の範囲。表示中のレースの前日まで
 function rangeText(period, raceDate) {
@@ -38,7 +39,7 @@ function rangeText(period, raceDate) {
       ? allPeriodRange({ recordFrom: RACE_PAGE_FROM, windowFrom: racerHistoryCutoff() })
       : termRowRange(period, { now, recordFrom: RACE_PAGE_FROM });
   if (!range || range.none) return "当サイトの記録の前の期間です";
-  return `${slash(range.from)}〜${slash(range.to ?? getDaysAgoJST(1, now))}`;
+  return `各選手 ${slash(range.from)}〜${slash(range.to ?? getDaysAgoJST(1, now))}`;
 }
 
 function Cell({ column, cellKey }) {
@@ -53,7 +54,7 @@ function Cell({ column, cellKey }) {
         {cell.n === 0 ? "0走" : <>{cell.n}走中<br className="ckm-sp" />{cell.k}走</>}
       </span>
       {cell.base !== null && (
-        <span className="ckm-sub">全国<br className="ckm-nar" />{natText(cell.base)}</span>
+        <span className="ckm-sub ckm-base">全選手<br className="ckm-sp" />{natText(cell.base)}</span>
       )}
       {cell.dir && (
         <span className="ckm-diff">{cell.diff > 0 ? "+" : "−"}{Math.abs(cell.diff)}pt</span>
@@ -90,8 +91,8 @@ function NigashiRow({ column, baseline, span }) {
         <b className={b?.n < KIMARITE_MIN_RUNS ? "is-muted" : ""}>
           {!b ? STATE_LABEL[column.state] : b.n === 0 ? "0走" : `${b.n}走中${b.count}走・${b.pct}%`}
         </b>
-        {baseline?.pct != null && <span>全国{baseline.pct}%</span>}
-        {baseline === null && <span role="alert">全国の値は取得できません</span>}
+        {baseline?.pct != null && <span>全選手の2コース{baseline.pct}%（{slash(baseline.from)}〜{slash(baseline.to)}）</span>}
+        {baseline === null && <span role="alert">全選手の値は取得できません</span>}
       </td>
     </tr>
   );
@@ -106,25 +107,30 @@ function Legend({ columns, national }) {
   dirs.delete(null);
   if (dirs.size === 0) {
     if (national && !complete) return null;
-    let text = "偶然のぶれだけでは説明しにくい差はありません";
-    if (!national) text = "決まり手ごとの全国の値は準備中のため、色は付けていません";
+    let text = `全選手との差がはっきりする所は無く、色は付けていません（${KIMARITE_MIN_RUNS}走未満は判定しません。同じとは限りません）`;
+    if (!national) text = "決まり手ごとの全選手の値は準備中のため、色は付けていません";
     else if (ok.every((c) => c.n < KIMARITE_MIN_RUNS)) text = "この期間は走数が少なく、色を付けた所はありません";
     return <p className="ckm-legend">{text}</p>;
   }
+  // 1コースの列の「された」側に色があるときだけ、多いほど負けが多いことを添える
+  const lossColored = ok.some((c) => c.course === 1 && ["sashi", "makuri", "makurizashi"].some((k) => c.cells[k].dir));
   return (
     <p className="ckm-legend">
-      {dirs.has("high") && <span><i className="ckm-swatch is-high" />全国より多い</span>}
-      {dirs.has("low") && <span><i className="ckm-swatch is-low" />全国より少ない</span>}
-      <span>pt は全国との差。「差され・まくられ・まくり差され」は、高いほど1コースの負けが多い</span>
+      {dirs.has("high") && <span><i className="ckm-swatch is-high" />全選手より多い</span>}
+      {dirs.has("low") && <span><i className="ckm-swatch is-low" />全選手より少ない</span>}
+      <span>pt は全選手の同じコースとの差</span>
+      <span><i className="ckm-swatch is-none" />色なし＝差がはっきりしないか、{KIMARITE_MIN_RUNS}走未満（同じとは限らない）</span>
+      {lossColored && <span>「差され・まくられ・まくり差され」は、高いほど1コースの負けが多い</span>}
     </p>
   );
 }
 
 function hintText(national, baseline) {
   return [
-    baseline?.to && `2コースの逃がしの全国の値は${slash(baseline.from)}〜${slash(baseline.to)}の集計です。`,
+    "2コースの逃がしは、2コースから走ったときに、1コースの艇に逃げで1着を取られた走の割合です。高いほど、1コースの艇が逃げ切った割合が高かったことを表します。",
+    baseline?.to && `2コースの逃がしの全選手の値は${slash(baseline.from)}〜${slash(baseline.to)}の集計です。`,
     national &&
-      `色は、全国の同じコースとの差が、走数から見て偶然のぶれだけでは説明しにくいマスだけに付けます（${KIMARITE_MIN_RUNS}走以上）。級や相手の差も含みます。外のコースは全国の率が低いため、全国より低い側の色は付きにくいです。全国の値は${slash(national.from)}〜${slash(national.to)}の全レースで、選手の期間とは違います。過去のレースを開いたときは、全国の値にそのレースより後の走も入ることがあります。`,
+      `色は、全選手の同じコースの率との差が、走数から見て偶然のぶれだけでは説明しにくいマスだけに付けます（${KIMARITE_MIN_RUNS}走以上）。級や相手の差も含みます。外のコースは全選手の率が低いため、低い側の色は付きにくいです。全選手の率は全会場・全グレードの全レースの集計で、条件をそろえた値とは違い、選手の期間とも違います。過去のレースを開いたときは、全選手の値にそのレースより後の走も入ることがあります。`,
     "2コースの逃がしには色を付けていません（選手ごとの差が出にくい数字のため）。実際の進入コースは翌日に入るので、直近の走が入っていないことがあります。",
   ].filter(Boolean).join("");
 }
@@ -180,7 +186,7 @@ function CourseKimarite({ raceDate, players, recordsByRacer, maintenanceRows }) 
         <TermHintButton termKey="courseKimarite" explanation={hintText(national, baseline)} />
       </h3>
       <p className="ckm-lead">
-        各選手の過去の走の記録で、このレースの6艇どうしの対戦の数字ではありません。率は、そのコースを走った回数に対する割合です。
+        各選手の過去の走の記録です（この6艇の対戦成績ではありません）。率は、そのコースを走った回数に対する割合です。
       </p>
       <div className="ckm-periods" role="group" aria-label="集計の期間">
         {!loading && KIMARITE_PERIODS.map((key) => (
@@ -190,6 +196,11 @@ function CourseKimarite({ raceDate, players, recordsByRacer, maintenanceRows }) 
         ))}
         <span>{rangeText(period, raceDate)}</span>
       </div>
+      {national && (
+        <p className="ckm-lead ckm-nat">
+          全選手の決まり手の率は{slash(national.from)}〜{slash(national.to)}の集計（ボタンでは変わりません）
+        </p>
+      )}
       <Legend columns={columns} national={national} />
       {columns.some((c) => c.state === "error") && (
         <InlineFetchError message="一部の選手の走の記録を取得できませんでした" />
@@ -197,7 +208,7 @@ function CourseKimarite({ raceDate, players, recordsByRacer, maintenanceRows }) 
       <Table columns={columns} baseline={baseline} />
       <p className="ckm-note-foot">
         {fromExhibition ? "展示の進入の順に並べています。" : "進入は枠なりと仮定（展示の進入が出たら入れ替わります）。"}
-        {KIMARITE_MIN_RUNS}走未満は灰の字。{national && "色が無い所は、全国と同じという意味ではありません。"}1着率を除き、抜き・恵まれは含みません。上の6艇の表とは期間が違うため、走数は一致しません。
+        {KIMARITE_MIN_RUNS}走未満は灰の字。1着率を除き、抜き・恵まれは含みません。上の6艇の表とは期間が違うため、走数は一致しません。
       </p>
     </section>
   );

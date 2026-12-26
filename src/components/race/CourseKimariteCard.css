@@ -3,6 +3,7 @@ section.ckm { padding: var(--spacing-3) var(--spacing-2); }
 .ckm-lead,
 .ckm-note-foot { margin: 0 0 var(--spacing-2); font-size: var(--font-size-xs); color: var(--text-secondary); line-height: 1.6; }
 .ckm-note-foot { margin: var(--spacing-1) 0 0; }
+.ckm-nat { margin: var(--spacing-1) 0 0; }
 .ckm-periods { min-height: 44px; display: flex; flex-wrap: wrap; gap: var(--spacing-2); align-items: center; }
 .ckm-periods button { min-height: 44px; min-width: 64px; border-radius: 999px; border: var(--border-width-1) solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font: inherit; font-size: var(--font-size-sm); }
 .ckm-periods button[aria-pressed="true"] { background: var(--brand-accent-primary); border-color: var(--brand-accent-primary); color: var(--surface-card); font-weight: var(--font-weight-bold); }
@@ -27,6 +28,8 @@ section.ckm { padding: var(--spacing-3) var(--spacing-2); }
 .ckm-sub,
 .ckm-diff { font-size: var(--font-size-table-min); color: var(--text-secondary); line-height: 1.35; white-space: nowrap; }
 .ckm-diff { color: var(--text-primary); font-weight: var(--font-weight-bold); }
+/* スマホは本人の回数と全選手の率の2組を少し離す（4px は目安、根拠なし） */
+.ckm-base { margin-top: 4px; }
 .ckm-runs.is-error { color: var(--text-primary); }
 .ckm-box.is-muted span,
 .ckm-runs.is-muted,
@@ -35,17 +38,20 @@ section.ckm { padding: var(--spacing-3) var(--spacing-2); }
 .ckm-swatch.is-high { border-color: var(--color-warning-dark-text); }
 .ckm-box.is-low,
 .ckm-swatch.is-low { border-color: var(--color-info-text); }
+.ckm-swatch.is-none { border: var(--border-width-1) solid var(--text-muted); }
 .ckm-table td.ckm-note { font-size: var(--font-size-xs); color: var(--text-secondary); text-align: left; padding: 6px 4px; line-height: 1.6; }
 .ckm-note b { color: var(--text-primary); white-space: nowrap; margin: 0 var(--spacing-2); }
 .ckm-table tr.ckm-foot-row td { padding-top: 6px; border-top: var(--border-width-1) solid var(--border-hairline); }
-.ckm-nar { display: none; }
 @media (max-width: 374px) {
-  .ckm-nar { display: inline; }
   .ckm-table tr.ckm-band th:first-child { font-size: var(--font-size-table-min); white-space: nowrap; padding-inline: 0; }
 }
 /* 600px から（目安、根拠なし）は1列が約95px以上あり、折らなくても入る */
 @media (min-width: 600px) {
   .ckm-sp { display: none; }
+  .ckm-base { margin-top: 0; }
+}
+@media (max-width: 599px) {
+  .ckm-note b { margin-left: 0; }
 }
 @media (min-width: 1200px) {
   .ckm-foot-row { display: none; }
