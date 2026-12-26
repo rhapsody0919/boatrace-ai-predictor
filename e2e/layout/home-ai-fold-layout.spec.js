@@ -97,9 +97,12 @@ test("トップの AI予想の節は、スマホは畳んでも中身が DOM に
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(card.locator("li a").first()).toBeVisible();
     await toggle.evaluate((e) => e.scrollIntoView({ block: "center" }));
-    const before = (await toggle.boundingBox()).y;
+    // 「押した位置」は click の時点で取る。ヘッダーが縮んでいる間はボタンが動き、click() が待って自分でスクロールし直すので、
+    // 前もって測った位置とは別の所を押すことがある（差361px で揺れた、2026-12-26）
+    await toggle.evaluate((e) => e.addEventListener("click", () => { e.dataset.pressedY = String(e.getBoundingClientRect().y); }, { capture: true, once: true }));
     await toggle.click();
     await expect(card.locator("li a").first()).toBeHidden();
+    const before = Number(await toggle.getAttribute("data-pressed-y"));
     expect(Math.abs((await toggle.boundingBox()).y - before), "閉じてもボタンは押した位置").toBeLessThan(2);
   }
 });
