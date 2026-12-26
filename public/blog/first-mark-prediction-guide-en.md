@@ -21,7 +21,7 @@ Unlike horse racing or bicycle racing, boat racing takes place **on the water**.
 | **Nuki (slip-through)** | A pass that happens after the 2nd turn onward | ~6% |
 | **Megumare (lucky win)** | A boat moves up after the leader crashes or capsizes | ~1% |
 
-(Compiled by Ryujin Radar from 55,374 races, January 1 to December 26, 2026)
+(Compiled by Ryujin Radar from 55,374 races, January 1 to December 26, 2026; races with false starts or absences are included)
 
 By winning technique, Nige accounts for about 53% and techniques other than Nige for about 47%. Note that this table is a breakdown of each race's final winning technique, and it also includes techniques such as Nuki that are decided after the 2nd turn onward. **The winning-technique breakdown is not the same as the share of races in which each lane leads at the first mark.** Being able to predict developments that end in a technique other than Nige opens up real opportunities for higher-payout bets.
 
