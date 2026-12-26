@@ -1,0 +1,64 @@
+{
+ "schema": "content-pr-manifest/v1",
+ "id": "boatrace-tilt-guide",
+ "kind": "new",
+ "ticket": "owner-2026-12-26",
+ "paths": [
+  "public/blog/boatrace-tilt-guide.md",
+  "src/data/blog-posts/boatrace-tilt-guide.json"
+ ],
+ "files": {
+  "public/blog/boatrace-tilt-guide.md": "0a77db86964fb07458410e18cf60df478dd5dbff79c9b389066b94544587e6ec",
+  "src/data/blog-posts/boatrace-tilt-guide.json": "930909965336a581cb4df0664150bbce7a1e1c7841fa3d9f3f8eb4bb212d0edd"
+ },
+ "content_sha256": "5deabbdd7cd12140a0c98a3979e7c3cdf142b89f757583717c2cd6775520feaa",
+ "content_at": "2026-12-26T18:02:27+09:00",
+ "judgement_words": [],
+ "reviews": [
+  {
+   "role": "content-qa",
+   "agent": "content-qa",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "5deabbdd7cd12140a0c98a3979e7c3cdf142b89f757583717c2cd6775520feaa",
+   "model": "sonnet",
+   "at": "2026-12-26T09:03:55Z"
+  },
+  {
+   "role": "wording-editor",
+   "agent": "wording-editor",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "5deabbdd7cd12140a0c98a3979e7c3cdf142b89f757583717c2cd6775520feaa",
+   "model": "sonnet",
+   "at": "2026-12-26T09:03:55Z"
+  },
+  {
+   "role": "fan",
+   "agent": "boatrace-fan-reviewer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "5deabbdd7cd12140a0c98a3979e7c3cdf142b89f757583717c2cd6775520feaa",
+   "model": "opus",
+   "at": "2026-12-26T09:03:55Z"
+  },
+  {
+   "role": "seo-marketer",
+   "agent": "seo-marketer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "5deabbdd7cd12140a0c98a3979e7c3cdf142b89f757583717c2cd6775520feaa",
+   "model": "sonnet",
+   "at": "2026-12-26T09:03:55Z"
+  }
+ ],
+ "author": {
+  "model": "claude-sonnet-5-6",
+  "lane": "claude-blog"
+ },
+ "created_at": "2026-12-26T09:03:55Z"
+}
