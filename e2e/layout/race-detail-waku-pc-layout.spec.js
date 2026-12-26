@@ -2,7 +2,7 @@
 // 1200px 以上: 上は6艇表（左）と選んだ選手のコース別成績（右）の2列、下の段は逃げのカード1枚。
 // 1199px 以下: 今の縦並びのまま（右の見出しは出さない）
 // 下の段は、日本語の画面ではまくられ・差されと逃がし率の2枚を外して逃げのカード1枚の全幅（オーナー 2026-12-26）。
-// 表の無い en・ko・zh-TW の3列は e2e/waku-lane-cards-en.spec.js が見る
+// 表の無い en・ko・zh-TW の3列は、日本語以外の画面の試験が見る
 import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
