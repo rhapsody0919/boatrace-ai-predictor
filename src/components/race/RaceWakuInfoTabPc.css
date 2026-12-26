@@ -174,4 +174,9 @@
   .rwit-lower > .rwit-lower-single .nsc-card .nsc-track {
     max-width: none;
   }
+
+  /* 下の段と「展開の材料」の間は、ほかのカードの間と同じ（子の余白を0にした分を段の下に持つ） */
+  .rwit-lower > div.race-split {
+    margin-bottom: var(--spacing-3);
+  }
 }
