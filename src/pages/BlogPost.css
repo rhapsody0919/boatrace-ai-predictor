@@ -416,6 +416,19 @@
     padding: 0.5rem 0.6rem;
   }
 
+  /* 4列までの表は折り返して画面の幅に収める（10em のままだと右の列が画面の外に隠れる）。
+     5列以上は潰れないよう、今までどおり横に送る */
+  .blog-post-content table:not(:has(tr > :nth-child(5))) {
+    font-size: 0.875rem;
+  }
+
+  .blog-post-content table:not(:has(tr > :nth-child(5))) :is(th, td) {
+    min-width: 4em;
+    padding: 0.5rem 0.4rem;
+    /* 狭い列で「コ／ース」のように長音が行の頭に来ないようにする */
+    line-break: strict;
+  }
+
   .blog-post-content h1 {
     font-size: 1.5rem;
   }
