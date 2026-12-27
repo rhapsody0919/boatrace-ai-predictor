@@ -1,0 +1,64 @@
+{
+  "schema": "content-pr-manifest/v1",
+  "id": "nigashi-rate-guide",
+  "kind": "new",
+  "ticket": "BOA-1715",
+  "paths": [
+    "public/blog/nigashi-rate-guide.md",
+    "src/data/blog-posts/nigashi-rate-guide.json"
+  ],
+  "files": {
+    "public/blog/nigashi-rate-guide.md": "93eeba1a01aad93a60c98711df76cdfb5d267111467e7a81fabeb09ba8bdafc4",
+    "src/data/blog-posts/nigashi-rate-guide.json": "cd85edbd3a72f5a20f3444176d0ca9f7fa5310b86e556d9fab5bb8be509282c7"
+  },
+  "content_sha256": "32cdb7bd36a84d5f6a27d6b22a398ac70ec079be39d07b9d2130b24a3f473724",
+  "content_at": "2026-12-28T08:46:00+09:00",
+  "judgement_words": [],
+  "reviews": [
+    {
+      "role": "content-qa",
+      "agent": "content-qa",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "32cdb7bd36a84d5f6a27d6b22a398ac70ec079be39d07b9d2130b24a3f473724",
+      "model": "sonnet",
+      "at": "2026-12-28T08:48:43+09:00"
+    },
+    {
+      "role": "wording-editor",
+      "agent": "wording-editor",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "32cdb7bd36a84d5f6a27d6b22a398ac70ec079be39d07b9d2130b24a3f473724",
+      "model": "sonnet",
+      "at": "2026-12-28T08:47:56+09:00"
+    },
+    {
+      "role": "fan",
+      "agent": "boatrace-fan-reviewer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "32cdb7bd36a84d5f6a27d6b22a398ac70ec079be39d07b9d2130b24a3f473724",
+      "model": "opus",
+      "at": "2026-12-28T08:48:13+09:00"
+    },
+    {
+      "role": "seo-marketer",
+      "agent": "seo-marketer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "32cdb7bd36a84d5f6a27d6b22a398ac70ec079be39d07b9d2130b24a3f473724",
+      "model": "sonnet",
+      "at": "2026-12-28T08:48:04+09:00"
+    }
+  ],
+  "author": {
+    "model": "claude-fable-5-2",
+    "lane": "routine:seo-article"
+  },
+  "created_at": "2026-12-28T08:48:44+09:00"
+}
