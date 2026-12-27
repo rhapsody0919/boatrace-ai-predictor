@@ -60,7 +60,7 @@ The [Motor Condition](/en/winning-technique?tab=motor) list has the following co
 | 1st-place rate, finals appearances, championships | This motor's share of 1st-place finishes, finals appearances, and final wins | Each venue's official website; updated at the end of a meet. Columns are omitted where the venue's official website has no values |
 | Power index | Average difference between whether this motor finished in the top 2 and the national top-2 rate of the racer using it at the time | Ryujin Radar calculations, from the changeover up to just before the selected race |
 
-Both top-2 rates count from the motor changeover. The official value is fixed on the first day of the meet, while the since-changeover value also includes runs in the current meet.
+Both top-2 rates count from the motor changeover, which happens about once a year at each venue. The official value is fixed on the first day of the meet, while the since-changeover value also includes runs in the current meet.
 
 The list uses three markers. A gold border marks the motor with the highest official top-2 rate in this race. A beige background marks the best value in that column. "※" marks a motor with no official top-2 rate yet; tap it to see how many starts the displayed value is based on.
 
