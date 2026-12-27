@@ -425,6 +425,8 @@
   .blog-post-content table:not(:has(tr > :nth-child(5))) :is(th, td) {
     min-width: 4em;
     padding: 0.5rem 0.4rem;
+    /* 狭い列で「コ／ース」のように長音が行の頭に来ないようにする */
+    line-break: strict;
   }
 
   .blog-post-content h1 {
