@@ -1,0 +1,1138 @@
+{
+ "v": 1,
+ "source": "Vercel Observability incomingRequest（bot_name は Vercel の判定。名前の付かない UA は数えられない）",
+ "range_jst": [
+  "2026-12-21",
+  "2026-12-27"
+ ],
+ "fetched_at": "2026-12-28T08:34:04+09:00",
+ "ai_bots": [
+  "amazonbot",
+  "applebot",
+  "applebot-extended",
+  "bytespider",
+  "ccbot",
+  "chatgpt-user",
+  "claude-searchbot",
+  "claude-user",
+  "claudebot",
+  "duckassistbot",
+  "exasearchbot",
+  "google-read-aloud",
+  "gpt-actions",
+  "gptbot",
+  "meta-externalagent",
+  "mistralai-user",
+  "oai-searchbot",
+  "perplexity-user",
+  "perplexitybot",
+  "youbot"
+ ],
+ "daily_ai": {
+  "2026-12-21": {
+   "exasearchbot": 47871,
+   "gptbot": 1019,
+   "perplexitybot": 66,
+   "oai-searchbot": 857,
+   "claudebot": 0,
+   "chatgpt-user": 44,
+   "applebot": 97,
+   "google-read-aloud": 0,
+   "claude-user": 2,
+   "duckassistbot": 0
+  },
+  "2026-12-22": {
+   "exasearchbot": 4341,
+   "gptbot": 3181,
+   "perplexitybot": 151,
+   "oai-searchbot": 645,
+   "claudebot": 0,
+   "chatgpt-user": 61,
+   "applebot": 88,
+   "google-read-aloud": 18,
+   "claude-user": 10,
+   "duckassistbot": 0
+  },
+  "2026-12-23": {
+   "exasearchbot": 2128,
+   "gptbot": 386,
+   "perplexitybot": 1405,
+   "oai-searchbot": 536,
+   "claudebot": 0,
+   "chatgpt-user": 90,
+   "applebot": 108,
+   "google-read-aloud": 27,
+   "claude-user": 5,
+   "duckassistbot": 1
+  },
+  "2026-12-24": {
+   "exasearchbot": 3168,
+   "gptbot": 994,
+   "perplexitybot": 569,
+   "oai-searchbot": 446,
+   "claudebot": 1338,
+   "chatgpt-user": 153,
+   "applebot": 108,
+   "google-read-aloud": 22,
+   "claude-user": 15,
+   "duckassistbot": 1
+  },
+  "2026-12-25": {
+   "exasearchbot": 6151,
+   "gptbot": 636,
+   "perplexitybot": 1038,
+   "oai-searchbot": 238,
+   "claudebot": 0,
+   "chatgpt-user": 226,
+   "applebot": 96,
+   "google-read-aloud": 13,
+   "claude-user": 20,
+   "duckassistbot": 0
+  },
+  "2026-12-26": {
+   "exasearchbot": 1773,
+   "gptbot": 3002,
+   "perplexitybot": 453,
+   "oai-searchbot": 402,
+   "claudebot": 0,
+   "chatgpt-user": 110,
+   "applebot": 122,
+   "google-read-aloud": 13,
+   "claude-user": 9,
+   "duckassistbot": 0
+  },
+  "2026-12-27": {
+   "exasearchbot": 4254,
+   "gptbot": 3428,
+   "perplexitybot": 740,
+   "oai-searchbot": 504,
+   "claudebot": 0,
+   "chatgpt-user": 92,
+   "applebot": 91,
+   "google-read-aloud": 26,
+   "claude-user": 9,
+   "duckassistbot": 1
+  }
+ },
+ "daily_all_named": {
+  "2026-12-21": {
+   "(名前なし)": 198586,
+   "shapbot": 127937,
+   "exasearchbot": 47871,
+   "meta-webindexer": 22757,
+   "baiduspider": 11217,
+   "bingbot": 5290,
+   "adsense": 1045,
+   "gptbot": 1019,
+   "oai-searchbot": 857,
+   "yandexbot": 617,
+   "googlebot": 240,
+   "google-agent": 192,
+   "google-lens": 139,
+   "applebot": 97,
+   "perplexitybot": 66,
+   "exauser": 62,
+   "criteobot": 52,
+   "ahrefsbot": 45,
+   "chatgpt-user": 44,
+   "google-association-service": 44,
+   "duckduckbot": 32,
+   "twitterbot": 19,
+   "facebookexternalhit": 14,
+   "chrome-privacy-preserving-prefetch-proxy": 6,
+   "claude-user": 2,
+   "google-display-ads-bot": 2,
+   "claudebot": 0,
+   "googleother": 0,
+   "google-read-aloud": 0,
+   "google-adsbot": 0,
+   "google-safety": 0,
+   "google-storebot": 0,
+   "yahoo-ad-monitoring": 0,
+   "yahoo-slurp": 0,
+   "chatgpt-operator": 0,
+   "duckassistbot": 0,
+   "skypeuripreview": 0
+  },
+  "2026-12-22": {
+   "(名前なし)": 149380,
+   "meta-webindexer": 16265,
+   "bingbot": 5118,
+   "exasearchbot": 4341,
+   "gptbot": 3181,
+   "adsense": 927,
+   "oai-searchbot": 645,
+   "baiduspider": 430,
+   "google-agent": 275,
+   "googlebot": 269,
+   "perplexitybot": 151,
+   "google-lens": 92,
+   "applebot": 88,
+   "chatgpt-user": 61,
+   "criteobot": 53,
+   "ahrefsbot": 44,
+   "yandexbot": 42,
+   "google-association-service": 40,
+   "exauser": 26,
+   "google-read-aloud": 18,
+   "facebookexternalhit": 14,
+   "google-adsbot": 12,
+   "twitterbot": 10,
+   "claude-user": 10,
+   "duckduckbot": 8,
+   "chrome-privacy-preserving-prefetch-proxy": 3,
+   "chatgpt-operator": 3,
+   "yahoo-ad-monitoring": 2,
+   "shapbot": 0,
+   "claudebot": 0,
+   "googleother": 0,
+   "google-safety": 0,
+   "google-storebot": 0,
+   "yahoo-slurp": 0,
+   "duckassistbot": 0,
+   "skypeuripreview": 0,
+   "google-display-ads-bot": 0
+  },
+  "2026-12-23": {
+   "(名前なし)": 189168,
+   "meta-webindexer": 13694,
+   "bingbot": 4615,
+   "exasearchbot": 2128,
+   "perplexitybot": 1405,
+   "adsense": 908,
+   "googlebot": 824,
+   "baiduspider": 579,
+   "oai-searchbot": 536,
+   "googleother": 518,
+   "yandexbot": 428,
+   "gptbot": 386,
+   "google-agent": 128,
+   "applebot": 108,
+   "chatgpt-user": 90,
+   "criteobot": 83,
+   "twitterbot": 60,
+   "google-association-service": 50,
+   "exauser": 46,
+   "ahrefsbot": 42,
+   "google-read-aloud": 27,
+   "duckduckbot": 26,
+   "google-lens": 23,
+   "google-storebot": 17,
+   "facebookexternalhit": 12,
+   "google-adsbot": 7,
+   "chrome-privacy-preserving-prefetch-proxy": 6,
+   "claude-user": 5,
+   "yahoo-ad-monitoring": 2,
+   "duckassistbot": 1,
+   "shapbot": 0,
+   "claudebot": 0,
+   "google-safety": 0,
+   "yahoo-slurp": 0,
+   "chatgpt-operator": 0,
+   "skypeuripreview": 0,
+   "google-display-ads-bot": 0
+  },
+  "2026-12-24": {
+   "(名前なし)": 214222,
+   "baiduspider": 25174,
+   "meta-webindexer": 5346,
+   "bingbot": 4619,
+   "exasearchbot": 3168,
+   "claudebot": 1338,
+   "googlebot": 1190,
+   "adsense": 1059,
+   "gptbot": 994,
+   "googleother": 803,
+   "perplexitybot": 569,
+   "oai-searchbot": 446,
+   "chatgpt-user": 153,
+   "applebot": 108,
+   "ahrefsbot": 50,
+   "criteobot": 44,
+   "google-agent": 41,
+   "yandexbot": 34,
+   "google-association-service": 34,
+   "twitterbot": 31,
+   "exauser": 29,
+   "duckduckbot": 29,
+   "google-lens": 22,
+   "google-read-aloud": 22,
+   "claude-user": 15,
+   "facebookexternalhit": 14,
+   "chrome-privacy-preserving-prefetch-proxy": 10,
+   "duckassistbot": 1,
+   "shapbot": 0,
+   "google-adsbot": 0,
+   "google-safety": 0,
+   "google-storebot": 0,
+   "yahoo-ad-monitoring": 0,
+   "yahoo-slurp": 0,
+   "chatgpt-operator": 0,
+   "skypeuripreview": 0,
+   "google-display-ads-bot": 0
+  },
+  "2026-12-25": {
+   "(名前なし)": 158147,
+   "baiduspider": 15237,
+   "exasearchbot": 6151,
+   "bingbot": 4880,
+   "meta-webindexer": 4073,
+   "perplexitybot": 1038,
+   "googlebot": 766,
+   "gptbot": 636,
+   "adsense": 505,
+   "oai-searchbot": 238,
+   "chatgpt-user": 226,
+   "google-agent": 114,
+   "yandexbot": 97,
+   "applebot": 96,
+   "exauser": 65,
+   "criteobot": 64,
+   "google-association-service": 48,
+   "twitterbot": 45,
+   "ahrefsbot": 35,
+   "google-lens": 22,
+   "claude-user": 20,
+   "facebookexternalhit": 18,
+   "google-read-aloud": 13,
+   "chrome-privacy-preserving-prefetch-proxy": 10,
+   "google-safety": 7,
+   "duckduckbot": 6,
+   "yahoo-slurp": 6,
+   "shapbot": 3,
+   "yahoo-ad-monitoring": 2,
+   "claudebot": 0,
+   "googleother": 0,
+   "google-adsbot": 0,
+   "google-storebot": 0,
+   "chatgpt-operator": 0,
+   "duckassistbot": 0,
+   "skypeuripreview": 0,
+   "google-display-ads-bot": 0
+  },
+  "2026-12-26": {
+   "(名前なし)": 212566,
+   "meta-webindexer": 9285,
+   "bingbot": 4662,
+   "gptbot": 3002,
+   "exasearchbot": 1773,
+   "yandexbot": 668,
+   "googlebot": 604,
+   "perplexitybot": 453,
+   "oai-searchbot": 402,
+   "adsense": 311,
+   "google-agent": 139,
+   "baiduspider": 131,
+   "applebot": 122,
+   "chatgpt-user": 110,
+   "criteobot": 89,
+   "exauser": 69,
+   "google-association-service": 48,
+   "ahrefsbot": 31,
+   "twitterbot": 16,
+   "duckduckbot": 14,
+   "facebookexternalhit": 14,
+   "google-read-aloud": 13,
+   "claude-user": 9,
+   "shapbot": 7,
+   "google-lens": 7,
+   "chrome-privacy-preserving-prefetch-proxy": 6,
+   "skypeuripreview": 3,
+   "claudebot": 0,
+   "googleother": 0,
+   "google-adsbot": 0,
+   "google-safety": 0,
+   "google-storebot": 0,
+   "yahoo-ad-monitoring": 0,
+   "yahoo-slurp": 0,
+   "chatgpt-operator": 0,
+   "duckassistbot": 0,
+   "google-display-ads-bot": 0
+  },
+  "2026-12-27": {
+   "(名前なし)": 180806,
+   "meta-webindexer": 33718,
+   "bingbot": 4593,
+   "exasearchbot": 4254,
+   "gptbot": 3428,
+   "adsense": 894,
+   "perplexitybot": 740,
+   "oai-searchbot": 504,
+   "googlebot": 325,
+   "google-agent": 321,
+   "baiduspider": 165,
+   "yandexbot": 105,
+   "exauser": 103,
+   "chatgpt-user": 92,
+   "applebot": 91,
+   "criteobot": 68,
+   "google-lens": 64,
+   "twitterbot": 56,
+   "duckduckbot": 48,
+   "google-association-service": 44,
+   "ahrefsbot": 38,
+   "google-read-aloud": 26,
+   "chrome-privacy-preserving-prefetch-proxy": 15,
+   "facebookexternalhit": 13,
+   "google-safety": 11,
+   "claude-user": 9,
+   "googleother": 3,
+   "duckassistbot": 1,
+   "shapbot": 0,
+   "claudebot": 0,
+   "google-adsbot": 0,
+   "google-storebot": 0,
+   "yahoo-ad-monitoring": 0,
+   "yahoo-slurp": 0,
+   "chatgpt-operator": 0,
+   "skypeuripreview": 0,
+   "google-display-ads-bot": 0
+  }
+ },
+ "top_paths_ai": {
+  "exasearchbot": [
+   {
+    "path": "/api/sb/rest/v1/venue_motor_stats",
+    "count": 305070
+   },
+   {
+    "path": "/api/sb/rest/v1/venues",
+    "count": 114219
+   },
+   {
+    "path": "/api/sb/rest/v1/racer_period_stats",
+    "count": 65027
+   },
+   {
+    "path": "/api/sb/rest/v1/race_series",
+    "count": 60383
+   },
+   {
+    "path": "/favicon-32.png",
+    "count": 58057
+   },
+   {
+    "path": "/api/sb/rest/v1/venue_motor_start_dates",
+    "count": 51576
+   },
+   {
+    "path": "/api/sb/rest/v1/motor_pretest_stats",
+    "count": 51502
+   },
+   {
+    "path": "/assets/main-BBgkrRms.js",
+    "count": 21769
+   },
+   {
+    "path": "/assets/main-CqybItJ_.css",
+    "count": 21767
+   },
+   {
+    "path": "/assets/main-CtmyXaL-.js",
+    "count": 17287
+   },
+   {
+    "path": "/assets/main-3AKpp5zQ.css",
+    "count": 17285
+   },
+   {
+    "path": "/assets/main-DE6TgGMm.css",
+    "count": 8796
+   },
+   {
+    "path": "/assets/main-DLwhIVuv.js",
+    "count": 8796
+   },
+   {
+    "path": "/assets/main-DY_Z_iDP.js",
+    "count": 6554
+   },
+   {
+    "path": "/assets/main-KfW1vVx7.css",
+    "count": 6550
+   },
+   {
+    "path": "/favicon.ico",
+    "count": 4742
+   },
+   {
+    "path": "/api/sb/rest/v1/winning_technique_stats",
+    "count": 4023
+   },
+   {
+    "path": "/api/outcome-distribution",
+    "count": 3913
+   },
+   {
+    "path": "/data/weather-in-escape.json",
+    "count": 3912
+   },
+   {
+    "path": "/data/tide-venue-stats.json",
+    "count": 1923
+   }
+  ],
+  "oai-searchbot": [
+   {
+    "path": "/api/sb/rest/v1/racer_period_stats",
+    "count": 1266
+   },
+   {
+    "path": "/icon-192.png",
+    "count": 731
+   },
+   {
+    "path": "/api/sb/rest/v1/venue_motor_stats",
+    "count": 570
+   },
+   {
+    "path": "/api/sb/rest/v1/venues",
+    "count": 416
+   },
+   {
+    "path": "/api/sb/rest/v1/race_series",
+    "count": 390
+   },
+   {
+    "path": "/",
+    "count": 356
+   },
+   {
+    "path": "/api/sb/rest/v1/venue_motor_start_dates",
+    "count": 190
+   },
+   {
+    "path": "/favicon-32.png",
+    "count": 136
+   },
+   {
+    "path": "/robots.txt",
+    "count": 131
+   },
+   {
+    "path": "/api/sb/rest/v1/motor_pretest_stats",
+    "count": 116
+   },
+   {
+    "path": "/api/predictions/2026-12-19",
+    "count": 73
+   },
+   {
+    "path": "/api/predictions/2026-12-18",
+    "count": 61
+   },
+   {
+    "path": "/favicon-16.png",
+    "count": 61
+   },
+   {
+    "path": "/api/predictions/2026-12-13",
+    "count": 60
+   },
+   {
+    "path": "/api/predictions/2026-12-15",
+    "count": 40
+   },
+   {
+    "path": "/api/predictions/2026-12-14",
+    "count": 36
+   },
+   {
+    "path": "/api/predictions/2026-12-24",
+    "count": 30
+   },
+   {
+    "path": "/winning-technique",
+    "count": 27
+   },
+   {
+    "path": "/api/predictions/2026-12-20",
+    "count": 25
+   },
+   {
+    "path": "/api/predictions/2026-12-23",
+    "count": 17
+   }
+  ],
+  "gptbot": [
+   {
+    "path": "/winning-technique",
+    "count": 1140
+   },
+   {
+    "path": "/api/sb/rest/v1/racer_period_stats",
+    "count": 685
+   },
+   {
+    "path": "/my",
+    "count": 180
+   },
+   {
+    "path": "/api/sb/rest/v1/race_series",
+    "count": 169
+   },
+   {
+    "path": "/api/sb/rest/v1/venue_motor_stats",
+    "count": 45
+   },
+   {
+    "path": "/api/sb/rest/v1/venues",
+    "count": 24
+   },
+   {
+    "path": "/api/outcome-distribution",
+    "count": 14
+   },
+   {
+    "path": "/api/sb/rest/v1/winning_technique_stats",
+    "count": 14
+   },
+   {
+    "path": "/sitemap.xml",
+    "count": 13
+   },
+   {
+    "path": "/api/sb/rest/v1/motor_pretest_stats",
+    "count": 9
+   },
+   {
+    "path": "/race/2026-12-26-03-02",
+    "count": 6
+   },
+   {
+    "path": "/race/2026-12-26-03-03",
+    "count": 6
+   },
+   {
+    "path": "/race/2026-12-26-03-04",
+    "count": 6
+   },
+   {
+    "path": "/race/2026-12-26-03-05",
+    "count": 6
+   },
+   {
+    "path": "/race/2026-12-26-03-07",
+    "count": 6
+   },
+   {
+    "path": "/race/2026-12-26-03-08",
+    "count": 6
+   },
+   {
+    "path": "/race/2026-12-26-03-09",
+    "count": 6
+   },
+   {
+    "path": "/race/2026-12-26-03-10",
+    "count": 6
+   },
+   {
+    "path": "/race/2026-12-26-03-11",
+    "count": 6
+   },
+   {
+    "path": "/race/2026-12-26-04-02",
+    "count": 6
+   }
+  ],
+  "chatgpt-user": [
+   {
+    "path": "/",
+    "count": 171
+   },
+   {
+    "path": "/today",
+    "count": 32
+   },
+   {
+    "path": "/grandprix",
+    "count": 25
+   },
+   {
+    "path": "/ai-prediction",
+    "count": 18
+   },
+   {
+    "path": "/blog/queens-climax-2026-course-data",
+    "count": 17
+   },
+   {
+    "path": "/winning-technique",
+    "count": 16
+   },
+   {
+    "path": "/venue/24",
+    "count": 15
+   },
+   {
+    "path": "/race/2026-12-20-24-12",
+    "count": 11
+   },
+   {
+    "path": "/venue/15",
+    "count": 9
+   },
+   {
+    "path": "/venue/19",
+    "count": 9
+   },
+   {
+    "path": "/accuracy",
+    "count": 8
+   },
+   {
+    "path": "/venue/13",
+    "count": 8
+   },
+   {
+    "path": "/venue/7",
+    "count": 8
+   },
+   {
+    "path": "/venue/9",
+    "count": 8
+   },
+   {
+    "path": "/venues",
+    "count": 8
+   },
+   {
+    "path": "/races",
+    "count": 7
+   },
+   {
+    "path": "/venue/6",
+    "count": 7
+   },
+   {
+    "path": "/venue/8",
+    "count": 7
+   },
+   {
+    "path": "/blog/ai-prediction-sites-features",
+    "count": 6
+   },
+   {
+    "path": "/blog/sg-race-guide-2026",
+    "count": 6
+   }
+  ],
+  "perplexitybot": [
+   {
+    "path": "/api/sb/rest/v1/venues",
+    "count": 137
+   },
+   {
+    "path": "/api/sb/rest/v1/venue_motor_stats",
+    "count": 128
+   },
+   {
+    "path": "/api/sb/rest/v1/racer_period_stats",
+    "count": 60
+   },
+   {
+    "path": "/robots.txt",
+    "count": 58
+   },
+   {
+    "path": "/api/sb/rest/v1/race_series",
+    "count": 55
+   },
+   {
+    "path": "/api/sb/rest/v1/venue_motor_start_dates",
+    "count": 54
+   },
+   {
+    "path": "/api/sb/rest/v1/motor_pretest_stats",
+    "count": 53
+   },
+   {
+    "path": "/winning-technique",
+    "count": 31
+   },
+   {
+    "path": "/api/predictions/2026-12-21",
+    "count": 28
+   },
+   {
+    "path": "/api/predictions/2026-09-12",
+    "count": 26
+   },
+   {
+    "path": "/api/predictions/2026-10-20",
+    "count": 20
+   },
+   {
+    "path": "/api/predictions/2026-10-15",
+    "count": 18
+   },
+   {
+    "path": "/api/outcome-distribution",
+    "count": 15
+   },
+   {
+    "path": "/api/sb/rest/v1/winning_technique_stats",
+    "count": 15
+   },
+   {
+    "path": "/data/weather-in-escape.json",
+    "count": 15
+   },
+   {
+    "path": "/my",
+    "count": 13
+   },
+   {
+    "path": "/",
+    "count": 12
+   },
+   {
+    "path": "/api/predictions/2026-12-11",
+    "count": 10
+   },
+   {
+    "path": "/races",
+    "count": 9
+   },
+   {
+    "path": "/blog",
+    "count": 7
+   }
+  ],
+  "claude-user": [
+   {
+    "path": "/robots.txt",
+    "count": 73
+   },
+   {
+    "path": "/grandprix",
+    "count": 55
+   },
+   {
+    "path": "/",
+    "count": 14
+   },
+   {
+    "path": "/blog/motor-performance",
+    "count": 8
+   },
+   {
+    "path": "/venue/23",
+    "count": 5
+   },
+   {
+    "path": "/winning-technique",
+    "count": 5
+   },
+   {
+    "path": "/blog/teikoku-databank-alternative-racer-stats",
+    "count": 4
+   },
+   {
+    "path": "/racers",
+    "count": 3
+   },
+   {
+    "path": "/ai-prediction",
+    "count": 2
+   },
+   {
+    "path": "/blog",
+    "count": 2
+   },
+   {
+    "path": "/blog/ai-prediction-accuracy-review",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-14-20-01",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-14-20-12",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-15-22-12",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-15-24-12",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-16-18-01",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-16-24-12",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-17-24-12",
+    "count": 2
+   },
+   {
+    "path": "/venue/18",
+    "count": 2
+   },
+   {
+    "path": "/accuracy",
+    "count": 1
+   }
+  ],
+  "applebot": [
+   {
+    "path": "/robots.txt",
+    "count": 45
+   },
+   {
+    "path": "/x/today",
+    "count": 22
+   },
+   {
+    "path": "/winning-technique",
+    "count": 19
+   },
+   {
+    "path": "/api/sb/rest/v1/racer_period_stats",
+    "count": 9
+   },
+   {
+    "path": "/api/predictions/2026-06-28",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-BOvwkbjL.js",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-BsM3qo7w.css",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-BThUL6Mr.css",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-CkdL2SYj.css",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-CmhkuvVs.js",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-CRdEjibw.js",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-Dfe6Vi31.css",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-DhkZ1Z7O.js",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-dPM2Ke01.css",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-DtL9f4XP.js",
+    "count": 3
+   },
+   {
+    "path": "/race/2026-10-25-17-06",
+    "count": 3
+   },
+   {
+    "path": "/race/2026-11-21-04-04",
+    "count": 3
+   },
+   {
+    "path": "/race/2026-11-21-04-11",
+    "count": 3
+   },
+   {
+    "path": "/race/2026-11-23-22-04",
+    "count": 3
+   },
+   {
+    "path": "/race/2026-11-24-09-02",
+    "count": 3
+   }
+  ],
+  "google-read-aloud": [
+   {
+    "path": "/api/sb/rest/v1/venues",
+    "count": 29
+   },
+   {
+    "path": "/api/sb/rest/v1/race_series",
+    "count": 16
+   },
+   {
+    "path": "/api/outcome-distribution",
+    "count": 13
+   },
+   {
+    "path": "/api/sb/rest/v1/winning_technique_stats",
+    "count": 13
+   },
+   {
+    "path": "/data/weather-in-escape.json",
+    "count": 13
+   },
+   {
+    "path": "/",
+    "count": 10
+   },
+   {
+    "path": "/venue/13",
+    "count": 6
+   },
+   {
+    "path": "/api/predictions/2026-12-15",
+    "count": 4
+   },
+   {
+    "path": "/api/predictions/2026-12-23",
+    "count": 4
+   },
+   {
+    "path": "/api/predictions/2026-12-27",
+    "count": 4
+   },
+   {
+    "path": "/assets/main-BThUL6Mr.css",
+    "count": 4
+   },
+   {
+    "path": "/venue/18",
+    "count": 4
+   },
+   {
+    "path": "/venue/2",
+    "count": 4
+   },
+   {
+    "path": "/venue/23",
+    "count": 4
+   },
+   {
+    "path": "/venue/9",
+    "count": 4
+   },
+   {
+    "path": "/api/predictions/2026-12-20",
+    "count": 3
+   },
+   {
+    "path": "/api/races/today",
+    "count": 3
+   },
+   {
+    "path": "/assets/main-CkdL2SYj.css",
+    "count": 3
+   },
+   {
+    "path": "/api/predictions/2026-12-17",
+    "count": 2
+   },
+   {
+    "path": "/api/predictions/2026-12-19",
+    "count": 2
+   }
+  ],
+  "claudebot": [
+   {
+    "path": "/winning-technique",
+    "count": 17
+   },
+   {
+    "path": "/robots.txt",
+    "count": 4
+   },
+   {
+    "path": "/sitemap.xml",
+    "count": 3
+   },
+   {
+    "path": "/",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-19-10-05",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-01",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-02",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-03",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-04",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-05",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-06",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-07",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-08",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-09",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-10",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-11",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-01-12",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-02-01",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-02-02",
+    "count": 2
+   },
+   {
+    "path": "/race/2026-12-22-02-03",
+    "count": 2
+   }
+  ],
+  "duckassistbot": [
+   {
+    "path": "/robots.txt",
+    "count": 6
+   }
+  ]
+ }
+}
