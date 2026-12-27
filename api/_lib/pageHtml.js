@@ -10,6 +10,7 @@
  */
 import { buildRawBodyModel } from "../../src/pure/rawBody.js";
 import { withClosedVenue } from "../../src/pure/rawBodyVenue.js";
+import { withTopScreen } from "../../src/pure/rawBodyTop.js";
 import { listPicks } from "../../src/pure/todayAiPicks.js";
 import { MORNING_DIGEST_META } from "../../src/data/morningDigestCopy.js";
 import { VENUE_SUMMARY_STATS } from "../../src/data/venueSummaryStats.js";
@@ -19,7 +20,7 @@ import { injectPageHead, pageHeadApiRoute, topPageHead, todayPageHead, PAGE_HEAD
 import { getJSTNow } from "../../src/pure/jstDate.js";
 import { getJaT } from "./botPage.js";
 import { internalApiHeaders } from "./internalApiHeaders.js";
-import { PageHtmlFetchError, readPicksDay, readVenueDay } from "./pageHtmlData.js";
+import { PageHtmlFetchError, readDayRaces, readPicksDay, readVenueDay } from "./pageHtmlData.js";
 import { injectRawBody, renderBodyHtml } from "./pageHtmlRender.js";
 
 export const MAX_S_MAXAGE = 900; // 札が漏れても15分で直る・0時の後に前日が残らない（目安・根拠なし。設計 §12.2）
@@ -98,17 +99,29 @@ async function venueDayOf({ date, venueCode, day }, { fetchImpl, env, log }) {
   }
 }
 
+/** トップの会場の一覧の材料（今日の全場の races を1回）。読めなければ null（一覧だけ抜き、本文ごと落とさない） */
+async function topRacesOf(date, { fetchImpl, env, log }) {
+  try {
+    return await readDayRaces({ date, env, fetchImpl });
+  } catch (error) {
+    if (!(error instanceof PageHtmlFetchError)) throw error;
+    log(JSON.stringify({ page_html: "top", outcome: "day_races_unreadable", message: error.message.slice(0, 200) }));
+    return null;
+  }
+}
+
 /** 組み立て。成功は {html, kind}、失敗は理由の文字列つきで null */
 async function build({ kind, venueCode, origin, nowMs }, deps) {
   const { fetchImpl, env } = deps;
   const date = jstDateOf(nowMs);
   const dayRead = readPicksDay({ date, env, fetchImpl });
-  const [shell, day, t, head, venueDay] = await Promise.all([
+  const [shell, day, t, head, venueDay, topRaces] = await Promise.all([
     fetchText(fetchImpl, `${origin}/index.html`, { accept: "text/html" }),
     dayRead,
     getJaT(),
     kind === "venue" ? headOf(origin, venueCode, deps) : null,
     kind === "venue" ? dayRead.then((d) => venueDayOf({ date, venueCode, day: d }, deps)) : null,
+    kind === "top" ? topRacesOf(date, deps) : null,
   ]);
   if (shell === null) return { shell: null, reason: "shell_status" };
   if (kind === "venue" && head === null) return { shell, reason: "head_missing" };
@@ -119,7 +132,8 @@ async function build({ kind, venueCode, origin, nowMs }, deps) {
     venue: `🏁 ${venueName(venueCode)} ${t("venueRaceList.todayTitle")}`,
   }[kind];
   const base = buildRawBodyModel({ kind, date, h1, picks: listPicks(day), venueCode, venueName, disclaimer: t("home.disclaimer"), picksReady: day.predictions.length > 0 });
-  const model = venueDay === "closed" ? withClosedVenue(base, { t, venueCode, stats: VENUE_SUMMARY_STATS, profiles: VENUE_WATER_PROFILES }) : base;
+  const closed = venueDay === "closed" ? withClosedVenue(base, { t, venueCode, stats: VENUE_SUMMARY_STATS, profiles: VENUE_WATER_PROFILES }) : base;
+  const model = kind === "top" ? withTopScreen(closed, { rows: topRaces, t }) : closed;
   const pageHead = head ?? staticHead(kind, t);
   const withHead = pageHead ? injectPageHead(shell, pageHead) : shell;
   const html = withHead === null ? null : injectRawBody(withHead, renderBodyHtml(model));
