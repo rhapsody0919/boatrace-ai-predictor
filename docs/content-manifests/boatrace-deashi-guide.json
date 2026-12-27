@@ -1,0 +1,68 @@
+{
+ "schema": "content-pr-manifest/v1",
+ "id": "boatrace-deashi-guide",
+ "kind": "new",
+ "ticket": "owner-2026-12-27",
+ "paths": [
+  "public/blog/boatrace-deashi-guide.md",
+  "public/images/blog/boatrace-deashi-guide-2026-12-27.jpg",
+  "public/images/blog/boatrace-deashi-map-2026-12-27.jpg",
+  "src/data/blog-posts/boatrace-deashi-guide.json"
+ ],
+ "files": {
+  "public/blog/boatrace-deashi-guide.md": "9bc943431a57e33386fafac02137bbabbaec633a6111e871c11326d5f5552ca2",
+  "public/images/blog/boatrace-deashi-guide-2026-12-27.jpg": "77f2bebdfde8f2cb6569797c6c6eacbccf225f6ab40df066ad6b7c1ecafdf69e",
+  "public/images/blog/boatrace-deashi-map-2026-12-27.jpg": "7bb465db84e7e9a6b592ddcb898beb953f4e677f7b97db0033d09f3c94a1b29c",
+  "src/data/blog-posts/boatrace-deashi-guide.json": "17d0b66ebe9c7db4eb7f225a6421b0cf9ad4e26c3081a536284f75e58fce044c"
+ },
+ "content_sha256": "7e1dc4068c9c5141a7c9b42bdbcecf4cfa2ea0bbcd45f2f8d1a268f87faf068e",
+ "content_at": "2026-12-27T10:58:40+09:00",
+ "judgement_words": [],
+ "reviews": [
+  {
+   "role": "content-qa",
+   "agent": "content-qa",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "7e1dc4068c9c5141a7c9b42bdbcecf4cfa2ea0bbcd45f2f8d1a268f87faf068e",
+   "model": "sonnet",
+   "at": "2026-12-27T11:01:07+09:00"
+  },
+  {
+   "role": "wording-editor",
+   "agent": "wording-editor",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "7e1dc4068c9c5141a7c9b42bdbcecf4cfa2ea0bbcd45f2f8d1a268f87faf068e",
+   "model": "sonnet",
+   "at": "2026-12-27T11:01:07+09:00"
+  },
+  {
+   "role": "fan",
+   "agent": "boatrace-fan-reviewer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "7e1dc4068c9c5141a7c9b42bdbcecf4cfa2ea0bbcd45f2f8d1a268f87faf068e",
+   "model": "opus",
+   "at": "2026-12-27T11:01:07+09:00"
+  },
+  {
+   "role": "seo-marketer",
+   "agent": "seo-marketer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "7e1dc4068c9c5141a7c9b42bdbcecf4cfa2ea0bbcd45f2f8d1a268f87faf068e",
+   "model": "sonnet",
+   "at": "2026-12-27T11:01:07+09:00"
+  }
+ ],
+ "author": {
+  "model": "claude-opus-5-6",
+  "lane": "claude-blog"
+ },
+ "created_at": "2026-12-27T11:01:07+09:00"
+}
