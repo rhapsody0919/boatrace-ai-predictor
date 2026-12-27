@@ -10,20 +10,22 @@ Ryujin Radar includes a **"Turn Prediction"** feature that statistically predict
 
 Unlike horse racing or bicycle racing, boat racing takes place **on the water**. Passing another boat on the water is extremely difficult, so **the boat that takes the lead tends to hold it wire-to-wire**.
 
-### Breakdown of winning techniques (national average)
+### Breakdown of winning techniques (nationwide, 2026)
 
-| Technique | Description | National average frequency |
+| Technique | Description | Share |
 |---------|------|-------------|
-| **Nige (wire-to-wire)** | Lane 1 holds the lead the whole way | ~55% |
-| **Sashi (inside pass)** | An inside boat cuts inside the leader | ~15% |
-| **Makuri (overtake)** | An outside boat blows past on pure speed | ~12% |
-| **Makuri-zashi (overtake-and-pass)** | An overtake that also slips inside another boat | ~13% |
-| **Nuki (slip-through)** | A pass that happens after the 2nd turn onward | ~4% |
+| **Nige (wire-to-wire)** | Lane 1 holds the lead the whole way | ~53% |
+| **Makuri (overtake)** | An outside boat blows past on pure speed | ~16% |
+| **Sashi (inside pass)** | An inside boat cuts inside the leader | ~12% |
+| **Makuri-zashi (overtake-and-pass)** | An overtake that also slips inside another boat | ~12% |
+| **Nuki (slip-through)** | A pass that happens after the 2nd turn onward | ~6% |
 | **Megumare (lucky win)** | A boat moves up after the leader crashes or capsizes | ~1% |
 
-By winning technique, Nige accounts for about 55% and techniques other than Nige for about 45%. Note that this table is a breakdown of each race's final winning technique, and it also includes techniques such as Nuki that are decided after the 2nd turn onward. **The winning-technique breakdown is not the same as the share of races in which each lane leads at the first mark.** Being able to predict developments that end in a technique other than Nige opens up real opportunities for higher-payout bets.
+(Compiled by Ryujin Radar from 55,374 races, January 1 to December 26, 2026; races with false starts or absences are included)
 
-![Donut chart showing the breakdown of winning techniques: Nige 55%, Sashi 15%, Makuri 12%, Makuri-zashi 13%, Nuki 4%, and Megumare 1%, with the combined 45% for techniques other than Nige shown at the center (not the share of races led by a lane other than 1 at the first mark)](/images/blog/first-mark-kimarite-donut-en.jpg)
+By winning technique, Nige accounts for about 53% and techniques other than Nige for about 47%. Note that this table is a breakdown of each race's final winning technique, and it also includes techniques such as Nuki that are decided after the 2nd turn onward. **The winning-technique breakdown is not the same as the share of races in which each lane leads at the first mark.** Being able to predict developments that end in a technique other than Nige opens up real opportunities for higher-payout bets.
+
+![Donut chart showing the breakdown of winning techniques: Nige 53%, Makuri 16%, Sashi 12%, Makuri-zashi 12%, Nuki 6%, and Megumare 1%, with the combined 47% for techniques other than Nige shown at the center (not the share of races led by a lane other than 1 at the first mark)](/images/blog/first-mark-kimarite-donut-en.jpg)
 
 ---
 
