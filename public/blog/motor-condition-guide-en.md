@@ -55,10 +55,10 @@ The [Motor Condition](/en/winning-technique?tab=motor) list has the following co
 | Boat #, racer name, motor number | The six boats and their motor numbers | Race card |
 | Official top-2 (series start) | The race card's motor top-2 rate; the highest of the six sets the full bar length | BOAT RACE official data; set on the first day of the meet and unchanged during it |
 | Venue rank | Rank among all motors at the venue, shown as rank / total motors | Motor records from each venue's official website; updated at the end of a meet. Not shown for Toda, Heiwajima, Hamanako, or Miyajima |
-| Top-2 and top-3 rates (past 90 days, etc.) | This motor's top-2 and top-3 rates for the selected period (past 90 days or past month) | Ryujin Radar calculations; excludes races before motor replacement |
+| Top-2 and top-3 rates (since changeover) | This motor's top-2 and top-3 rates from the motor changeover up to just before the selected race; the heading shows the changeover date | Ryujin Radar calculations; excludes races before the changeover |
 | Pre-meet test | Pre-meet test time | BOAT RACE official data; unchanged during the meet |
 | 1st-place rate, finals appearances, championships | This motor's share of 1st-place finishes, finals appearances, and final wins | Each venue's official website; updated at the end of a meet. Columns are omitted where the venue's official website has no values |
-| Power index | Average difference between whether this motor finished in the top 2 and the national top-2 rate of the racer using it at the time | Ryujin Radar calculations for the selected period |
+| Power index | Average difference between whether this motor finished in the top 2 and the national top-2 rate of the racer using it at the time | Ryujin Radar calculations, from the changeover up to just before the selected race |
 
 The list uses three markers. A gold border marks the motor with the highest official top-2 rate in this race. A beige background marks the best value in that column. "※" marks a motor with no official top-2 rate yet; tap it to see how many starts the displayed value is based on.
 
@@ -72,7 +72,7 @@ Tap a row to open details for that motor.
 | Top-2 and top-3 rate trends (official cumulative values) | Official values across meets; the chart forms steps because values stay unchanged during a meet |
 | Exhibition time trend | Changes in this motor's exhibition times; higher on the chart means faster |
 | Results by lane | This motor's 1st-place, top-2, and top-3 rates for each course it actually started from |
-| Usage history | Racers who used this motor in the past 90 days, with finishes and top-2 rates by meet |
+| Usage history | Racers who have used this motor since the changeover, with finishes and top-2 rates by meet |
 | Parts and propeller replacement history | Replacement dates and a comparison of average exhibition times before and after replacement |
 
 For how to read replacement history, see [Why motor top-2 rate alone is not enough](/blog/motor-performance-deep-dive).
