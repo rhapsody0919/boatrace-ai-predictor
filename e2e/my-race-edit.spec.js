@@ -95,14 +95,18 @@ test("新しい版で保存した並びは編集させず、上の＋ パネル�
 test("足せる部品を全部入れると末のボタンは押せず「全部入っている」", async ({ page }) => {
   await open(page);
   const plus = page.getByRole("tablist").getByRole("button", { name: "＋ パネル" });
+  // 1つずつ開いて決定すると29回の往復で 56〜60 秒かかり、上限の 60 秒を超えて nightly が赤になった。
+  // 板は複数を選んで1回の「決定」で足せるので、全部を板で選んでから足す（1つずつ足す形は最初の試験が見る）
+  await plus.click();
+  const sheet = page.getByRole("dialog");
   for (const card of ["myRace.entryTable", "myRace.recent10", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt", "myRace.motor.top3Rate", "myRace.meet.st", "myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket",
     "myRace.course.stats", "myRace.period.trend", "myRace.motor.trend", "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt", "myRace.odds",
     "myRace.ai.finish", "myRace.ai.firstSecond", "myRace.ai.alert", "myRace.before.start", "myRace.before.water",
     "myRace.nige.loss", "myRace.nige.sim", "myRace.entry.course", "myRace.venue.tendency", "myRace.pit.report", "myRace.meet.rank"]) {
-    await plus.click();
-    await page.getByRole("dialog").locator(`[data-card="${card}"]`).click();
-    await page.getByRole("dialog").getByRole("button", { name: "決定" }).click();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await sheet.locator(`[data-card="${card}"]`).click();
   }
+  await sheet.getByRole("button", { name: "決定" }).click();
+  await expect(sheet).toHaveCount(0);
+  expect(await stored(page)).toHaveLength(33);
   await expect(page.getByRole("button", { name: "足せるパネルは全部入っている" })).toBeDisabled();
 });
