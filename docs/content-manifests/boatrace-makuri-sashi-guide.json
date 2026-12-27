@@ -4,15 +4,13 @@
  "kind": "revision",
  "ticket": "owner-2026-12-27",
  "paths": [
-  "public/blog/boatrace-makuri-sashi-guide.md",
-  "src/data/blog-posts/boatrace-makuri-sashi-guide.json"
+  "public/blog/boatrace-makuri-sashi-guide.md"
  ],
  "files": {
-  "public/blog/boatrace-makuri-sashi-guide.md": "0823bfec3503a78a264aad992828c7cde90a530778a6b2874e54d9dc283dc8a3",
-  "src/data/blog-posts/boatrace-makuri-sashi-guide.json": "9f93afd5fe22a56c1fbe095bf6853155de739dbc475925a81c49099a8e409ed4"
+  "public/blog/boatrace-makuri-sashi-guide.md": "008a7d026c4fddf802e52d5427274db0117b941381b7f259833cb9ffd7d6c723"
  },
- "content_sha256": "09c9160bfd04f6436851a91e0d4b1c43276015c86543c6993c7d1ecc6ea9526b",
- "content_at": "2026-12-27T08:39:22+09:00",
+ "content_sha256": "a5b0fe58e0c64466aefc0d78cf5568d3d4bb755877b62370560362e4d0f13247",
+ "content_at": "2026-12-27T10:11:48+09:00",
  "judgement_words": [],
  "reviews": [
   {
@@ -21,9 +19,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "09c9160bfd04f6436851a91e0d4b1c43276015c86543c6993c7d1ecc6ea9526b",
+   "reviewed_sha256": "a5b0fe58e0c64466aefc0d78cf5568d3d4bb755877b62370560362e4d0f13247",
    "model": "sonnet",
-   "at": "2026-12-27T08:45:10+09:00"
+   "at": "2026-12-27T10:13:45+09:00"
   },
   {
    "role": "wording-editor",
@@ -31,9 +29,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "09c9160bfd04f6436851a91e0d4b1c43276015c86543c6993c7d1ecc6ea9526b",
+   "reviewed_sha256": "a5b0fe58e0c64466aefc0d78cf5568d3d4bb755877b62370560362e4d0f13247",
    "model": "sonnet",
-   "at": "2026-12-27T08:45:10+09:00"
+   "at": "2026-12-27T10:13:45+09:00"
   },
   {
    "role": "fan",
@@ -41,9 +39,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "09c9160bfd04f6436851a91e0d4b1c43276015c86543c6993c7d1ecc6ea9526b",
+   "reviewed_sha256": "a5b0fe58e0c64466aefc0d78cf5568d3d4bb755877b62370560362e4d0f13247",
    "model": "opus",
-   "at": "2026-12-27T08:45:10+09:00"
+   "at": "2026-12-27T10:13:45+09:00"
   },
   {
    "role": "seo-marketer",
@@ -51,14 +49,14 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "09c9160bfd04f6436851a91e0d4b1c43276015c86543c6993c7d1ecc6ea9526b",
+   "reviewed_sha256": "a5b0fe58e0c64466aefc0d78cf5568d3d4bb755877b62370560362e4d0f13247",
    "model": "sonnet",
-   "at": "2026-12-27T08:45:10+09:00"
+   "at": "2026-12-27T10:13:45+09:00"
   }
  ],
  "author": {
   "model": "claude-opus-5-6",
   "lane": "claude-blog"
  },
- "created_at": "2026-12-27T08:45:10+09:00"
+ "created_at": "2026-12-27T10:13:45+09:00"
 }
