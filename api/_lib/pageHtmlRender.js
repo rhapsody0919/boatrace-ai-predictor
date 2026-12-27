@@ -16,11 +16,12 @@ const link = (href, text) => `<a href="${escapeHtml(href)}">${escapeHtml(text)}<
 /** @param {ReturnType<import("../../src/pure/rawBody.js").buildRawBodyModel>} model */
 export function renderBodyHtml(model) {
   const sections = model.sections.map((s) => {
-    const items = s.items.map((it) => `<li${it.hidden ? " hidden" : ""}>${link(it.href, it.text)}</li>`).join("");
-    return `<section><h2>${escapeHtml(s.heading)}</h2>${s.lead ? `<p>${escapeHtml(s.lead)}</p>` : ""}<ul>${items}</ul></section>`;
+    const items = s.items.map((it) => `<li${it.hidden ? " hidden" : ""}>${it.href ? link(it.href, it.text) : escapeHtml(it.text)}</li>`).join("");
+    const p = (text) => (text ? `<p>${escapeHtml(text)}</p>` : "");
+    return `<section><h2>${escapeHtml(s.heading)}</h2>${p(s.lead)}${p(s.note)}${items ? `<ul>${items}</ul>` : ""}</section>`;
   });
   const nav = `<nav>${model.links.map((l) => link(l.href, l.text)).join(" ")}</nav>`;
-  return `<div data-raw-body="${escapeHtml(`${model.kind}:${fingerprintOf(model)}`)}"><h1>${escapeHtml(model.h1)}</h1>${sections.join("")}${nav}<p>${escapeHtml(model.disclaimer)}</p></div>`;
+  return `<div data-raw-body="${escapeHtml(`${model.kind}:${fingerprintOf(model)}`)}"><h1>${escapeHtml(model.h1)}</h1>${model.notice ? `<p>${escapeHtml(model.notice)}</p>` : ""}${sections.join("")}${nav}<p>${escapeHtml(model.disclaimer)}</p></div>`;
 }
 
 /** 外枠に `<div id="root"></div>` がちょうど1つあるときだけ中に入れる。無い・複数・すでに本文があるなら null（呼び手が今の外枠のまま返す） */

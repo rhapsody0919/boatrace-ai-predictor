@@ -21,15 +21,15 @@ export class PageHtmlFetchError extends Error {
 
 const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
-/** @param {{date: string, env?: Record<string, string|undefined>, fetchImpl?: typeof fetch}} args */
-export async function readPicksDay({ date, env = process.env, fetchImpl = (...a) => fetch(...a) }) {
+/** anon キーの PostgREST を読む関数。読めない・形が違うは throw */
+function restReader({ date, env, fetchImpl }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new PageHtmlFetchError(`日付の形が違う: ${date}`);
   const base = env.VITE_SUPABASE_URL || env.SUPABASE_URL;
   const key = env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY;
   if (!base || !key) throw new PageHtmlFetchError("Supabase の URL か anon キーが無い");
   const rest = `${String(base).replace(/\/$/, "")}/rest/v1`;
 
-  async function getRows(path) {
+  return async function getRows(path) {
     let res;
     try {
       res = await fetchImpl(`${rest}/${path}`, {
@@ -43,7 +43,24 @@ export async function readPicksDay({ date, env = process.env, fetchImpl = (...a)
     const rows = await res.json();
     if (!Array.isArray(rows)) throw new PageHtmlFetchError(`配列でない（${path.split("?")[0]}）`);
     return rows;
-  }
+  };
+}
+
+/**
+ * その会場の今日の開催: "open"（レースがある）・"closed"（ほかの会場はあるのにこの会場は0件）・"unknown"（全場が0件＝取り込みの前か失敗。開催なしと言わない）
+ * @param {{date: string, venueCode: number, env?: Record<string, string|undefined>, fetchImpl?: typeof fetch}} args
+ */
+export async function readVenueDay({ date, venueCode, env = process.env, fetchImpl = (...a) => fetch(...a) }) {
+  const getRows = restReader({ date, env, fetchImpl });
+  const rows = await getRows(`races?select=venue_code&race_id=like.${date}-*`);
+  if (rows.length >= 1000) throw new PageHtmlFetchError("races が1000行に達した（切られた疑い）"); // 1日は最大288行
+  if (rows.length === 0) return "unknown";
+  return rows.some((r) => r.venue_code === venueCode) ? "open" : "closed";
+}
+
+/** @param {{date: string, env?: Record<string, string|undefined>, fetchImpl?: typeof fetch}} args */
+export async function readPicksDay({ date, env = process.env, fetchImpl = (...a) => fetch(...a) }) {
+  const getRows = restReader({ date, env, fetchImpl });
   const byIds = async (table, select, ids, extra = "") =>
     (await Promise.all(chunks(ids, IN_CHUNK).map((c) => getRows(`${table}?select=${select}&race_id=in.(${c.join(",")})${extra}`)))).flat();
 

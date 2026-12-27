@@ -9,14 +9,17 @@
  * 鍵は anon だけ。UA は見ない（全ての UA に同じ物）。クエリは読まない。
  */
 import { buildRawBodyModel } from "../../src/pure/rawBody.js";
+import { withClosedVenue } from "../../src/pure/rawBodyVenue.js";
 import { listPicks } from "../../src/pure/todayAiPicks.js";
 import { MORNING_DIGEST_META } from "../../src/data/morningDigestCopy.js";
+import { VENUE_SUMMARY_STATS } from "../../src/data/venueSummaryStats.js";
+import { VENUE_WATER_PROFILES } from "../../src/data/venueWaterProfiles.js";
 import { splitJstDate } from "../../src/pure/jstDate.js";
 import { injectPageHead, pageHeadApiRoute, topPageHead, todayPageHead, PAGE_HEAD_VERSION } from "../../src/pure/pageHead.js";
 import { getJSTNow } from "../../src/pure/jstDate.js";
 import { getJaT } from "./botPage.js";
 import { internalApiHeaders } from "./internalApiHeaders.js";
-import { readPicksDay } from "./pageHtmlData.js";
+import { readPicksDay, readVenueDay } from "./pageHtmlData.js";
 import { injectRawBody, renderBodyHtml } from "./pageHtmlRender.js";
 
 export const MAX_S_MAXAGE = 900; // 札が漏れても15分で直る・0時の後に前日が残らない（目安・根拠なし。設計 §12.2）
@@ -84,11 +87,12 @@ const staticHead = (kind, t) =>
 async function build({ kind, venueCode, origin, nowMs }, deps) {
   const { fetchImpl, env } = deps;
   const date = jstDateOf(nowMs);
-  const [shell, day, t, head] = await Promise.all([
+  const [shell, day, t, head, venueDay] = await Promise.all([
     fetchText(fetchImpl, `${origin}/index.html`, { accept: "text/html" }),
     readPicksDay({ date, env, fetchImpl }),
     getJaT(),
     kind === "venue" ? headOf(origin, venueCode, deps) : null,
+    kind === "venue" ? readVenueDay({ date, venueCode, env, fetchImpl }) : null,
   ]);
   if (shell === null) return { shell: null, reason: "shell_status" };
   if (kind === "venue" && head === null) return { shell, reason: "head_missing" };
@@ -98,7 +102,8 @@ async function build({ kind, venueCode, origin, nowMs }, deps) {
     today: MORNING_DIGEST_META.h1,
     venue: `🏁 ${venueName(venueCode)} ${t("venueRaceList.todayTitle")}`,
   }[kind];
-  const model = buildRawBodyModel({ kind, date, h1, picks: listPicks(day), venueCode, venueName, disclaimer: t("home.disclaimer"), picksReady: day.predictions.length > 0 });
+  const base = buildRawBodyModel({ kind, date, h1, picks: listPicks(day), venueCode, venueName, disclaimer: t("home.disclaimer"), picksReady: day.predictions.length > 0 });
+  const model = venueDay === "closed" ? withClosedVenue(base, { t, venueCode, stats: VENUE_SUMMARY_STATS, profiles: VENUE_WATER_PROFILES }) : base;
   const pageHead = head ?? staticHead(kind, t);
   const withHead = pageHead ? injectPageHead(shell, pageHead) : shell;
   const html = withHead === null ? null : injectRawBody(withHead, renderBodyHtml(model));
