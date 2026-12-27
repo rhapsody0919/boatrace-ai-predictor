@@ -1,5 +1,7 @@
 # オリジナル展示の効き目: 2着以内・3着以内と、外からのまくり
 
+> 追記（2026-12-27）: 直線の「効かない」は 2,844レースでの判定。28,689レースで比べ直すと、条件の近い艇どうしで3着以内 +3.3・1着 +1.3 ポイントの小さな差が残った（2〜6コース、期間の前後どちらでも同じ向き）。`data/analysis/original-exhibition/straight-recheck.json`
+
 `original-exhibition-effect.md`（1着の検証）の続き。オーナーの問い「直線は1着に効かないかもしれないが、2着以内・3着以内や、外から捲ってくるかは分からないのか」に答える（BOA-877、2026-10-15）。数値は `data/analysis/original-exhibition/top2-top3-makuri.json`、スリット7形の見込みは `slit-forecast.json`。スクリプトは `scripts/analysis/original-exhibition/analyze4.py`・`forecast-slit.py`。
 
 ## 結論

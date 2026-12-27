@@ -1,5 +1,7 @@
 # オリジナル展示（BOATCAST）の効き目の検証結果
 
+> 追記（2026-12-27）: 直線の「効かない」は 2,844レースでの判定。28,689レースで比べ直すと、条件の近い艇どうしで3着以内 +3.3・1着 +1.3 ポイントの小さな差が残った（2〜6コース、期間の前後どちらでも同じ向き）。`data/analysis/original-exhibition/straight-recheck.json`
+
 一周・半周ラップ（まとめて「周回」）・まわり足・直線が、展示タイムの順位をそろえたあとも1着に効くかを見た。数値の要点は `data/analysis/original-exhibition/original-exhibition-effect.json`、条件付きロジットの係数は同じ場所の `result-logit.json`。スクリプトは `scripts/analysis/original-exhibition/`。
 
 ## 結論
