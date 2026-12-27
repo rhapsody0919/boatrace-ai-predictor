@@ -1,0 +1,27 @@
+{
+  "source": "scripts/analysis/original-exhibition/straight-recheck.sql",
+  "run_at": "2026-12-27",
+  "period": ["2025-12-03〜2026-04-19", "2026-09-22〜2026-12-26"],
+  "races": 28689,
+  "venues": 20,
+  "venues_excluded": ["江戸川", "住之江", "尼崎", "徳山"],
+  "bands": [
+    {"kind": "exh", "band": 1, "n_c1": 14817, "win_c1": 9060, "pct_win_c1": 61.1, "n_c26": 48366, "top3_c26": 24626, "pct_top3_c26": 50.9},
+    {"kind": "exh", "band": 2, "n_c1": 8752, "win_c1": 4600, "pct_win_c1": 52.6, "n_c26": 48432, "top3_c26": 20998, "pct_top3_c26": 43.4},
+    {"kind": "exh", "band": 3, "n_c1": 5120, "win_c1": 2359, "pct_win_c1": 46.1, "n_c26": 46647, "top3_c26": 17064, "pct_top3_c26": 36.6},
+    {"kind": "straight", "band": 1, "n_c1": 14318, "win_c1": 8442, "pct_win_c1": 59.0, "n_c26": 49167, "top3_c26": 23247, "pct_top3_c26": 47.3},
+    {"kind": "straight", "band": 2, "n_c1": 8095, "win_c1": 4362, "pct_win_c1": 53.9, "n_c26": 49002, "top3_c26": 21800, "pct_top3_c26": 44.5},
+    {"kind": "straight", "band": 3, "n_c1": 6276, "win_c1": 3215, "pct_win_c1": 51.2, "n_c26": 45276, "top3_c26": 17641, "pct_top3_c26": 39.0},
+    {"kind": "turn", "band": 1, "n_c1": 16978, "win_c1": 10028, "pct_win_c1": 59.1, "n_c26": 43119, "top3_c26": 22092, "pct_top3_c26": 51.2},
+    {"kind": "turn", "band": 2, "n_c1": 6951, "win_c1": 3690, "pct_win_c1": 53.1, "n_c26": 50212, "top3_c26": 22284, "pct_top3_c26": 44.4},
+    {"kind": "turn", "band": 3, "n_c1": 4760, "win_c1": 2301, "pct_win_c1": 48.3, "n_c26": 50114, "top3_c26": 18312, "pct_top3_c26": 36.5}
+  ],
+  "matched_top_vs_bottom": [
+    {"kind": "straight", "period": "after_2026_09_22", "n_high": 19900, "n_low": 18061, "weight": 14571, "diff_win": 1.29, "se_win": 0.28, "diff_top3": 2.79, "se_top3": 0.49},
+    {"kind": "straight", "period": "all", "n_high": 49167, "n_low": 45276, "weight": 36105, "diff_win": 1.29, "se_win": 0.18, "diff_top3": 3.26, "se_top3": 0.31},
+    {"kind": "straight", "period": "before_2026_04_19", "n_high": 29267, "n_low": 27215, "weight": 21332, "diff_win": 1.28, "se_win": 0.23, "diff_top3": 3.67, "se_top3": 0.4},
+    {"kind": "turn", "period": "after_2026_09_22", "n_high": 17221, "n_low": 20186, "weight": 13752, "diff_win": 1.47, "se_win": 0.3, "diff_top3": 5.82, "se_top3": 0.51},
+    {"kind": "turn", "period": "all", "n_high": 43119, "n_low": 50114, "weight": 35188, "diff_win": 1.19, "se_win": 0.19, "diff_top3": 5.07, "se_top3": 0.32},
+    {"kind": "turn", "period": "before_2026_04_19", "n_high": 25898, "n_low": 29928, "weight": 21272, "diff_win": 1.03, "se_win": 0.25, "diff_top3": 4.62, "se_top3": 0.41}
+  ]
+}
