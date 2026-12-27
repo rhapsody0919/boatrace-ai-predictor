@@ -5,14 +5,13 @@ import { internalApiHeaders } from "../../api/_lib/internalApiHeaders.js";
 // e2e-live は master を手元でビルドして localhost で開くので、ここに並べた物は e2e-live では見えない。
 // 期待の正本: vercel.json（headers・redirects・rewrites）、middleware.js（Basic 認証・ボット向けの rewrite・/api の関門）
 
-const HTML_NO_STORE = "no-cache, no-store, must-revalidate, s-maxage=0";
-
 test.describe("vercel.json（配備の設定）", () => {
-  test("トップは SPA の HTML を no-store・nosniff で返し、束の JS は immutable で取れる", async ({ request }) => {
+  test("トップは SPA の HTML を、ブラウザに持たせない指定と nosniff で返し、束の JS は immutable で取れる", async ({ request }) => {
     const res = await request.get("/");
     expect(res.status()).toBe(200);
     expect(res.headers()["content-type"]).toContain("text/html");
-    expect(res.headers()["cache-control"]).toBe(HTML_NO_STORE);
+    // vercel.json はトップに no-store を付けない（raw-html-body 設計 §12.9）。静的・生の本文は max-age=0、本文の失敗は no-store
+    expect(res.headers()["cache-control"]).toMatch(/\bmax-age=0\b|\bno-store\b/);
     expect(res.headers()["x-content-type-options"]).toBe("nosniff");
     const html = await res.text();
     expect(html).toContain('id="root"');
