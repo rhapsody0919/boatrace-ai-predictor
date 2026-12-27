@@ -26,7 +26,7 @@ export function BeginnerSection() {
         </Link>
         <Link to="/blog/start-exhibition-guide" className="article-card">
           <h3>スタート展示の見方</h3>
-          <p>STタイミング、進入、ターンから本番結果を予測する方法</p>
+          <p>展示と本番の違いと、コースの並び・展示STの見方を解説</p>
         </Link>
       </div>
     </section>
