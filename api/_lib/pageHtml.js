@@ -19,7 +19,7 @@ import { injectPageHead, pageHeadApiRoute, topPageHead, todayPageHead, PAGE_HEAD
 import { getJSTNow } from "../../src/pure/jstDate.js";
 import { getJaT } from "./botPage.js";
 import { internalApiHeaders } from "./internalApiHeaders.js";
-import { readPicksDay, readVenueDay } from "./pageHtmlData.js";
+import { PageHtmlFetchError, readPicksDay, readVenueDay } from "./pageHtmlData.js";
 import { injectRawBody, renderBodyHtml } from "./pageHtmlRender.js";
 
 export const MAX_S_MAXAGE = 900; // 札が漏れても15分で直る・0時の後に前日が残らない（目安・根拠なし。設計 §12.2）
@@ -83,16 +83,32 @@ const staticHead = (kind, t) =>
       ? todayPageHead({ title: MORNING_DIGEST_META.title, description: MORNING_DIGEST_META.description, homeName: "ホーム", pageName: "本日のデータ一覧" })
       : null;
 
+/**
+ * その会場の今日の開催。朝の予想にこの会場のレースがあれば開催と分かるので読まない（開催のある日の読みを増やさない）。
+ * 無いときだけ races を読む。読めなければ "unknown"（開催なしと言わず、足さない元の本文を出す。本文ごと落とさない）
+ */
+async function venueDayOf({ date, venueCode, day }, { fetchImpl, env, log }) {
+  if (day.predictions.some((p) => Number(p.race_id.slice(11, 13)) === venueCode)) return "open";
+  try {
+    return await readVenueDay({ date, venueCode, env, fetchImpl });
+  } catch (error) {
+    if (!(error instanceof PageHtmlFetchError)) throw error;
+    log(JSON.stringify({ page_html: "venue", outcome: "venue_day_unreadable", message: error.message.slice(0, 200) }));
+    return "unknown";
+  }
+}
+
 /** 組み立て。成功は {html, kind}、失敗は理由の文字列つきで null */
 async function build({ kind, venueCode, origin, nowMs }, deps) {
   const { fetchImpl, env } = deps;
   const date = jstDateOf(nowMs);
+  const dayRead = readPicksDay({ date, env, fetchImpl });
   const [shell, day, t, head, venueDay] = await Promise.all([
     fetchText(fetchImpl, `${origin}/index.html`, { accept: "text/html" }),
-    readPicksDay({ date, env, fetchImpl }),
+    dayRead,
     getJaT(),
     kind === "venue" ? headOf(origin, venueCode, deps) : null,
-    kind === "venue" ? readVenueDay({ date, venueCode, env, fetchImpl }) : null,
+    kind === "venue" ? dayRead.then((d) => venueDayOf({ date, venueCode, day: d }, deps)) : null,
   ]);
   if (shell === null) return { shell: null, reason: "shell_status" };
   if (kind === "venue" && head === null) return { shell, reason: "head_missing" };
