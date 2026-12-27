@@ -23,8 +23,10 @@ export function mergeRaceLabels(existing, found) {
  *
  * @param {import("@supabase/supabase-js").SupabaseClient} client
  * @param {Array<{race: {race_id: string}, detail: {page?: {labels: string[]}}}>} fetched 直前情報の取得の結果
+ * @param {boolean} [on] 書くか（shadow と、列が未適用の DB では false）
  */
-export async function addRaceLabels(client, fetched) {
+export async function addRaceLabels(client, fetched, on) {
+  if (!on) return;
   const found = new Map(
     fetched
       .filter(({ detail }) => detail.page?.labels.length > 0)
