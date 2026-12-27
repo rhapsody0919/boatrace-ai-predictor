@@ -1,0 +1,78 @@
+{
+ "schema": "content-pr-manifest/v1",
+ "id": "beginners-start-guide",
+ "kind": "revision",
+ "ticket": "owner-2026-12-27",
+ "paths": [
+  "public/blog/beginners-start-guide-en.md",
+  "public/blog/beginners-start-guide-ko.md",
+  "public/blog/beginners-start-guide-zh-tw.md",
+  "public/blog/beginners-start-guide.md",
+  "public/images/blog/beginners-bet-types-en.jpg",
+  "public/images/blog/beginners-bet-types-ja.jpg",
+  "public/images/blog/beginners-bet-types-ko.jpg",
+  "public/images/blog/beginners-bet-types-zh-tw.jpg",
+  "src/data/blog-posts/beginners-start-guide.json"
+ ],
+ "files": {
+  "public/blog/beginners-start-guide-en.md": "2810cf4d305ede823c988ed72a9f2f30161a4736df7dd01743fb802e99805b81",
+  "public/blog/beginners-start-guide-ko.md": "0d52726bf1678e060421208955d58ab2aea35e946bf2e9a646a66c40cac1a14c",
+  "public/blog/beginners-start-guide-zh-tw.md": "9b8827112f724f7ed1ea9090060fa92a20778cb31932537ae75507016ff0fa5f",
+  "public/blog/beginners-start-guide.md": "d2329c0274deb196379d2e07c3cfa324fb23898d99e5a5f15f03a8e5b577e713",
+  "public/images/blog/beginners-bet-types-en.jpg": "8525106a6a36e394124b5dc44383fd4bc8b4eccd21545ca74eea3335521ec668",
+  "public/images/blog/beginners-bet-types-ja.jpg": "30f65bee932384608c34bbf2755c392675f9e24d0e5883e14ef928f85c8966cb",
+  "public/images/blog/beginners-bet-types-ko.jpg": "f0922b6a0de78dab7988e7070938ef4280f81e575e2a0b09570cc76f7d6a40e4",
+  "public/images/blog/beginners-bet-types-zh-tw.jpg": "ad7cd6f068ddeda391a86b536e0660c2ceb61c49a68485d5fad4468082857cc6",
+  "src/data/blog-posts/beginners-start-guide.json": "0c49d25e74d8c598ed6d527fe4a5c057d78245797a6127173a542c5ead49a661"
+ },
+ "content_sha256": "a12f8c5cbbb7e3587e2271b884810d60181f8a176b852d8345138dbc0b037061",
+ "content_at": "2026-12-27T10:52:21+09:00",
+ "judgement_words": [],
+ "reviews": [
+  {
+   "role": "content-qa",
+   "agent": "content-qa",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "a12f8c5cbbb7e3587e2271b884810d60181f8a176b852d8345138dbc0b037061",
+   "model": "sonnet",
+   "at": "2026-12-27T10:54:30+09:00"
+  },
+  {
+   "role": "wording-editor",
+   "agent": "wording-editor",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "a12f8c5cbbb7e3587e2271b884810d60181f8a176b852d8345138dbc0b037061",
+   "model": "sonnet",
+   "at": "2026-12-27T10:54:30+09:00"
+  },
+  {
+   "role": "fan",
+   "agent": "boatrace-fan-reviewer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "a12f8c5cbbb7e3587e2271b884810d60181f8a176b852d8345138dbc0b037061",
+   "model": "opus",
+   "at": "2026-12-27T10:54:30+09:00"
+  },
+  {
+   "role": "seo-marketer",
+   "agent": "seo-marketer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "a12f8c5cbbb7e3587e2271b884810d60181f8a176b852d8345138dbc0b037061",
+   "model": "sonnet",
+   "at": "2026-12-27T10:54:30+09:00"
+  }
+ ],
+ "author": {
+  "model": "claude-opus-5-6",
+  "lane": "claude-blog"
+ },
+ "created_at": "2026-12-27T10:54:30+09:00"
+}

@@ -33,7 +33,7 @@ Boat racing offers 7 bet types. As a beginner, learn them from the top of this l
 | **Exacta** | Pick the top 2 in exact order | 1/30 (~3%) | ¥1,000–5,000 |
 | **Trio** | Pick the top 3, any order | 1/20 (~5%) | ¥500–3,000 |
 | **Trifecta** | Pick the top 3 in exact order | 1/120 (~0.8%) | ¥3,000–tens of thousands |
-| **Quinella Place** | Pick 2 boats that both finish top 2 | 3/15 (~20%) | ¥100–500 |
+| **Quinella Place** | Pick 2 boats that both finish top 3 | 3/15 (~20%) | ¥100–500 |
 
 ![The 7 bet types compared by hit probability and typical payout. Win 17%, Place 33%, Quinella 7%, Exacta 3%, Trio 5%, Trifecta 0.8%, Quinella Place 20% — showing the tradeoff between a higher hit probability and a higher payout](/images/blog/beginners-bet-types-en.jpg)
 
@@ -152,6 +152,8 @@ Let's recap how to get started with boat racing.
 5. Set a budget and enjoy races with a level head
 
 **[Ryujin Radar (boat-ai.jp)](https://www.boat-ai.jp)** publishes AI predictions for every race, completely free. Even as a beginner, you can bet based on data. Start by checking today's races.
+
+Only people aged 20 or over who live in Japan can bet on boat races. AI predictions are reference information based on past data, and results are not guaranteed.
 
 ---
 
