@@ -181,6 +181,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerTrifectaInvolvement.js` | 選手ページの「3着以内のレースの3連単配当」（表と通算の推移）を、絞り込みが効く走ごとの履歴から数える | trifectaInvolvementRows, trifectaInvolvementSeries, MANSHU_PAYOUT, TRIFECTA_TREND_START |
 | `src/pure/racerWinRateSteps.js` | 選手の勝率の推移を公式の期ごとの段で出すための形（2026-11-24 オーナー決定「勝率は期ごとの段」）。 | winRateSteps, stepLabelParts, periodColumns, PERIOD_STATS_COLUMNS |
 | `src/pure/rawBody.js` | 生の HTML の本文（トップ・/today・会場ページ）のモデルを組む純関数（docs/design/raw-html-body/design.md §12.… | buildRawBodyModel, RAW_BODY_KINDS |
+| `src/pure/rawBodyVenue.js` | 開催の無い日の会場ページ（/venue/N）の生の本文に足す部分（docs/design/raw-html-body/design.md §3・§4.4）。IO… | withClosedVenue |
 | `src/pure/relayFetch.js` | 画面の読み取りを中継（/api/sb、ADR-0116）へ振り分ける fetch（段2、設計 docs/design/data-cdn-cache/design… | toRelayRequest, needsDirectRetry, createRelayFetch, RELAY_TABLES |
 | `src/pure/retryOnStatementTimeout.js` | — | isStatementTimeout, retryOnStatementTimeout, STATEMENT_TIMEOUT_CODE |
 | `src/pure/returnReason.js` | 初回の訪問者に次に来る理由を渡す案内「今節の続き」の純関数（docs/design/return-reason/spec.md）。 | firstDayToWrite, parseReturnCard, newReturnCard, returnCardBlocker, finalDayInfo ほか10件 |
@@ -928,4 +929,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 879 ファイル / export 4659 件。
+対象 880 ファイル / export 4660 件。

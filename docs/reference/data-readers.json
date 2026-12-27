@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4013,
-    "filesWithAccess": 385,
-    "tableReaders": 1131,
+    "sourceFiles": 4018,
+    "filesWithAccess": 386,
+    "tableReaders": 1132,
     "tableWriters": 226,
     "rpcCallers": 73,
     "nameMentions": 358,
@@ -16719,6 +16719,15 @@
           ]
         },
         {
+          "ref": "api/_lib/pageHtmlData.js:55",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "race_id",
+            "venue_code"
+          ]
+        },
+        {
           "ref": "api/_lib/racerEntryExhibition.js:196",
           "op": "rest",
           "via": "rest",
@@ -18412,6 +18421,7 @@
         "race_id": {
           "readers": [
             "api/_lib/analogyV16.js:26",
+            "api/_lib/pageHtmlData.js:55",
             "api/_lib/racerEntryExhibition.js:196",
             "api/_lib/snsClaimCheckReaders.js:229",
             "api/_lib/snsClaimCheckReaders.js:315",
@@ -18660,6 +18670,7 @@
         "venue_code": {
           "readers": [
             "api/_lib/analogyV16.js:26",
+            "api/_lib/pageHtmlData.js:55",
             "scripts/analysis/analyze-upset-factors.js:81",
             "scripts/analysis/backtest-unified-model.js:109",
             "scripts/analysis/calibrate-unified-model.js:145",
