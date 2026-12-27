@@ -2,16 +2,23 @@
  "schema": "content-pr-manifest/v1",
  "id": "motor-condition-guide",
  "kind": "revision",
- "ticket": "BOA-1715",
+ "ticket": "owner-2026-12-27",
  "paths": [
+  "public/blog/motor-condition-guide-en.md",
+  "public/blog/motor-condition-guide-ko.md",
+  "public/blog/motor-condition-guide-zh-tw.md",
   "public/blog/motor-condition-guide.md",
   "src/data/blog-posts/motor-condition-guide.json"
  ],
  "files": {
-  "public/blog/motor-condition-guide.md": "006ec740f9958b346c0814e348d78f9c2ac6e76ef29ea91ee0b3a377a00d394a",
-  "src/data/blog-posts/motor-condition-guide.json": "bfba2fcc375c4f19e284dc48bc79056b5edba99e554636e3166e613b34f19ad9"
+  "public/blog/motor-condition-guide-en.md": "b1cdc28ffee8155c34deada42d9dab64e5cb5cec07e6308f0d288e3eccdd4ccf",
+  "public/blog/motor-condition-guide-ko.md": "b09a1518e46a22ff8b639ff960c15d1c89060c64dfc8ad5e414b255f111ce9db",
+  "public/blog/motor-condition-guide-zh-tw.md": "b4556316deff0bff2ede4dcb1043df2bb38178ea7e2b233abf6fd404d1e95492",
+  "public/blog/motor-condition-guide.md": "6ec8058d7824abfbbf0ee54abb7488f0fa7d4de3465b20017d6b9bca906663ed",
+  "src/data/blog-posts/motor-condition-guide.json": "968d76899a4a2fa6033db5f60bc8e42f5eff97ddbc4cb82246505e4e57f5fbd2"
  },
- "content_sha256": "be92a0fccb5be44afcb3362bc6278a283f07538db1bf2d99201b3edd06b77c80",
+ "content_sha256": "13ff6b1912c4ab102b00eaabc6825812c169362a19a0a3151f74fe9992acb740",
+ "content_at": "2026-12-27T13:08:04+09:00",
  "judgement_words": [],
  "reviews": [
   {
@@ -20,9 +27,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "be92a0fccb5be44afcb3362bc6278a283f07538db1bf2d99201b3edd06b77c80",
+   "reviewed_sha256": "13ff6b1912c4ab102b00eaabc6825812c169362a19a0a3151f74fe9992acb740",
    "model": "sonnet",
-   "at": "2026-12-07T06:10:23+09:00"
+   "at": "2026-12-27T13:19:47+09:00"
   },
   {
    "role": "wording-editor",
@@ -30,9 +37,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "be92a0fccb5be44afcb3362bc6278a283f07538db1bf2d99201b3edd06b77c80",
+   "reviewed_sha256": "13ff6b1912c4ab102b00eaabc6825812c169362a19a0a3151f74fe9992acb740",
    "model": "sonnet",
-   "at": "2026-12-07T06:10:23+09:00"
+   "at": "2026-12-27T13:19:47+09:00"
   },
   {
    "role": "fan",
@@ -40,9 +47,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "be92a0fccb5be44afcb3362bc6278a283f07538db1bf2d99201b3edd06b77c80",
+   "reviewed_sha256": "13ff6b1912c4ab102b00eaabc6825812c169362a19a0a3151f74fe9992acb740",
    "model": "opus",
-   "at": "2026-12-07T06:11:28+09:00"
+   "at": "2026-12-27T13:19:47+09:00"
   },
   {
    "role": "seo-marketer",
@@ -50,15 +57,14 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "be92a0fccb5be44afcb3362bc6278a283f07538db1bf2d99201b3edd06b77c80",
+   "reviewed_sha256": "13ff6b1912c4ab102b00eaabc6825812c169362a19a0a3151f74fe9992acb740",
    "model": "sonnet",
-   "at": "2026-12-07T06:10:23+09:00"
+   "at": "2026-12-27T13:19:47+09:00"
   }
  ],
  "author": {
-  "model": "claude-opus-5-5",
-  "lane": "routine:seo-article"
+  "model": "claude-opus-5-6",
+  "lane": "claude-blog"
  },
- "content_at": "2026-12-07T06:09:14+09:00",
- "created_at": "2026-12-07T06:11:29+09:00"
+ "created_at": "2026-12-27T13:19:47+09:00"
 }
