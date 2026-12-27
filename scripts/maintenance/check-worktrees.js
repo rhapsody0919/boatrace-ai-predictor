@@ -158,18 +158,8 @@ export function isRecentlyActive(lastActivityMs, nowMs) {
  * - recent   : マージ済みだが直近に HEAD が動いた。セッションが続いている可能性がある
  * - removable: PR がマージ済みで中身も空。消してよい
  */
-export function classify({
-  merged,
-  dirtyCount,
-  precious,
-  locked,
-  inUse = false,
-  recent = false,
-  ignoredOther = [],
-  borrowedBy = [],
-  closed = false,
-  hollow = false,
-}) {
+export function classify(state) {
+  const { locked, inUse = false, borrowedBy = [] } = state;
   // ロックは他のセッションが今そこで作業している印。マージ済みでも触らない。
   // 2026-09-25、この判定が無かったため「片付けてよい」に他セッションの
   // 作業ツリーが2本並び、git 側のロックだけが削除を止めた。
@@ -177,17 +167,28 @@ export function classify({
   // 中にプロセスがいること（inUse）も同じ扱いにする（2026-09-28）。
   // node_modules 等を symlink で貸していると、消せば借りている側の build・e2e が落ちる（ADR-0075 追記）
   if (locked || inUse || borrowedBy.length > 0) return "locked";
+  return classifyContents(state) ?? classifyByPr(state);
+}
+
+/** 中身を理由に決まる区分。中身が空なら null */
+function classifyContents({
+  dirtyCount,
+  precious,
+  ignoredOther = [],
+  hollow = false,
+}) {
   // 抜け殻の削除は「未コミットの変更」に数えない。データと無視ファイルの条件は緩めない
   if (hollow && precious.length === 0 && ignoredOther?.length === 0)
     return "ghost";
   // 無視ファイルの一覧を取れなかった（null）ときは中身が分からないので触らない
-  if (
-    precious.length > 0 ||
-    dirtyCount > 0 ||
-    ignoredOther === null ||
-    ignoredOther.length > 0
-  )
-    return "blocked";
+  const unsafeIgnored = ignoredOther === null || ignoredOther.length > 0;
+  return precious.length > 0 || dirtyCount > 0 || unsafeIgnored
+    ? "blocked"
+    : null;
+}
+
+/** 中身が空の worktree を PR の状態で分ける */
+function classifyByPr({ merged, recent = false, closed = false }) {
   if (!merged) return closed ? "closed" : "active";
   return recent ? "recent" : "removable";
 }
