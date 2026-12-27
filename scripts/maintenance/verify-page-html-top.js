@@ -41,7 +41,7 @@ const fetchFor = ({ predicted = [], races = RACES, fail = null, reads }) => asyn
   if (u.includes("/races?") && u.includes("race_id=in.")) return ok(predicted);
   if (u.includes("/races?")) {
     reads.push(u);
-    if (fail === "http") return { ok: false, status: 500 };
+    if (fail === "status") return { ok: false, status: 500 };
     if (fail === "body") return { ok: true, status: 200, json: async () => { throw new Error("The operation was aborted due to timeout"); } };
     return ok(races);
   }
@@ -85,7 +85,7 @@ for (const s of ALWAYS) assert.ok(withPicks.raw.includes(s), s);
 const none = await call({ races: [] });
 assert.ok(!none.raw.includes("24会場の開催状況") && none.logs.length === 0);
 for (const s of ALWAYS) assert.ok(none.raw.includes(s), s);
-for (const fail of ["http", "body"]) {
+for (const fail of ["status", "body"]) {
   const r = await call({ fail });
   assert.equal(r.raw, none.raw, fail);
   assert.match(r.headers["cache-control"], /s-maxage=900/);
