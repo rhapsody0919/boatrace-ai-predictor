@@ -13,8 +13,9 @@ test(`${PATH} の表の列が潰れず、頁が横にはみ出さない @blog`, 
   const narrowest = await cells.evaluateAll((els) =>
     Math.min(...els.map((el) => el.getBoundingClientRect().width)),
   );
-  // 1列目の下限（6em ≒ 96px）より細い列があれば潰れている
-  expect(narrowest).toBeGreaterThanOrEqual(90);
+  // 列の下限（4em ＝ 14px の4字で 56px）より細い列があれば潰れている。下限は 90px だったが、
+  // 4列の表が 375px の本文の幅（343px）に入らないので下げた（窓口の判断 2026-12-27）
+  expect(narrowest).toBeGreaterThanOrEqual(56);
   const sizes = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,

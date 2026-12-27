@@ -427,11 +427,6 @@
     padding: 0.5rem 0.4rem;
   }
 
-  /* 1列目の見出しは折り返す。長い見出しの1行が、ほかの列を画面の外へ押し出すため */
-  .blog-post-content table:not(:has(tr > :nth-child(5))) thead th:first-child {
-    white-space: normal;
-  }
-
   .blog-post-content h1 {
     font-size: 1.5rem;
   }
