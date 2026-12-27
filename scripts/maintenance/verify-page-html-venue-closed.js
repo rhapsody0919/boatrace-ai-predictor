@@ -37,7 +37,7 @@ async function call(venueCode, races) {
 // 開催の無い会場（ほかの会場は開催）: 画面にある文とリンクが出る
 const closed = await call(11, [2, 5]);
 assert.ok(closed.text.includes(NO_RACE), "開催なしの文");
-for (const s of ["びわこのコース別成績と特徴（直近1年）", "びわこの1コースの1着率は", "場中", "6コース", "水質は淡水", "ボートレースびわこの出走表・結果・データ", "← 会場一覧に戻る"])
+for (const s of ["びわこのコース別成績と特徴（直近1年）", "びわこの1コースの1着率は", "場中", "6コース", "決まり手（全レースのうちの割合）", "逃げ", "水質は淡水", "ボートレースびわこの出走表・結果・データ", "← 会場一覧に戻る"])
   assert.ok(closed.text.includes(s), s);
 assert.ok(!closed.text.includes("<nw>") && !closed.text.includes("&lt;nw"), "訳の中の印を残さない");
 assert.ok((closed.raw.match(/<a href="\/venue\/\d+">/g) ?? []).length >= 1, "同じ水面の近い会場へのリンク");

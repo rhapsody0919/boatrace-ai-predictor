@@ -31,6 +31,16 @@ function courseSection({ t, venueCode, stats }) {
   return { heading: t("venueCharacteristics.sectionTitle", { venue: t(`venues.${venueCode}`) }), lead, items, note: footnote };
 }
 
+// 画面の決まり手の表（VenueTechniqueTable）と同じ5種・同じ列
+function techniqueSection({ t, venueCode, stats }) {
+  const venue = stats.venues[venueCode];
+  if (!venue) return null;
+  const items = ["nige", "sashi", "makuri", "makurizashi", "nuki"].map((slug) => ({
+    text: `${t(`techniques.${slug}`)} ${t("venueCharacteristics.techniqueVenue")} ${rate(venue.techniques[slug].rate)}%・${t("venueCharacteristics.techniqueNational")} ${rate(stats.national.techniques[slug].rate)}%`,
+  }));
+  return { heading: t("venueCharacteristics.techniqueTitle"), items };
+}
+
 function waterSection({ t, venueCode, stats, profiles }) {
   const profile = profiles[venueCode];
   if (!profile) return null;
@@ -52,6 +62,7 @@ export function withClosedVenue(model, { t, venueCode, stats, profiles }) {
   const lead = venueLeadOf(t(`venues.${venueCode}`));
   const sections = [
     courseSection({ t, venueCode, stats }),
+    techniqueSection({ t, venueCode, stats }),
     waterSection({ t, venueCode, stats, profiles }),
     { heading: lead.title, lead: lead.text, items: [] },
   ].filter(Boolean);
