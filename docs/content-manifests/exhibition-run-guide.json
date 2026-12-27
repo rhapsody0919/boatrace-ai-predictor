@@ -4,13 +4,15 @@
  "kind": "revision",
  "ticket": "owner-2026-12-27",
  "paths": [
-  "public/blog/exhibition-run-guide.md"
+  "public/blog/exhibition-run-guide.md",
+  "src/data/blog-posts/exhibition-run-guide.json"
  ],
  "files": {
-  "public/blog/exhibition-run-guide.md": "304243f3bc32834091c7db7e9f2f36bfae569ed781bd99d3e050a5badd8f579c"
+  "public/blog/exhibition-run-guide.md": "729ef100a9b2950446fb2eb518f5fe4de717586ab1faebfbd4af1ea88e904e44",
+  "src/data/blog-posts/exhibition-run-guide.json": "46bdc028210ea8f536afb4cac311ddbb9d9b97ea548e75933d78a95aaa1aa2d8"
  },
- "content_sha256": "b4a00f7b0556533bb607c8d36b69fb77ae537f3598d9f76f3677a8201d2ead0f",
- "content_at": "2026-12-27T07:11:44+09:00",
+ "content_sha256": "f21bbf845b94f7ac65ce8953d75c8584dcf7e31de78ad26a4ef9205d33f097f4",
+ "content_at": "2026-12-27T10:58:45+09:00",
  "judgement_words": [],
  "reviews": [
   {
@@ -19,9 +21,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "b4a00f7b0556533bb607c8d36b69fb77ae537f3598d9f76f3677a8201d2ead0f",
+   "reviewed_sha256": "f21bbf845b94f7ac65ce8953d75c8584dcf7e31de78ad26a4ef9205d33f097f4",
    "model": "sonnet",
-   "at": "2026-12-27T07:12:56+09:00"
+   "at": "2026-12-27T11:01:15+09:00"
   },
   {
    "role": "wording-editor",
@@ -29,9 +31,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "b4a00f7b0556533bb607c8d36b69fb77ae537f3598d9f76f3677a8201d2ead0f",
+   "reviewed_sha256": "f21bbf845b94f7ac65ce8953d75c8584dcf7e31de78ad26a4ef9205d33f097f4",
    "model": "sonnet",
-   "at": "2026-12-27T07:12:56+09:00"
+   "at": "2026-12-27T11:01:15+09:00"
   },
   {
    "role": "fan",
@@ -39,9 +41,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "b4a00f7b0556533bb607c8d36b69fb77ae537f3598d9f76f3677a8201d2ead0f",
+   "reviewed_sha256": "f21bbf845b94f7ac65ce8953d75c8584dcf7e31de78ad26a4ef9205d33f097f4",
    "model": "opus",
-   "at": "2026-12-27T07:12:56+09:00"
+   "at": "2026-12-27T11:01:15+09:00"
   },
   {
    "role": "seo-marketer",
@@ -49,14 +51,14 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "b4a00f7b0556533bb607c8d36b69fb77ae537f3598d9f76f3677a8201d2ead0f",
+   "reviewed_sha256": "f21bbf845b94f7ac65ce8953d75c8584dcf7e31de78ad26a4ef9205d33f097f4",
    "model": "sonnet",
-   "at": "2026-12-27T07:12:56+09:00"
+   "at": "2026-12-27T11:01:15+09:00"
   }
  ],
  "author": {
   "model": "claude-opus-5-6",
   "lane": "claude-blog"
  },
- "created_at": "2026-12-27T07:12:56+09:00"
+ "created_at": "2026-12-27T11:01:15+09:00"
 }
