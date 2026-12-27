@@ -13,6 +13,7 @@ import { parseBeforeInfoDocument } from "./beforeInfoParser.js";
 import { parseDeadlines } from "./raceListParser.js";
 import { shouldSyncDeadlines, syncDeadlinesFromFetched } from "./exhibitionDeadlineSync.js";
 import { detectPreRaceSchema } from "./preRaceSchema.js";
+import { addRaceLabels } from "./raceLabelsFromPage.js";
 import { upsertRaceConditions } from "./raceConditionsWriter.js";
 import { BreakerOpenError } from "./scrapeJobs/circuitBreaker.js";
 import { mapWithConcurrency } from "./scrapeJobs/concurrency.js";
@@ -248,8 +249,9 @@ export async function runForRaces(races, options = {}) {
   const deadlineSyncOn = shouldSyncDeadlines({ live, catchup, weightOnly });
   const fullSchedule = await resolveSchedule(schedule, date, client, weatherOn || deadlineSyncOn);
   // 直前情報の新しい列（マイグレーション082）が適用済みかを先に判定する。未適用なら、旧実装と同じ列だけを書く
-  const extended =
-    fetched.length > 0 ? (await detectPreRaceSchema(client)).exhibition : false;
+  const preRaceSchema =
+    fetched.length > 0 ? await detectPreRaceSchema(client) : null;
+  const extended = preRaceSchema?.exhibition ?? false;
   const { rowsByRace, weatherFetched } = classifyFetched(fetched, outcomes, {
     startOf: new Map(fullSchedule.map((r) => [r.race_id, r.start_time])),
     extended,
@@ -265,6 +267,11 @@ export async function runForRaces(races, options = {}) {
           client,
         })
       : null;
+
+  // 4a) 同じページの札（安定板使用等）を足す（出走表の時点では未発表のことがある。live のみ）
+  if (live && preRaceSchema?.raceConditions) {
+    await addRaceLabels(client, fetched);
+  }
 
   // 4b) 締切予定時刻の日中の追従（exhibitionDeadlineSync.js。失敗しても展示の保存は続ける）
   await syncDeadlinesFromFetched(fetched, fullSchedule, client, deadlineSyncOn);
