@@ -1,0 +1,62 @@
+{
+ "schema": "content-pr-manifest/v1",
+ "id": "kiryu-freshwater-nige-rate",
+ "kind": "revision",
+ "ticket": "owner-2026-12-27",
+ "paths": [
+  "public/blog/kiryu-freshwater-nige-rate.md"
+ ],
+ "files": {
+  "public/blog/kiryu-freshwater-nige-rate.md": "f016142664d66b1d366988ff8b2a0ab88fcee2597c9a7b6629fd3882cceda112"
+ },
+ "content_sha256": "2f3dfda0754d0f0163586c3e8a3c3c5bf4333b73b58ceecdbab3d960f4151f81",
+ "content_at": "2026-12-27T10:50:32+09:00",
+ "judgement_words": [],
+ "reviews": [
+  {
+   "role": "content-qa",
+   "agent": "content-qa",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "2f3dfda0754d0f0163586c3e8a3c3c5bf4333b73b58ceecdbab3d960f4151f81",
+   "model": "sonnet",
+   "at": "2026-12-27T10:53:30+09:00"
+  },
+  {
+   "role": "wording-editor",
+   "agent": "wording-editor",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "2f3dfda0754d0f0163586c3e8a3c3c5bf4333b73b58ceecdbab3d960f4151f81",
+   "model": "sonnet",
+   "at": "2026-12-27T10:53:30+09:00"
+  },
+  {
+   "role": "fan",
+   "agent": "boatrace-fan-reviewer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "2f3dfda0754d0f0163586c3e8a3c3c5bf4333b73b58ceecdbab3d960f4151f81",
+   "model": "opus",
+   "at": "2026-12-27T10:53:30+09:00"
+  },
+  {
+   "role": "seo-marketer",
+   "agent": "seo-marketer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "2f3dfda0754d0f0163586c3e8a3c3c5bf4333b73b58ceecdbab3d960f4151f81",
+   "model": "sonnet",
+   "at": "2026-12-27T10:53:30+09:00"
+  }
+ ],
+ "author": {
+  "model": "claude-opus-5-6",
+  "lane": "claude-blog"
+ },
+ "created_at": "2026-12-27T10:53:30+09:00"
+}
