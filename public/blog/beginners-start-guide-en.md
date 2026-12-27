@@ -153,6 +153,8 @@ Let's recap how to get started with boat racing.
 
 **[Ryujin Radar (boat-ai.jp)](https://www.boat-ai.jp)** publishes AI predictions for every race, completely free. Even as a beginner, you can bet based on data. Start by checking today's races.
 
+Only people aged 20 or over who live in Japan can bet on boat races. AI predictions are reference information based on past data, and results are not guaranteed.
+
 ---
 
 **Tags:** BoatRacing GettingStarted, BoatRacing FirstTime, HowToBet Beginner, TELEBOAT Registration, BoatRacing Beginner, AIPrediction
