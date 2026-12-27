@@ -18,9 +18,10 @@
  * 7b. 言語版の /{en|zh-TW|ko}/（末尾の / なしも）と /{lang}/venue/1〜24 は、配る UA のときだけ
  *    /api/bot-page/{lang}/top・/api/bot-page/{lang}/venue/{code} へ振り分ける（BOA-848 第2段）。
  *    言語ごとに rewrite 先が分かれ（CDN のキーが言語で混ざらない）、言語の一覧と会場コードの範囲が関数（api/_lib/botPage.js）と一致する
- * 8. vercel.json のページの no-store 規則は、/ と /venue/1〜24（と言語版）だけ配る UA を除外する（missing）。
+ * 8. vercel.json のページの no-store 規則は、/ と言語版のトップ・会場だけ配る UA を除外する（missing）。
  *    除外する UA の一覧が BOT_PAGE_USER_AGENTS と一致し、他のページの no-store は外れない
- *    （外すと関数の応答が CDN に残らない。Preview で MISS が続いたため、ADR 0089「未確認」の1）
+ *    （外すと関数の応答が CDN に残らない。Preview で MISS が続いたため、ADR 0089「未確認」の1）。
+ *    日本語の /venue/1〜24 は、生の本文（/api/page-html）の CDN の応答を残すため、人にも no-store を付けない（raw-html-body 設計 §12.9）
  * 10. ブログ一覧（/blog・/{lang}/blog）と翻訳記事（/{lang}/blog/{id}）は、配る UA のときだけ
  *    /ai-snapshots/blog-list.html・/ai-snapshots/{lang}/blog-list.html・/ai-snapshots/{lang}/blog/{id}.html へ振り分ける（BOA-848 第2段）
  * 11. 本日（JST）のレース詳細（/race/{id}・/{lang}/race/{id}）は、配る UA のときだけ /api/bot-page/race/{id}・
@@ -427,8 +428,8 @@ await runMiddlewareRoutingScenes8({ BOT_UA, matchesMatcher, call, check, describ
         re.test(path) && !(missingUa && new RegExp(missingUa).test(ua)),
     );
   check(
-    "missing の付いた no-store 規則は / ・/venue/N・言語版のトップ・言語版の会場・/today・レース詳細の6つ",
-    noStoreRules.filter((r) => r.missingUa).length === 6,
+    "missing の付いた no-store 規則は / ・言語版のトップ・言語版の会場・/today・レース詳細の5つ",
+    noStoreRules.filter((r) => r.missingUa).length === 5,
     String(noStoreRules.filter((r) => r.missingUa).length),
   );
   for (const rule of noStoreRules.filter((r) => r.missingUa)) {
@@ -444,8 +445,13 @@ await runMiddlewareRoutingScenes8({ BOT_UA, matchesMatcher, call, check, describ
     for (const [name, ua] of Object.entries(BOT_PAGE_UAS)) {
       check(`${name} ${path} は no-store を付けない`, !noStoreFor(path, ua));
     }
+    // 日本語の会場ページは人・Googlebot にも no-store を付けない（§12.9）
+    const isJaVenue = /^\/venue\/\d+$/.test(path);
     for (const [name, ua] of Object.entries(NOT_SNAPSHOT_UAS)) {
-      check(`${name} ${path} は no-store のまま`, noStoreFor(path, ua));
+      check(
+        `${name} ${path} は no-store ${isJaVenue ? "を付けない" : "のまま"}`,
+        noStoreFor(path, ua) === !isJaVenue,
+      );
     }
   }
   for (const path of [
