@@ -55,10 +55,12 @@ The [Motor Condition](/en/winning-technique?tab=motor) list has the following co
 | Boat #, racer name, motor number | The six boats and their motor numbers | Race card |
 | Official top-2 (series start) | The race card's motor top-2 rate; the highest of the six sets the full bar length | BOAT RACE official data; set on the first day of the meet and unchanged during it |
 | Venue rank | Rank among all motors at the venue, shown as rank / total motors | Motor records from each venue's official website; updated at the end of a meet. Not shown for Toda, Heiwajima, Hamanako, or Miyajima |
-| Top-2 and top-3 rates (past 90 days, etc.) | This motor's top-2 and top-3 rates for the selected period (past 90 days or past month) | Ryujin Radar calculations; excludes races before motor replacement |
+| Top-2 and top-3 rates (since changeover) | For today's races, this motor's top-2 and top-3 rates from the motor changeover up to just before the race; the heading shows the changeover date (past races show official values) | Ryujin Radar calculations; excludes races before the changeover |
 | Pre-meet test | Pre-meet test time | BOAT RACE official data; unchanged during the meet |
 | 1st-place rate, finals appearances, championships | This motor's share of 1st-place finishes, finals appearances, and final wins | Each venue's official website; updated at the end of a meet. Columns are omitted where the venue's official website has no values |
-| Power index | Average difference between whether this motor finished in the top 2 and the national top-2 rate of the racer using it at the time | Ryujin Radar calculations for the selected period |
+| Power index | Average difference between whether this motor finished in the top 2 and the national top-2 rate of the racer using it at the time | Ryujin Radar calculations, from the changeover up to just before the selected race |
+
+Both top-2 rates count from the motor changeover, which happens about once a year at each venue. The official value is fixed on the first day of the meet, while the since-changeover value also includes runs in the current meet.
 
 The list uses three markers. A gold border marks the motor with the highest official top-2 rate in this race. A beige background marks the best value in that column. "※" marks a motor with no official top-2 rate yet; tap it to see how many starts the displayed value is based on.
 
@@ -72,7 +74,7 @@ Tap a row to open details for that motor.
 | Top-2 and top-3 rate trends (official cumulative values) | Official values across meets; the chart forms steps because values stay unchanged during a meet |
 | Exhibition time trend | Changes in this motor's exhibition times; higher on the chart means faster |
 | Results by lane | This motor's 1st-place, top-2, and top-3 rates for each course it actually started from |
-| Usage history | Racers who used this motor in the past 90 days, with finishes and top-2 rates by meet |
+| Usage history | Racers who have used this motor since the changeover, with finishes and top-2 rates by meet |
 | Parts and propeller replacement history | Replacement dates and a comparison of average exhibition times before and after replacement |
 
 For how to read replacement history, see [Why motor top-2 rate alone is not enough](/blog/motor-performance-deep-dive).
@@ -117,9 +119,9 @@ The boat top-2 rate is the share of top-2 finishes for the hull carrying the eng
 
 The top-2 rate beside a venue rank comes from the venue's official website and is displayed with the second decimal place truncated.
 
-### Why can't I select a period when opening a past race?
+### Why is there no since-changeover top-2 rate for a past race?
 
-For past races, motor records use the official values as of the race card. The Power Index appears in the list only for today's races. Tap a row to see its value up to immediately before that race.
+For past races, the top-2 and top-3 rates are the official values as of the race card. The column recalculated from the changeover appears only for today's races. The Power Index appears in the list only for today's races. Tap a row to see its value up to immediately before that race.
 
 ### Why is no trend shown for a motor with the same number?
 
