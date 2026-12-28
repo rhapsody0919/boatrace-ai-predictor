@@ -77,7 +77,7 @@ if (process.env.PRINT) {
   console.log(JSON.stringify(results[5001].values));
   process.exit(0);
 }
-const EXPECTED = {};
+const EXPECTED = { 5001: "b2257c8a2572fe1f", 5002: "0787d5f29a1de0b6", 5003: "4d0b4c7903646851" };
 assert.deepEqual(digests, EXPECTED);
 for (const [id, r] of Object.entries(results)) assert.equal(r.newestReads, 1, `${id}: 最新の1走の読み`);
 console.log("verify-racer-latest-row: OK");
