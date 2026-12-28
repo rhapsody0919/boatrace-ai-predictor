@@ -151,16 +151,16 @@ globalThis.fetch = realFetch;
 check("配線: 取り直しの時間切れはそのまま投げる", thrown, "TimeoutError");
 
 // ---- 直に起動したかの判定（false だと照合が何もせず終了コード 0 になる） ----
-const links = { "/link/a.js": "/real/a.js", "/real/a.js": "/real/a.js", "/real/b.js": "/real/b.js" };
+const links = { "/link/a": "/real/a", "/real/a": "/real/a", "/real/b": "/real/b" };
 const realpath = (p) => {
   if (!links[p]) throw new Error("ENOENT");
   return links[p];
 };
-const direct = (argv1) => isDirectRun(argv1, "file:///real/a.js", realpath);
-check("起動: そのファイルなら走る", direct("/real/a.js"), true);
-check("起動: symlink を通っても走る", direct("/link/a.js"), true);
-check("起動: ほかのファイルからの import では走らない", direct("/real/b.js"), false);
-check("起動: 実体が引けなければ走る", direct("/missing.js"), true);
+const direct = (argv1) => isDirectRun(argv1, "file:///real/a", realpath);
+check("起動: そのファイルなら走る", direct("/real/a"), true);
+check("起動: symlink を通っても走る", direct("/link/a"), true);
+check("起動: ほかのファイルからの import では走らない", direct("/real/b"), false);
+check("起動: 実体が引けなければ走る", direct("/missing"), true);
 check("起動: argv が無ければ走る", direct(undefined), true);
 
 if (failures.length > 0) {
