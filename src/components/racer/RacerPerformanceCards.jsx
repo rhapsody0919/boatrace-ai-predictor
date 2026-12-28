@@ -83,7 +83,7 @@ function AvgStCard({ officialAvgSt, aggregatedStats }) {
 // 調子の場所: 最新の1走の到着待ちは同じ高さの枠、落ちたら失敗の表示
 function FormSlot({ stats }) {
   if (stats?.failed?.includes("formSummary")) {
-    return <InlineFetchError message="全国勝率の差を読み込めませんでした。" onRetry={stats.retry} />;
+    return <InlineFetchError message="全国勝率を読み込めませんでした。" onRetry={stats.retry} />;
   }
   if (stats?.formPending) {
     return (

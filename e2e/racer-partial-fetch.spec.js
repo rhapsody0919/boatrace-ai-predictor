@@ -45,7 +45,7 @@ test("最新の出走だけが落ちても名前と成績を出し、級は失�
   const latest = await failWhile(page, LATEST);
   await page.goto("/racer/3941");
   await expectBodyShown(page);
-  const error = page.locator(".inline-fetch-error", { hasText: "最新の級を読み込めませんでした" });
+  const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表を読み込めませんでした" });
   await expect(error).toBeVisible();
   await expect(page.locator(".racer-profile-header-grade")).toHaveCount(0);
   latest.failing = false;
@@ -121,7 +121,7 @@ test("最新の出走が遅れて落ちても、名前と期別成績は出た�
   await page.goto("/racer/3941");
   await expectProfileAndPeriodShown(page);
   release((route) => route.abort());
-  await expect(page.locator(".inline-fetch-error", { hasText: "最新の級を読み込めませんでした" })).toBeVisible();
+  await expect(page.locator(".inline-fetch-error", { hasText: "直近の出走表を読み込めませんでした" })).toBeVisible();
   await expectProfileAndPeriodShown(page);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index/);
 });
@@ -162,7 +162,7 @@ test("最新の出走が遅い間も成績の節を出し、調子は枠で待�
 test("最新の出走が落ちても成績の節は出し、調子の所だけ失敗の表示にする", async ({ page }) => {
   await failWhile(page, LATEST);
   await page.goto("/racer/3941");
-  await expect(page.locator("#racer-stats .inline-fetch-error", { hasText: "全国勝率の差を読み込めませんでした" })).toBeVisible();
+  await expect(page.locator("#racer-stats .inline-fetch-error", { hasText: "全国勝率を読み込めませんでした" })).toBeVisible();
   await expect(avgStCard(page)).toBeVisible();
 });
 
@@ -179,7 +179,7 @@ for (const width of [375, 1440]) {
     await expect(parts.at(-1)).toBeVisible();
     const before = await boxes();
     release((route) => route.abort());
-    const error = page.locator(".inline-fetch-error", { hasText: "最新の級を読み込めませんでした" });
+    const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表を読み込めませんでした" });
     await expect(error).toBeVisible();
     expect(await boxes()).toEqual(before);
     const summary = await page.getByTestId("racer-summary").boundingBox();
@@ -229,5 +229,19 @@ for (const width of [375, 1440]) {
     await expect(error).toBeVisible();
     const after = await offsets();
     for (const key of ["y", "height", "next"]) expect(Math.abs(after[key] - before[key]), key).toBeLessThanOrEqual(1);
+  });
+}
+
+// 要約に公式の級があるときだけ「そのまま見られます」を添える（新人・長期休みは期別の行が無い）
+for (const [name, rows, shown] of [["ある", null, 1], ["ない", [], 0]]) {
+  test(`直近の出走表の失敗の表示: 要約に公式の級が${name}選手`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    if (rows) await page.route("**/rest/v1/racer_period_stats*", answer(rows));
+    await failWhile(page, LATEST);
+    await page.goto("/racer/3941");
+    const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表を読み込めませんでした。" });
+    await expect(page.getByTestId("racer-summary")).toBeVisible();
+    await expect(error).toBeVisible();
+    await expect(error.filter({ hasText: "上の公式の級と成績はそのまま見られます。" })).toHaveCount(shown);
   });
 }

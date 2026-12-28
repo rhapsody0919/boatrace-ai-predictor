@@ -29,6 +29,10 @@ function PeriodSection({ periodFailed, periodRows, onRetry, racerName, courseBas
   return <RacerOfficialStats rows={periodRows} racerName={racerName} courseBaseline={courseBaseline} />;
 }
 
+// 要約に公式の級が出ているときだけ、そちらは見られると添える（新人・長期休みは級が無い）
+const latestFailedMessage = (hasOfficialGrade) =>
+  `直近の出走表を読み込めませんでした。${hasOfficialGrade ? "上の公式の級と成績はそのまま見られます。" : ""}`;
+
 // プロフィールからニュースまでの節（PC とスマホで同じ並び）
 function RacerSections({
   racerId,
@@ -185,10 +189,10 @@ export default function RacerProfileLoaded({
               {summaryBlock}
             </div>
           )}
-          {/* 級は最新の出走から取る。札が無いだけだと「級なし」に見えるので失敗と書く。遅れて出ても名前・要約・
+          {/* 級の札と注の出走表の勝率は最新の出走から取る。札が無いだけだと「級なし」に見えるので失敗と書く。遅れて出ても名前・要約・
               PC の左の目次が動かないよう、要約の直後に置く */}
           {data.latestFailed && (
-            <InlineFetchError message="最新の級を読み込めませんでした。" onRetry={onRetryData} />
+            <InlineFetchError message={latestFailedMessage(Boolean(summaryBlock && summary?.grade))} onRetry={onRetryData} />
           )}
           {data.profile && !wide && <RacerPageToc />}
           {body}
