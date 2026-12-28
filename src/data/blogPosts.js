@@ -83,6 +83,15 @@ export const getPostsForLang = (lang) => {
 };
 
 // Get post by ID
+// 生成のスクリプトがどの記事を出すかは、ここで決める。
+// llms.txt は外した記事を載せない。ボット向けの描画済み HTML は外した記事も作る（noindex が入る。作らないと SPA の外枠が返る）
+export function getLlmsBlogPosts() {
+  return blogPosts;
+}
+export function getSnapshotBlogPosts() {
+  return allBlogPosts;
+}
+
 // 外した記事も本文と URL は残すので、全部から引く
 export const getPostById = (id) => allBlogPosts.find((post) => post.id === id);
 

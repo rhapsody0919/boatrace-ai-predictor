@@ -1,5 +1,5 @@
 /**
- * 検索から外す印の付いた記事は、ブログ一覧・関連記事・トップに渡す記事の並びに入らず、記事そのものは引けて（本文と URL は残る）
+ * 検索から外す印の付いた記事は、ブログ一覧・関連記事・トップ・llms.txt に渡す記事の並びに入らず、描画済み HTML を作る並びと記事そのものの引き当てには残ること。
  * 印の無い記事の並びは変わらないこと。DB・ネットには繋がず、時計にも依らない。
  */
 import assert from "node:assert/strict";
@@ -28,6 +28,9 @@ for (const id of all) {
   assert.ok(!ids(blog.getRelatedPosts(id, all.length)).includes(MARKED), `${id} の関連記事`);
   assert.ok(!ids(blog.getRelatedPostsForLang(id, "en", all.length)).includes(MARKED), `${id} の関連記事（en）`);
 }
+
+assert.deepEqual(ids(blog.getLlmsBlogPosts()), all.filter((id) => id !== MARKED), "llms.txt に載せる記事");
+assert.deepEqual(ids(blog.getSnapshotBlogPosts()), all, "描画済み HTML は外した記事も作る");
 
 assert.equal(blog.getPostById(MARKED)?.id, MARKED, "記事のページは引ける（「記事が見つかりません」にしない）");
 

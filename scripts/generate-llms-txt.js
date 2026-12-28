@@ -10,7 +10,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
-import { blogPosts } from "../src/data/blogPosts.js";
+import { getLlmsBlogPosts } from "../src/data/blogPosts.js";
 import { sanitizeLlmsLinkText } from "./lib/outputEscape.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -53,7 +53,7 @@ const CORE_PAGES = [
   },
 ];
 
-export function buildLlmsTxt(posts = blogPosts) {
+export function buildLlmsTxt(posts = getLlmsBlogPosts()) {
   const lines = [];
   lines.push("# 龍神レーダー");
   lines.push("");
@@ -96,7 +96,7 @@ function main() {
   const outputPath = path.join(PUBLIC_DIR, "llms.txt");
   fs.writeFileSync(outputPath, content, "utf-8");
   console.log(
-    `✅ llms.txt generated: ${outputPath} (${blogPosts.length} blog posts)`,
+    `✅ llms.txt generated: ${outputPath} (${getLlmsBlogPosts().length} blog posts)`,
   );
 }
 
