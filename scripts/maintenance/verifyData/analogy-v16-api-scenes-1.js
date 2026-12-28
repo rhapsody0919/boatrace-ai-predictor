@@ -160,9 +160,14 @@ function scene2() {
     true,
   );
   check(
-    "キャッシュ: 締切後は1日",
-    cacheControl("exhibition_ready", true).includes("s-maxage=86400"),
-    true,
+    "キャッシュ: 締切後は10分（締切の後の欠場を1日使い回さない）",
+    cacheControl("exhibition_ready", true),
+    "public, s-maxage=600, stale-while-revalidate=60",
+  );
+  check(
+    "キャッシュ: 過去の日付は7日のまま",
+    cacheControl("exhibition_ready", true, "2026-10-05-20-12", Date.parse("2026-10-06T00:00:30+09:00")),
+    "public, s-maxage=604800, stale-while-revalidate=86400",
   );
   check(
     "race_id の形",

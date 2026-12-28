@@ -27,7 +27,7 @@ test('isPastPath: JST の今日より前の日付だけ true', () => {
 
 test('cacheControl: 過去の日付は7日、当日は従来どおり、not_saved は no-store', () => {
   assert.match(cacheControl('exhibition_ready', true, '2026-11-18-02-05', NOW), /s-maxage=604800/);
-  assert.match(cacheControl('exhibition_ready', true, '2026-11-19-02-05', NOW), /s-maxage=86400/);
+  assert.match(cacheControl('exhibition_ready', true, '2026-11-19-02-05', NOW), /s-maxage=600,/);
   assert.match(cacheControl('before_exhibition', false, '2026-11-19-02-05', NOW), /s-maxage=60,/);
   assert.equal(cacheControl('not_saved', true, '2026-11-18-02-05', NOW), 'no-store');
 });

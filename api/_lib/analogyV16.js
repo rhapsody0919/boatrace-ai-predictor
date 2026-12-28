@@ -64,7 +64,7 @@ export function resolveStatus(s, deadlinePassed) {
 }
 
 /**
- * キャッシュ: 締切前 60秒、締切後 1日、過去の日付（JST の今日より前）7日。not_saved とエラーはキャッシュしない。
+ * キャッシュ: 締切前 60秒、締切後 10分（締切の後に欠場が分かる。1日だと当日中は古いまま）、過去の日付（JST の今日より前）7日。not_saved とエラーはキャッシュしない。
  * 過去の日付の作り直し（CLI）は最大7日で反映される。raceId を渡さなければ従来どおり
  */
 export function cacheControl(
@@ -81,7 +81,7 @@ export function cacheControl(
   )
     return "public, s-maxage=604800, stale-while-revalidate=86400";
   return deadlinePassed
-    ? "public, s-maxage=86400, stale-while-revalidate=3600"
+    ? "public, s-maxage=600, stale-while-revalidate=60"
     : "public, s-maxage=60, stale-while-revalidate=30";
 }
 
