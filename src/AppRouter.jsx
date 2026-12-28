@@ -5,7 +5,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   SUPPORTED_LANGUAGES,
@@ -39,39 +39,40 @@ import TechniqueRankingPage from "./pages/TechniqueRankingPage";
 import Profile from "./pages/Profile";
 import AccuracyHistory from "./pages/AccuracyHistory";
 import AiPrediction from "./pages/AiPrediction";
-import WinningTechniqueAnalysis from "./pages/WinningTechniqueAnalysis";
 import MorningDataDigest from "./pages/MorningDataDigest";
 import TodaySheet from "./pages/TodaySheet";
-import ThinkingAssistPage from "./pages/ThinkingAssistPage";
-import MyDashboard from "./pages/MyDashboard";
-import Holmes from "./pages/Holmes";
 import ContentHub from "./pages/ContentHub";
 import EnglishGuide from "./pages/EnglishGuide";
 import ZhTwGuide from "./pages/ZhTwGuide";
 import KoGuide from "./pages/KoGuide";
-import EnglishVenueGuide, {
-  EnglishVenueGuides,
-  EnglishVenueRegionHub,
-} from "./pages/EnglishVenueGuide";
-import ZhTwVenueGuide, {
-  ZhTwVenueGuides,
-  ZhTwVenueRegionHub,
-} from "./pages/ZhTwVenueGuide";
-import KoVenueGuide, {
-  KoVenueGuides,
-  KoVenueRegionHub,
-} from "./pages/KoVenueGuide";
-import AdminRules from "./pages/admin/AdminRules";
-import SnsHubAdmin from "./pages/admin/SnsHubAdmin";
-import SnsHubAutoSendPage from "./pages/admin/sns-hub/AutoSendPage";
-import SnsHubMetricsPage from "./pages/admin/sns-hub/MetricsPage";
-import SnsHubLibraryPage from "./pages/admin/sns-hub/LibraryPage";
 import ResponsibleGambling from "./pages/ResponsibleGambling";
-import Poirot from "./pages/Poirot";
 import CookieConsent from "./components/CookieConsent";
 import SiteFeedback from "./components/siteFeedback/SiteFeedback";
 import HreflangTags from "./components/HreflangTags";
 import { withLocale } from "./components/withLocale";
+import ChunkBoundary from "./components/ChunkBoundary";
+import {
+  WinningTechniqueAnalysis,
+  ThinkingAssistPage,
+  MyDashboard,
+  Holmes,
+  Poirot,
+  AdminRules,
+  SnsHubAdmin,
+  SnsHubAutoSendPage,
+  SnsHubMetricsPage,
+  SnsHubLibraryPage,
+  EnglishVenueGuide,
+  EnglishVenueGuides,
+  EnglishVenueRegionHub,
+  ZhTwVenueGuide,
+  ZhTwVenueGuides,
+  ZhTwVenueRegionHub,
+  KoVenueGuide,
+  KoVenueGuides,
+  KoVenueRegionHub,
+} from "./lazyScreens";
+
 
 // 旧ハッシュURLからのリダイレクトを処理するコンポーネント
 function HashRedirect() {
@@ -430,31 +431,42 @@ function LocalizedLayout({ lng }) {
   );
 }
 
+// 塊が取れなかった時は失敗の画面だけを出す。画面を移ると畳む
+function ChunkGuard({ children }) {
+  const { pathname } = useLocation();
+  return <ChunkBoundary resetKey={pathname}>{children}</ChunkBoundary>;
+}
+
 export default function AppRouter() {
   useSingleTitle();
   return (
     <>
       <HashRedirect />
-      <AdRefresh />
-      <ScrollToTop />
-      <PageViewTracker />
-      <PageHeadHandoff />
       <CookieConsent />
       <SiteFeedback />
-      <HreflangTags />
       <InitialLanguageRedirect />
-      <Routes>
-        {SUPPORTED_LANGUAGES.filter(
-          ({ code }) => code !== DEFAULT_LANGUAGE,
-        ).map(({ code }) => (
-          <Route
-            key={code}
-            path={`/${code}/*`}
-            element={<LocalizedLayout lng={code} />}
-          />
-        ))}
-        <Route path="/*" element={<LocalizedLayout lng={DEFAULT_LANGUAGE} />} />
-      </Routes>
+      <ChunkGuard>
+        {/* page_view・head・スクロールは画面と同じ Suspense に置く。塊が来る前に前の title で送らない */}
+        <Suspense fallback={null}>
+          <AdRefresh />
+          <ScrollToTop />
+          <PageViewTracker />
+          <PageHeadHandoff />
+          <HreflangTags />
+          <Routes>
+            {SUPPORTED_LANGUAGES.filter(
+              ({ code }) => code !== DEFAULT_LANGUAGE,
+            ).map(({ code }) => (
+              <Route
+                key={code}
+                path={`/${code}/*`}
+                element={<LocalizedLayout lng={code} />}
+              />
+            ))}
+            <Route path="/*" element={<LocalizedLayout lng={DEFAULT_LANGUAGE} />} />
+          </Routes>
+        </Suspense>
+      </ChunkGuard>
     </>
   );
 }
