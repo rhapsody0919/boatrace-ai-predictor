@@ -2,7 +2,8 @@
  * /api/page-html/{top|today|venue/N}（docs/design/raw-html-body/design.md §12.2、段2b。**配線しない**＝middleware も vercel.json の rewrite もまだ向けない）。
  * 外枠（HTTP で /index.html）に、今日の AI予想の本文（会場はその会場の head も）を入れた HTML を返す。
  * - **既定は止める**: env.PAGE_HTML_ENABLED が "1" でなければ、直叩きでも本文を返さず外枠だけを no-store＋noindex で返す（材料は読まない）。有効化は段5（2027-01-04 の後・オーナー）
- * - 成功: 200・Cache-Control s-maxage=min(900, 次の JST 0時まで)。札（vercel-cache-tag の見出し。効くかは未確認、設計 §12.7 の2）は page-html と page-html-{種類}
+ * - 時刻で変わる所は作った時点の時刻で決める（画面と同じ決め方）: トップは会場の「次のレース」、/today は締切前の行だけを見せる（過ぎた行も hidden で残す＝画面の DOM と同じ）
+ * - 成功: 200・Cache-Control s-maxage=min(900, 次の JST 0時まで)。トップと /today は次の締切まで（下限300秒）に縮める。札（vercel-cache-tag の見出し。効くかは未確認、設計 §12.7 の2）は page-html と page-html-{種類}
  * - 失敗（材料が取れない・形が違う・JST の今日と違う・外枠に差し込めない・例外）: **200 で外枠（今の SPA）を no-store**。503 は使わない
  * - 外枠も取れない: 外枠の中身を関数に持たず、静的な /index.html へ 302（no-store）
  * - 外枠が自分の配備の物でない・分からない（src/pure/shellVersion.js）: 返さず、同じページの ?shell=static へ 302（no-store）。middleware がこの印を関数へ向けないので静的な外枠が出る
@@ -14,7 +15,7 @@ import { withClosedVenue } from "../../src/pure/rawBodyVenue.js";
 import { withTopScreen } from "../../src/pure/rawBodyTop.js";
 import { withDayRaces } from "../../src/pure/rawBodyRaces.js";
 import { isBeforeReady } from "../../src/pure/outerAlertPhase.js";
-import { listPicks } from "../../src/pure/todayAiPicks.js";
+import { filterPicks, listPicks, PICKS_TOP_OPEN } from "../../src/pure/todayAiPicks.js";
 import { MORNING_DIGEST_META } from "../../src/data/morningDigestCopy.js";
 import { VENUE_SUMMARY_STATS } from "../../src/data/venueSummaryStats.js";
 import { VENUE_WATER_PROFILES } from "../../src/data/venueWaterProfiles.js";
@@ -28,6 +29,8 @@ import { PageHtmlFetchError, readDayRaces, readPicksDay } from "./pageHtmlData.j
 import { injectRawBody, renderBodyHtml } from "./pageHtmlRender.js";
 
 export const MAX_S_MAXAGE = 900; // 札が漏れても15分で直る・0時の後に前日が残らない（目安・根拠なし。設計 §12.2）
+// 次の締切で切るときの下限。締切は日中ほぼ数分おきにあり、下限が無いと呼び出しが締切の数だけ増える。300秒なら1日の上限は900秒固定の3倍まで（目安・根拠なし）
+export const MIN_S_MAXAGE = 300;
 const TIMEOUT_MS = 5_000;
 
 const NO_STORE = Object.freeze({
@@ -47,9 +50,35 @@ export function secondsToJstMidnight(nowMs) {
 
 export const jstDateOf = (nowMs) => getJSTNow(new Date(nowMs)).toISOString().slice(0, 10);
 
-/** 成功の応答の見出し。s-maxage は上限と0時までの短い方 */
-export function successHeaders(kind, nowMs) {
-  const sMaxAge = Math.min(MAX_S_MAXAGE, secondsToJstMidnight(nowMs));
+const hhmmOf = (nowMs) => getJSTNow(new Date(nowMs)).toISOString().slice(11, 16);
+
+/** 本文が次に古くなる締切（HH:MM）までの秒。無ければ Infinity */
+function secondsUntilDeadline(times, nowMs) {
+  const next = times.filter((s) => s && s > hhmmOf(nowMs)).sort()[0];
+  if (!next) return Infinity;
+  const [h, m] = next.split(":").map(Number);
+  return h * 3600 + m * 60 - (86400 - secondsToJstMidnight(nowMs));
+}
+
+/** 時刻で変わる本文（トップの次のレース・/today の締切前の行）の次の締切。会場の本文は時刻で変わらない */
+function deadlinesOf(kind, { rows, picks }) {
+  if (kind === "top") return (rows ?? []).filter((r) => !r.cancelled).map((r) => r.start_time);
+  return kind === "today" ? picks.map((it) => it.start_time) : [];
+}
+
+/** /today の画面の既定と同じ見せ方（締切前があれば締切前の先頭から、全部過ぎたら全部の先頭から）。行は消さず hidden だけ変える */
+function withOpenPicks(model, picks, nowHHMM) {
+  if (model.kind !== "today" || model.sections.length === 0) return model;
+  const onlyOpen = filterPicks(picks, { onlyOpen: true, venue: null, nowHHMM }).length > 0;
+  const visible = new Set(filterPicks(picks, { onlyOpen, venue: null, nowHHMM }).slice(0, PICKS_TOP_OPEN));
+  const [section, ...rest] = model.sections;
+  const items = section.items.map((item, i) => ({ ...item, hidden: !visible.has(picks[i]) })); // 本文の行は picks と同じ並び
+  return { ...model, sections: [{ ...section, items }, ...rest] };
+}
+
+/** 成功の応答の見出し。s-maxage は上限と0時までと次の締切（下限つき）の短い方 */
+export function successHeaders(kind, nowMs, untilDeadline = Infinity) {
+  const sMaxAge = Math.min(MAX_S_MAXAGE, secondsToJstMidnight(nowMs), Math.max(MIN_S_MAXAGE, untilDeadline));
   return {
     "content-type": "text/html; charset=utf-8",
     "cache-control": `public, max-age=0, s-maxage=${sMaxAge}, stale-while-revalidate=0`,
@@ -109,16 +138,16 @@ async function dayRacesOf({ date, kind, venueCode, dayRead }, { fetchImpl, env, 
 
 /** races から足す。ほかの会場はあるのにこの会場は0件＝開催なし（全場が0件は言わない）。/today と会場は全場の予想が0件のときだけ足す */
 function withRaces(base, { rows, day, kind, venueCode, date, t, nowMs }) {
-  if (kind === "top") return withTopScreen(base, { rows, t });
+  if (kind === "top") return withTopScreen(base, { rows, t, nowHHMM: hhmmOf(nowMs) });
   if (!rows?.length) return base;
   const venue = { t, venueCode, stats: VENUE_SUMMARY_STATS, profiles: VENUE_WATER_PROFILES };
   if (kind === "venue" && !rows.some((r) => r.venue_code === venueCode)) return withClosedVenue(base, venue);
   if (day.predictions.length > 0) return base;
-  const beforeReady = isBeforeReady(getJSTNow(new Date(nowMs)).toISOString().slice(11, 16));
+  const beforeReady = isBeforeReady(hhmmOf(nowMs));
   return withDayRaces(base, { rows, date, beforeReady, ...venue });
 }
 
-/** 組み立て。成功は {html, kind}、失敗は理由の文字列つきで null */
+/** 組み立て。成功は {shell, html, untilDeadline}、失敗は {shell, reason} */
 async function build({ kind, venueCode, origin, nowMs }, deps) {
   const { fetchImpl, env } = deps;
   const date = jstDateOf(nowMs);
@@ -139,12 +168,14 @@ async function build({ kind, venueCode, origin, nowMs }, deps) {
     today: MORNING_DIGEST_META.h1,
     venue: `🏁 ${venueName(venueCode)} ${t("venueRaceList.todayTitle")}`,
   }[kind];
-  const base = buildRawBodyModel({ kind, date, h1, picks: listPicks(day), venueCode, venueName, disclaimer: t("home.disclaimer"), picksReady: day.predictions.length > 0 });
-  const model = withRaces(base, { rows, day, kind, venueCode, date, t, nowMs });
+  const picks = listPicks(day);
+  const base = buildRawBodyModel({ kind, date, h1, picks, venueCode, venueName, disclaimer: t("home.disclaimer"), picksReady: day.predictions.length > 0 });
+  const model = withRaces(withOpenPicks(base, picks, hhmmOf(nowMs)), { rows, day, kind, venueCode, date, t, nowMs });
   const pageHead = head ?? staticHead(kind, t);
   const withHead = pageHead ? injectPageHead(shell, pageHead) : shell;
   const html = withHead === null ? null : injectRawBody(withHead, renderBodyHtml(model));
-  return html === null ? { shell, reason: "not_injectable" } : { shell, html };
+  if (html === null) return { shell, reason: "not_injectable" };
+  return { shell, html, untilDeadline: secondsUntilDeadline(deadlinesOf(kind, { rows, picks }), nowMs) };
 }
 
 /**
@@ -156,7 +187,7 @@ export async function respondPageHtml(request, deps) {
   try {
     const built = await build(request, deps);
     shell = built.shell;
-    if (built.html) return { status: 200, headers: successHeaders(request.kind, request.nowMs), body: built.html };
+    if (built.html) return { status: 200, headers: successHeaders(request.kind, request.nowMs, built.untilDeadline), body: built.html };
     deps.log(JSON.stringify({ page_html: request.kind, outcome: built.reason }));
   } catch (error) {
     deps.log(JSON.stringify({ page_html: request.kind, outcome: "error", message: String(error?.message ?? error).slice(0, 200) }));
