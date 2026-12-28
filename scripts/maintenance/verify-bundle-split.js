@@ -66,4 +66,4 @@ const copied = adaptCopiedRacerHtml(previous, { mainAssets, distHas: (p) => buil
 assert.ok(copied.ok, copied.reason);
 assert.ok(!copied.html.includes("main-OLD"), "前のビルドの名が残る");
 
-console.log(`verify-bundle-split: ok（入口の JS ${Math.round(entry.code.length / 1000)}KB・塊 ${output.filter((o) => o.type === "chunk").length - 1}本）`);
+console.log(`verify-bundle-split: ok（入口の JS ${Math.round(entry.code.length / 10000)}万字・塊 ${output.filter((o) => o.type === "chunk").length - 1}本）`);
