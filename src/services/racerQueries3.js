@@ -6,7 +6,7 @@ import { stDeviation } from "../utils/stDeviation.js";
 import { isNoRaceResult } from "../utils/raceResultUsable.js";
 import { toReturnRate } from "../utils/racerVenueBoatStats.js";
 import { fetchAllByIn, withCache } from "./core.js";
-import { getRacerEntryKeysWithin } from "./racerQueries.js";
+import { getRacerEntryKeysWithin, getRacerResultRows } from "./racerQueries.js";
 
 /**
  * 指定選手の過去180日間の枠番別回収率を取得する（選手個人ページ用）
@@ -26,13 +26,7 @@ export function getRacerBoatReturnRate(racerId) {
         return [];
       }
 
-      const raceIds = [...new Set(entries.map((e) => e.race_id))];
-      const resultRows = await fetchAllByIn(
-        "race_results",
-        "race_id, rank1, rank2, payout_win, payout_place_1, payout_place_2, race_status",
-        "race_id",
-        raceIds,
-      );
+      const resultRows = await getRacerResultRows(racerId);
       const resultByRaceId = new Map(resultRows.map((r) => [r.race_id, r]));
 
       // boat_numberごとに集計（同じ選手でも枠番が違えば別集計）
