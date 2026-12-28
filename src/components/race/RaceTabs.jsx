@@ -28,10 +28,14 @@
  */
 import { useState, useEffect, useRef } from "react";
 import { trackEvent } from "../../utils/analytics";
+import { useResumeWatcher } from "../../hooks/useResumeRefresh.js";
+import InlineFetchError from "../InlineFetchError";
 import "./RaceTabs.css";
 
 // 選択中のタブIDの状態と、その初回計測・defaultTabId 変化時のリセット
-function useActiveTabId(tabs, defaultTabId, initialTabId) {
+function useActiveTabId(tabs, defaultTabId, initialTabId, resumeTick) {
+  // 戻った時の取り直しで結果が出ても、見ているタブ・開いている節・縦の位置は変えない
+  const mountedTick = useRef(resumeTick);
   const [activeId, setActiveId] = useState(() =>
     tabs.some((tab) => tab.id === initialTabId)
       ? initialTabId
@@ -55,7 +59,8 @@ function useActiveTabId(tabs, defaultTabId, initialTabId) {
   useEffect(() => {
     if (prevDefaultRef.current !== defaultTabId) {
       prevDefaultRef.current = defaultTabId;
-      setActiveId(defaultTabId ?? tabs[0]?.id);
+      if (resumeTick === mountedTick.current)
+        setActiveId(defaultTabId ?? tabs[0]?.id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultTabId]);
@@ -153,10 +158,12 @@ function RaceTabs({
   onActiveTabChange,
   requestedTab,
 }) {
+  const resume = useResumeWatcher();
   const [activeId, setActiveId] = useActiveTabId(
     tabs,
     defaultTabId,
     initialTabId,
+    resume.tick,
   );
   const activeTab = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
 
@@ -195,6 +202,7 @@ function RaceTabs({
 
   return (
     <div className="race-tabs">
+      {resume.failed && <InlineFetchError onRetry={resume.retry} />}
       <TabBar
         tabs={tabs}
         activeTab={activeTab}

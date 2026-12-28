@@ -13,7 +13,8 @@
  * サービス層が例外を投げるようになっても消費側で無害化されて画面に何も出なかった。
  * 失敗があった場合は消費側で InlineFetchError を出し、`reload()` で取り直す。
  */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { reportResumeFailure, useResumeTick } from "./useResumeRefresh.js";
 import { getRaceMeetPrevRuns } from "../services/meetQueries.js";
 import { getRaceMotorBreakdown } from "../services/motorQueries3.js";
 import { getRaceMotorMaintenanceBreakdown } from "../services/motorQueries6.js";
@@ -63,6 +64,9 @@ const SOURCES = {
       .then((result) => result.rows),
 };
 
+// 別のアプリから戻った時に取り直す物（進入・欠場・部品と展示）。過去走の集計は読み直さない
+const RESUME_SOURCES = ["motorMaintenance", "exhibitionTime"];
+
 const EMPTY = Object.fromEntries(
   [...Object.keys(SOURCES), "resultSummary"].map((name) => [name, null]),
 );
@@ -83,6 +87,42 @@ export function prefetchRaceAnalysisData(raceId, venueCode = null) {
   Object.values(SOURCES).forEach((fn) => {
     fn(raceId, venueCode).catch(() => {});
   });
+}
+
+// 戻った時の取り直し（上の RESUME_SOURCES だけ）。表示は消さず、届いた項目だけを差し替える
+function useResumeReload(raceId, includeResult, venueCode, setLoaded) {
+  const resumeTick = useResumeTick();
+  const mountedTick = useRef(resumeTick);
+  useEffect(() => {
+    if (!raceId || resumeTick === mountedTick.current) return undefined;
+    const currentKey = `${raceId}:${includeResult}:${venueCode}`;
+    let cancelled = false;
+    RESUME_SOURCES.forEach((name) => {
+      SOURCES[name](raceId, venueCode)
+        .then((value) => {
+          if (cancelled) return;
+          setLoaded((prev) =>
+            prev.key === currentKey
+              ? {
+                  ...prev,
+                  data: { ...prev.data, [name]: value },
+                  done: { ...prev.done, [name]: true },
+                  failed: { ...prev.failed, [name]: false },
+                }
+              : prev,
+          );
+        })
+        .catch((error) => {
+          console.error(`分析データの取り直しエラー(${name}):`, error);
+          if (!cancelled) reportResumeFailure();
+        });
+    });
+    return () => {
+      cancelled = true;
+    };
+    // 戻った時だけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeTick]);
 }
 
 export function useRaceAnalysisData(
@@ -148,6 +188,8 @@ export function useRaceAnalysisData(
       cancelled = true;
     };
   }, [raceId, includeResult, venueCode, reloadKey]);
+
+  useResumeReload(raceId, includeResult, venueCode, setLoaded);
 
   const reload = useCallback(() => {
     setLoaded({ key: null, data: EMPTY, done: {}, failed: {} });
