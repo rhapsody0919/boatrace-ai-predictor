@@ -260,17 +260,22 @@ async function setupBeforeInfo(page, server) {
       })),
     }),
   );
-  await page.route("**/rest/v1/rpc/get_race_st_predictability*", (route) => {
-    reads.st += 1;
-    return route.fulfill({
-      json: rows((n) => ({
-        exhibition_st: server.exhibited ? (n === 2 ? 0.22 : 0.11) : null,
-        exhibition_start_flag: null,
-        avg_deviation: 0.05,
-        sample_count: 10,
-      })),
-    });
-  });
+  await page.route(
+    "**/rest/v1/rpc/get_race_st_predictability*",
+    async (route) => {
+      reads.st += 1;
+      await server.hold;
+      const ready = server.exhibited && server.stReady !== false;
+      return route.fulfill({
+        json: rows((n) => ({
+          exhibition_st: ready ? (n === 2 ? 0.22 : 0.11) : null,
+          exhibition_start_flag: null,
+          avg_deviation: 0.05,
+          sample_count: 10,
+        })),
+      });
+    },
+  );
   // 差し替える前に読んだ空の結果を持つ部品を残さないよう、開き直す
   await page.reload();
   await page.locator(".race-tabs-btn", { hasText: "直前情報" }).click();
@@ -356,4 +361,57 @@ test("戻った時に1号艇が欠場と分かったら、注意度のカード�
   await leaveAndReturn(page);
   await expect(page.locator(".in-caution-card")).toHaveCount(0);
   await expect(page.locator(".in-caution-empty")).toBeVisible();
+});
+
+// 展示の前に開いた画面。開いた時の読みの本数を返す
+async function openBeforeExhibition(page) {
+  await setup(page);
+  const server = { exhibited: false };
+  const reads = await setupBeforeInfo(page, server);
+  await expect(exStRow(page)).toBeVisible();
+  await page.clock.runFor(2_000);
+  const opened = reads.st;
+  server.exhibited = true;
+  return { server, reads, opened };
+}
+
+const comeBackLater = async (page) => {
+  await page.clock.fastForward(LATER);
+  await leaveAndReturn(page);
+  await page.clock.runFor(2_000);
+};
+
+test("展示STが届く前にもう一度行き来しても、届いた展示STを出す", async ({
+  page,
+}) => {
+  const { server, reads, opened } = await openBeforeExhibition(page);
+  let release;
+  server.hold = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.clock.fastForward(LATER);
+  await leaveAndReturn(page);
+  await expect.poll(() => reads.st).toBe(opened + 1);
+  await leaveAndReturn(page);
+  await page.clock.runFor(2_000);
+  release();
+  await expect(exStRow(page)).toContainText("0.11");
+});
+
+test("展示STがまだ空だったら、次に戻った時にもう一度読む", async ({ page }) => {
+  const { server, reads, opened } = await openBeforeExhibition(page);
+  server.stReady = false;
+  await comeBackLater(page);
+  await expect.poll(() => reads.st).toBe(opened + 1);
+  server.stReady = true;
+  await comeBackLater(page);
+  await expect(exStRow(page)).toContainText("0.11");
+  expect(reads.st).toBe(opened + 2);
+});
+
+test("展示STが届かないままでも、読み足しは3回まで", async ({ page }) => {
+  const { server, reads, opened } = await openBeforeExhibition(page);
+  server.stReady = false;
+  for (let i = 0; i < 5; i += 1) await comeBackLater(page);
+  expect(reads.st).toBe(opened + 3);
 });

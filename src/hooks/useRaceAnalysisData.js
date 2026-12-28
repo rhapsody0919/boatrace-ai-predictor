@@ -39,34 +39,31 @@ const SOURCES = {
   // サービス層は { rows, fetchFailed? } を返す（会場公式のモーター成績の取得失敗をキャッシュさせないため、
   // BOA-740）。失敗した行は venue_stats_failed を持つ。画面は行だけを使う
   motor: (raceId, venueCode) =>
-    getRaceMotorBreakdown(raceId, venueCode ?? null)
-      .then((result) => result.rows),
+    getRaceMotorBreakdown(raceId, venueCode ?? null).then(
+      (result) => result.rows,
+    ),
   racerForm: (raceId) => getRaceRacerFormBreakdown(raceId),
-  stPredictability: (raceId) =>
-    getRaceStPredictabilityBreakdown(raceId),
-  exhibitionTime: (raceId) =>
-    getRaceExhibitionTimeBreakdown(raceId),
+  stPredictability: (raceId) => getRaceStPredictabilityBreakdown(raceId),
+  exhibitionTime: (raceId) => getRaceExhibitionTimeBreakdown(raceId),
   // サービス層は { state, rows } を返す（state は展示前の結果をキャッシュさせないための
   // 区別、BOA-497）。画面は行だけを使うので、ここで配列に戻す
   motorMaintenance: (raceId) =>
-    getRaceMotorMaintenanceBreakdown(raceId)
-      .then((result) => result.rows),
-  techniqueProfile: (raceId) =>
-    getRaceTechniqueProfileBreakdown(raceId),
-  returnRate: (raceId) =>
-    getRaceRacerBoatReturnRate(raceId),
+    getRaceMotorMaintenanceBreakdown(raceId).then((result) => result.rows),
+  techniqueProfile: (raceId) => getRaceTechniqueProfileBreakdown(raceId),
+  returnRate: (raceId) => getRaceRacerBoatReturnRate(raceId),
   racerStats: (raceId) => getRaceRacerStats(raceId),
   // 平均ST の2行（BOA-815）: 公式の出走表と同じ期の値と、v16 の直近30走
   officialAvgSt: (raceId) => getRaceOfficialAvgSt(raceId),
   st30: (raceId) => getRaceSt30(raceId),
   // 今節の前走（BOA-610）。サービス層は { rows } を返す（結果待ちをキャッシュさせないため）
   meetPrevRun: (raceId) =>
-    getRaceMeetPrevRuns(raceId)
-      .then((result) => result.rows),
+    getRaceMeetPrevRuns(raceId).then((result) => result.rows),
 };
 
 // 別のアプリから戻った時に取り直す物（進入・欠場・部品と展示）。過去走の集計は読み直さない
 const RESUME_SOURCES = ["motorMaintenance", "exhibitionTime"];
+// 戻った時に展示ST を読み足す回数の上限（目安、根拠なし）
+const MAX_ST_READS = 3;
 
 const EMPTY = Object.fromEntries(
   [...Object.keys(SOURCES), "resultSummary"].map((name) => [name, null]),
@@ -91,12 +88,13 @@ export function prefetchRaceAnalysisData(raceId, venueCode = null) {
 }
 
 // 戻った時の取り直し（上の RESUME_SOURCES だけ）。表示は消さず、届いた項目だけを差し替える。
-// 展示ST は重い集計なので戻るたびには読まず、展示タイムが出ていて手元の展示ST が空の時だけ、レースごとに1回読む
+// 展示ST は重い集計なので戻るたびには読まず、展示タイムが出ていて手元の展示ST が空の時だけ読む（届くまで次の戻りで
+// 読み直す。レースごとの上限 MAX_ST_READS 回）
 function useResumeReload(raceId, includeResult, venueCode, loaded, setLoaded) {
   const resumeTick = useResumeTick();
   const mountedTick = useRef(resumeTick);
   const stRows = useRef(null);
-  const stReadFor = useRef(null);
+  const stReads = useRef({ key: null, count: 0 });
   useEffect(() => {
     stRows.current = loaded.data.stPredictability;
   }, [loaded]);
@@ -123,23 +121,22 @@ function useResumeReload(raceId, includeResult, venueCode, loaded, setLoaded) {
       console.error(`分析データの取り直しエラー(${name}):`, error);
       if (!cancelled) reportResumeFailure();
     };
-    const readStOnce = (times) => {
+    const readMissingSt = (times) => {
+      if (stReads.current.key !== currentKey)
+        stReads.current = { key: currentKey, count: 0 };
       if (
-        stReadFor.current === currentKey ||
+        stReads.current.count >= MAX_ST_READS ||
         !times?.some((r) => r.exhibition_time != null) ||
         stRows.current?.some((r) => r.exhibition_st != null)
       )
         return;
-      stReadFor.current = currentKey;
-      reread("stPredictability").catch((error) => {
-        stReadFor.current = null;
-        failed("stPredictability")(error);
-      });
+      stReads.current.count += 1;
+      reread("stPredictability").catch(failed("stPredictability"));
     };
     RESUME_SOURCES.forEach((name) => {
       reread(name)
         .then((value) => {
-          if (name === "exhibitionTime") readStOnce(value);
+          if (name === "exhibitionTime") readMissingSt(value);
         })
         .catch(failed(name));
     });
