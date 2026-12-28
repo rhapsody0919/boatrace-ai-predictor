@@ -2,21 +2,61 @@
   "schema": "content-pr-manifest/v1",
   "id": "tokoname-makuri-wind-guide",
   "kind": "revision",
-  "ticket": "PV6-2026-12-22",
-  "paths": ["public/blog/tokoname-makuri-wind-guide.md", "src/data/blog-posts/tokoname-makuri-wind-guide.json"],
+  "ticket": "起票なし（検索から外す記事の整理、窓口の依頼 2026-12-28）",
+  "paths": [
+    "public/blog/tokoname-makuri-wind-guide.md"
+  ],
   "files": {
-    "public/blog/tokoname-makuri-wind-guide.md": "f54f1617a098e3e99c7ec244739fc68d07753847934a340beefe0a228dd705b6",
-    "src/data/blog-posts/tokoname-makuri-wind-guide.json": "ad9d036e24cd20d40d284c7e911b67ef2574806adca5fcac1b72bfb78c2f8608"
+    "public/blog/tokoname-makuri-wind-guide.md": "e98661696ea2fc19aeb84d2f7b55793eb567af215647d7e5bbee17238783f5f7"
   },
-  "content_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143",
-  "content_at": "2026-12-22T02:00:00Z",
+  "content_sha256": "bcf829cdeebc77d85956d74475026083005c9bfedf56d4a3abe115d5a75602b9",
+  "content_at": "2026-12-28T06:51:50Z",
   "judgement_words": [],
   "reviews": [
-    {"role": "content-qa", "agent": "content-qa", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
-    {"role": "wording-editor", "agent": "wording-editor", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
-    {"role": "fan", "agent": "boatrace-fan-reviewer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:25:00Z"},
-    {"role": "seo-marketer", "agent": "seo-marketer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"}
+    {
+      "role": "content-qa",
+      "agent": "content-qa",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "bcf829cdeebc77d85956d74475026083005c9bfedf56d4a3abe115d5a75602b9",
+      "model": "claude-sonnet-5-6",
+      "at": "2026-12-28T06:54:18Z"
+    },
+    {
+      "role": "wording-editor",
+      "agent": "wording-editor",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "bcf829cdeebc77d85956d74475026083005c9bfedf56d4a3abe115d5a75602b9",
+      "model": "claude-sonnet-5-6",
+      "at": "2026-12-28T06:54:18Z"
+    },
+    {
+      "role": "fan",
+      "agent": "boatrace-fan-reviewer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "bcf829cdeebc77d85956d74475026083005c9bfedf56d4a3abe115d5a75602b9",
+      "model": "claude-opus-5-6",
+      "at": "2026-12-28T06:54:18Z"
+    },
+    {
+      "role": "seo-marketer",
+      "agent": "seo-marketer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "bcf829cdeebc77d85956d74475026083005c9bfedf56d4a3abe115d5a75602b9",
+      "model": "claude-sonnet-5-6",
+      "at": "2026-12-28T06:54:18Z"
+    }
   ],
-  "author": {"model": "claude-sonnet-5-5", "lane": "pv-path-to-1m-6"},
-  "created_at": "2026-12-22T02:30:00Z"
+  "author": {
+    "model": "claude-sonnet-5-6",
+    "lane": "blog-noindex-cleanup"
+  },
+  "created_at": "2026-12-28T06:54:18Z"
 }
