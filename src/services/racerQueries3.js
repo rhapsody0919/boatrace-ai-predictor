@@ -6,7 +6,7 @@ import { stDeviation } from "../utils/stDeviation.js";
 import { isNoRaceResult } from "../utils/raceResultUsable.js";
 import { toReturnRate } from "../utils/racerVenueBoatStats.js";
 import { fetchAllByIn, withCache } from "./core.js";
-import { getRacerEntryKeysWithin, getRacerResultRows } from "./racerQueries.js";
+import { getRacerEntryKeysWithin, getRacerResultRows } from "./racerQueries15.js";
 
 /**
  * 指定選手の過去180日間の枠番別回収率を取得する（選手個人ページ用）
