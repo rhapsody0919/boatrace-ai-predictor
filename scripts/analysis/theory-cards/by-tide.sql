@@ -1,6 +1,7 @@
 -- セオリーカード TC-T3（BOA-1815）。締切の時刻が満潮・干潮の前後30分のレースの、1コースの1着とまくり・差し
 -- race_facts.tide_phase は空なので、tide_station_daily（気象庁の推算）の満潮・干潮の時刻と締切の時刻から分ける
 -- 地点の表は public/data/tide-venue-stats.json の干満差のある12会場。満潮と干潮の両方に30分以内のレースは無い前提で high を先に取る
+-- not f.dead_heat は kb では2着以下の同着も落とし、main では落とさない（main は常に false）
 -- 素の値で、番組（レース番号）の偏りはそろえていない。そろえた比べは docs/design/data-gaps/analysis/tide-effect.md
 with st(venue, code) as (values (3,'TK'),(4,'TK'),(6,'MI'),(14,'KM'),(15,'TX'),(16,'J8'),(17,'Q8'),(18,'QA'),(19,'CF'),(20,'N0'),(22,'QF'),(24,'NS')),
 w as (

@@ -1,7 +1,9 @@
 -- セオリーカード TC-T1・T2 の固定の値（BOA-1815）。風の区分ごとの、1着の進入コースと決まり手のレース数
 -- 区分は race_facts.wind_sector（src/pure/windSector.js。head_strong=向かい風4m以上、tail_strong=追い風4m以上、calm_cross=1m以下か横風）
 -- kb の風向は8方位の記録からの換算で、会場により追い風・向かい風に入る角度が main と違う。結果は era ごとにも持つ
--- 母数は1着が1艇（同着は除く）で、進入コース・決まり手・風の区分がそろうレース。era は kb（〜2025-12-02）と main で風向の取り方が違うので分けて持つ
+-- main の風は直前情報の風と結果ページの風が混ざる（race_facts.condition_source）
+-- 母数は1着が1艇で、進入コース・決まり手・風の区分がそろうレース。not f.dead_heat は kb では2着以下の同着も落とし、main では落とさない（main は常に false）
+-- 風の区分が無いのは main の風速2m以上で向きの記録が無いレースで、8,017R（うち 2025-12 が 2,891、2026-01 が 4,026）。era は kb（〜2025-12-02）と main で風向の取り方が違うので分けて持つ
 -- 結果と本番の進入の集計で、事前の予想には使えない。終わりの日は測った日に固定する
 with w as (
   select race_id, era, min(course) c, min(boat_number) b
