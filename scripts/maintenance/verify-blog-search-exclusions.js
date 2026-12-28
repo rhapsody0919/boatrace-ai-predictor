@@ -120,7 +120,7 @@ test("記事のページ: 印があれば noindex と案内（canonical は自�
   await withMarks(marks, async () => {
     const marked = await pageOf("verify-marked");
     assert.equal(marked.robots, "noindex, follow");
-    assert.equal(marked.notice, "この記事は更新を終了しました。いまの情報は「津の会場ページ」をご覧ください。");
+    assert.equal(marked.notice, "この記事は更新を終了しました。代わりに「津の会場ページ」をご覧ください。");
     assert.equal(marked.href, "/venue/9");
     // この枠で唯一の行き先なので、スマホで押せる高さ（約44px）を上下の余白で取る
     assert.equal(marked.tapPadding, "0.8rem 0px");
