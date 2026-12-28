@@ -302,6 +302,17 @@ function scene5() {
     bannedHits.length === 0,
     bannedHits.join(","),
   );
+  // TC-T8: 過去の成績では準優勝戦・優勝戦のSTは予選より早い。「慎重になる」向きの文に戻さない
+  {
+    const t8 = theoryCard("TC-T8", tctx);
+    check(
+      "TC-T8 は予選よりスタートが早い傾向と、比べた期間の注記を出す",
+      /予選よりスタートが早い傾向/.test(t8.likely) &&
+        !/慎重|控え|遅/.test(t8.likely) &&
+        /2019年4月〜2026年12月/.test(t8.meas?.notes.join() ?? ""),
+      JSON.stringify(t8),
+    );
+  }
   steps = guideSteps({ post: false, rough: null, hintTop: hs.top });
   check(
     "ガイドは6段（軸・軸・展開・機力・相手・買い目。spec D-46）、各段の1文は40字以内、展示前の④は展示の値を出さない",
