@@ -108,7 +108,7 @@
 - [龍神レーダー 成績ページ](/accuracy) - ボートレース場別の最新成績を確認
 - [龍神レーダーの実績は本物か？](/blog/how-we-measure-accuracy) - 計測方法の詳細
 - [江戸川ボートレース場攻略](/blog/venue-edogawa) - 前の場
-- [多摩川ボートレース場攻略](/blog/venue-tamagawa) - 次の場
+- [多摩川の会場ページ](/venue/5) - 次の場
 
 ---
 
