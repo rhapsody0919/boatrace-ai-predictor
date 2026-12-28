@@ -8,7 +8,9 @@ on:
     - cron: '*/10 22-23,0-13 * * *'
 
 concurrency:
-  group: scrape-scheduled
+  # 名前の -2: 2026-12-10 の run 48558872187 が waiting のまま前の group の枠を持ち、後の回が全部 cancelled になった。
+  # GitHub は取り消し・強制の取り消しのどちらも拒んだので、名前を変えて枠を分ける
+  group: scrape-scheduled-2
   cancel-in-progress: false  # 朝の初期化を完走させるため
 
 permissions:
