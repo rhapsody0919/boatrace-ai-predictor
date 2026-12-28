@@ -5,6 +5,7 @@
  * - 成功: 200・Cache-Control s-maxage=min(900, 次の JST 0時まで)。札（vercel-cache-tag の見出し。効くかは未確認、設計 §12.7 の2）は page-html と page-html-{種類}
  * - 失敗（材料が取れない・形が違う・JST の今日と違う・外枠に差し込めない・例外）: **200 で外枠（今の SPA）を no-store**。503 は使わない
  * - 外枠も取れない: 外枠の中身を関数に持たず、静的な /index.html へ 302（no-store）
+ * - 外枠が自分の配備の物でない・分からない（src/pure/shellVersion.js）: 返さず、同じページの ?shell=static へ 302（no-store）。middleware がこの印を関数へ向けないので静的な外枠が出る
  * 全体を try/catch で包むのは、この関数の失敗を人の画面の 5xx にしないため（AGENTS.md の「try/catch は種類で分けるときだけ」の例外）。
  * 鍵は anon だけ。UA は見ない（全ての UA に同じ物）。クエリは読まない。
  */
@@ -17,6 +18,7 @@ import { listPicks } from "../../src/pure/todayAiPicks.js";
 import { MORNING_DIGEST_META } from "../../src/data/morningDigestCopy.js";
 import { VENUE_SUMMARY_STATS } from "../../src/data/venueSummaryStats.js";
 import { VENUE_WATER_PROFILES } from "../../src/data/venueWaterProfiles.js";
+import { isOwnShell, STATIC_SHELL_PARAM } from "../../src/pure/shellVersion.js";
 import { splitJstDate } from "../../src/pure/jstDate.js";
 import { injectPageHead, pageHeadApiRoute, topPageHead, todayPageHead, PAGE_HEAD_VERSION } from "../../src/pure/pageHead.js";
 import { getJSTNow } from "../../src/pure/jstDate.js";
@@ -129,6 +131,7 @@ async function build({ kind, venueCode, origin, nowMs }, deps) {
     dayRacesOf({ date, kind, venueCode, dayRead }, deps),
   ]);
   if (shell === null) return { shell: null, reason: "shell_status" };
+  if (!isOwnShell(shell, env)) return { shell, reason: "shell_version" };
   if (kind === "venue" && head === null) return { shell, reason: "head_missing" };
   const venueName = (code) => t(`venues.${code}`);
   const h1 = {
@@ -165,15 +168,22 @@ export async function respondPageHtml(request, deps) {
       shell = null; // 外枠が取れない（上のログに理由がある）。静的な /index.html へ
     }
   }
-  if (shell === null) return { status: 302, headers: { ...NO_STORE, location: "/index.html" }, body: "" };
-  return { status: 200, headers: NO_STORE, body: shell };
+  return fallback(shell, request, deps.env, NO_STORE);
+}
+
+/** 外枠だけを返す応答。取れなければ静的な /index.html へ、自分の配備の物でなければ今のページの静的な外枠へ（古い JS を指す HTML は1回も返さない） */
+function fallback(shell, { kind, venueCode }, env, headers) {
+  if (shell !== null && isOwnShell(shell, env)) return { status: 200, headers, body: shell };
+  const page = { top: "/", today: "/today", venue: `/venue/${venueCode}` }[kind];
+  const location = shell === null ? "/index.html" : `${page}?${STATIC_SHELL_PARAM}=static`;
+  return { status: 302, headers: { ...headers, location }, body: "" };
 }
 
 /** 有効化の札（env.PAGE_HTML_ENABLED が "1"）。既定は止める＝生の本文は 2027-01-04 の SEO の読みの後（段5、オーナー）まで直叩きでも返さない */
 export const isPageHtmlEnabled = (env) => env?.PAGE_HTML_ENABLED === "1";
 
 /** 止めているとき: 材料（Supabase・head）は読まず、外枠（今の SPA）だけを no-store＋noindex で返す。外枠が取れなければ静的な /index.html へ 302 */
-export async function respondDisabled(origin, { fetchImpl }) {
+export async function respondDisabled({ origin, kind, venueCode }, { fetchImpl, env }) {
   const headers = { ...NO_STORE, "x-robots-tag": "noindex" };
   let shell = null;
   try {
@@ -181,7 +191,7 @@ export async function respondDisabled(origin, { fetchImpl }) {
   } catch {
     shell = null; // 外枠が取れない。静的な /index.html へ
   }
-  return shell === null ? { status: 302, headers: { ...headers, location: "/index.html" }, body: "" } : { status: 200, headers, body: shell };
+  return fallback(shell, { kind, venueCode }, env, headers);
 }
 
 const VENUE_PATH = /\/(?:venue\/)?(\d{1,2})\/?$/;
@@ -229,7 +239,7 @@ export function createPageHtmlHandler(kind, { fetchImpl = (...a) => fetch(...a),
     const checked = checkRequest(kind, req);
     const out = checked.out ?? (isPageHtmlEnabled(env)
       ? await respondPageHtml({ kind, venueCode: checked.venueCode, origin: checked.origin, nowMs: now() }, { fetchImpl, env, log })
-      : await respondDisabled(checked.origin, { fetchImpl }));
+      : await respondDisabled({ kind, ...checked }, { fetchImpl, env }));
     res.statusCode = out.status;
     for (const [k, v] of Object.entries(out.headers)) res.setHeader(k, v);
     res.end(req.method === "HEAD" ? undefined : out.body);

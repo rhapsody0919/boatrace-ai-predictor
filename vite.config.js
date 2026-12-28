@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { buildImageDimensions } from './scripts/lib/blogImageDimensions.js'
 import { e2eCoverageBuildPlugins } from './scripts/lib/e2eCoverageBuild.js'
+import { shellVersionTags } from './src/pure/shellVersion.js'
 
 // 開発サーバーにはVercelのEdge Function(api/)が無く、/api/*がindex.htmlを返してJSON解析に
 // 失敗し、フロントが本番では使われないフォールバック(Supabase直接クエリ)へ落ちていた。
@@ -30,11 +31,18 @@ function blogImageDimensionsPlugin() {
   }
 }
 
+// index.html に配備の ID を入れる。/index.html を HTTP で取るサーバー側が、自分の版の外枠かを照らす（src/pure/shellVersion.js）
+const shellVersionPlugin = {
+  name: 'shell-version',
+  transformIndexHtml: () => shellVersionTags(process.env),
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // 網羅のビルド（E2E_SOURCEMAP=1 の build:e2e）だけ、訳のキーと CSS の境の印を記録する（docs/design/e2e-selected-scope/design.md 8章）
   plugins: [
     react(),
+    shellVersionPlugin,
     blogImageDimensionsPlugin(),
     ...(process.env.E2E_SOURCEMAP === '1' ? e2eCoverageBuildPlugins() : []),
   ],

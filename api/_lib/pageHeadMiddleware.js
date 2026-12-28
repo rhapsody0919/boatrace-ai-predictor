@@ -27,6 +27,7 @@ import {
   pastVenuePageHead,
   racesIndexPageHead,
 } from "../../src/pure/pageHead.js";
+import { isOwnShell } from "../../src/pure/shellVersion.js";
 import { internalApiHeaders } from "./internalApiHeaders.js";
 
 /**
@@ -213,6 +214,7 @@ export async function respondWithPageHead(request, deps = {}) {
     const timing = { head_ms: head.ms, shell_ms: shell.ms, ...head.extra };
     if (!head.head) return done(head.outcome, timing);
     if (shell.html === null) return done("shell_status", { status: shell.status, ...timing });
+    if (!isOwnShell(shell.html, env)) return done("shell_version", timing); // 前の版の外枠は返さず、静的な index.html へ素通り
     const html = injectPageHead(shell.html, head.head);
     if (html === null) return done("not_injectable", timing);
     const ms = now() - started;
