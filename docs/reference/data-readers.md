@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4030 |
+| 読んだファイル | 4034 |
 | 読み書きのあるファイル | 388 |
-| 表の読み手（箇所） | 1128 |
+| 表の読み手（箇所） | 1126 |
 | 表の書き手（箇所） | 226 |
 | RPC の呼び手（箇所） | 73 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 358 |
@@ -63,7 +63,7 @@
 | [prediction_odds](#t-prediction_odds) | table | anon 可 | 4 | 2 | get_predictions_by_date, get_predictions_by_date_light |  | odds |  |
 | [predictions](#t-predictions) | table | anon 可 | 45 | 10 | get_accuracy_summary, get_admin_rule_performance, get_predictions_by_date ほか6 | update_prediction_results | exhibition, kfile_sync, race_info ほか3 | hq:platform/finals_sheet.py |
 | [race_conditions](#t-race_conditions) | table | anon 可 | 54 | 6 | data_health_coverage, data_health_nightly_freshness, data_health_pre_race_fields ほか5 |  | exhibition, kfile_sync, race_info ほか3 |  |
-| [race_entries](#t-race_entries) | table | anon 可 | 174 | 18 | compute_racer_course_technique_stats, compute_st_course_baseline, compute_today_course_win_stats ほか16 |  | exhibition, race_info, racelist_backfill ほか2 |  |
+| [race_entries](#t-race_entries) | table | anon 可 | 172 | 18 | compute_racer_course_technique_stats, compute_st_course_baseline, compute_today_course_win_stats ほか16 |  | exhibition, race_info, racelist_backfill ほか2 |  |
 | [race_history_cache](#t-race_history_cache) | table | anon 可 | 3 | 1 | data_health_nightly_freshness |  |  |  |
 | [race_notices_health](#t-race_notices_health) | table | service だけ | 2 | 1 |  |  | race_notices |  |
 | [race_odds](#t-race_odds) | table | anon 可 | 15 | 3 | data_health_coverage, data_health_table_rows |  | odds |  |
@@ -834,7 +834,7 @@
   - `src/services/motorQueries8.js:108` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:107` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:316` select(helper:fetchAllByIn)
-  - `src/services/racerQueries6.js:36` select(helper:selectByRaceIds)
+  - `src/services/racerQueries6.js:37` select(helper:selectByRaceIds)
   - `src/services/racerQueries9.js:29` select [race_id, race_stage, race_title]
   - `src/services/venueQueries3.js:334` select(helper:fetchAllByIn)
 - 書き手（6）: 
@@ -854,7 +854,7 @@
 - 取得のジョブ: exhibition, race_info, racelist_backfill, raceresult_backfill, races_init
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: name
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:77`, `scripts/analysis/in-collapse-caution/round1/fetch_delta.mjs:7`, `scripts/maintenance/backfill-kb-gaps.js:81`, `scripts/maintenance/delete-phantom-races.js:88`, `scripts/maintenance/fix-opening-day-race-id-date.js:66`, `scripts/maintenance/fix-tsu-2025-12-02-date.js:39`, `scripts/ml/analogy/v16_morning.py:321`
-- 読み手（174）: 
+- 読み手（172）: 
   - `api/_lib/analogyV16.js:30` rest(rest) [boat_number, is_absent, race_id]
   - `api/_lib/pageHeadRacer.js:68` rest(rest) [grade, race_id, racer_id]
   - `api/_lib/racerEntryExhibition.js:171` rest(rest) [boat_number, race_id, racer_id]
@@ -1009,19 +1009,17 @@
   - `src/services/raceQueries3.js:327` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries4.js:211` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries4.js:232` select(helper:fetchAllByIn)
-  - `src/services/racerQueries.js:29` select [local_win_rate, race_id, racer_id, win_rate]
-  - `src/services/racerQueries.js:65` select [local_win_rate, race_id, racer_id, win_rate]
-  - `src/services/racerQueries.js:85` select [race_id, racer_id, win_rate]
+  - `src/services/racerQueries.js:24` select [f_count, global_2rate, grade, local_win_rate, motor_number, race_id, racer_id, win_rate]
+  - `src/services/racerQueries.js:53` select [local_win_rate, race_id, racer_id, win_rate]
+  - `src/services/racerQueries.js:103` select [race_id, racer_id, win_rate]
   - `src/services/racerQueries10.js:66` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries14.js:53` select(helper:fetchAllByIn)
   - `src/services/racerQueries15.js:18` select [?, race_id, racer_id]
   - `src/services/racerQueries3.js:86` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries3.js:241` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:287` select [race_id, racer_id, win_rate]
-  - `src/services/racerQueries5.js:48` select [grade, race_id, racer_id]
-  - `src/services/racerQueries6.js:29` select [boat_number, race_id, racer_id]
-  - `src/services/racerQueries6.js:108` select [f_count, global_2rate, race_id, racer_id, win_rate]
-  - `src/services/racerQueries6.js:127` select [boat_number, f_count, l_count, race_id, racer_id]
+  - `src/services/racerQueries6.js:30` select [boat_number, race_id, racer_id]
+  - `src/services/racerQueries6.js:122` select [boat_number, f_count, l_count, race_id, racer_id]
   - `src/services/racerQueries7.js:22` select [motor_2rate, motor_number, race_id, racer_id]
   - `src/services/racerQueries7.js:41` select [boat_number, motor_2rate, race_id]
   - `src/services/racerQueries8.js:19` select [boat_number, race_id, racer_id]
@@ -1316,7 +1314,7 @@
   - `src/services/racerQueries15.js:78` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:179` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:349` select(helper:fetchAllByIn)
-  - `src/services/racerQueries6.js:35` select(helper:selectByRaceIds)
+  - `src/services/racerQueries6.js:36` select(helper:selectByRaceIds)
   - `src/services/racerQueries8.js:28` select(helper:fetchAllByIn)
   - `src/services/racerQueries8.js:72` select(helper:fetchAllByIn)
   - `src/services/racerQueries9.js:44` select(helper:fetchAllByIn)
@@ -1423,7 +1421,7 @@
   - `src/services/racerQueries2.js:185` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:324` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:100` select(helper:fetchAllByIn)
-  - `src/services/racerQueries6.js:137` select(helper:fetchAllByIn)
+  - `src/services/racerQueries6.js:132` select(helper:fetchAllByIn)
   - `src/services/racerQueries8.js:29` select(helper:fetchAllByIn)
   - `src/services/racerQueries8.js:73` select(helper:fetchAllByIn)
 - 書き手（6）: 
@@ -1451,7 +1449,7 @@
   - `scripts/daily/generate-unified-trifecta-reference.js:84` select [avg_st, course_race_counts, racer_id, venue_code]
   - `scripts/lib/predictionRaceFetch.js:18` select [attack_distribution, avg_st, course_race_counts, defense_distribution, racer_id, st_stddev, venue_code]
   - `scripts/lib/unifiedPredictionsRun.js:79` select [attack_distribution, avg_st, course_race_counts, defense_distribution, racer_id, st_stddev, venue_code]
-  - `src/services/racerQueries.js:167` select [avg_st, avg_st_last_30, course_race_counts, flying_rate, racer_id, st_stddev, total_races, venue_code]
+  - `src/services/racerQueries.js:185` select [avg_st, avg_st_last_30, course_race_counts, flying_rate, racer_id, st_stddev, total_races, venue_code]
 - 書き手（1）: 
   - `scripts/analysis/aggregate-racer-stats.js:386` upsert(helper:upsertChangedRows) [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
@@ -1478,7 +1476,7 @@
 - 本体で読む RPC: data_health_nightly_freshness
 - 読み手（2）: 
   - `scripts/sns/rank-data.js:75` select(helper:readAll)
-  - `src/services/racerQueries.js:312` select [data, key]
+  - `src/services/racerQueries.js:330` select [data, key]
 - 書き手（1）: 
   - `scripts/daily/update-racer-grade-cache.js:46` upsert [data, key, updated_at]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
@@ -1490,7 +1488,7 @@
 - 読み手（3）: 
   - `scripts/generate-sitemap.js:156` select [created_at, published_at, racer_id]
   - `scripts/lib/racerNews/dedup.js:34` select [id, source_url]
-  - `src/services/racerQueries5.js:63` select [created_at, id, published_at, racer_id, source_name, source_url, summary, title]
+  - `src/services/racerQueries5.js:58` select [created_at, id, published_at, racer_id, source_name, source_url, summary, title]
 - 書き手（2）: 
   - `scripts/lib/racerNews/officialGradeAnnouncements.js:190` insert [published_at, racer_id, source_name, source_url, summary, title]
   - `scripts/maintenance/add-racer-news.js:49` insert [published_at, racer_id, source_name, source_url, summary, title]
@@ -1518,8 +1516,8 @@
   - `scripts/maintenance/verifyData/full-picture-scene2-b-10.js:128` rest(rest)
   - `scripts/maintenance/verifyData/full-picture-scene2-b-5.js:178` rest(rest)
   - `src/services/raceQueries2.js:277` select [avg_st, period_no, period_year, racer_id]
-  - `src/services/racerQueries.js:195` select [avg_st, period_no, period_year, racer_id]
-  - `src/services/racerQueries.js:234` select [?, period_no, period_year, racer_id]
+  - `src/services/racerQueries.js:213` select [avg_st, period_no, period_year, racer_id]
+  - `src/services/racerQueries.js:252` select [?, period_no, period_year, racer_id]
   - `src/services/racerQueries11.js:28` select [?, period_no, period_year, racer_id]
   - `src/services/racerQueries4.js:72` select [?, period_year, racer_id]
   - `src/services/racerQueries4.js:79` select [period_no, period_year, racer_id]
@@ -1548,9 +1546,9 @@
   - `scripts/sns/delete-x-post.js:129` rest(rest) [name, racer_id]
   - `src/services/motorQueries4.js:176` select [name, racer_id]
   - `src/services/motorQueries9.js:31` select [grade_at_scrape, racer_id]
-  - `src/services/racerQueries.js:279` select [birth_date, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
+  - `src/services/racerQueries.js:297` select [birth_date, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
   - `src/services/racerQueries14.js:55` select [branch, name, racer_id, registration_period]
-  - `src/services/racerQueries5.js:34` select [birth_date, blood_type, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
+  - `src/services/racerQueries5.js:35` select [birth_date, blood_type, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
 - 書き手（3）: 
   - `scripts/lib/racerProfileSync.js:273` update [?]
   - `scripts/lib/racerProfileSync.js:291` upsert [birth_date, blood_type, branch, grade_at_scrape, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
@@ -1739,7 +1737,7 @@
   - `src/services/racerQueries15.js:68` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:173` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:230` select [race_date, race_id, race_number, venue_code]
-  - `src/services/racerQueries6.js:34` select(helper:selectByRaceIds)
+  - `src/services/racerQueries6.js:35` select(helper:selectByRaceIds)
   - `src/services/racerQueries9.js:45` select(helper:fetchAllByIn)
   - `src/services/ruleMatchService.js:158` select [race_id, start_time]
   - `src/services/scheduleQueries.js:134` select [race_date]
