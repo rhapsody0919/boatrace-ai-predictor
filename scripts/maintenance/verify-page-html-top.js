@@ -65,9 +65,9 @@ assert.equal(morning.reads.length, 1, "races の読みは1回");
 assert.ok(morning.reads[0].includes("race_id=like.2026-12-28-*"));
 assert.ok(morning.raw.includes("24会場の開催状況"));
 assert.deepEqual(venueLinks(morning.raw), [
-  "/venue/2 戸田 年末特選 3日目 2R 締切予定時刻 10:47",
-  "/venue/3 江戸川 年末特選 最終日 1R 締切予定時刻 09:47",
-  "/venue/5 多摩川 SG グランプリ&lt;b&gt; 初日 1R 締切予定時刻 09:47",
+  "/venue/2 戸田 年末特選 3日目 次 2R 10:47",
+  "/venue/3 江戸川 年末特選 最終日 次 1R 09:47",
+  "/venue/5 多摩川 SG グランプリ&lt;b&gt; 初日 次 1R 09:47",
   "/venue/7 蒲郡 全レース中止・順延",
 ]);
 for (const s of ALWAYS) assert.ok(morning.raw.includes(s), s);
@@ -99,7 +99,7 @@ for (const series_day of [null, 1, 2, 6]) {
       const status = cancelled ? "confirmed" : null;
       const r = await call({ races: [race(2, 1, { cancellation_status: status }, { series_day, is_final_day })] });
       const want = getVenueSeriesDayLabel([{ seriesDay: series_day, isFinalDay: is_final_day, cancellationStatus: status }], t);
-      const tail = cancelled ? "全レース中止・順延" : "1R 締切予定時刻 09:47";
+      const tail = cancelled ? "全レース中止・順延" : "次 1R 09:47";
       assert.deepEqual(venueLinks(r.raw), [`/venue/2 ${["戸田", "年末特選", want, tail].filter(Boolean).join(" ")}`]);
     }
   }

@@ -70,6 +70,19 @@ export function selectUpcomingDeadlineRaces(
   return rows.slice(0, max);
 }
 
+/**
+ * 会場の「次のレース」（レース番号順の races から、JST の nowHHMM より後の最初の1本）。
+ * トップの会場カードとボット向け HTML（src/utils/raceListDisplay.js の findNextRace 経由）と、生の HTML の本文（rawBodyTop.js）の1本
+ * - 時刻が欠けたレース（取り込みの遅れ等）は「まだ判定できない」ので候補に含める（除くと残っているのに「終了」と出る）
+ * - 中止が確定したレースは「次のレース」にしない。全中止の会場を「次 4R」と出し、
+ *   お気に入りの会場の「本日は中止・順延」と食い違っていた（ファン評価 2026-12-04）
+ *
+ * @param {(race: object) => boolean} isCancelled 中止の判定（呼び手の行の形に合わせる）
+ */
+export function findNextRaceBy(races, nowHHMM, isCancelled) {
+  return races.find((r) => !isCancelled(r) && (!r.startTime || r.startTime > nowHHMM)) || null;
+}
+
 const isHHMM = (v) => typeof v === "string" && HHMM.test(v);
 
 // 締切予定が nowHHMM より後で、中止でない（startTime の欠けた行は入れない）

@@ -7,7 +7,7 @@
 import { GRADE_CONFIG } from "../constants/gradeConfig.js";
 import { isRaceCancelled } from "./raceCancellation.js";
 import { splitRacerName } from "./racerName.js";
-import { selectUpcomingDeadlineRaces } from "../pure/upcomingDeadlineRaces.js";
+import { findNextRaceBy, selectUpcomingDeadlineRaces } from "../pure/upcomingDeadlineRaces.js";
 
 /** 会場名（人の画面は会場コードの i18n キーで出す） */
 export function venueNameOf(t, venueCode) {
@@ -43,14 +43,9 @@ export function deadlineValueText(t, startTime) {
   return `${startTime}${t("home.jstNote")}`;
 }
 
-/**
- * JST の HH:MM より後の最初のレース。人の会場カード（VenueGridCard）とボット向け HTML（botPageModel）の1本（L 組11）。
- * - 時刻が欠けたレース（取り込みの遅れ等）は「まだ判定できない」ので候補に含める（除くと残っているのに「終了」と出る）
- * - 中止が確定したレース（isRaceCancelled）は「次のレース」にしない。全中止の会場を「次 4R」と出し、
- *   お気に入りの会場の「本日は中止・順延」と食い違っていた（ファン評価 2026-12-04）。前はボット側だけ中止を数えていた
- */
+/** JST の HH:MM より後の最初のレース。決め方は src/pure の findNextRaceBy（生の HTML の本文と同じ。L 組11） */
 export function findNextRace(races, nowHHMM) {
-  return races.find((r) => !isRaceCancelled(r) && (!r.startTime || r.startTime > nowHHMM)) || null;
+  return findNextRaceBy(races, nowHHMM, isRaceCancelled);
 }
 
 /** トップの「まもなく締切のレース」の行（BOA-1690）。人とボットが同じ部品（中止・グレード・選手名）で src/pure の選び方を呼ぶ */
