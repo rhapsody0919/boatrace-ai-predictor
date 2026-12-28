@@ -6,13 +6,12 @@
  * 照合の配線（人の応答の判定の呼び出し・時計合わせ・描き替え待ち）も偽の fetch とページで確かめる。
  * 12/27 に本文入りの HTML を人にも返し始めて、照合が「unknown」で毎日落ちた（2026-12-29）。ネットワークに繋がない。
  */
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { classifyHtml, findMissing } from "../lib/botHtmlParity.js";
 import {
   generatedAtMs,
   humanResponseProblem,
+  isDirectRun,
 } from "../lib/botHtmlParityResponse.js";
 import { injectRawBody, renderBodyHtml } from "../../api/_lib/pageHtmlRender.js";
 import { injectPageHead, topPageHead } from "../../src/pure/pageHead.js";
@@ -151,12 +150,18 @@ Date.now = realNow;
 globalThis.fetch = realFetch;
 check("配線: 取り直しの時間切れはそのまま投げる", thrown, "TimeoutError");
 
-// 直に起動すれば照合が走る（繋がらない先は終了コード 2。何もせず 0 で終わらない）
-const run = spawnSync(process.execPath, [fileURLToPath(new URL("./verify-bot-html-parity.js", import.meta.url))], {
-  env: { ...process.env, BOT_PARITY_ORIGIN: "http://127.0.0.1:9" },
-  timeout: 30_000,
-});
-check("配線: 直に起動すると照合が走る", run.status, 2);
+// ---- 直に起動したかの判定（false だと照合が何もせず終了コード 0 になる） ----
+const links = { "/link/a.js": "/real/a.js", "/real/a.js": "/real/a.js", "/real/b.js": "/real/b.js" };
+const realpath = (p) => {
+  if (!links[p]) throw new Error("ENOENT");
+  return links[p];
+};
+const direct = (argv1) => isDirectRun(argv1, "file:///real/a.js", realpath);
+check("起動: そのファイルなら走る", direct("/real/a.js"), true);
+check("起動: symlink を通っても走る", direct("/link/a.js"), true);
+check("起動: ほかのファイルからの import では走らない", direct("/real/b.js"), false);
+check("起動: 実体が引けなければ走る", direct("/missing.js"), true);
+check("起動: argv が無ければ走る", direct(undefined), true);
 
 if (failures.length > 0) {
   console.error(`❌ verify-bot-html-parity-response: ${failures.length}件の失敗（${checked}件中）`);

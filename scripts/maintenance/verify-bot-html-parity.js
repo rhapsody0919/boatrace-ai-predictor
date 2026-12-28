@@ -30,7 +30,6 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import {
   classifyHtml,
@@ -44,6 +43,7 @@ import {
 import {
   generatedAtMs,
   humanResponseProblem,
+  isDirectRun,
 } from "../lib/botHtmlParityResponse.js";
 import { racerSnapshotProblems } from "../lib/snapshotStatus.js";
 import { internalApiHeaders } from "../../api/_lib/internalApiHeaders.js";
@@ -391,7 +391,7 @@ async function main() {
 }
 
 // 試験（verify-bot-html-parity-response.js）は関数だけを読み込むので、直に起動したときだけ本番を照合する
-if (path.resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
+if (isDirectRun(process.argv[1], import.meta.url)) {
   main().catch((e) => {
     console.error(`照合の途中で止まった: ${e?.stack ?? e}`);
     process.exit(2);

@@ -7,7 +7,8 @@
  * - 本文入りの HTML（api/_lib/pageHtml.js。/・/today・/venue/N だけ）。環境変数 PAGE_HTML_KINDS で入り切りし、
  *   材料が取れないときは外枠に戻るので、この3種類のページではどちらも正しい
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import * as cheerio from "cheerio";
 import { classifyHtml } from "./botHtmlParity.js";
 import { getJSTNow, splitJstDate } from "../../src/pure/jstDate.js";
@@ -106,4 +107,20 @@ export function generatedAtMs(headers, nowMs) {
   return Number.isFinite(at) && nowMs - at <= MAX_ALIGN_MS && at <= nowMs
     ? at
     : nowMs;
+}
+
+/**
+ * このモジュール（moduleUrl）が node の起動の対象（argv1）か。symlink を通る起動でも実体で比べる。
+ * 判定できないときは true（照合が黙って走らず終了コード 0 になるより、走らせる側に倒す）
+ *
+ * @param {string|undefined} argv1 process.argv[1]
+ * @param {string} moduleUrl import.meta.url
+ */
+export function isDirectRun(argv1, moduleUrl, realpath = realpathSync) {
+  if (!argv1) return true;
+  try {
+    return realpath(argv1) === realpath(fileURLToPath(moduleUrl));
+  } catch {
+    return true;
+  }
 }
