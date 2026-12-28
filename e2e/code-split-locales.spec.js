@@ -5,13 +5,22 @@ import { test, expect } from "./fixtures.js";
 const EN_BUNDLE = /\/locales\/en\/common\.json|\/assets\/common-[^/]*\.js/;
 const h1 = (page) => page.locator("#root h1").first();
 
-// 画面に一度でも出た h1 の文を全部集める
+// 言語の切り替えは ☰ のメニューの中にある
+const chooseEnglish = async (page) => {
+  await page.getByRole("button", { name: "その他のメニュー" }).click();
+  await page.locator(".language-switcher-trigger").click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+};
+
+// 画面に一度でも出た見出しの文を全部集める
 const recordHeadings = (page) =>
   page.addInitScript(() => {
     window.__headings = [];
     new MutationObserver(() => {
-      const text = document.querySelector("#root h1")?.textContent;
-      if (text && !window.__headings.includes(text)) window.__headings.push(text);
+      for (const node of document.querySelectorAll("#root h1, #root h2")) {
+        const text = node.textContent;
+        if (text && !window.__headings.includes(text)) window.__headings.push(text);
+      }
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
 
@@ -33,8 +42,7 @@ test("/ から English に切り替えると、訳を取ってから URL と lan
   await page.goto("/");
   await expect(h1(page)).toBeVisible();
   const ja = await h1(page).textContent();
-  await page.locator(".language-switcher-trigger").click();
-  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await chooseEnglish(page);
   await expect(page).toHaveURL(/\/en\/$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(h1(page)).not.toHaveText(ja);
@@ -48,14 +56,10 @@ test("訳が取れない時は言語を変えず、読み直しは1回だけ", a
   await page.goto("/");
   await expect(h1(page)).toBeVisible();
   const ja = await h1(page).textContent();
-  const choose = async () => {
-    await page.locator(".language-switcher-trigger").click();
-    await page.getByRole("menuitemradio", { name: "English" }).click();
-  };
-  await choose();
+  await chooseEnglish(page);
   await expect.poll(() => loads).toBe(2);
   await expect(h1(page)).toHaveText(ja);
-  await choose();
+  await chooseEnglish(page);
   await page.waitForTimeout(1500);
   expect(loads).toBe(2);
   await expect(page).toHaveURL(/\/$/);
