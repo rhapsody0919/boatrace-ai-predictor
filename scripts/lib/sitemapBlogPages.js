@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import { blogPostsEn } from "../../src/data/blogPostsEn.js";
 import { blogPostsZhTw } from "../../src/data/blogPostsZhTw.js";
 import { blogPostsKo } from "../../src/data/blogPostsKo.js";
+import { blogSearchExclusion } from "../../src/config/blogSearchExclusions.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -50,6 +51,8 @@ export function getBlogPosts(blogLastmod) {
     if (isTranslatedBlogFile) return;
 
     const slug = file.replace(".md", "");
+    // 検索から外した記事（本文と URL は残る）は載せない
+    if (blogSearchExclusion(slug)) return;
     const lastmod = blogLastmod(slug, "");
     // 週次レポートは優先度を下げる
     const isWeeklyReport = slug.startsWith("weekly-report-");

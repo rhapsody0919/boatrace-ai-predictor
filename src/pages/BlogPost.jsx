@@ -11,6 +11,7 @@ import {
 } from "../data/blogPosts";
 import { parseLangFromPath, localizePath } from "../config/languages";
 import Header from "../components/Header";
+import { blogSearchExclusion } from "../config/blogSearchExclusions.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { extractFaqItems } from "../utils/blogFaqSchema";
@@ -32,6 +33,7 @@ import {
   SideToc,
   RelatedPostsSection,
   PostCta,
+  SeeInstead,
 } from "./BlogPostParts.jsx";
 
 /** 段落の中身が図のタグ1つだけ（前後の空白を除く）か */
@@ -338,6 +340,7 @@ function PostBody({
   return (
     <div className="blog-post-container">
       <PostHeader post={post} t={t} />
+      <SeeInstead id={post.id} lang={lang} />
 
       {/* PC（1100px 以上）は本文の右に目次を常に出し、広い画面の空きを使う。狭い幅は本文の上の畳む目次 */}
       <div className="blog-post-layout">
@@ -386,8 +389,8 @@ export default function BlogPost() {
     isTranslated,
   );
 
-  // 記事の id が一覧に無いときだけ noindex（読み込み・取得の失敗では出さない）
-  useRobotsMeta(!basePost);
+  // noindex は、記事の id が一覧に無いときと、検索から外した記事（読み込み・取得の失敗では出さない）
+  useRobotsMeta(!basePost || Boolean(blogSearchExclusion(id)));
 
   const { postUrl, postImageUrl } = buildPostUrls(post, id, chartLang);
 
