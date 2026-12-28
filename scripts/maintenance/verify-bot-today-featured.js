@@ -7,6 +7,7 @@
  */
 import { buildTodayModel } from "../lib/sns/todayModel.js";
 import { buildInCautionNotes } from "../../src/pure/todayInCautionNotes.js";
+import { respondTodayPage } from "../../api/_lib/botToday.js";
 
 const DATE = "2026-12-28";
 const failures = [];
@@ -34,9 +35,9 @@ const notesOf = (levels) => ({
   }),
 });
 const morning = { section: "featured", ...race(4, 1, "10:00:00"), reason: "朝の理由の文" };
-const featured = (notes, nowHHMM) =>
+const featured = (notes, nowHHMM, reason = morning.reason) =>
   buildTodayModel(
-    { day: { generated_at: `${DATE}T05:30:00+09:00`, notes }, rows: [morning] },
+    { day: { generated_at: `${DATE}T05:30:00+09:00`, notes }, rows: [{ ...morning, reason }] },
     { date: DATE, t: (k) => k, nowHHMM },
   ).featured;
 
@@ -51,6 +52,25 @@ check("締切を過ぎたら次の崩れやすいレース", featured(high, "12:
 check("全部締切後は締切後も含めて選ぶ", featured(high, "23:00")?.href, `/race/${races[0].race_id}`);
 check("崩れやすいレースが無い日は出さない", featured(notesOf(["low", "mid", "low"]), "08:00"), null);
 check("注意度の無い日は朝の行と理由のまま", featured({}, "08:00")?.reason, "朝の理由の文");
+check(
+  "人の画面が隠すイン崩れ指数の理由は出さない",
+  featured({}, "08:00", "イン崩れ指数は70%です")?.reason,
+  null,
+);
+
+// ---- 配線: 関数の時計から JST の時刻で選ぶ（03:00Z = 12:00 JST。渡し忘れ・UTC なら 11:00 締切の 3R になる） ----
+const res = await respondTodayPage(
+  { method: "GET" },
+  {
+    getDigest: async () => ({ day: { generated_at: `${DATE}T05:30:00+09:00`, notes: high }, rows: [] }),
+    now: () => Date.parse(`${DATE}T03:00:00Z`),
+    getT: async () => (k) => k,
+    getSiteJsonLd: async () => [],
+  },
+);
+const featuredHtml = res.body.split("<h2>今日の注目レース</h2>")[1]?.split("</section>")[0] ?? "";
+check("配線: 応答は 200", res.status, 200);
+check("配線: JST の 12:00 で締切前の 5R を選ぶ", featuredHtml.includes(`href="/race/${races[1].race_id}"`), true);
 if (failures.length > 0) {
   console.error(`❌ verify-bot-today-featured: ${failures.length}件の失敗（${checked}件中）`);
   for (const f of failures) console.error(`  - ${f}`);

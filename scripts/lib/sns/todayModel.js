@@ -11,7 +11,7 @@ import {
   MORNING_DIGEST_SECTION_BY_KEY,
   glossaryBodyToText,
 } from "../../../src/data/morningDigestCopy.js";
-import { featuredRowOf } from "../../../src/pure/featuredRacePick.js";
+import { featuredRowOf, showsFeaturedReason } from "../../../src/pure/featuredRacePick.js";
 import { IN_CAUTION_PUBLIC } from "../../../src/config/inCautionPublic.js";
 
 // 人の DigestSection の既定の0件の文言
@@ -153,8 +153,11 @@ export function buildTodayModel(digest, { date, t, nowHHMM = null }) {
     window: todayWindow(day),
     generated,
     notGeneratedText: generated ? null : NOT_GENERATED_TEXT,
-    // 理由の文は朝の保存の行（注意度の無い日）にだけある
-    featured: featured && { ...race(featured), reason: featured.reason || null },
+    // 理由の文は朝の保存の行（注意度の無い日）にだけある。人のカードが隠す文はボットにも出さない
+    featured: featured && {
+      ...race(featured),
+      reason: showsFeaturedReason(featured.reason, IN_CAUTION_PUBLIC) ? featured.reason : null,
+    },
     sections: generated
       ? [
           raceSection(
