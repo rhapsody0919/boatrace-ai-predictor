@@ -1,0 +1,72 @@
+import { test, expect } from "./fixtures.js";
+
+// ja 以外の訳は使う時に取る。取る前に lang だけ切り替わる・ja の字が先に出る、を防ぐ。
+// 訳の塊は dev では /src/locales/en/common.json、build では /assets/common-<hash>.js
+const EN_BUNDLE = /\/locales\/en\/common\.json|\/assets\/common-[^/]*\.js/;
+const h1 = (page) => page.locator("#root h1").first();
+
+// 画面に一度でも出た h1 の文を全部集める
+const recordHeadings = (page) =>
+  page.addInitScript(() => {
+    window.__headings = [];
+    new MutationObserver(() => {
+      const text = document.querySelector("#root h1")?.textContent;
+      if (text && !window.__headings.includes(text)) window.__headings.push(text);
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+
+test("/en/ は訳の取得が2秒遅れても、ja の見出しが一度も出ない", async ({ page }) => {
+  await recordHeadings(page);
+  await page.route(EN_BUNDLE, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await route.fallback();
+  });
+  await page.goto("/en/");
+  await expect(h1(page)).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const headings = await page.evaluate(() => window.__headings);
+  expect(headings.length).toBeGreaterThan(0);
+  expect(headings.filter((text) => /[ぁ-んァ-ヶ]/.test(text))).toEqual([]);
+});
+
+test("/ から English に切り替えると、訳を取ってから URL と lang が変わる", async ({ page }) => {
+  await page.goto("/");
+  await expect(h1(page)).toBeVisible();
+  const ja = await h1(page).textContent();
+  await page.locator(".language-switcher-trigger").click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(h1(page)).not.toHaveText(ja);
+  await expect(page.locator("body")).not.toContainText("{{");
+});
+
+test("訳が取れない時は言語を変えず、読み直しは1回だけ", async ({ page }) => {
+  let loads = 0;
+  page.on("load", () => loads++);
+  await page.route(EN_BUNDLE, (route) => route.abort());
+  await page.goto("/");
+  await expect(h1(page)).toBeVisible();
+  const ja = await h1(page).textContent();
+  const choose = async () => {
+    await page.locator(".language-switcher-trigger").click();
+    await page.getByRole("menuitemradio", { name: "English" }).click();
+  };
+  await choose();
+  await expect.poll(() => loads).toBe(2);
+  await expect(h1(page)).toHaveText(ja);
+  await choose();
+  await page.waitForTimeout(1500);
+  expect(loads).toBe(2);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  expect(await page.evaluate(() => localStorage.getItem("boatai-language"))).not.toBe("en");
+});
+
+test("保存の言語が en で / を開くと、訳を取ってから /en/ へ移る", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("boatai-language", "en"));
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(h1(page)).not.toHaveText(/[ぁ-んァ-ヶ]/);
+});

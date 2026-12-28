@@ -4,7 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './styles/design-tokens.css'
 import './index.css'
 import './styles/indicators.css'
-import './i18n'
+import { prepareUrlLocale } from './i18n'
 import AppRouter from './AppRouter.jsx'
 import { initTrackingIfConsented, recordFirstDay, recordMyArm } from './utils/analytics'
 
@@ -30,11 +30,16 @@ if (snsCapture) {
   // 同意済みの場合のみGA+AdSenseを初期化
   initTrackingIfConsented();
 
-  createRoot(document.getElementById('root')).render(
-    <StrictMode>
-      <BrowserRouter>
-        <AppRouter />
-      </BrowserRouter>
-    </StrictMode>,
-  )
+  const render = () =>
+    createRoot(document.getElementById('root')).render(
+      <StrictMode>
+        <BrowserRouter>
+          <AppRouter />
+        </BrowserRouter>
+      </StrictMode>,
+    )
+  // /en/ 等は訳が揃ってから描く（先に描くと ja の字が出る）
+  const localeReady = prepareUrlLocale(window.location.pathname)
+  if (localeReady) localeReady.finally(render)
+  else render()
 }
