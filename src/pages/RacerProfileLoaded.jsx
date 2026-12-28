@@ -31,7 +31,7 @@ function PeriodSection({ periodFailed, periodRows, onRetry, racerName, courseBas
 
 // 要約に公式の級が出ているときだけ、そちらは見られると添える（新人・長期休みは級が無い）
 const latestFailedMessage = (hasOfficialGrade) =>
-  `直近の出走表を読み込めませんでした。${hasOfficialGrade ? "上の公式の級と成績はそのまま見られます。" : ""}`;
+  `直近の出走表の級と勝率を読み込めませんでした。${hasOfficialGrade ? "上の公式の級と成績はそのまま見られます。" : ""}`;
 
 // プロフィールからニュースまでの節（PC とスマホで同じ並び）
 function RacerSections({
@@ -155,6 +155,7 @@ export default function RacerProfileLoaded({
       racerId={racerId}
       name={displayName}
       grade={data.grade}
+      latestRaceDate={data.latestRaceDate}
       periodRows={period.periodRows}
       // 期別の行が届く前は undefined（取得中）、届いて出走が無ければ null
       summary={period.periodRows ? summary : undefined}

@@ -45,7 +45,7 @@ test("最新の出走だけが落ちても名前と成績を出し、級は失�
   const latest = await failWhile(page, LATEST);
   await page.goto("/racer/3941");
   await expectBodyShown(page);
-  const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表を読み込めませんでした" });
+  const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表の級と勝率を読み込めませんでした" });
   await expect(error).toBeVisible();
   await expect(page.locator(".racer-profile-header-grade")).toHaveCount(0);
   latest.failing = false;
@@ -121,7 +121,7 @@ test("最新の出走が遅れて落ちても、名前と期別成績は出た�
   await page.goto("/racer/3941");
   await expectProfileAndPeriodShown(page);
   release((route) => route.abort());
-  await expect(page.locator(".inline-fetch-error", { hasText: "直近の出走表を読み込めませんでした" })).toBeVisible();
+  await expect(page.locator(".inline-fetch-error", { hasText: "直近の出走表の級と勝率を読み込めませんでした" })).toBeVisible();
   await expectProfileAndPeriodShown(page);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index/);
 });
@@ -179,7 +179,7 @@ for (const width of [375, 1440]) {
     await expect(parts.at(-1)).toBeVisible();
     const before = await boxes();
     release((route) => route.abort());
-    const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表を読み込めませんでした" });
+    const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表の級と勝率を読み込めませんでした" });
     await expect(error).toBeVisible();
     expect(await boxes()).toEqual(before);
     const summary = await page.getByTestId("racer-summary").boundingBox();
@@ -239,9 +239,23 @@ for (const [name, rows, shown] of [["ある", null, 1], ["ない", [], 0]]) {
     if (rows) await page.route("**/rest/v1/racer_period_stats*", answer(rows));
     await failWhile(page, LATEST);
     await page.goto("/racer/3941");
-    const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表を読み込めませんでした。" });
+    const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表の級と勝率を読み込めませんでした。" });
     await expect(page.getByTestId("racer-summary")).toBeVisible();
     await expect(error).toBeVisible();
     await expect(error.filter({ hasText: "上の公式の級と成績はそのまま見られます。" })).toHaveCount(shown);
   });
 }
+
+test("級の「再読み込み」1回で、級の札と注の出走表の勝率の両方が戻る", async ({ page }) => {
+  const state = { failing: true };
+  await page.route(LATEST, (route) => (state.failing ? route.abort() : answer(LATEST_ROW)(route)));
+  await page.goto("/racer/3941");
+  const error = page.locator(".inline-fetch-error", { hasText: "直近の出走表" });
+  await expect(error).toBeVisible();
+  const note = page.getByTestId("racer-summary-note");
+  await expect(note).not.toContainText("7.00");
+  state.failing = false;
+  await error.getByRole("button").click();
+  await expect(page.locator(".racer-profile-header-grade")).toHaveText("A1");
+  await expect(note).toContainText("出走表の勝率（12/05 は 7.00）");
+});
