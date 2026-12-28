@@ -7,6 +7,7 @@ import { MY_EFFECT_KEY, openMyEffect, addMyEffect, visitMyEffect, myUserOf } fro
 import { INTERNAL_TRAFFIC_TYPE, readInternalDevice } from "../pure/internalDevice.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
 import { MY_ARM_KEY, assignMyArm, parseMyArm } from "../pure/myArm.js";
+import { resourceCacheKind, perfEventName, lcpValue } from "../pure/perfTiming.js";
 import { MY_DASHBOARD_PUBLIC, MY_ARM_UNTIL } from "../config/featureFlags.js";
 
 // Cookie同意管理
@@ -114,8 +115,63 @@ export const trackPageView = (pathWithSearch) => {
     trackVisitDay();
     trackMyEffect("visit");
     trackReturnEffect("visit");
+    perfReady = true;
+    sendPerfTiming();
   }
   lastPageLocation = pageLocation;
+};
+
+// 実利用者の速さ。起動までの時間（perf_start_*）と LCP（perf_lcp_*）を、1回の読み込みで各1件送る。
+// 値は同意の前にもメモリに持つが、保存はせず、送るのは最初の page_view の後（＝gtag がある時）だけ。
+// 画面を移った後やその場の同意の後に送っても、最初に開いたページ（landingPath）に付ける
+let perf = null;
+let perfReady = false;
+
+const sendPerfTiming = () => {
+  if (!perfReady || !perf || isExcludedFromPageView(perf.landingPath.split("?")[0])) return;
+  const pageLocation = `${window.location.origin}${perf.landingPath}`;
+  for (const metric of ["start", "lcp"]) {
+    if (perf[metric] === null) continue;
+    trackEvent(perfEventName(metric, perf.kind), { value: perf[metric], page_location: pageLocation });
+    perf[metric] = null;
+  }
+};
+
+// main.jsx が動き出した時に呼ぶ。scriptUrl は main の JS。LCP は最初の操作か画面が隠れた時の早い方で確定する
+export const recordPerfTiming = (scriptUrl, landingPath) => {
+  try {
+    // 読み込みの時に隠れていたタブは、描くのが後回しになるので測らない
+    const wasHidden = performance.getEntriesByType("visibility-state").some((e) => e.name === "hidden");
+    if (document.visibilityState === "hidden" || wasHidden) return;
+    perf = {
+      landingPath,
+      kind: resourceCacheKind(performance.getEntriesByName(scriptUrl)[0]),
+      start: Math.round(performance.now()),
+      lcp: null,
+    };
+    if (!window.PerformanceObserver?.supportedEntryTypes?.includes("largest-contentful-paint")) return;
+
+    const entries = [];
+    const observer = new PerformanceObserver((list) => entries.push(...list.getEntries()));
+    observer.observe({ type: "largest-contentful-paint", buffered: true });
+    const listening = new AbortController();
+    const finish = (hiddenAt) => {
+      entries.push(...observer.takeRecords());
+      observer.disconnect();
+      listening.abort();
+      perf.lcp = lcpValue(entries, hiddenAt);
+      sendPerfTiming();
+    };
+    const options = { capture: true, signal: listening.signal };
+    for (const type of ["pointerdown", "keydown"]) window.addEventListener(type, () => finish(), options);
+    document.addEventListener(
+      "visibilitychange",
+      () => document.visibilityState === "hidden" && finish(performance.now()),
+      options,
+    );
+  } catch {
+    // 測る API が使えないブラウザでは送らない
+  }
 };
 
 // 再訪の計測（GS03）。その日の最初の来訪で1回、直近7日・今の ISO 週に来た日数と☆の有無を送る。

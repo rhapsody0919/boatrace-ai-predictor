@@ -6,7 +6,8 @@ import './index.css'
 import './styles/indicators.css'
 import './i18n'
 import AppRouter from './AppRouter.jsx'
-import { initTrackingIfConsented, recordFirstDay, recordMyArm } from './utils/analytics'
+import { initTrackingIfConsented, recordFirstDay, recordMyArm, recordPerfTiming } from './utils/analytics'
+import { pageViewPath } from './utils/raceUrlState'
 
 // 完全版 f01 の撮影用の頁（docs/design/f01-stable-capture/）。ビルドの旗 VITE_SNS_CAPTURE=1 のときだけ
 // （f01-capture.mjs がローカルの dev サーバーに付ける）。旗の無い本番のビルドでは、この分岐と頁のコードが消える
@@ -23,6 +24,8 @@ if (snsCapture) {
     </StrictMode>,
   )
 } else {
+  // 速さの計測（起動までの時間と LCP）。値を持つだけで、送るのは同意の後
+  recordPerfTiming(import.meta.url, pageViewPath(window.location.pathname, window.location.search));
   // 初めて来た日を端末に書く（同意に依らない・送らない）。画面が印を書く前に呼ぶ（src/pure/returnReason.js）
   recordFirstDay();
   // ヘッダの出し分けの組を決める（公開の後だけ。同意に依らない・送らない。src/pure/myArm.js）
