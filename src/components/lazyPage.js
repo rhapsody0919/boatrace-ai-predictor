@@ -3,7 +3,16 @@ import { CHUNK_RELOAD_KEY, shouldReloadForChunk } from "../pure/chunkReload.js";
 
 // 塊（動的 import）の取得。失敗した import はブラウザが覚えるので、回復はページの読み直しだけ。
 // 読み直さない時は ChunkLoadError を投げ、ChunkBoundary が失敗の画面を出す
+
+// 待っている間は <html> に印を付け、CSS が上端に線を描く（index.css）。画面と訳を同時に待つので数で持つ
+let waiting = 0;
+const markWaiting = (step) => {
+  waiting += step;
+  document.documentElement.toggleAttribute("data-chunk-loading", waiting > 0);
+};
+
 export const loadChunk = (load) => {
+  markWaiting(1);
   const startPath = window.location.pathname;
   return load().catch((cause) => {
     try {
@@ -21,7 +30,7 @@ export const loadChunk = (load) => {
     const error = new Error("画面の読み込みに失敗しました", { cause });
     error.name = "ChunkLoadError";
     throw error;
-  });
+  }).finally(() => markWaiting(-1)); // 読み直す時は終わらず、線は読み直しまで残る
 };
 
 export const lazyPage = (load) => lazy(() => loadChunk(load));
