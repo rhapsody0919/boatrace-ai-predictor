@@ -2,6 +2,7 @@
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
 import { supabase } from "./supabaseClient";
+import { isUpstreamFailure } from "../pure/relayFetch.js";
 import { toWakuRacerStats } from "../utils/racerStats.js";
 import { EDGE_API_BASE, fetchVenueWinRateMap, withCache } from "./core.js";
 import {
@@ -194,6 +195,9 @@ export async function getPredictions(date, { light = false } = {}) {
             const venueWinRateMap = await fetchVenueWinRateMap();
             return transformEdgeResponse(edgeData, date, venueWinRateMap);
           }
+        } else if (isUpstreamFailure(edgeResponse)) {
+          // DB が原因の失敗。下の直の RPC は弱った DB に同じ読みを重ねるので呼ばない（ADR-0116 決定4）
+          return buildFetchFailedPredictions(date);
         }
       } catch (edgeError) {
         console.log(

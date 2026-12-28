@@ -6,8 +6,11 @@
  *   ここで header に戻して印を消す（Vary に頼らない）
  * - 自分で拒んだ応答には x-sb-relay-reject を付ける（画面は直で1回取り直す、ADR-0116 決定4）。PostgREST 自身の 4xx には付けない
  * - 失敗をデータなしにしない（ADR-0069）: Supabase の 5xx・届かないは 502、どれも no-store
+ * - Supabase の 5xx だけに x-sb-relay-upstream を付ける（画面は直で取り直さない、ADR-0116 決定4）。本文は error code だけ残す
  * - サービスキーは使わない。権限は今の画面（匿名キー）と同じ
  */
+
+import { UPSTREAM_FAILURE_HEADER } from "../../src/pure/relayFetch.js";
 
 /** 表の区分ごとの CDN の秒数（設計 §2.3。cache-strategy.md のパターン C） */
 export const TIERS = {
@@ -153,11 +156,27 @@ export function relayCacheControl({ tier, raceIdValues }, bodyText, nowMs) {
   return `public, max-age=0, s-maxage=${ttl.sMaxAge}, stale-while-revalidate=${ttl.swr}, stale-if-error=3600`;
 }
 
-function noStore(status, error, extra = {}) {
-  return new Response(JSON.stringify({ success: false, error }), {
+function noStore(status, error, extra = {}, body = {}) {
+  return new Response(JSON.stringify({ success: false, error, ...body }), {
     status,
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...extra },
   });
+}
+
+// SQLSTATE（57014 等）か PostgREST の code だけ。message・details・hint は SQL や内部の名前を含みうるので返さない
+const ERROR_CODE = /^([0-9A-Z]{5}|PGRST[0-9]+)$/;
+
+/** Supabase の 5xx を印つきの 502 にする */
+async function upstreamFailure(upstream) {
+  let code;
+  try {
+    code = JSON.parse(await upstream.text())?.code;
+  } catch {
+    // 理由: 本文が JSON でない（ゲートウェイの HTML 等）・読めないときは code が無いだけで、失敗の返し方は変えない
+  }
+  const message = `upstream ${upstream.status}`;
+  const body = typeof code === "string" && ERROR_CODE.test(code) ? { message, code } : { message };
+  return noStore(502, message, { [UPSTREAM_FAILURE_HEADER]: String(upstream.status) }, body);
 }
 
 /** Supabase へ送る header（匿名キーは関数の物。画面の鍵の header は使わない） */
@@ -211,9 +230,10 @@ export function createRelayHandler(kind, segmentKey) {
         headers: upstreamHeaders(decision, key),
       });
     } catch (error) {
-      return noStore(502, `upstream unreachable: ${error.message}`);
+      console.error("[sb-relay] upstream unreachable:", error);
+      return noStore(502, "upstream unreachable"); // fetch の例外の文は接続先を含みうるので返さない
     }
-    if (upstream.status >= 500) return noStore(502, `upstream ${upstream.status}`);
+    if (upstream.status >= 500) return upstreamFailure(upstream);
     const bodyText = decision.upstreamMethod === "HEAD" ? "" : await upstream.text();
     return relayResponse(req, upstream, decision, bodyText);
   };

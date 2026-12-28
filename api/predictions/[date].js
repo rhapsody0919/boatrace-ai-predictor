@@ -8,6 +8,7 @@ import {
   stripUnusedPredictionFields,
   validatePredictionsRequest,
 } from '../_lib/predictionsResponse.js';
+import { UPSTREAM_FAILURE_HEADER } from '../../src/pure/relayFetch.js';
 import { badRequest, queryError } from '../_lib/strictQuery.js';
 
 export const config = {
@@ -56,6 +57,9 @@ export default async function handler(req) {
   // light で turnPrediction/racerStats を除外（初期表示の高速化用）
   const rpcName = checked.light ? 'get_predictions_by_date_light' : 'get_predictions_by_date';
 
+  // Supabase が 5xx を返したときだけ印を付ける（画面は同じ RPC を直に呼ばない、ADR-0116 決定4）
+  const failureHeaders = {};
+
   try {
     // Supabase RPC関数を呼び出し
     const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpcName}`, {
@@ -69,6 +73,7 @@ export default async function handler(req) {
     });
 
     if (!response.ok) {
+      if (response.status >= 500) failureHeaders[UPSTREAM_FAILURE_HEADER] = String(response.status);
       throw new Error(`Supabase RPC error: ${response.status}`);
     }
 
@@ -95,6 +100,8 @@ export default async function handler(req) {
       status: 500,
       headers: {
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+        ...failureHeaders,
       },
     });
   }
