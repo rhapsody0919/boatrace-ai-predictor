@@ -7,10 +7,12 @@
  * - 読めない・形が違うは throw（「予想0件」と取り違えない。呼び手が 200＋今の SPA にする）
  */
 import { isCancellationConfirmed } from "../../scripts/lib/cancellationStatus.js";
+import { GRADE_CONFIG } from "../../src/constants/gradeConfig.js";
 
 const ABSENT_MARK = "欠"; // race_start_timings.finish_mark（画面の ABSENT_MARK と同じ）
 const IN_CHUNK = 60; // URL の長さ（race_id は約14字）と1000行の上限の内側
 const TIMEOUT_MS = 8_000;
+const DAY_RACES_TIMEOUT_MS = 3_000; // 本文に足すための読み。短くして関数の maxDuration 15秒の内側に置く（anon の statement_timeout に合わせた目安）
 
 export class PageHtmlFetchError extends Error {
   constructor(message) {
@@ -22,7 +24,7 @@ export class PageHtmlFetchError extends Error {
 const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
 
 /** anon キーの PostgREST を読む関数。読めない・形が違うは throw */
-function restReader({ date, env, fetchImpl }) {
+function restReader({ date, env, fetchImpl, timeoutMs = TIMEOUT_MS }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new PageHtmlFetchError(`日付の形が違う: ${date}`);
   const base = env.VITE_SUPABASE_URL || env.SUPABASE_URL;
   const key = env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY;
@@ -34,13 +36,18 @@ function restReader({ date, env, fetchImpl }) {
     try {
       res = await fetchImpl(`${rest}/${path}`, {
         headers: { apikey: key, Authorization: `Bearer ${key}`, accept: "application/json" },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
       throw new PageHtmlFetchError(`取得できない（${path.split("?")[0]}）: ${error?.message ?? error}`);
     }
     if (!res.ok) throw new PageHtmlFetchError(`HTTP ${res.status}（${path.split("?")[0]}）`);
-    const rows = await res.json();
+    let rows;
+    try {
+      rows = await res.json(); // 受信中の時間切れ・壊れた JSON はここで出る
+    } catch (error) {
+      throw new PageHtmlFetchError(`読み切れない（${path.split("?")[0]}）: ${error?.message ?? error}`);
+    }
     if (!Array.isArray(rows)) throw new PageHtmlFetchError(`配列でない（${path.split("?")[0]}）`);
     return rows;
   };
@@ -56,6 +63,28 @@ export async function readVenueDay({ date, venueCode, env = process.env, fetchIm
   if (rows.length >= 1000) throw new PageHtmlFetchError("races が1000行に達した（切られた疑い）"); // 1日は最大288行
   if (rows.length === 0) return "unknown";
   return rows.some((r) => r.venue_code === venueCode) ? "open" : "closed";
+}
+
+/**
+ * その日の全場の races（1回の読み。締切の時刻・中止・グレード・節名・日目）。
+ * 中止は画面の isRaceCancelled と同じ（確定かつ結果なし）。race_results・race_conditions は race_id が主キーなので入れ子は1件か null
+ * @param {{date: string, env?: Record<string, string|undefined>, fetchImpl?: typeof fetch}} args
+ */
+export async function readDayRaces({ date, env = process.env, fetchImpl = (...a) => fetch(...a) }) {
+  const getRows = restReader({ date, env, fetchImpl, timeoutMs: DAY_RACES_TIMEOUT_MS });
+  const select = "race_id,venue_code,race_number,start_time,cancellation_status,race_grade,race_conditions(race_title,series_day,is_final_day),race_results(rank1)";
+  const rows = await getRows(`races?select=${select}&race_id=like.${date}-*`);
+  if (rows.length >= 1000) throw new PageHtmlFetchError("races が1000行に達した（切られた疑い）"); // 1日は最大288行
+  return rows.map((r) => ({
+    venue_code: r.venue_code,
+    race_number: r.race_number,
+    start_time: r.start_time ? String(r.start_time).slice(0, 5) : null,
+    cancelled: isCancellationConfirmed(r.cancellation_status) && r.race_results?.rank1 == null,
+    grade: GRADE_CONFIG[r.race_grade]?.label ?? null,
+    title: r.race_conditions?.race_title?.normalize("NFKC").trim() || null,
+    series_day: r.race_conditions?.series_day ?? null,
+    is_final_day: r.race_conditions?.is_final_day ?? null,
+  }));
 }
 
 /** @param {{date: string, env?: Record<string, string|undefined>, fetchImpl?: typeof fetch}} args */
