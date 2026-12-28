@@ -125,3 +125,43 @@ test("最新の出走が遅れて落ちても、名前と期別成績は出た�
   await expectProfileAndPeriodShown(page);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index/);
 });
+
+// 成績・調子の取得は1つ落ちても節ごと消さない（2026-12-28）。取れた物を出し、落ちた物の場所は失敗の表示と取り直し
+const AGGREGATED = "**/rest/v1/racer_aggregated_stats*";
+const formCard = (page) => page.locator(".racer-stat-card", { hasText: "全国勝率（約90日前との差）" });
+const avgStCard = (page) => page.locator(".racer-stat-card", { hasText: "平均ST（公式）" });
+
+test("成績の取得が1つ落ちても残りの節を出し、落ちた所は取り直せる", async ({ page }) => {
+  await page.route(LATEST, answer(LATEST_ROW));
+  const aggregated = await failWhile(page, AGGREGATED);
+  await page.goto("/racer/3941");
+  const stats = page.locator("#racer-stats");
+  const error = stats.locator(".inline-fetch-error", { hasText: "平均STを読み込めませんでした" });
+  await expect(error).toBeVisible();
+  await expect(formCard(page)).toBeVisible();
+  await expect(avgStCard(page)).toHaveCount(0);
+  await expect(stats).toHaveAttribute("data-snapshot-history", "error");
+  aggregated.failing = false;
+  await error.getByRole("button").click();
+  await expect(avgStCard(page)).toBeVisible();
+  await expect(error).toHaveCount(0);
+});
+
+test("最新の出走が遅い間も成績の節を出し、調子は枠で待つ", async ({ page }) => {
+  const release = await holdLatest(page);
+  await page.goto("/racer/3941");
+  await expect(avgStCard(page)).toBeVisible();
+  await expect(formCard(page)).toHaveAttribute("aria-busy", "true");
+  const before = (await formCard(page).boundingBox()).height;
+  release(answer(LATEST_ROW));
+  await expect(formCard(page)).not.toHaveAttribute("aria-busy", "true");
+  await expect(formCard(page).locator(".racer-stat-value")).toHaveText("7.00");
+  expect(Math.abs((await formCard(page).boundingBox()).height - before)).toBeLessThanOrEqual(1);
+});
+
+test("最新の出走が落ちても成績の節は出し、調子の所だけ失敗の表示にする", async ({ page }) => {
+  await failWhile(page, LATEST);
+  await page.goto("/racer/3941");
+  await expect(page.locator("#racer-stats .inline-fetch-error", { hasText: "全国勝率の差を読み込めませんでした" })).toBeVisible();
+  await expect(avgStCard(page)).toBeVisible();
+});

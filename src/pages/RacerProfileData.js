@@ -63,26 +63,22 @@ export function useRacerPageData(racerId, validId) {
 // 成績・調子セクションはprofile/grade/newsとは別経路で取得し、
 // タイトル・メタ情報の表示（SEO・E2E双方に影響）をブロックしないようにする
 export function useRacerStats(racerId, validId) {
-  const [stats, setStats] = useState(null);
-  const [statsLoading, setStatsLoading] = useState(true);
+  const [load, setLoad] = useState(null);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    (validId ? getRacerStats(racerId) : Promise.resolve(null))
-      .then((result) => {
-        if (cancelled) return;
-        setStats(result);
-        setStatsLoading(false);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        console.error("選手成績データ取得エラー:", err.message);
-        setStatsLoading(false);
-      });
+    const show = (stats) => {
+      if (!cancelled) setLoad({ racerId, stats });
+    };
+    (validId ? getRacerStats(racerId, { onOthers: show }) : Promise.resolve(null)).then(show);
     return () => {
       cancelled = true;
     };
-  }, [racerId, validId]);
-  return { stats, statsLoading };
+  }, [racerId, validId, retry]);
+  const current = load?.racerId === racerId ? load : null;
+  // 取り直しの間も今の表示は消さない（取れた分は withCache に残り、落ちた分だけ読み直す）
+  const stats = current?.stats ? { ...current.stats, retry: () => setRetry((n) => n + 1) } : null;
+  return { stats, statsLoading: !current };
 }
 
 export function useRacerMotor(racerId, validId) {
