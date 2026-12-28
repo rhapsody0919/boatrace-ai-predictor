@@ -901,12 +901,13 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/raceQueries2.js` | — | getRaceExhibitionTimeBreakdown, getRaceEntryWeights, getRaceExhibitionBasics, getRaceRacerStats, getRaceOfficialAvgSt ほか1件 |
 | `src/services/raceQueries3.js` | — | getRaceFinalOdds, getRaceEntriesDetail, getRaceResultSummary, getRaceRacerBoatReturnRate, getRaceTechniqueProfileBreakdown |
 | `src/services/raceQueries4.js` | — | getRaceStartTimings, getRacePitReport, getRaceOriginalExhibition, getRaceEntryRacers, getRaceEntryLabelFacts |
-| `src/services/racerQueries.js` | — | fetchRacerEntriesSince, getRacerEntryKeys, getRacerEntryKeysWithin, getRacerFormTrend, getRacerFormSummary ほか7件 |
+| `src/services/racerQueries.js` | — | getRacerFormTrend, getRacerFormSummary, getRacerTechniqueProfile, getRacerAggregatedStats, getRacerOfficialAvgSt ほか4件 |
 | `src/services/racerQueries10.js` | — | getExhibitionReliabilityRuns |
 | `src/services/racerQueries11.js` | — | getAllRacersPeriodStatsForRank, getAllRacersTermStatsForRank, RANK_PERIOD_COLUMNS, RANK_TERM_COLUMNS |
 | `src/services/racerQueries12.js` | — | getRacerTechniqueRows, getRacerCourseExpected |
 | `src/services/racerQueries13.js` | — | getRacerRunsTables |
 | `src/services/racerQueries14.js` | /my の「この1週間に水神祭を迎えた新人」の取得（領域: racer）。 | getSuijinsaiWeek |
+| `src/services/racerQueries15.js` | — | fetchRacerEntriesSince, getRacerEntryKeys, getRacerEntryKeysWithin, getRacerRaceRows, getRacerResultRows |
 | `src/services/racerQueries2.js` | — | getRacerVenueStats, getRacerScopedRaceStats, getRacerRaceHistory |
 | `src/services/racerQueries3.js` | — | getRacerBoatReturnRate, getStDeviationTrend, getExhibitionTimeTrend, getTodaysRacerFormRanking, getRaceTrifectaPayouts |
 | `src/services/racerQueries4.js` | — | getRacerPeriodStats, getRacerAccidentRecords, fetchRacerScopedRunsOrNull, fetchRacerFrontTakingCountsOrNull |
@@ -933,4 +934,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 884 ファイル / export 4672 件。
+対象 885 ファイル / export 4674 件。
