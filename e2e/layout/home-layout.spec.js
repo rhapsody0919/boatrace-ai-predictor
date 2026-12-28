@@ -39,7 +39,7 @@ test.describe("レイアウト: ホームの会場グリッドに /guide の指�
     await gotoAndSettle(page, "/guide");
     // /guide の会場リンク（24場）が描画され、ContentHub.css が適用済みであること
     await expect(
-      page.locator('.venue-section a[href^="/blog/venue-"]'),
+      page.locator(".venue-section a.guide-venue-card"),
     ).toHaveCount(24);
 
     // ヘッダーのロゴは navigate("/") のSPA遷移（ページを再読み込みしない）
