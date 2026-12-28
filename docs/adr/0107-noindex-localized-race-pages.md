@@ -39,3 +39,15 @@
 - sitemap: 言語版の表（`scripts/lib/sitemapLanguagePages.js`）と節（`getMeetPages`）は `isSearchIndexed` で絞る。表を変えれば sitemap も従う
 - 出し方: `public/sitemap.xml` は build では作られず、update-sitemap（JST 23:30）がコミットして次の定時で出る。ヘッダと sitemap を同じ定時に出すため、マージは JST 17:45〜23:30 の間にするか、マージの後に update-sitemap を回す
 - 戻し方: `NOINDEX_LOCALIZED_PREFIXES` から語を外し、`vercel.json` の source から同じ語を消す。sitemap は表に従うので別に戻さない。verify の期待の表も同じ PR で直す
+
+## 追記（2026-12-28）日本語の記事を1本ずつ検索から外す
+
+- 対象: Google に登録されていない古い記事のうち、オーナーが外すと決めた物。本文と URL は残し、代わりに見るページを案内する（オーナー 2026-12-28）
+- 対象の23本: weekly-report-1210・weekly-report-1210-1214・weekly-report-1215-1221・weekly-report-1222-1228・monthly-report-202601・monthly-report-202603・venue-monthly-202512・10000-races-analysis・venue-amagasaki・venue-fukuoka・venue-gamagori・venue-hamanako・venue-karatsu・venue-kojima・venue-marugame・venue-mikuni・venue-miyajima・venue-naruto・venue-omura・venue-shimonoseki・venue-tamagawa・venue-tokoname・venue-wakamatsu。venue-tsu・venue-kiryu・venue-edogawa は残す
+- 表: 記事ごとの印は `src/config/blogSearchExclusions.js` の1か所。言語版の表（上の `NOINDEX_LOCALIZED_PREFIXES`）とは別で、接頭でなく記事の id で引く
+- 応答のヘッダ: 印は記事の id ごとなので `vercel.json` の規則にせず、`middleware.js` が `X-Robots-Tag: noindex` を付ける（`/blog/<id>`・`/blog/<id>.md`・末尾の `/`）。画面とボット向けの描画済み HTML は `<meta name="robots">` も noindex にする
+- 入口: sitemap・ブログ一覧・関連記事・トップ・会場ページの記事欄・llms.txt から外す。会場ガイドを組み立てるリンクは代わりのページ（無ければ会場ページ）へ向ける。記事の本文に手で書いたリンクは記事の PR で直す
+- robots.txt では塞がない（決定 3 と同じ理由）
+- 守り: `scripts/maintenance/verify-blog-search-exclusions.js`（表の形・sitemap・ヘッダ・画面）・`verify-blog-search-exclusion-lists.js`（一覧）・`verify-venue-guide-excluded-links.js`（組み立てるリンク）
+- 出し方: ヘッダと画面は次の定時で出る。sitemap と llms.txt は update-sitemap（JST 23:30 の予定。実際は翌 3〜7時台に動くことが多い）がコミットして、その次の定時で出る
+- 戻し方: 表から id の行を消す
