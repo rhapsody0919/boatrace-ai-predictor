@@ -41,6 +41,7 @@ function RacerSections({
   statsLoading,
   todayVenueCode,
   onHistoryStateChange,
+  onRetryData,
 }) {
   // 掲載から90日を過ぎた記事は出さない（オーナー承認 2026-12-16）。残りが0件なら節ごと出さない
   const freshNews = filterFreshNews(data.news, todayJstKey());
@@ -89,10 +90,19 @@ function RacerSections({
       />
       {/* ニュースが0件（90日を過ぎた記事を除いた残りも含む）の選手（プロフィールがある）には節ごと出さない。プロフィールが無い選手のページは
           全体が空の状態なので、空の案内を残す（e2e/smoke/racers.spec.js が固定） */}
-      {(!data.profile || freshNews.length > 0) && (
+      {data.newsFailed ? (
         <div id="racer-news">
-          <RacerNewsList news={freshNews} />
+          <div className="racer-news-list">
+            <h2>ニュース</h2>
+            <InlineFetchError message="ニュースを読み込めませんでした。" onRetry={onRetryData} />
+          </div>
         </div>
+      ) : (
+        (!data.profile || freshNews.length > 0) && (
+          <div id="racer-news">
+            <RacerNewsList news={freshNews} />
+          </div>
+        )
       )}
     </>
   );
@@ -131,6 +141,7 @@ export default function RacerProfileLoaded({
   statsLoading,
   todayVenueCode,
   onHistoryStateChange,
+  onRetryData,
 }) {
   // PC（1440px 以上、pc-zero 4/5、2026-12-05 オーナー承認の見本）: 見出しを1行に、左に今日の出走（貼り付く）、本文に成績
   const wide = useMinWidth(1440) && Boolean(data.profile);
@@ -146,7 +157,7 @@ export default function RacerProfileLoaded({
       front={front.frontTaking}
     />
   );
-  const body = <RacerSections {...{ racerId, data, displayName, front, period, motorStatus, stats }} {...{ statsLoading, todayVenueCode, onHistoryStateChange }} />;
+  const body = <RacerSections {...{ racerId, data, displayName, front, period, motorStatus, stats }} {...{ statsLoading, todayVenueCode, onHistoryStateChange, onRetryData }} />;
   return (
     <>
       <RacerProfileHeader
@@ -157,6 +168,10 @@ export default function RacerProfileLoaded({
         inyaFacts={front.frontTaking}
         wide={wide}
       />
+      {/* 級は最新の出走から取る。札が無いだけだと「級なし」に見えるので失敗と書く */}
+      {data.latestFailed && (
+        <InlineFetchError message="最新の級を読み込めませんでした。" onRetry={onRetryData} />
+      )}
       {/* 幅が変わっても下の節（絞り込みの状態を持つ）を作り直さないよう、本文の包みと目次・節の位置は PC とスマホで同じにする */}
       <div className={wide ? "racer-pc" : undefined}>
         {wide && (

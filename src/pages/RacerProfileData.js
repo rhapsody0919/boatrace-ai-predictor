@@ -16,12 +16,20 @@ export function useRacerPageData(racerId, validId) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // 一部だけ落ちたときの取り直し。今の画面は消さず、取れたら差し替える（別の選手に移った後の返りは捨てる）
+  const retry = () =>
+    getRacerPageData(racerId, { partial: true }).then(
+      (result) => setData((current) => (current === data ? result : current)),
+      (err) => console.error("選手ページの取り直しのエラー:", errorMessageOf(err)),
+    );
   useEffect(() => {
     let cancelled = false;
     // 失敗したら1回だけ取り直す。Googlebot の描画で取得が落ちると、全選手が同じ「失敗の画面」になり
     // 1ページの重複として扱われた（Search Console の URL 検査 10/25、/racer/4760 に76件）
     const load = validId
-      ? getRacerPageData(racerId).catch(() => getRacerPageData(racerId))
+      ? getRacerPageData(racerId, { partial: true }).catch(() =>
+          getRacerPageData(racerId, { partial: true }),
+        )
       : Promise.resolve(NOT_FOUND_PAGE_DATA);
     load
       .then((result) => {
@@ -39,7 +47,7 @@ export function useRacerPageData(racerId, validId) {
       cancelled = true;
     };
   }, [racerId, validId]);
-  return { data, loading, error };
+  return { data, loading, error, retry };
 }
 
 // 成績・調子セクションはprofile/grade/newsとは別経路で取得し、
