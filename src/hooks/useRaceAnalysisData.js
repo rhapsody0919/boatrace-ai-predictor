@@ -89,6 +89,42 @@ export function prefetchRaceAnalysisData(raceId, venueCode = null) {
   });
 }
 
+// 戻った時の取り直し（上の RESUME_SOURCES だけ）。表示は消さず、届いた項目だけを差し替える
+function useResumeReload(raceId, includeResult, venueCode, setLoaded) {
+  const resumeTick = useResumeTick();
+  const mountedTick = useRef(resumeTick);
+  useEffect(() => {
+    if (!raceId || resumeTick === mountedTick.current) return undefined;
+    const currentKey = `${raceId}:${includeResult}:${venueCode}`;
+    let cancelled = false;
+    RESUME_SOURCES.forEach((name) => {
+      SOURCES[name](raceId, venueCode)
+        .then((value) => {
+          if (cancelled) return;
+          setLoaded((prev) =>
+            prev.key === currentKey
+              ? {
+                  ...prev,
+                  data: { ...prev.data, [name]: value },
+                  done: { ...prev.done, [name]: true },
+                  failed: { ...prev.failed, [name]: false },
+                }
+              : prev,
+          );
+        })
+        .catch((error) => {
+          console.error(`分析データの取り直しエラー(${name}):`, error);
+          if (!cancelled) reportResumeFailure();
+        });
+    });
+    return () => {
+      cancelled = true;
+    };
+    // 戻った時だけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeTick]);
+}
+
 export function useRaceAnalysisData(
   raceId,
   { includeResult = false, venueCode = null } = {},
@@ -153,39 +189,7 @@ export function useRaceAnalysisData(
     };
   }, [raceId, includeResult, venueCode, reloadKey]);
 
-  const resumeTick = useResumeTick();
-  const mountedTick = useRef(resumeTick);
-  useEffect(() => {
-    if (!raceId || resumeTick === mountedTick.current) return undefined;
-    const currentKey = `${raceId}:${includeResult}:${venueCode}`;
-    let cancelled = false;
-    RESUME_SOURCES.forEach((name) => {
-      SOURCES[name](raceId, venueCode)
-        .then((value) => {
-          if (cancelled) return;
-          // 表示は消さず、届いた項目だけを差し替える
-          setLoaded((prev) =>
-            prev.key === currentKey
-              ? {
-                  ...prev,
-                  data: { ...prev.data, [name]: value },
-                  done: { ...prev.done, [name]: true },
-                  failed: { ...prev.failed, [name]: false },
-                }
-              : prev,
-          );
-        })
-        .catch((error) => {
-          console.error(`分析データの取り直しエラー(${name}):`, error);
-          if (!cancelled) reportResumeFailure();
-        });
-    });
-    return () => {
-      cancelled = true;
-    };
-    // 戻った時だけ
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeTick]);
+  useResumeReload(raceId, includeResult, venueCode, setLoaded);
 
   const reload = useCallback(() => {
     setLoaded({ key: null, data: EMPTY, done: {}, failed: {} });
