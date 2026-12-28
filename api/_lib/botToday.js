@@ -6,7 +6,7 @@
  *   - rows は section・rank・race_id・venue_code・race_number・start_time と detail の reason だけを select する。
  *     選手の登録番号・名前・級・枠・モーター2連率は取りにも行かない（ADR 0089 決定7）
  *   - モジュールスコープで日付ごとに60秒使い回し、取得中の呼び出しは同じ Promise を待たせる（決定4）
- * - 出すのは人の画面の部分集合（決定3）。見出し・日付と開催数・期間・注目レース（会場・レース番号・締切・理由の文）・
+ * - 出すのは人の画面の部分集合（決定3）。見出し・日付と開催数・期間・注目レース（人の画面と同じ選び方。会場・レース番号・締切）・
  *   逃げ／まくり／逃がしの各セクション（名前・件数・説明・注意書き・初期表示の6枚のカードの会場とレース番号・締切・レース詳細へのリンク）・
  *   フライング／帰郷のセクション（名前・件数・説明・0件の文言だけ。選手の一覧は出さない）・用語・免責・ホームへのリンク
  * - 文言は人の画面と同じ src/data/morningDigestCopy.js と、カードの組み立て（DigestRaceCard・FeaturedRaceCard・DigestSection）と同じ形
@@ -280,7 +280,8 @@ export async function respondTodayPage(
       getT(),
       loadSiteJsonLd(),
     ]);
-    const html = renderTodayHtml(buildTodayModel(digest, { date, t }), {
+    const nowHHMM = getJSTNow(new Date(now())).toISOString().slice(11, 16);
+    const html = renderTodayHtml(buildTodayModel(digest, { date, t, nowHHMM }), {
       siteJsonLd,
     });
     return plain(200, SUCCESS_HEADERS, html);
