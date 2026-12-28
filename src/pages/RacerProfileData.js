@@ -53,11 +53,14 @@ export function useRacerPageData(racerId, validId) {
 }
 
 // 成績・調子セクションはprofile/grade/newsとは別経路で取得し、
-// タイトル・メタ情報の表示（SEO・E2E双方に影響）をブロックしないようにする
-export function useRacerStats(racerId, validId) {
+// タイトル・メタ情報の表示（SEO・E2E双方に影響）をブロックしないようにする。
+// ready が false の間（土台の取得中）は始めず「取得中」のままにする（以下の hook も同じ）。土台の3本が同じ接続の
+// 枠を残りの数十本と取り合わないため。土台が失敗で終わっても ready になる
+export function useRacerStats(racerId, validId, ready) {
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
   useEffect(() => {
+    if (!ready) return undefined;
     let cancelled = false;
     (validId ? getRacerStats(racerId) : Promise.resolve(null))
       .then((result) => {
@@ -73,13 +76,14 @@ export function useRacerStats(racerId, validId) {
     return () => {
       cancelled = true;
     };
-  }, [racerId, validId]);
+  }, [racerId, validId, ready]);
   return { stats, statsLoading };
 }
 
-export function useRacerMotor(racerId, validId) {
+export function useRacerMotor(racerId, validId, ready) {
   const [motorLoad, setMotorLoad] = useState(null);
   useEffect(() => {
+    if (!ready) return undefined;
     // 取得結果を racerId と一緒に持ち、選手切替時は前選手の値を表示しない。
     let cancelled = false;
     (validId ? getRacerCurrentMotorStatus(racerId) : Promise.resolve(null))
@@ -95,7 +99,7 @@ export function useRacerMotor(racerId, validId) {
     return () => {
       cancelled = true;
     };
-  }, [racerId, validId]);
+  }, [racerId, validId, ready]);
   const motorState = motorLoad?.racerId === racerId ? motorLoad.state : "loading";
   const motorStatus = motorLoad?.racerId === racerId ? motorLoad.status : null;
   return { motorState, motorStatus };
@@ -134,10 +138,11 @@ export function useRacerPeriodStats(racerId, validId) {
 
 // 全選手の同じコースの1着率（直近3期、RPC 199）。進入コース別成績（公式）の差に使う（意味づけ 2026-11-26）。
 // 選手の表も直近3期を足すので窓がそろう。失敗は "error"（0% や「差なし」に化けさせない）
-export function useCourseWinRateNational() {
+export function useCourseWinRateNational(ready) {
   const [load, setLoad] = useState({ status: "loading", national: null });
   const [retry, setRetry] = useState(0);
   useEffect(() => {
+    if (!ready) return undefined;
     let cancelled = false;
     getCourseWinRateBaseline(getDaysAgoJST(0), null)
       .then((data) => {
@@ -151,7 +156,7 @@ export function useCourseWinRateNational() {
     return () => {
       cancelled = true;
     };
-  }, [retry]);
+  }, [ready, retry]);
   const reload = () => {
     setLoad({ status: "loading", national: null });
     setRetry((n) => n + 1);
@@ -160,11 +165,11 @@ export function useCourseWinRateNational() {
 }
 
 // 前付けの傾向（BOA-1422）。既存の getRacerScopedRaceStats（新しいクエリは無い）を racerId つきで持つ
-export function useRacerFrontTaking(racerId, validId) {
+export function useRacerFrontTaking(racerId, validId, ready) {
   const [frontTakingLoad, setFrontTakingLoad] = useState(null);
   const [frontTakingRetry, setFrontTakingRetry] = useState(0);
   useEffect(() => {
-    if (!validId) return undefined;
+    if (!validId || !ready) return undefined;
     let cancelled = false;
     getRacerScopedRaceStats(racerId)
       .then((records) => {
@@ -179,7 +184,7 @@ export function useRacerFrontTaking(racerId, validId) {
     return () => {
       cancelled = true;
     };
-  }, [racerId, validId, frontTakingRetry]);
+  }, [racerId, validId, ready, frontTakingRetry]);
   const frontTaking =
     frontTakingLoad?.racerId === racerId && !frontTakingLoad.failed
       ? frontTakingLoad.summary

@@ -34,15 +34,17 @@ export default function RacerProfile() {
   const { racerId } = useParams();
   const validId = isRacerIdFormat(racerId);
   const { data, loading, error, incomplete, retry } = useRacerPageData(racerId, validId);
-  const { stats, statsLoading } = useRacerStats(racerId, validId);
+  // 名前・プロフィール・公式の期別成績を先に取り、残りは土台が終わってから（失敗で終わっても始める）
+  const ready = !loading;
+  const { stats, statsLoading } = useRacerStats(racerId, validId, ready);
   const [historyLoad, setHistoryLoad] = useState(null);
-  const { motorState, motorStatus } = useRacerMotor(racerId, validId);
+  const { motorState, motorStatus } = useRacerMotor(racerId, validId, ready);
   const historyState = historyLoad?.racerId === racerId ? historyLoad.state : "loading";
   const periodStats = useRacerPeriodStats(racerId, validId);
   // 進入コース別成績（公式）の差の基準（全選手の同じコース、直近3期）。期別の節にまとめて渡す
-  const courseBaseline = useCourseWinRateNational();
+  const courseBaseline = useCourseWinRateNational(ready);
   const period = { ...periodStats, courseBaseline };
-  const front = useRacerFrontTaking(racerId, validId);
+  const front = useRacerFrontTaking(racerId, validId, ready);
 
   // インデックス判定は sitemap と共通（src/utils/racerIndexPolicy.js）。ニュースがある選手、または
   // 現役の A1 選手（最新の出走が A1 で直近30日以内）を index にする（集客レーン、2026-10-02）。
