@@ -28,17 +28,6 @@ async function getSeriesOfRace(venueCode, raceDate) {
   return data?.[0] ?? null;
 }
 
-async function readLatestMotorRow(racerId) {
-  const { data } = await supabase
-    .from("race_entries")
-    .select("race_id, motor_number")
-    .eq("racer_id", racerId)
-    .order("race_id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  return data;
-}
-
 /**
  * この選手がこのモーターで走った走ごとの展示タイムと、そのレースの平均との差・部品交換（P-16・F-051）。
  * exhibitionByKey は「race_id-艇番」→ exhibition_data の行（同じレースの全艇の行を含む）
@@ -85,14 +74,18 @@ function buildMeetTrend(meetEntries, exhibitionByKey) {
  * race_idは「YYYY-MM-DD-会場コード-レース番号」形式のため、会場コードは
  * 追加クエリ無しでrace_idから直接取り出せる
  * @param {number|string} racerId
- * @param {(racerId: number|string) => Promise<{race_id: string, motor_number: number|null}|null>} [readLatest]
- *   最新の1走の読み。選手ページは他の節と同じ1回の読み（racer の getRacerLatestRow）を画面層から渡す（領域の向きの決まり）
  * @returns {Promise<{ raceId: string, venueCode: number, motorNumber: number, powerIndex: object, meetTrend: { raceId: string, date: string, raceNo: number, exhibition_time: number, exhibitionDiff: number|null, parts: string[]|null, propellerChanged: boolean }[], latestPartsEvent: { date: string, propellerChanged: boolean, parts: string[]|null } | null, venueMotorStats: object|null, preGeneration: boolean, meetEnded: boolean|null } | null>}
  */
-export async function getRacerCurrentMotorStatus(racerId, readLatest = readLatestMotorRow) {
+export async function getRacerCurrentMotorStatus(racerId) {
   if (!supabase) return null;
 
-  const data = await readLatest(racerId);
+  const { data } = await supabase
+    .from("race_entries")
+    .select("race_id, motor_number")
+    .eq("racer_id", racerId)
+    .order("race_id", { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
   if (!data || data.motor_number === null || data.motor_number === undefined) {
     return null;

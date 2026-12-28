@@ -7,7 +7,6 @@ import {
   getRacerAllPeriodStats,
 } from "../services/racerQueries5.js";
 import { getRacerCurrentMotorStatus } from "../services/motorQueries7.js";
-import { getRacerLatestRow } from "../services/racerQueries.js";
 import { errorMessageOf } from "../utils/errorMessage.js";
 import { NOT_FOUND_PAGE_DATA } from "./RacerProfileMeta.js";
 import { getCourseWinRateBaseline } from "../services/venueQueries.js";
@@ -83,7 +82,7 @@ export function useRacerMotor(racerId, validId) {
   useEffect(() => {
     // 取得結果を racerId と一緒に持ち、選手切替時は前選手の値を表示しない。
     let cancelled = false;
-    (validId ? getRacerCurrentMotorStatus(racerId, getRacerLatestRow) : Promise.resolve(null))
+    (validId ? getRacerCurrentMotorStatus(racerId) : Promise.resolve(null))
       .then((result) => {
         if (cancelled) return;
         setMotorLoad({ racerId, state: result ? "done" : "empty", status: result });

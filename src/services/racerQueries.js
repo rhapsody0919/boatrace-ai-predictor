@@ -13,8 +13,8 @@ export { fetchRacerEntriesSince } from "./racerQueries15.js";
 const LATEST_ROW_TTL = 60 * 1000;
 
 /**
- * 選手の最新の出走表の行（race_id が一番大きい1走）。級と開催日・勝率・2連率・F・モーター番号を、
- * 同じ画面の関数が1回の読みで使う。走が無ければ null。失敗は throwOnError で throw（保存しない）
+ * 選手の最新の出走表の行（race_id が一番大きい1走）。級と開催日・勝率・2連率・F を、同じ画面の関数が1回の読みで使う。
+ * motor_number は今節のモーターを寄せる次の段のための列（URL を録画の撮り直しの1回で済ませる）。走が無ければ null。失敗は throwOnError で throw（保存しない）
  */
 export function getRacerLatestRow(racerId) {
   return withCache(
