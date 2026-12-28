@@ -11,7 +11,6 @@ import { useSocialMeta } from "../hooks/useSocialMeta";
 import { trackEvent } from "../utils/analytics";
 import { cautionVisibleEvent } from "../utils/cautionEvents";
 import { useDatePredictions } from "../hooks/useDatePredictions";
-import { useAiPicksReady } from "../hooks/useAiPicksDay";
 import { useLocalizedPath } from "../hooks/useLocalizedPath";
 import { useNowHHMM } from "../hooks/useNowHHMM";
 import { getNowHHMMJST, getTodayJST } from "../utils/dateUtils";
@@ -39,11 +38,7 @@ function VenueRaceListPage() {
     ? parseInt(venueCodeParam, 10)
     : NaN;
 
-  const { races: allRaces, loading: predictionsLoading, error } = useDatePredictions(date);
-  // AI の見込み（各カードの中の欄）が揃うまで一覧を出さない。後から高さが変わると、次のレースへ自動で移った後の
-  // 画面が大きく跳ねたと数えられる（CLS 0.9）。欄は ja だけ
-  const picksReady = useAiPicksReady(date, i18n.resolvedLanguage === "ja");
-  const loading = predictionsLoading || !picksReady;
+  const { races: allRaces, loading, error } = useDatePredictions(date);
   // 注意度の定義の1行（一覧の札の上）が画面に入ったら、会場・日付ごとに1回 caution_visible（BOA-822 task 27）
   const cautionNoteRef = useVisibleOnce(
     `race_list|${date}|${venueCodeParam}`,
