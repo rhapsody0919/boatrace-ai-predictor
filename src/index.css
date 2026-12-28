@@ -63,3 +63,25 @@ body {
 .recharts-tooltip-cursor {
   fill: rgba(128, 128, 128, 0.18);
 }
+
+/* 塊を待つ間の線（lazyPage.js が印を付ける）。300ms 未満で届く時は出さない（目安・根拠なし） */
+html[data-chunk-loading]::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 1002;
+  background: var(--brand-accent-primary);
+  transform-origin: left;
+  pointer-events: none;
+  animation: chunk-line 8s var(--ease-out) 300ms both;
+}
+
+@keyframes chunk-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-chunk-loading]::before { animation-duration: 1ms; }
+}
