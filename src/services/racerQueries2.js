@@ -8,7 +8,12 @@ import { buildRacerRaceHistoryRows } from "./racerRaceHistoryRows.js";
 import { isUsableRaceResult } from "../utils/raceResultUsable.js";
 import { racerHistoryCutoff } from "../utils/racerVenueBoatStats.js";
 import { fetchAllByIn, withCache } from "./core.js";
-import { fetchRacerEntriesSince, getRacerEntryKeys } from "./racerQueries.js";
+import {
+  fetchRacerEntriesSince,
+  getRacerEntryKeys,
+  getRacerRaceRows,
+  getRacerResultRows,
+} from "./racerQueries15.js";
 import { fetchRacerScopedRunsOrNull } from "./racerQueries4.js";
 import { tablesFromRacerScopedRuns } from "../pure/racerScopedRunTables.js";
 
@@ -40,15 +45,9 @@ export function getRacerVenueStats(racerId) {
         return [];
       }
 
-      const raceIds = [...new Set(entries.map((e) => e.race_id))];
       const [raceRows, resultRows] = await Promise.all([
-        fetchAllByIn("races", "race_id, venue_code", "race_id", raceIds),
-        fetchAllByIn(
-          "race_results",
-          "race_id, rank1, rank2, rank3, race_status",
-          "race_id",
-          raceIds,
-        ),
+        getRacerRaceRows(racerId),
+        getRacerResultRows(racerId),
       ]);
 
       const venueByRaceId = new Map(
@@ -305,18 +304,8 @@ export function getRacerRaceHistory(racerId) {
       const raceIds = [...new Set(entries.map((e) => e.race_id))];
       const [raceRows, resultRows, exhibitionRows, conditionRows, stRows] =
         await Promise.all([
-          fetchAllByIn(
-            "races",
-            "race_id, venue_code, race_grade",
-            "race_id",
-            raceIds,
-          ),
-          fetchAllByIn(
-            "race_results",
-            "race_id, rank1, rank2, rank3, rank4, rank5, rank6, winning_technique, payout_win, payout_place_1, payout_place_2, race_status, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6",
-            "race_id",
-            raceIds,
-          ),
+          getRacerRaceRows(racerId),
+          getRacerResultRows(racerId),
           // 展示タイムだけ使う。ここの start_timing は展示ST（本番STではない。BOA-576）
           fetchAllByIn(
             "exhibition_data",

@@ -4,58 +4,10 @@
 import { supabase } from "./supabaseClient";
 import { officialPeriodOf } from "../pure/basicInfoStats.js";
 import { makeRacer } from "../pure/racerModel.js";
-import { fetchAllPages } from "./fetchAllPages.js";
-import { racerHistoryCutoff } from "../utils/racerVenueBoatStats.js";
-import { FETCH_ALL_BY_IN_ORDER, fetchAllByIn, withCache } from "./core.js";
+import { withCache } from "./core.js";
+import { getRacerEntryKeysWithin, getRacerResultRows } from "./racerQueries15.js";
 
-/**
- * 1選手の race_entries を、race_id が sinceRaceId 以降の窓で全件取る（BOA-1051）。
- * 1選手でも730日の窓では最大で約1460走（1日2走×730日）になりうるので、1000行の上限で
- * 黙って切れないよう、主キーで並べて .range() のページを読み切る。2026-10-25 の本番の実測で
- * 最大は1人290行（DB の開始 2025-12-02 からの約11か月分）で、まだ届いていない
- */
-export function fetchRacerEntriesSince(racerId, select, sinceRaceId) {
-  // 数字でない番号（/racer/abc）は DB に送らない。integer の列に送ると 400（2026-12-20 に1日約90回）。該当の走は無い
-  if (!/^\d+$/.test(String(racerId ?? ""))) return Promise.resolve([]);
-  return fetchAllPages((from, to) => {
-    let query = supabase
-      .from("race_entries")
-      .select(select)
-      .eq("racer_id", racerId)
-      .gte("race_id", sinceRaceId);
-    for (const key of FETCH_ALL_BY_IN_ORDER.race_entries) {
-      query = query.order(key);
-    }
-    return query.range(from, to);
-  });
-}
-
-// まとめた読みを共有する時間。同じ画面を開いた分の呼び出しだけを束ねる（各関数の結果のキャッシュは今まで通り）
-const SHARED_READ_TTL = 60 * 1000;
-
-const daysAgoUtc = (days) => {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().split("T")[0];
-};
-
-/**
- * 1選手の走の一覧（race_id・boat_number、730日の窓、race_id の昇順）。会場別成績・出走履歴・決まり手・回収率・展示の推移が同じ読みを使う。
- * 90日・180日の関数はこの中を race_id で絞る
- */
-export function getRacerEntryKeys(racerId) {
-  return withCache(
-    `racer-entry-keys-v1-${racerId}`,
-    () => fetchRacerEntriesSince(racerId, "race_id, boat_number", racerHistoryCutoff()),
-    SHARED_READ_TTL,
-  );
-}
-
-/** 走の一覧のうち直近 days 日の分 */
-export async function getRacerEntryKeysWithin(racerId, days) {
-  const since = daysAgoUtc(days);
-  return (await getRacerEntryKeys(racerId)).filter((e) => e.race_id >= since);
-}
+export { fetchRacerEntriesSince } from "./racerQueries15.js";
 
 /**
  * 指定選手の全国勝率の節ごとの推移を取得する（BOA-152）
@@ -168,13 +120,7 @@ export function getRacerTechniqueProfile(racerId) {
         return { racer_id: racerId, win_count: 0, techniques: [] };
       }
 
-      const raceIds = [...new Set(entries.map((e) => e.race_id))];
-      const resultRows = await fetchAllByIn(
-        "race_results",
-        "race_id, rank1, winning_technique",
-        "race_id",
-        raceIds,
-      );
+      const resultRows = await getRacerResultRows(racerId);
 
       const resultByRaceId = new Map();
       resultRows.forEach((r) => {

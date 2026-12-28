@@ -1,5 +1,5 @@
 /**
- * verify-racer-entries-shared.js — 選手ページの成績の取得で race_entries の読みをまとめても、返る値（母数・期間・条件）が変わらず、直の読みが4本であることを守る。
+ * verify-racer-entries-shared.js — 選手ページの成績の取得で race_entries・race_results・races の読みをまとめても、返る値（母数・期間・条件）が変わらず、直の読みが race_entries 4本・race_results 1本・races 1本であることを守る。
  *
  * 期待の値は、まとめる前の実装（origin/master a86f9f9bf3）をこの同じデータと同じ時刻で呼んで出した物。時刻は固定する（実行の日に依らない）。
  * データは期間の境目（90日・104日・180日・730日の前後）に走を置く。実 Supabase へは接続しない（tier=ci）。
@@ -84,6 +84,7 @@ async function valuesOf(racerId) {
   return {
     values: { summary, trend, technique, exhibition, boatReturn, venue, history },
     entryReads: fake.queriesOn("race_entries").length,
+    raceReads: [fake.queriesOn("race_results").length, fake.queriesOn("races").length],
   };
 }
 const digest = (v) => createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 16);
@@ -109,4 +110,5 @@ const EXPECTED = {
 assert.deepEqual(digests(main.values), EXPECTED.main);
 assert.deepEqual(digests(old.values), EXPECTED.old);
 assert.equal(main.entryReads, 4, "race_entries の読み（走の一覧・最新の1走・約90日前の値・勝率の推移）");
+assert.deepEqual(main.raceReads, [1, 1], "race_results・races の読み");
 console.log("verify-racer-entries-shared: OK");
