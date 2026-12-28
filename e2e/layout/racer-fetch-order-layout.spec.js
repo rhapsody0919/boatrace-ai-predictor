@@ -20,6 +20,8 @@ test("取得が遅いときも、選手ページの layout-shift の合計が 0.
     if (r.url().includes("/rest/v1/")) starts.push({ url: r.url(), at: Date.now() });
   });
   await page.goto("/racer/4320");
+  await expect(page.locator(".racer-profile-header h1")).toBeVisible({ timeout: 40000 });
+  const nameAt = Date.now();
   await expect(page.locator(".racer-performance-stats th").first()).toBeVisible({ timeout: 40000 });
   const statsAt = Date.now();
   await page.waitForTimeout(6000);
@@ -27,7 +29,7 @@ test("取得が遅いときも、選手ページの layout-shift の合計が 0.
   const baseAt = starts.find((s) => /racer_profiles/.test(s.url)).at;
   const statsStart = starts.find((s) => /racer_aggregated_stats/.test(s.url)).at;
   console.log(
-    `CLS ${cls.toFixed(4)} / 成績の取得の開始 ${statsStart - baseAt}ms / 成績の表が出るまで ${statsAt - baseAt}ms`,
+    `CLS ${cls.toFixed(4)} / 名前が出るまで ${nameAt - baseAt}ms / 成績の取得の開始 ${statsStart - baseAt}ms / 成績の表が出るまで ${statsAt - baseAt}ms`,
   );
   expect(cls).toBeLessThan(0.1);
 });
