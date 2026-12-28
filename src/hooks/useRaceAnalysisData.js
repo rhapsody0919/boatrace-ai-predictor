@@ -13,7 +13,8 @@
  * サービス層が例外を投げるようになっても消費側で無害化されて画面に何も出なかった。
  * 失敗があった場合は消費側で InlineFetchError を出し、`reload()` で取り直す。
  */
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { withoutAbsentExhibitionSt } from "../pure/exhibitionCourse.js";
 import { reportResumeFailure, useResumeTick } from "./useResumeRefresh.js";
 import { getRaceMeetPrevRuns } from "../services/meetQueries.js";
 import { getRaceMotorBreakdown } from "../services/motorQueries3.js";
@@ -89,33 +90,58 @@ export function prefetchRaceAnalysisData(raceId, venueCode = null) {
   });
 }
 
-// 戻った時の取り直し（上の RESUME_SOURCES だけ）。表示は消さず、届いた項目だけを差し替える
-function useResumeReload(raceId, includeResult, venueCode, setLoaded) {
+// 戻った時の取り直し（上の RESUME_SOURCES だけ）。表示は消さず、届いた項目だけを差し替える。
+// 展示ST は重い集計なので戻るたびには読まず、展示タイムが出ていて手元の展示ST が空の時だけ、レースごとに1回読む
+function useResumeReload(raceId, includeResult, venueCode, loaded, setLoaded) {
   const resumeTick = useResumeTick();
   const mountedTick = useRef(resumeTick);
+  const stRows = useRef(null);
+  const stReadFor = useRef(null);
+  useEffect(() => {
+    stRows.current = loaded.data.stPredictability;
+  }, [loaded]);
   useEffect(() => {
     if (!raceId || resumeTick === mountedTick.current) return undefined;
     const currentKey = `${raceId}:${includeResult}:${venueCode}`;
     let cancelled = false;
+    const reread = (name) =>
+      SOURCES[name](raceId, venueCode).then((value) => {
+        if (cancelled) return null;
+        setLoaded((prev) =>
+          prev.key === currentKey
+            ? {
+                ...prev,
+                data: { ...prev.data, [name]: value },
+                done: { ...prev.done, [name]: true },
+                failed: { ...prev.failed, [name]: false },
+              }
+            : prev,
+        );
+        return value;
+      });
+    const failed = (name) => (error) => {
+      console.error(`分析データの取り直しエラー(${name}):`, error);
+      if (!cancelled) reportResumeFailure();
+    };
+    const readStOnce = (times) => {
+      if (
+        stReadFor.current === currentKey ||
+        !times?.some((r) => r.exhibition_time != null) ||
+        stRows.current?.some((r) => r.exhibition_st != null)
+      )
+        return;
+      stReadFor.current = currentKey;
+      reread("stPredictability").catch((error) => {
+        stReadFor.current = null;
+        failed("stPredictability")(error);
+      });
+    };
     RESUME_SOURCES.forEach((name) => {
-      SOURCES[name](raceId, venueCode)
+      reread(name)
         .then((value) => {
-          if (cancelled) return;
-          setLoaded((prev) =>
-            prev.key === currentKey
-              ? {
-                  ...prev,
-                  data: { ...prev.data, [name]: value },
-                  done: { ...prev.done, [name]: true },
-                  failed: { ...prev.failed, [name]: false },
-                }
-              : prev,
-          );
+          if (name === "exhibitionTime") readStOnce(value);
         })
-        .catch((error) => {
-          console.error(`分析データの取り直しエラー(${name}):`, error);
-          if (!cancelled) reportResumeFailure();
-        });
+        .catch(failed(name));
     });
     return () => {
       cancelled = true;
@@ -123,6 +149,20 @@ function useResumeReload(raceId, includeResult, venueCode, setLoaded) {
     // 戻った時だけ
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeTick]);
+}
+
+// 欠場の艇の展示ST を消した形で画面へ渡す（表・図・/my・AI用コピーで揃える）
+function useWithoutAbsentSt(data) {
+  return useMemo(
+    () => ({
+      ...data,
+      stPredictability: withoutAbsentExhibitionSt(
+        data.stPredictability,
+        data.motorMaintenance,
+      ),
+    }),
+    [data],
+  );
 }
 
 export function useRaceAnalysisData(
@@ -189,7 +229,7 @@ export function useRaceAnalysisData(
     };
   }, [raceId, includeResult, venueCode, reloadKey]);
 
-  useResumeReload(raceId, includeResult, venueCode, setLoaded);
+  useResumeReload(raceId, includeResult, venueCode, loaded, setLoaded);
 
   const reload = useCallback(() => {
     setLoaded({ key: null, data: EMPTY, done: {}, failed: {} });
@@ -197,7 +237,7 @@ export function useRaceAnalysisData(
   }, []);
 
   const isCurrent = key !== null && loaded.key === key;
-  const data = isCurrent ? loaded.data : EMPTY;
+  const shown = useWithoutAbsentSt(isCurrent ? loaded.data : EMPTY);
   const done = isCurrent ? loaded.done : {};
   const failed = isCurrent ? loaded.failed : {};
   const pending = Object.fromEntries(
@@ -212,6 +252,5 @@ export function useRaceAnalysisData(
   const loading =
     key !== null && Object.keys(SOURCES).some((name) => !done[name]);
   const hasFailure = Object.values(failed).some(Boolean);
-
-  return { ...data, pending, failed, hasFailure, reload, loading };
+  return { ...shown, pending, failed, hasFailure, reload, loading };
 }
