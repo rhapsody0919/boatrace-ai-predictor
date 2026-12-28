@@ -186,7 +186,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/rawBodyRaces.js` | 朝の AI予想が出る前の生の HTML の本文（/today・/venue/N）に、人の画面がその時間に出している物を足す。IO・時計なし。 | withDayRaces |
 | `src/pure/rawBodyTop.js` | トップの生の HTML の本文に、人の画面が時刻に依らず出している物を足す（docs/design/raw-html-body/design.md §12.1）… | withTopScreen |
 | `src/pure/rawBodyVenue.js` | 開催の無い日の会場ページ（/venue/N）の生の本文に足す部分（docs/design/raw-html-body/design.md §3・§4.4）。IO… | withClosedVenue |
-| `src/pure/relayFetch.js` | 画面の読み取りを中継（/api/sb、ADR-0116）へ振り分ける fetch（段2、設計 docs/design/data-cdn-cache/design… | toRelayRequest, needsDirectRetry, createRelayFetch, RELAY_TABLES |
+| `src/pure/relayFetch.js` | 画面の読み取りを中継（/api/sb、ADR-0116）へ振り分ける fetch（段2、設計 docs/design/data-cdn-cache/design… | toRelayRequest, isUpstreamFailure, needsDirectRetry, createRelayFetch, RELAY_TABLES ほか1件 |
 | `src/pure/retryOnStatementTimeout.js` | — | isStatementTimeout, retryOnStatementTimeout, STATEMENT_TIMEOUT_CODE |
 | `src/pure/returnReason.js` | 初回の訪問者に次に来る理由を渡す案内「今節の続き」の純関数（docs/design/return-reason/spec.md）。 | firstDayToWrite, parseReturnCard, newReturnCard, returnCardBlocker, finalDayInfo ほか10件 |
 | `src/pure/rookieYear.js` | 選手ページの新人の札: 公式の登録期から「1年目・2年目」を決める（オーナー 2026-12-17「登録期で判定して『1年目・2年目』と出す」）。 | parseRegistrationPeriod, latestRegistrationPeriod, rookieYearOf |
@@ -936,4 +936,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 887 ファイル / export 4682 件。
+対象 887 ファイル / export 4684 件。

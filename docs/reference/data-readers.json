@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4035,
-    "filesWithAccess": 388,
-    "tableReaders": 1126,
+    "sourceFiles": 4044,
+    "filesWithAccess": 389,
+    "tableReaders": 1130,
     "tableWriters": 226,
     "rpcCallers": 73,
     "nameMentions": 358,
@@ -27790,6 +27790,36 @@
           "test": true
         },
         {
+          "ref": "scripts/maintenance/verify-sb-relay-upstream-failure.js:61",
+          "op": "select",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-upstream-failure.js:84",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-upstream-failure.js:93",
+          "op": "rest",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-upstream-failure.js:101",
+          "op": "rest",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verify-sb-relay.js:86",
           "op": "rest",
           "via": "rest",
@@ -27885,6 +27915,7 @@
             "scripts/maintenance/verify-sb-relay-fetch.js:41",
             "scripts/maintenance/verify-sb-relay-fetch.js:42",
             "scripts/maintenance/verify-sb-relay-fetch.js:45",
+            "scripts/maintenance/verify-sb-relay-upstream-failure.js:84",
             "scripts/maintenance/verify-sb-relay.js:86",
             "src/services/core.js:327",
             "src/services/venueQueries.js:57",
@@ -29093,16 +29124,16 @@
       },
       "callers": [
         {
-          "ref": "api/predictions/[date].js:61",
+          "ref": "api/predictions/[date].js:65",
           "via": "rest"
         },
         {
-          "ref": "src/services/predictionQueries2.js:216",
+          "ref": "src/services/predictionQueries2.js:220",
           "via": "client"
         }
       ],
       "mentions": [
-        "api/predictions/[date].js:57",
+        "api/predictions/[date].js:58",
         "scripts/maintenance/check-anon-access.js:109"
       ],
       "triggerOn": [],
@@ -29131,7 +29162,7 @@
       },
       "callers": [
         {
-          "ref": "api/predictions/[date].js:61",
+          "ref": "api/predictions/[date].js:65",
           "via": "rest"
         },
         {
@@ -29139,12 +29170,12 @@
           "via": "rest"
         },
         {
-          "ref": "src/services/predictionQueries2.js:216",
+          "ref": "src/services/predictionQueries2.js:220",
           "via": "client"
         }
       ],
       "mentions": [
-        "api/predictions/[date].js:57",
+        "api/predictions/[date].js:58",
         "scripts/maintenance/check-anon-access.js:110",
         "scripts/maintenance/check-anon-access.js:191"
       ],
@@ -32316,7 +32347,7 @@
   "unresolved": [
     {
       "file": "api/_lib/sbRelay.js",
-      "line": 209,
+      "line": 228,
       "reason": "REST の表の名前が式（/rest/v1/${…}）"
     },
     {

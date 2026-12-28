@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4035 |
-| 読み書きのあるファイル | 388 |
-| 表の読み手（箇所） | 1126 |
+| 読んだファイル | 4044 |
+| 読み書きのあるファイル | 389 |
+| 表の読み手（箇所） | 1130 |
 | 表の書き手（箇所） | 226 |
 | RPC の呼び手（箇所） | 73 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 358 |
@@ -134,7 +134,7 @@
 | [venue_motor_stats](#t-venue_motor_stats) | table | anon 可 | 6 | 1 | data_health_table_rows |  | venue_motor_stats |  |
 | [venue_rules](#t-venue_rules) | table | service だけ | 0 | 0 |  |  |  |  |
 | [venue_technique_period_stats](#t-venue_technique_period_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
-| [venues](#t-venues) | table | anon 可 | 23 | 3 | data_health_nightly_freshness | update_venue_stats |  |  |
+| [venues](#t-venues) | table | anon 可 | 27 | 3 | data_health_nightly_freshness | update_venue_stats |  |  |
 | [watson_predictions](#t-watson_predictions) | table | anon 可 | 1 | 1 |  |  |  |  |
 | [winning_technique_stats](#t-winning_technique_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
 
@@ -173,8 +173,8 @@
 | get_admin_rule_performance | service だけ |  | api/admin/rules/performance.js:41, scripts/maintenance/verify-admin-rule-performance.js:211 |  | predictions, race_results |  |  |
 | get_in_caution_band_rates | service だけ |  | scripts/lib/inCautionHealth.js:107, scripts/lib/unifiedPredictionsRun.js:163 / 名前の文字列: scripts/maintenance/verifyData/morning-init-jobs-scenes-3.js:154 |  | in_caution_gap_band_daily |  |  |
 | get_latest_racer_grades | service だけ |  | scripts/daily/update-racer-grade-cache.js:17 |  | race_entries |  |  |
-| get_predictions_by_date | anon 可 |  | api/predictions/[date].js:61, src/services/predictionQueries2.js:216 / 名前の文字列: api/predictions/[date].js:57, scripts/maintenance/check-anon-access.js:109 |  | exhibition_data, prediction_odds, predictions, race_conditions, race_entries, race_payouts, race_results, races |  |  |
-| get_predictions_by_date_light | anon 可 |  | api/predictions/[date].js:61, scripts/maintenance/verify-predictions-response.js:156, src/services/predictionQueries2.js:216 / 名前の文字列: api/predictions/[date].js:57, scripts/maintenance/check-anon-access.js:110, scripts/maintenance/check-anon-access.js:191 |  | exhibition_data, prediction_odds, predictions, race_conditions, race_entries, race_payouts, race_results, races |  |  |
+| get_predictions_by_date | anon 可 |  | api/predictions/[date].js:65, src/services/predictionQueries2.js:220 / 名前の文字列: api/predictions/[date].js:58, scripts/maintenance/check-anon-access.js:109 |  | exhibition_data, prediction_odds, predictions, race_conditions, race_entries, race_payouts, race_results, races |  |  |
+| get_predictions_by_date_light | anon 可 |  | api/predictions/[date].js:65, scripts/maintenance/verify-predictions-response.js:156, src/services/predictionQueries2.js:220 / 名前の文字列: api/predictions/[date].js:58, scripts/maintenance/check-anon-access.js:110, scripts/maintenance/check-anon-access.js:191 |  | exhibition_data, prediction_odds, predictions, race_conditions, race_entries, race_payouts, race_results, races |  |  |
 | get_race_exhibition_trend | anon 可 |  | scripts/lib/raceIndicatorData.js:47, src/services/raceQueries2.js:126 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:333, scripts/maintenance/check-anon-access.js:111 |  | exhibition_data, race_entries |  |  |
 | get_race_history_summary | service だけ |  | なし |  | predictions, races |  |  |
 | get_race_return_rate | anon 可 |  | scripts/lib/raceIndicatorData.js:37, src/services/raceQueries3.js:222 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:358, scripts/maintenance/check-anon-access.js:112 |  | race_entries, race_results |  |  |
@@ -2399,7 +2399,7 @@
 - 本体で書く RPC: update_venue_stats
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: __a
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/gold-best-of-six/load_kb.py:18`, `scripts/analysis/gold-best-of-six/load_kb.py:22`, `scripts/analysis/k-course-st-rest-days/load_kb.py:13`, `scripts/analysis/k-course-st-rest-days/load_kb.py:17`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:10`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:14`, `scripts/analysis/motor-trend-window/analyze.py:72`, `scripts/analysis/motor-trend-window/analyze.py:90`, `scripts/analysis/wall-course23/extract-runs.py:24`, `scripts/analysis/wall-course23/extract-runs.py:28`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:24`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:28`, `scripts/ml/analogy/b1_win_s_vs_f.py:87`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:23`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:40`
-- 読み手（23）: 
+- 読み手（27）: 
   - `scripts/analysis/venue-summary-stats/count-venue-techniques.mjs:68` select [cluster, code]
   - `scripts/lib/predictionRaceFetch.js:8` select [avg_first_win_rate, code]
   - `scripts/maintenance/update-venue-stats.js:81` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
@@ -2419,6 +2419,10 @@
   - `scripts/maintenance/verify-sb-relay-fetch.js:130` select [code, name] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:131` select [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:132` select [code] （検査）
+  - `scripts/maintenance/verify-sb-relay-upstream-failure.js:61` select(rest) （検査）
+  - `scripts/maintenance/verify-sb-relay-upstream-failure.js:84` select [code] （検査）
+  - `scripts/maintenance/verify-sb-relay-upstream-failure.js:93` rest(rest) （検査）
+  - `scripts/maintenance/verify-sb-relay-upstream-failure.js:101` rest(rest) （検査）
   - `scripts/maintenance/verify-sb-relay.js:86` rest(rest) [code, name] （検査）
   - `src/services/core.js:327` select [avg_first_win_rate, code]
   - `src/services/venueQueries.js:57` select [cluster, code, name]
@@ -2503,7 +2507,7 @@
 ## 拾えなかったもの
 
 - 名前が式（変数・テンプレートの式）の箇所: 40
-  - `api/_lib/sbRelay.js:209` REST の表の名前が式（/rest/v1/${…}）
+  - `api/_lib/sbRelay.js:228` REST の表の名前が式（/rest/v1/${…}）
   - `scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:50` 表の名前が変数（.from(式)）
   - `scripts/analysis/in-collapse-caution/round1/fetch_delta.mjs:15` 表の名前が変数（.from(式)）
   - `scripts/analysis/original-exhibition/check-rewrite.mjs:20` 表の名前が変数（.from(式)）
