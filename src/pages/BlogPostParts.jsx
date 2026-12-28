@@ -273,7 +273,7 @@ function SeeInstead({ id, lang }) {
         : "この記事は更新を終了しました。"}
       {seeInstead && (
         <>
-          いまの情報は「
+          代わりに「
           <Link to={seeInstead.path} style={SEE_INSTEAD_LINK_STYLE}>
             {seeInstead.label}
           </Link>
