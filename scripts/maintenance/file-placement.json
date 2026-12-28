@@ -44,6 +44,7 @@
     {"glob": "scripts/*", "kind": "scripts 直下（新しく置かない。入口は scripts/<領域>/）", "owner": "作り手", "ext": [], "git": "track", "frozen": 10},
     {"glob": "scripts/**", "kind": "実行物・共通・検査", "owner": "作り手", "ext": ["js", "mjs", "cjs", "jsx", "py", "sh", "sql", "json", "html", "txt", "md", "csv", "gz", "lzh", "ttf"], "git": "track", "frozen": 0},
     {"glob": "sns-video-studio/**", "kind": "動画の工房", "owner": "作り手", "ext": ["md", "js", "mjs", "jsx", "json", "png", "jpg", "mp4", "wav", "gz", "woff2", "txt", "py"], "git": "track", "frozen": 0},
+    {"glob": "src/assets/*", "kind": "画面の画像（import して /assets/ に版つきで出す）", "owner": "作り手", "ext": ["svg", "webp"], "git": "track", "frozen": 0},
     {"glob": "src/**", "kind": "画面", "owner": "作り手", "ext": ["js", "jsx", "css", "json", "svg"], "git": "track", "frozen": 0}
   ]
 }
