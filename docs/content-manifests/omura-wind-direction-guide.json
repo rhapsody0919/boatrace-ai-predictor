@@ -2,17 +2,15 @@
   "schema": "content-pr-manifest/v1",
   "id": "omura-wind-direction-guide",
   "kind": "revision",
-  "ticket": "BOA-1715",
+  "ticket": "起票なし（検索から外す記事の整理、窓口の依頼 2026-12-28）",
   "paths": [
-    "public/blog/omura-wind-direction-guide.md",
-    "src/data/blog-posts/omura-wind-direction-guide.json"
+    "public/blog/omura-wind-direction-guide.md"
   ],
   "files": {
-    "public/blog/omura-wind-direction-guide.md": "b76f4347761d4c07e8e356282cefe9efe9ee80ed1dcb6cac715058c086b0805a",
-    "src/data/blog-posts/omura-wind-direction-guide.json": "b6dcc546df5f57f9d208b71509f8987021d6b2f80cd55182306d37f9323cc90c"
+    "public/blog/omura-wind-direction-guide.md": "e48f393c281d75a9100ff3e382b4c423b9ca5264b12ff4b9969c99d0f9e0ade4"
   },
-  "content_sha256": "bea9ee3683ec617ff85ef9e1f46a456a2dd4429cce4e100b83c1cf819da44914",
-  "content_at": "2026-12-09T06:22:24+09:00",
+  "content_sha256": "ae1113dcd547361ba7eea52e45733fef3b4391763b302d1c09f9f8c2b78e5b43",
+  "content_at": "2026-12-28T06:51:50Z",
   "judgement_words": [],
   "reviews": [
     {
@@ -21,9 +19,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "bea9ee3683ec617ff85ef9e1f46a456a2dd4429cce4e100b83c1cf819da44914",
-      "model": "sonnet",
-      "at": "2026-12-09T06:27:02+09:00"
+      "reviewed_sha256": "ae1113dcd547361ba7eea52e45733fef3b4391763b302d1c09f9f8c2b78e5b43",
+      "model": "claude-sonnet-5-6",
+      "at": "2026-12-28T06:54:14Z"
     },
     {
       "role": "wording-editor",
@@ -31,9 +29,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "bea9ee3683ec617ff85ef9e1f46a456a2dd4429cce4e100b83c1cf819da44914",
-      "model": "sonnet",
-      "at": "2026-12-09T06:25:27+09:00"
+      "reviewed_sha256": "ae1113dcd547361ba7eea52e45733fef3b4391763b302d1c09f9f8c2b78e5b43",
+      "model": "claude-sonnet-5-6",
+      "at": "2026-12-28T06:54:14Z"
     },
     {
       "role": "fan",
@@ -41,9 +39,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "bea9ee3683ec617ff85ef9e1f46a456a2dd4429cce4e100b83c1cf819da44914",
-      "model": "sonnet",
-      "at": "2026-12-09T06:26:25+09:00"
+      "reviewed_sha256": "ae1113dcd547361ba7eea52e45733fef3b4391763b302d1c09f9f8c2b78e5b43",
+      "model": "claude-opus-5-6",
+      "at": "2026-12-28T06:54:14Z"
     },
     {
       "role": "seo-marketer",
@@ -51,14 +49,14 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "bea9ee3683ec617ff85ef9e1f46a456a2dd4429cce4e100b83c1cf819da44914",
-      "model": "opus",
-      "at": "2026-12-09T06:25:53+09:00"
+      "reviewed_sha256": "ae1113dcd547361ba7eea52e45733fef3b4391763b302d1c09f9f8c2b78e5b43",
+      "model": "claude-sonnet-5-6",
+      "at": "2026-12-28T06:54:14Z"
     }
   ],
   "author": {
-    "model": "claude-opus-5-5",
-    "lane": "routine:seo-article"
+    "model": "claude-sonnet-5-6",
+    "lane": "blog-noindex-cleanup"
   },
-  "created_at": "2026-12-09T06:27:04+09:00"
+  "created_at": "2026-12-28T06:54:14Z"
 }
