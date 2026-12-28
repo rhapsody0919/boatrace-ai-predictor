@@ -13,6 +13,7 @@ import {
   humanResponseProblem,
   isDirectRun,
 } from "../lib/botHtmlParityResponse.js";
+import { getJaT } from "../../api/_lib/botPage.js";
 import { injectRawBody, renderBodyHtml } from "../../api/_lib/pageHtmlRender.js";
 import { injectPageHead, topPageHead } from "../../src/pure/pageHead.js";
 import {
@@ -32,9 +33,8 @@ function check(label, actual, expected) {
 
 const shell = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 const NOW = Date.parse("2026-12-28T03:00:00Z");
-const disclaimer = JSON.parse(
-  readFileSync(new URL("../../src/locales/ja/common.json", import.meta.url), "utf8"),
-).home.disclaimer;
+// 本番の本文の関数と同じ訳の引き方（api/_lib/pageHtml.js の getJaT）
+const disclaimer = (await getJaT())("home.disclaimer");
 const model = {
   kind: "top",
   h1: "🏁 今日のレース 12/28(月)",
