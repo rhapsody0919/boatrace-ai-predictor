@@ -10,6 +10,8 @@ import RacerSearchBox from "./RacerSearchBox";
 import { THEME_SWITCHING_ENABLED } from "../config/theme";
 import { SITE_UPDATES } from "../data/siteUpdates.js";
 import { hasRecentUpdate } from "../pure/siteUpdates.js";
+// 表示の最大（TodaySheet の 44px）の3倍に縮めた版。public/logo-light.png は外からの参照のために残す
+import logoUrl from "../assets/logo-light-small.webp";
 import "./Header.css";
 
 // パス（言語プレフィックス除去後）が完全一致でタブ名になるもの（タブ名はパスの先頭の / を除いた形）
@@ -298,7 +300,9 @@ function Header() {
         >
           <img
             className="logo-mark"
-            src="/logo-light.png"
+            src={logoUrl}
+            width="124"
+            height="132"
             alt=""
             aria-hidden="true"
           />

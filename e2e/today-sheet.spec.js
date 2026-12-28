@@ -127,6 +127,12 @@ for (const picks of [
     expect(m.bottomGap).toBeGreaterThanOrEqual(64);
     expect(m.overflow).toBe(false);
     expect(m.robots).toContain("noindex");
+    // ロゴは縮めた版を読み、縦横の比を保って描く
+    const logo = root.locator(".today-sheet__brand img");
+    await expect.poll(() => logo.evaluate((i) => i.naturalWidth)).toBe(124);
+    expect(await logo.getAttribute("src")).not.toBe("/logo-light.png");
+    const box = await logo.boundingBox();
+    expect(box.width / box.height).toBeCloseTo(124 / 132, 2);
     // 本文の人（1コースの段の1行目）の件数の書き方は本文と同じ「N回中M回」
     const f = sheet.featured;
     await expect(root).toContainText(`${f.runs}回中${f.wins}回`);
