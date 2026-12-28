@@ -97,10 +97,7 @@ function featuredOf(day, bySection, { date, nowHHMM }) {
     },
     { enabled: IN_CAUTION_PUBLIC, nowHHMM, zOf: () => null },
   );
-  if (!row) return null;
-  // 理由の文は人のカードと同じく、イン崩れ指数の数値を含む物は出さない（FeaturedRaceCard の showFeaturedReason）
-  const hidden = IN_CAUTION_PUBLIC && row.reason?.includes("イン崩れ指数");
-  return { row, reason: (!hidden && row.reason) || null };
+  return row;
 }
 
 /**
@@ -156,7 +153,8 @@ export function buildTodayModel(digest, { date, t, nowHHMM = null }) {
     window: todayWindow(day),
     generated,
     notGeneratedText: generated ? null : NOT_GENERATED_TEXT,
-    featured: featured && { ...race(featured.row), reason: featured.reason },
+    // 理由の文は朝の保存の行（注意度の無い日）にだけある
+    featured: featured && { ...race(featured), reason: featured.reason || null },
     sections: generated
       ? [
           raceSection(

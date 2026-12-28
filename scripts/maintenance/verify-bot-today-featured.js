@@ -34,9 +34,9 @@ const notesOf = (levels) => ({
   }),
 });
 const morning = { section: "featured", ...race(4, 1, "10:00:00"), reason: "朝の理由の文" };
-const featured = (notes, nowHHMM, row = morning) =>
+const featured = (notes, nowHHMM) =>
   buildTodayModel(
-    { day: { generated_at: `${DATE}T05:30:00+09:00`, notes }, rows: [row] },
+    { day: { generated_at: `${DATE}T05:30:00+09:00`, notes }, rows: [morning] },
     { date: DATE, t: (k) => k, nowHHMM },
   ).featured;
 
@@ -51,12 +51,6 @@ check("締切を過ぎたら次の崩れやすいレース", featured(high, "12:
 check("全部締切後は締切後も含めて選ぶ", featured(high, "23:00")?.href, `/race/${races[0].race_id}`);
 check("崩れやすいレースが無い日は出さない", featured(notesOf(["low", "mid", "low"]), "08:00"), null);
 check("注意度の無い日は朝の行と理由のまま", featured({}, "08:00")?.reason, "朝の理由の文");
-check(
-  "イン崩れ指数の数値を含む理由は出さない",
-  featured({}, "08:00", { ...morning, reason: "イン崩れ指数は70%です" })?.reason,
-  null,
-);
-
 if (failures.length > 0) {
   console.error(`❌ verify-bot-today-featured: ${failures.length}件の失敗（${checked}件中）`);
   for (const f of failures) console.error(`  - ${f}`);
