@@ -5,6 +5,7 @@ import { getTodayJST } from "../utils/dateUtils.js";
 import { supabase } from "./supabaseClient";
 import { tallyWinPlaceShow } from "../utils/racerConditionStats.js";
 import { fetchAllInChunks } from "./fetchAllPages.js";
+import { CACHE_TTL, PAST_RACE_CACHE_TTL, cacheTtlMs } from "../pure/cacheTtl.js";
 
 // Edge API のベースURL（本番環境では同一オリジン）
 export const EDGE_API_BASE = "";
@@ -13,27 +14,10 @@ export const EDGE_API_BASE = "";
  * 2層キャッシュ機構（メモリ + localStorage）
  * - メモリ: 最速、セッション中のみ有効
  * - localStorage: ページリロード後も有効
- * スクレイピングは1時間に1回なので、30分間キャッシュを保持
+ * 使い回す時間は src/pure/cacheTtl.js（当日の締切前後で変わる物は60秒、ほかは30分、過去レースは7日）
  */
-export const CACHE_TTL = 30 * 60 * 1000; // 30分
-// 過去レースの分析データは不変のため長期キャッシュしてよい
-// （Supabase egress削減: レース単位の分析クエリは1レースあたり約0.5MBの生データを転送するため）
-export const PAST_RACE_CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // 7日
+export { CACHE_TTL, PAST_RACE_CACHE_TTL };
 
-/**
- * キャッシュキーからTTLを推定する。
- * キー末尾がrace_id形式（YYYY-MM-DD-VV-RR）かつ過去日付なら長期TTL
- * （本日分は展示データ投入・結果確定で内容が変わるため通常TTL）
- */
-function inferTtlFromKey(key) {
-  const m = String(key).match(/(\d{4}-\d{2}-\d{2})-\d{2}-\d{2}(?::.*)?$/);
-  if (m) {
-    const jstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
-    const today = jstNow.toISOString().split("T")[0];
-    if (m[1] < today) return PAST_RACE_CACHE_TTL;
-  }
-  return CACHE_TTL;
-}
 const CACHE_PREFIX = "boatai:";
 
 /**
@@ -65,15 +49,15 @@ const cache = {
    * 1. メモリキャッシュ（最速）
    * 2. localStorageキャッシュ（リロード後も有効）
    * @param {string} key
-   * @param {number} [ttl] - TTL(ms)。省略時はグローバルCACHE_TTL
+   * @param {number} [ttl] - 呼び手が明示した TTL(ms)。当日のキーでは60秒を超えない（cacheTtlMs）
    */
-  get(key, ttl = CACHE_TTL) {
+  get(key, ttl) {
+    const remainingMs = (storedAt) =>
+      cacheTtlMs(key, storedAt, Date.now(), ttl) - (Date.now() - storedAt);
     // 1. メモリから
     const memCached = this.memory.get(key);
-    if (memCached && Date.now() - memCached.timestamp < ttl) {
-      const remaining = Math.round(
-        (ttl - (Date.now() - memCached.timestamp)) / 1000,
-      );
+    if (memCached && remainingMs(memCached.timestamp) > 0) {
+      const remaining = Math.round(remainingMs(memCached.timestamp) / 1000);
       console.log(`[Cache HIT] Memory: ${key} (${remaining}s remaining)`);
       return memCached.data;
     }
@@ -83,8 +67,8 @@ const cache = {
       const stored = localStorage.getItem(CACHE_PREFIX + key);
       if (stored) {
         const { data, timestamp } = JSON.parse(stored);
-        if (Date.now() - timestamp < ttl) {
-          const remaining = Math.round((ttl - (Date.now() - timestamp)) / 1000);
+        if (remainingMs(timestamp) > 0) {
+          const remaining = Math.round(remainingMs(timestamp) / 1000);
           console.log(
             `[Cache HIT] localStorage: ${key} (${remaining}s remaining)`,
           );
@@ -216,8 +200,7 @@ export function withCache(
   ttl,
   shouldCache = (data) => !data?.fetchFailed,
 ) {
-  const effectiveTtl = ttl ?? inferTtlFromKey(key);
-  const cached = cache.get(key, effectiveTtl);
+  const cached = cache.get(key, ttl);
   if (cached !== null) {
     return Promise.resolve(cached);
   }
@@ -230,7 +213,7 @@ export function withCache(
   const promise = fetcher()
     .then((data) => {
       // 取得失敗（fetchFailed: true）の結果は保存しない。保存すると、一時的な
-      // タイムアウトが「空データ」としてTTL（本日分は30分）の間、再読み込みしても
+      // タイムアウトが「空データ」としてTTLの間、再読み込みしても
       // 直らない状態で残ってしまう。次のアクセスで実際に取得をやり直せるようにする
       if (shouldCache(data)) {
         cache.set(key, data);
