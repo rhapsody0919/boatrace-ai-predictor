@@ -474,7 +474,7 @@ export const ASSIST_COPY = Object.freeze({
   theoryWindCols: ["艇", "この風", "風を問わず", "差(pt)"],
   // 棒の中の線（ファン評価 PR5 1周目 指摘12）
   theoryBarLegend: "棒を押すと件数とぶれ幅（件数が少ないほど広い）が開く",
-  tidePrep: "潮位は準備中",
+  tidePrep: "今日の分は会場の本日のページに",
   theoryTodayBoat: (boat, t) => `${boat}号艇は${t}`,
   theoryTodayRound: (round) => `今日は${round}`,
   theoryTodayX1: (v, rank) => `今日の1号艇は ${v}（6艇で${rank}番目）`,
