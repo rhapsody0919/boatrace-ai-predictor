@@ -49,10 +49,17 @@ export default defineConfig({
   base: '/', // Vercel用（カスタムドメイン boat-ai.jp）
   build: {
     outDir: 'dist',
+    // CSS は1本にする（画面を塊に分けても、同じ詳細度の勝敗を決める順を src/styles/cssOrder.js のまま保つ）
+    cssCodeSplit: false,
     // data/races.json を dist にコピー
     rollupOptions: {
       input: {
         main: './index.html'
+      },
+      output: {
+        // 1本にすると名が style-*.css になる。選手の写しは main-*.css を探す（scripts/lib/racerSnapshotPlan.js の mainAssetsOf）
+        assetFileNames: (asset) =>
+          asset.names?.includes('style.css') ? 'assets/main-[hash][extname]' : 'assets/[name]-[hash][extname]',
       }
     }
   },
