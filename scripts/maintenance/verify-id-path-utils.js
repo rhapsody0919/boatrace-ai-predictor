@@ -9,6 +9,11 @@ import {
   getVenueBlogId,
   getVenueGuidePath,
 } from "../../src/utils/venueUtils.js";
+import { BLOG_SEARCH_EXCLUSIONS } from "../../src/config/blogSearchExclusions.js";
+
+// ここで見るのは会場コードと記事の対応だけ。検索から外す印（表の中身）には依らせない
+// （印があるときのリンク先は verify-venue-guide-excluded-links.js が見る）
+for (const key of Object.keys(BLOG_SEARCH_EXCLUSIONS)) delete BLOG_SEARCH_EXCLUSIONS[key];
 
 // 仕様の値: BOA-1039 の期待値と各モジュールのコメント・範囲定義。
 // 今の実装の値: 同じ入力で一致するものだけを以下で assert する。
