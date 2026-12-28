@@ -6,6 +6,7 @@ import { stDeviation } from "../utils/stDeviation.js";
 import { isNoRaceResult } from "../utils/raceResultUsable.js";
 import { toReturnRate } from "../utils/racerVenueBoatStats.js";
 import { fetchAllByIn, withCache } from "./core.js";
+import { getRacerEntryKeysWithin } from "./racerQueries.js";
 
 /**
  * 指定選手の過去180日間の枠番別回収率を取得する（選手個人ページ用）
@@ -19,17 +20,9 @@ export function getRacerBoatReturnRate(racerId) {
         return [];
       }
 
-      const cutoffDate = new Date();
-      cutoffDate.setDate(cutoffDate.getDate() - 180);
-      const cutoffStr = cutoffDate.toISOString().split("T")[0];
+      const entries = await getRacerEntryKeysWithin(racerId, 180);
 
-      const { data: entries } = await supabase
-        .from("race_entries")
-        .select("race_id, boat_number")
-        .eq("racer_id", racerId)
-        .gte("race_id", cutoffStr);
-
-      if (!entries || entries.length === 0) {
+      if (entries.length === 0) {
         return [];
       }
 
@@ -174,18 +167,9 @@ export function getExhibitionTimeTrend(racerId) {
         return { racer_id: racerId, trend: [] };
       }
 
-      const ninetyDaysAgo = new Date();
-      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-      const cutoffStr = ninetyDaysAgo.toISOString().split("T")[0];
+      const pastEntries = await getRacerEntryKeysWithin(racerId, 90);
 
-      const { data: pastEntries } = await supabase
-        .from("race_entries")
-        .select("race_id, boat_number")
-        .eq("racer_id", racerId)
-        .gte("race_id", cutoffStr)
-        .order("race_id");
-
-      if (!pastEntries || pastEntries.length === 0) {
+      if (pastEntries.length === 0) {
         return { racer_id: racerId, trend: [] };
       }
 

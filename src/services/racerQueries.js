@@ -5,6 +5,7 @@ import { supabase } from "./supabaseClient";
 import { officialPeriodOf } from "../pure/basicInfoStats.js";
 import { makeRacer } from "../pure/racerModel.js";
 import { fetchAllPages } from "./fetchAllPages.js";
+import { racerHistoryCutoff } from "../utils/racerVenueBoatStats.js";
 import { FETCH_ALL_BY_IN_ORDER, fetchAllByIn, withCache } from "./core.js";
 
 /**
@@ -29,6 +30,50 @@ export function fetchRacerEntriesSince(racerId, select, sinceRaceId) {
   });
 }
 
+// まとめた読みを共有する時間。同じ画面を開いた分の呼び出しだけを束ねる（各関数の結果のキャッシュは今まで通り）
+const SHARED_READ_TTL = 60 * 1000;
+
+const daysAgoUtc = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().split("T")[0];
+};
+
+/**
+ * 1選手の走の一覧（race_id・boat_number、730日の窓、race_id の昇順）。会場別成績・出走履歴・決まり手・回収率・展示の推移が同じ読みを使う。
+ * 90日・180日の関数はこの中を race_id で絞る
+ */
+export function getRacerEntryKeys(racerId) {
+  return withCache(
+    `racer-entry-keys-v1-${racerId}`,
+    () => fetchRacerEntriesSince(racerId, "race_id, boat_number", racerHistoryCutoff()),
+    SHARED_READ_TTL,
+  );
+}
+
+/** 走の一覧のうち直近 days 日の分 */
+export async function getRacerEntryKeysWithin(racerId, days) {
+  const since = daysAgoUtc(days);
+  return (await getRacerEntryKeys(racerId)).filter((e) => e.race_id >= since);
+}
+
+// 全国勝率の推移（90日）と約90日前の値（その前の14日の探索窓）を1回で読む。1選手の104日は1000行に届かない
+function getRacerRecentRates(racerId) {
+  return withCache(
+    `racer-recent-rates-v1-${racerId}`,
+    async () => {
+      const { data } = await supabase
+        .from("race_entries")
+        .select("race_id, win_rate, local_win_rate")
+        .eq("racer_id", racerId)
+        .gte("race_id", daysAgoUtc(104))
+        .order("race_id");
+      return data ?? [];
+    },
+    SHARED_READ_TTL,
+  );
+}
+
 /**
  * 指定選手の全国勝率の節ごとの推移を取得する（BOA-152）
  * race_entries.win_rate/local_win_rate は節単位でのみ更新されるため、
@@ -41,20 +86,13 @@ export function getRacerFormTrend(racerId) {
         return { racer_id: racerId, trend: [] };
       }
 
-      const ninetyDaysAgo = new Date();
-      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-      const cutoff = ninetyDaysAgo.toISOString().split("T")[0];
-
-      const { data } = await supabase
-        .from("race_entries")
-        .select("race_id, win_rate, local_win_rate")
-        .eq("racer_id", racerId)
-        .gte("race_id", cutoff)
-        .order("race_id");
+      const cutoff = daysAgoUtc(90);
+      const data = await getRacerRecentRates(racerId);
 
       // 日付単位でdedupe（同日の複数レースは同じ値のため最初の1件を採用）
       const byDate = new Map();
-      (data ?? [])
+      data
+        .filter((e) => e.race_id >= cutoff)
         .map((e) => ({ ...e, race_date: e.race_id.slice(0, 10) }))
         .forEach((e) => {
           if (!byDate.has(e.race_date)) {
@@ -94,22 +132,8 @@ export function getRacerFormSummary(racerId) {
       }
 
       // 約90日前時点の直近の記録を探す（cutoff以前・探索窓2週間で最新のもの）
-      const ninetyDaysAgo = new Date();
-      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-      const cutoff = ninetyDaysAgo.toISOString().split("T")[0];
-      const windowStart = new Date(ninetyDaysAgo);
-      windowStart.setDate(windowStart.getDate() - 14);
-      const windowStartStr = windowStart.toISOString().split("T")[0];
-
-      const { data: past } = await supabase
-        .from("race_entries")
-        .select("win_rate")
-        .eq("racer_id", racerId)
-        .gte("race_id", windowStartStr)
-        .lte("race_id", cutoff)
-        .order("race_id", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const cutoff = daysAgoUtc(90);
+      const past = (await getRacerRecentRates(racerId)).findLast((e) => e.race_id <= cutoff);
 
       const pastWinRate = past?.win_rate ?? null;
       return {
@@ -134,17 +158,9 @@ export function getRacerTechniqueProfile(racerId) {
         return { racer_id: racerId, win_count: 0, techniques: [] };
       }
 
-      const ninetyDaysAgo = new Date();
-      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-      const cutoffStr = ninetyDaysAgo.toISOString().split("T")[0];
+      const entries = await getRacerEntryKeysWithin(racerId, 90);
 
-      const { data: entries } = await supabase
-        .from("race_entries")
-        .select("race_id, boat_number")
-        .eq("racer_id", racerId)
-        .gte("race_id", cutoffStr);
-
-      if (!entries || entries.length === 0) {
+      if (entries.length === 0) {
         return { racer_id: racerId, win_count: 0, techniques: [] };
       }
 
