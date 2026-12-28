@@ -10,10 +10,10 @@ import { readFileSync } from "node:fs";
 import { classifyHtml, findMissing } from "../lib/botHtmlParity.js";
 import {
   generatedAtMs,
+  HOME_DISCLAIMER,
   humanResponseProblem,
   isDirectRun,
 } from "../lib/botHtmlParityResponse.js";
-import { getJaT } from "../../api/_lib/botPage.js";
 import { injectRawBody, renderBodyHtml } from "../../api/_lib/pageHtmlRender.js";
 import { injectPageHead, topPageHead } from "../../src/pure/pageHead.js";
 import {
@@ -33,14 +33,12 @@ function check(label, actual, expected) {
 
 const shell = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 const NOW = Date.parse("2026-12-28T03:00:00Z");
-// 本番の本文の関数と同じ訳の引き方（api/_lib/pageHtml.js の getJaT）
-const disclaimer = (await getJaT())("home.disclaimer");
 const model = {
   kind: "top",
   h1: "🏁 今日のレース 12/28(月)",
   sections: [],
   links: [{ href: "/today", text: "本日のデータ一覧" }],
-  disclaimer,
+  disclaimer: HOME_DISCLAIMER,
 };
 const withHead = injectPageHead(shell, topPageHead({ title: "題", description: "説明" }));
 const pageHtml = (patch = {}) =>

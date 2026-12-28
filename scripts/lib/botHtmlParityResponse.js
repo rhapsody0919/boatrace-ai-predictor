@@ -18,6 +18,9 @@ const ja = JSON.parse(
   readFileSync(new URL("../../src/locales/ja/common.json", import.meta.url), "utf8"),
 );
 
+/** 本文の関数が出す断りの文（ja の home.disclaimer） */
+export const HOME_DISCLAIMER = ja.home.disclaimer;
+
 /** 本文入りの HTML を人に返すページなら、その種類（data-raw-body の頭）。対象でなければ null */
 export function pageHtmlKindOf(pathname) {
   if (pathname === "/") return "top";
@@ -63,7 +66,7 @@ function pageHtmlProblem($, pathname, nowMs) {
   if (root.find("a[href]").length === 0) return "本文にリンクが無い";
   if (
     root.find("section").length === 0 &&
-    !root.children("p").last().text().startsWith(ja.home.disclaimer)
+    !root.children("p").last().text().startsWith(HOME_DISCLAIMER)
   ) {
     return "節が無いのに断りの文も無い";
   }
