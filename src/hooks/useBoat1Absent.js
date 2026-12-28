@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { reportResumeFailure, useResumeTick } from "./useResumeRefresh.js";
 import { getRaceExhibitionBasics } from "../services/raceQueries2.js";
 
 /**
@@ -8,6 +9,9 @@ import { getRaceExhibitionBasics } from "../services/raceQueries2.js";
  */
 export function useBoat1Absent(raceId) {
   const [state, setState] = useState({ raceId: null, absent: false });
+  // 別のアプリから戻った時も読み直す（失敗したら前の判定を残す）
+  const resumeTick = useResumeTick();
+  const mountedTick = useRef(resumeTick);
   useEffect(() => {
     if (!raceId) return undefined;
     let alive = true;
@@ -24,10 +28,11 @@ export function useBoat1Absent(raceId) {
         console.warn(
           `直前情報の欠場の取得に失敗（${raceId}）: ${error?.message}`,
         );
+        if (alive && resumeTick !== mountedTick.current) reportResumeFailure();
       });
     return () => {
       alive = false;
     };
-  }, [raceId]);
+  }, [raceId, resumeTick]);
   return state.raceId === raceId && state.absent;
 }

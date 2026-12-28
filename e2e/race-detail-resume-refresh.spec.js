@@ -236,3 +236,196 @@ test("取り直しの間に別の日のレースへ移ったら、前の日の�
   await page.waitForTimeout(1_000);
   await expect(page.getByText("次日選手1").first()).toBeVisible();
 });
+
+// 直前情報の表と重い ST の集計を、戻る前後で差し替えられる形にする
+async function setupBeforeInfo(page, server) {
+  const boats = [1, 2, 3, 4, 5, 6];
+  const rows = (make) =>
+    boats.map((boat_number) => ({ boat_number, ...make(boat_number) }));
+  const reads = { st: 0, done: 0 };
+  await page.route("**/rest/v1/exhibition_data?*", (route) =>
+    route.fulfill({
+      json: server.exhibited
+        ? rows((n) => ({
+            exhibition_time: 6.8,
+            is_absent: n === server.absent,
+          }))
+        : [],
+    }),
+  );
+  await page.route("**/rest/v1/rpc/get_race_exhibition_trend*", (route) =>
+    route.fulfill({
+      json: rows(() => ({
+        exhibition_time: server.exhibited ? 6.8 : null,
+        avg_exhibition_time: 6.85,
+      })),
+    }),
+  );
+  await page.route(
+    "**/rest/v1/rpc/get_race_st_predictability*",
+    async (route) => {
+      reads.st += 1;
+      await server.hold;
+      const ready = server.exhibited && server.stReady !== false;
+      await route.fulfill({
+        json: rows((n) => ({
+          exhibition_st: ready ? (n === 2 ? 0.22 : 0.11) : null,
+          exhibition_start_flag: null,
+          avg_deviation: 0.05,
+          sample_count: 10,
+        })),
+      });
+      reads.done += 1;
+    },
+  );
+  // 差し替える前に読んだ空の結果を持つ部品を残さないよう、開き直す
+  await page.reload();
+  await page.locator(".race-tabs-btn", { hasText: "直前情報" }).click();
+  return reads;
+}
+
+// 出した読みが全部応えて、0.7秒増えなくなった時の本数。開き直す前の画面が出した読みも数に入ることがあるので、
+// 本数は「落ち着いた本数からの差」で見る（時計は差し替えているので、待ちは実時間）
+async function settled(page, reads) {
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const still = reads.st === last && reads.done === reads.st;
+        last = reads.st;
+        return still;
+      },
+      { intervals: [700] },
+    )
+    .toBe(true);
+  return reads.st;
+}
+
+// 戻って、展示の時間の取り直しが終わり、続く読みが落ち着くまで待つ
+async function comeBack(page, reads) {
+  const trend = page.waitForResponse((r) =>
+    r.url().includes("get_race_exhibition_trend"),
+  );
+  await page.clock.fastForward(LATER);
+  await leaveAndReturn(page);
+  await (await trend).finished();
+  return settled(page, reads);
+}
+
+const exStRow = (page) => page.locator("tr", { hasText: "展示ST" }).first();
+
+test("展示の前に開いて戻ると展示STが出て、重い集計は1回だけ読み足す", async ({
+  page,
+}) => {
+  await setup(page);
+  const server = { exhibited: false };
+  const reads = await setupBeforeInfo(page, server);
+  await expect(exStRow(page)).toBeVisible();
+  await expect(exStRow(page)).not.toContainText("0.11");
+  const opened = await settled(page, reads);
+  server.exhibited = true;
+  expect(await comeBack(page, reads)).toBe(opened + 1);
+  await expect(exStRow(page)).toContainText("0.11");
+  // 展示STがあれば、次に戻っても読まない
+  expect(await comeBack(page, reads)).toBe(opened + 1);
+});
+
+test("戻った時に欠場と分かった艇は、展示STを出さない", async ({ page }) => {
+  await setup(page);
+  const server = { exhibited: true, absent: null };
+  const reads = await setupBeforeInfo(page, server);
+  await expect(exStRow(page)).toContainText("0.22");
+  const opened = await settled(page, reads);
+  server.absent = 2;
+  expect(await comeBack(page, reads)).toBe(opened);
+  await expect(exStRow(page)).not.toContainText("0.22");
+  await expect(exStRow(page)).toContainText("0.11");
+});
+
+test("戻った時に1号艇が欠場と分かったら、注意度のカードを隠す", async ({
+  page,
+}) => {
+  await setup(page);
+  let absent = false;
+  const inCaution = {
+    pct: 65,
+    n: 34842,
+    nonWin: 22634,
+    level: "high",
+    gapCents: -212,
+    band: -5,
+    round: "other",
+    boat1WinRate: 4.81,
+    topOtherBoat: 3,
+    topOtherWinRate: 6.93,
+    basePct: 45,
+    absentBoats: [],
+    lowSample: false,
+    through: "2026-10-25",
+    def: "gapband-r-v1",
+  };
+  await page.route("**/api/predictions/**", (route) =>
+    route.fulfill({
+      json: { races: [{ ...race(DATE, null), inCaution }] },
+    }),
+  );
+  await page.route("**/rest/v1/exhibition_data?*", (route) =>
+    route.fulfill({
+      json: [{ boat_number: 1, exhibition_time: 6.8, is_absent: absent }],
+    }),
+  );
+  // 置いた予測（注意度なし）を使い回さないように消して開く
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`/race/${DATE}-09-01?tab=aiPrediction&caution=1`);
+  await expect(page.locator(".in-caution-card")).toBeVisible();
+  absent = true;
+  await page.clock.fastForward(LATER);
+  await leaveAndReturn(page);
+  await expect(page.locator(".in-caution-card")).toHaveCount(0);
+  await expect(page.locator(".in-caution-empty")).toBeVisible();
+});
+
+// 展示の前に開いた画面。開いた時の読みの本数を返す
+async function openBeforeExhibition(page) {
+  await setup(page);
+  const server = { exhibited: false };
+  const reads = await setupBeforeInfo(page, server);
+  await expect(exStRow(page)).toBeVisible();
+  const opened = await settled(page, reads);
+  server.exhibited = true;
+  return { server, reads, opened };
+}
+
+test("展示STが届く前にもう一度行き来しても、届いた展示STを出す", async ({
+  page,
+}) => {
+  const { server, reads, opened } = await openBeforeExhibition(page);
+  let release;
+  server.hold = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.clock.fastForward(LATER);
+  await leaveAndReturn(page);
+  await expect.poll(() => reads.st).toBe(opened + 1);
+  await leaveAndReturn(page);
+  await page.clock.runFor(2_000);
+  release();
+  await expect(exStRow(page)).toContainText("0.11");
+});
+
+test("展示STがまだ空だったら、次に戻った時にもう一度読む", async ({ page }) => {
+  const { server, reads, opened } = await openBeforeExhibition(page);
+  server.stReady = false;
+  expect(await comeBack(page, reads)).toBe(opened + 1);
+  server.stReady = true;
+  expect(await comeBack(page, reads)).toBe(opened + 2);
+  await expect(exStRow(page)).toContainText("0.11");
+});
+
+test("展示STが届かないままでも、読み足しは3回まで", async ({ page }) => {
+  const { server, reads, opened } = await openBeforeExhibition(page);
+  server.stReady = false;
+  const counts = [];
+  for (let i = 0; i < 5; i += 1) counts.push(await comeBack(page, reads));
+  expect(counts.map((n) => n - opened)).toEqual([1, 2, 3, 3, 3]);
+});
