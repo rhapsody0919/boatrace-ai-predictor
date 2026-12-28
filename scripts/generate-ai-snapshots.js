@@ -18,7 +18,7 @@
  */
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { blogPosts } from "../src/data/blogPosts.js";
+import { getSnapshotBlogPosts } from "../src/data/blogPosts.js";
 import { blogPostsEn } from "../src/data/blogPostsEn.js";
 import { blogPostsZhTw } from "../src/data/blogPostsZhTw.js";
 import { blogPostsKo } from "../src/data/blogPostsKo.js";
@@ -82,7 +82,7 @@ async function generateBlogSnapshots(openPage, baseUrl) {
   mkdirSync(outDir, { recursive: true });
 
   const { succeeded, failed: failedItems } = await renderWithFreshPage(
-    blogPosts,
+    getSnapshotBlogPosts(),
     {
       concurrency: CONCURRENCY,
       openPage,
@@ -104,7 +104,7 @@ async function generateBlogSnapshots(openPage, baseUrl) {
   const failed = failedItems.map(({ item, error }) => ({ id: item.id, error }));
 
   console.log(
-    `✓ ブログ記事スナップショット: ${succeeded.length}/${blogPosts.length}件`,
+    `✓ ブログ記事スナップショット: ${succeeded.length}/${getSnapshotBlogPosts().length}件`,
   );
   if (failed.length > 0) {
     console.error(
@@ -390,7 +390,7 @@ export async function main() {
 
   // 失敗をログの途中に埋もれさせない。最後にまとめを出し、配信物にも残す（毎日の照合が読む）
   const { status, lines } = summarizeSnapshotRun({
-    total: blogPosts.length,
+    total: getSnapshotBlogPosts().length,
     failed,
     fatalError,
     relaunches,
