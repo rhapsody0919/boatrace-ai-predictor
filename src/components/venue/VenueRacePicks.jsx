@@ -9,38 +9,30 @@ import { Link } from "react-router-dom";
 import BoatBadge from "../race/BoatBadge";
 import TermHintButton from "../race/TermHintButton";
 import InlineFetchError from "../InlineFetchError";
-import { getAiPicksDay } from "../../services/predictionQueries5.js";
-import { listPicks } from "../../pure/todayAiPicks.js";
+import { loadAiPicksDay, peekAiPicksDay } from "../../hooks/useAiPicksDay.js";
 import "./VenueRacePicks.css";
 
 const EXPLANATION =
   "朝の出走表と前日までの走から、艇ごとに「1着になる見込み」を計算したものです。艇番の順に並べ、いちばん高い艇を枠で囲んでいます（終わったレースは枠なし）。押すと、2着以内・3着以内の見込みなどを見られます。毎朝1回作り、締切の後は書き換えません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。";
 const NOTE = "AI の見込みで、結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。";
-const CACHE_MS = 5 * 60 * 1000;
-
-// 同じ日の取得は、1ページの12レースで1回だけ。5分で捨てる（取得に失敗した分はすぐ捨てて次で取り直す）
-const dayCache = new Map();
-function loadDay(date) {
-  const hit = dayCache.get(date);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.promise;
-  const promise = getAiPicksDay(date).then((day) => new Map(listPicks(day).map((it) => [it.race_id, it])));
-  dayCache.set(date, { at: Date.now(), promise });
-  promise.catch(() => dayCache.delete(date));
-  return promise;
-}
-
 // 断りの1行は、その会場でいちばん若い見込みつきのレース（最初に出るパネル）にだけ置く。race_id は「日付-場-R」で、同じ会場は先頭13文字が同じ
 function firstOfVenue(byRace, raceId) {
   const prefix = raceId.slice(0, 13);
   return [...byRace.keys()].filter((id) => id.startsWith(prefix)).sort()[0];
 }
 
+// 一覧より先に読み終えた分は最初の描画から出す（読み込み中の枠を挟むとカードの高さが変わる。useAiPicksDay.js の頭の注）
+const stateOf = (byRace, raceId) => ({ status: "ok", pick: byRace.get(raceId) ?? null, isFirst: firstOfVenue(byRace, raceId) === raceId });
+
 function usePick(raceId) {
-  const [state, setState] = useState({ status: "loading" });
+  const [state, setState] = useState(() => {
+    const byRace = peekAiPicksDay(raceId.slice(0, 10));
+    return byRace ? stateOf(byRace, raceId) : { status: "loading" };
+  });
   useEffect(() => {
     let alive = true;
-    loadDay(raceId.slice(0, 10))
-      .then((byRace) => alive && setState({ status: "ok", pick: byRace.get(raceId) ?? null, isFirst: firstOfVenue(byRace, raceId) === raceId }))
+    loadAiPicksDay(raceId.slice(0, 10))
+      .then((byRace) => alive && setState(stateOf(byRace, raceId)))
       .catch((error) => {
         console.error("AI の1着の見込みを読み込めませんでした:", error);
         if (alive) setState({ status: "error" });
