@@ -30,7 +30,7 @@ const entries = [
   entry(5002, "2027-12-01-04-05", 4),
   entry(5002, "2027-12-08-04-07", 5, { grade: null, motor_number: null }),
 ];
-const profile = (racer_id, registration_period, branch) => ({ racer_id, name: `選手${racer_id}`, branch, registration_period });
+const profile = (racer_id, registration_period, branch) => ({ racer_id, name: `選手${racer_id}`, name_kana: "センシュ", birth_date: "2000-01-02", height_cm: 170, weight_kg: 52, blood_type: "A", hometown: "愛知", branch, registration_period });
 const profiles = [profile(5001, "第140期", "愛知"), profile(5002, "第138期", null), profile(5003, "第120期", "大阪")];
 const tables = {
   race_entries: entries,
@@ -40,7 +40,7 @@ const tables = {
   races: entries.map((e) => ({ race_id: e.race_id, start_time: "15:30:00", venue_code: 2, race_grade: "ippan" })),
   race_results: [{ race_id: "2027-12-10-02-04", rank1: 5, rank2: 1, rank3: 2, race_status: null, refund_boats: [] }],
   race_conditions: [{ race_id: "2027-12-10-02-04", series_day: 4 }],
-  race_start_timings: [{ race_id: "2027-12-09-02-03", boat_number: 3, is_flying: true }],
+  race_start_timings: [{ race_id: "2027-12-10-02-11", boat_number: 4, is_flying: true }],
   racer_period_stats: [{ racer_id: 5001, period_year: 2027, period_no: 2, win_rate: 6.1, avg_st: 0.15, grade: "A1" }],
   exhibition_data: [], venue_motor_stats: [], venue_motor_start_dates: [], racer_aggregated_stats: [],
 };
@@ -80,7 +80,7 @@ if (process.env.PRINT) {
   console.log(JSON.stringify(results[5001].values));
   process.exit(0);
 }
-const EXPECTED = {};
+const EXPECTED = { 5001: "9ae4da9dbb9ed59b", 5002: "fcfb180daaf2d5d0", 5003: "f9f113afe45b5b1d" };
 assert.deepEqual(digests, EXPECTED);
 for (const [id, r] of Object.entries(results)) assert.equal(r.newestReads, 1, `${id}: 最新の1走の読み`);
 console.log("verify-racer-latest-row: OK");
