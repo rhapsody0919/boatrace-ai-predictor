@@ -6,14 +6,7 @@
  * 偽の入力でフックを動かし、settings.json がサブエージェントとセッションの起動の両方に掛けていることも確かめる。
  */
 import { spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,8 +24,8 @@ function check(label, ok) {
 }
 
 // 本番と同じく直に起動する（実行権が無いと、フックは黙って素通しになる）
-function run(input, env = process.env) {
-  const r = spawnSync(HOOK, [], { input, encoding: "utf8", env });
+function run(input) {
+  const r = spawnSync(HOOK, [], { input, encoding: "utf8" });
   if (r.status !== 0) return "error";
   if (r.stdout.trim() === "") return "allow";
   const out = JSON.parse(r.stdout).hookSpecificOutput;
@@ -92,17 +85,12 @@ const cases = [
 ];
 for (const [label, args, want] of cases) check(label, ask(...args) === want);
 check("読めない入力は通す", run("not json") === "allow");
-const bin = mkdtempSync(path.join(tmpdir(), "stat-brief-"));
-for (const cmd of ["bash", "cat"])
-  symlinkSync(
-    spawnSync("which", [cmd], { encoding: "utf8" }).stdout.trim(),
-    path.join(bin, cmd),
-  );
-check(
-  "jq が無ければ通す",
-  run('{"tool_input":{"prompt":"統計"}}', { PATH: bin }) === "allow",
-);
-rmSync(bin, { recursive: true });
+const noJq = spawnSync("/bin/bash", [HOOK], {
+  input: '{"tool_input":{"prompt":"統計"}}',
+  encoding: "utf8",
+  env: { PATH: "/nonexistent" },
+});
+check("jq が無ければ通す", noJq.status === 0 && noJq.stdout === "");
 
 const settings = JSON.parse(
   readFileSync(path.join(ROOT, ".claude/settings.json"), "utf8"),
