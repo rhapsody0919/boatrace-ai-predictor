@@ -12,7 +12,7 @@ BLOG_SEARCH_EXCLUSIONS[MARKED] = {};
 
 const blog = await import("../../src/data/blogPosts.js");
 const { buildLlmsTxt } = await import("../generate-llms-txt.js");
-const { BLOG_SNAPSHOT_POSTS } = await import("../generate-ai-snapshots.js");
+const { BLOG_SNAPSHOT_POSTS, BLOG_TRANSLATIONS } = await import("../generate-ai-snapshots.js");
 
 const ids = (posts) => posts.map((p) => p.id);
 const all = ids(blog.allBlogPosts);
@@ -31,11 +31,21 @@ for (const id of all) {
   assert.ok(!ids(blog.getRelatedPostsForLang(id, "en", all.length)).includes(MARKED), `${id} の関連記事（en）`);
 }
 
+// llms.txt の記事の節は、印の記事を除いた全記事の URL が新しい順に1本ずつ
 const llms = buildLlmsTxt();
-assert.ok(!llms.includes(`/blog/${MARKED})`), "llms.txt に出ない");
-assert.ok(llms.includes(`/blog/${all.find((id) => id !== MARKED)})`), "llms.txt に印の無い記事は出る");
+const [, articles] = llms.split("\n## ブログ記事\n\n");
+assert.deepEqual(
+  articles.trimEnd().split("\n").map((line) => line.match(/\]\(([^)]+)\): /)?.[1]),
+  all.filter((id) => id !== MARKED).map((id) => `https://www.boat-ai.jp/blog/${id}`),
+  "llms.txt",
+);
 
 assert.equal(blog.getPostById(MARKED)?.id, MARKED, "記事のページは引ける（「記事が見つかりません」にしない）");
 assert.ok(ids(BLOG_SNAPSHOT_POSTS).includes(MARKED), "ボット向けの HTML は作り続ける（noindex が入る）");
+
+for (const [lang, posts] of Object.entries(BLOG_TRANSLATIONS)) {
+  assert.ok(["en", "zh-TW", "ko"].includes(lang), `翻訳の言語 ${lang}`);
+  assert.ok(ids(posts).includes(MARKED), `翻訳（${lang}）の HTML も作り続ける`);
+}
 
 console.log("verify-blog-search-exclusion-lists: OK");
