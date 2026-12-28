@@ -24,6 +24,8 @@ test("塊が取れない時は1回だけ読み直して失敗の画面を出し�
   await expect(page.locator(".data-fetch-error")).toBeVisible();
   // 行き止まりにしない: ヘッダが残る
   await expect(page.locator(".chunk-error-page .data-fetch-error")).toBeVisible();
+  // 失敗の画面では待ちの線の印が残らない
+  await expect(page.locator("html[data-chunk-loading]")).toHaveCount(0);
   await expect(page.locator("header")).toBeVisible();
   await page.waitForTimeout(1500);
   expect(loads).toBe(2);
@@ -43,7 +45,10 @@ test("塊の画面へ移る間は前の画面が残り、page_view は画面が�
   await page.waitForTimeout(1000);
   await expect(title).toHaveText(before);
   expect(await pageViews(page)).toHaveLength(1);
+  const mark = page.locator("html[data-chunk-loading]");
+  await expect(mark).toHaveCount(1); // 押して1秒後は上端の線の印が付いている
   await expect.poll(() => pageViews(page)).toEqual([`${baseURL}/`, `${baseURL}/winning-technique`]);
+  await expect(mark).toHaveCount(0);
 });
 
 test("失敗の画面からヘッダで別の画面へ移ると、失敗の箱が消える", async ({ page }) => {
