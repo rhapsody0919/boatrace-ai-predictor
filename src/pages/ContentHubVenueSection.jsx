@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { venues, formatVenueCode } from "./ContentHubLogic";
+import { getVenueGuidePath } from "../utils/venueUtils";
 
 // 会場攻略セクション
 export function VenueSection() {
@@ -16,7 +17,7 @@ export function VenueSection() {
         {venues.map((venue) => (
           <Link
             key={venue.code}
-            to={`/blog/venue-${venue.id}`}
+            to={getVenueGuidePath(venue.code)}
             className="guide-venue-card"
           >
             <span className="guide-venue-code">

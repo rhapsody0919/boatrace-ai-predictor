@@ -1,3 +1,5 @@
+import { blogSearchExclusion } from '../config/blogSearchExclusions.js';
+
 // 会場コードからブログ記事IDへのマッピング
 export const VENUE_CODE_TO_BLOG_ID = {
   1: 'kiryu',
@@ -36,5 +38,8 @@ export const getVenueBlogId = (venueCode) => {
 export const getVenueGuidePath = (venueCode) => {
   const blogId = getVenueBlogId(venueCode);
   if (!blogId) return null;
+  // 記事を検索から外したら、送り先（無ければ会場ページ）へ向ける
+  const mark = blogSearchExclusion(`venue-${blogId}`);
+  if (mark) return mark.seeInstead?.path ?? `/venue/${Number(venueCode)}`;
   return `/blog/venue-${blogId}`;
 };
