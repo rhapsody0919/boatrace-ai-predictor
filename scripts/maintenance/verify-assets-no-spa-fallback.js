@@ -7,9 +7,8 @@
  * headers の immutable は 404 にも付き、ブラウザはその 404 を取り直さない（12/28 に本番の応答と Chromium で確認）。
  * そこで無い /assets/* だけを /api/asset-missing（no-store の 404）へ向ける。rewrites はファイルがある URL には効かない。
  * 確かめ方: rewrites の source を実際の URL に当て（Vercel は source を先頭・末尾に固定した正規表現として扱う）、
- * 関数は手元の HTTP サーバーに載せて GET・HEAD で呼ぶ。外のネットワークにも DB にも接続しない。
+ * 関数は偽の res を渡して GET・HEAD で直に呼ぶ（HEAD の本文は Node が送らない）。ネットワークにも DB にも接続しない。
  */
-import { createServer } from "node:http";
 import vercel from "../../vercel.json" with { type: "json" };
 import assetMissing from "../../api/asset-missing.js";
 
@@ -54,26 +53,29 @@ for (const p of API_PATHS) {
   if (d !== null) failures.push(`${p} が ${d} に書き換わる（/api/ は SPA に書き換えない）`);
 }
 
-// 実在するファイルの長いキャッシュは保つ（外すと Vercel の既定の max-age=0 になり、毎回の取り直しになる）
-const assetHeader = (vercel.headers ?? []).find(({ source }) => source === "/assets/(.*)");
-if (!assetHeader?.headers.some(({ key, value }) => key === "Cache-Control" && value.includes("immutable"))) {
-  failures.push("/assets/(.*) の headers から immutable が消えている");
+// 実在するファイルの長いキャッシュは保つ（無いと Vercel の既定の max-age=0 で毎回の取り直し）。後から足した規則が上書きしないよう全規則を当てる
+const cacheHeaders = (vercel.headers ?? [])
+  .filter(({ source }) => new RegExp(`^${source}$`).test("/assets/main-AbC123.js"))
+  .flatMap(({ headers }) => headers.filter(({ key }) => /cache-control$/i.test(key)))
+  .map(({ key, value }) => `${key}: ${value}`);
+if (cacheHeaders.join(" / ") !== "Cache-Control: public, max-age=31536000, immutable") {
+  failures.push(`/assets/* のキャッシュの headers が変わった（${cacheHeaders.join(" / ") || "無し"}）`);
 }
 
-const server = createServer(assetMissing);
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-try {
-  for (const method of ["GET", "HEAD"]) {
-    const res = await fetch(`http://127.0.0.1:${server.address().port}/assets/x.js`, { method });
-    const body = await res.text();
-    const type = res.headers.get("content-type") ?? "";
-    const cache = res.headers.get("cache-control");
-    if (res.status !== 404) failures.push(`${method} の状態が ${res.status}（404 にする）`);
-    if (cache !== "no-store") failures.push(`${method} の Cache-Control が ${cache}（no-store にする）`);
-    if (!type.startsWith("text/plain") || body.includes("<")) failures.push(`${method} の本文が HTML になっている（${type}）`);
+for (const method of ["GET", "HEAD"]) {
+  const headers = {};
+  let body = "";
+  const res = {
+    setHeader: (key, value) => (headers[key.toLowerCase()] = value),
+    end: (chunk = "") => (body = chunk),
+  };
+  assetMissing({ method, url: "/assets/x.js" }, res);
+  const type = headers["content-type"] ?? "";
+  if (res.statusCode !== 404) failures.push(`${method} の状態が ${res.statusCode}（404 にする）`);
+  if (headers["cache-control"] !== "no-store") {
+    failures.push(`${method} の Cache-Control が ${headers["cache-control"]}（no-store にする）`);
   }
-} finally {
-  server.close();
+  if (!type.startsWith("text/plain") || body.includes("<")) failures.push(`${method} の本文が HTML になっている（${type}）`);
 }
 
 if (failures.length > 0) {
