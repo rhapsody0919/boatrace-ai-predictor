@@ -219,7 +219,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/todaySizing.js` | /my 今日のボードの部品ごとの最小・既定・最大（列・段、PC の格子）。MyDashboard.jsx から分けた（既定の段を verify-today-si… | todaySizing |
 | `src/pure/trendChartHeight.js` | /my の部品の推移の図（fit）の高さ。幅 650px までは幅の0.4倍（170〜260）、それより広いと幅 1px につき 0.15px ずつ伸ばし、36… | trendChartHeight, wideChartHeight, TREND_H_KNEE, TREND_H_MAX |
 | `src/pure/trendMetricScale.js` | 推移の図（TrendChart・TrendTooltip）の指標ごとの尺度（オーナー 2026-11-26、時系列の残り44件の前提 PR-0）。 | trendScaleOf, formatTrendValue, TREND_SCALES |
-| `src/pure/upcomingDeadlineRaces.js` | トップの「まもなく締切のレース」の節（PV09 T1・案 B、BOA-1690）の行を選ぶ純関数。 | selectUpcomingDeadlineRaces, moreButtonVenues, UPCOMING_MAX_ROWS, UPCOMING_MOBILE_VISIBLE, UPCOMING_MORE_VENUE_NAMES |
+| `src/pure/upcomingDeadlineRaces.js` | トップの「まもなく締切のレース」の節（PV09 T1・案 B、BOA-1690）の行を選ぶ純関数。 | selectUpcomingDeadlineRaces, findNextRaceBy, moreButtonVenues, UPCOMING_MAX_ROWS, UPCOMING_MOBILE_VISIBLE ほか1件 |
 | `src/pure/venueCourseFeature.js` | 会場ページのコース別の節の「24場中の順位・同じ水面で近い会場・記事」を組む | venueCourse1Rank, nearVenuesByWater, venueFeatureArticle, NEAR_PT, MAX_NEAR |
 | `src/pure/venueCourseTableRows.js` | 会場ページの「コース別成績と特徴（直近1年）」の表の行を組む（BOA-1687 GS02 V1）。 | venueCourseTableRows, VENUE_COURSE_SECTION_ID |
 | `src/pure/venueDayStrip.js` | 会場ページの「この日の水面傾向」の 1R〜12R の帯（会場の特徴のレーン、オーナー承認 2026-12-05）。行は「風」「波」「1着」の3つ。 | windKindOf, venueDayStrip, boat1WinsOf, winnersOf, WAVE_BAR_CAP_CM |
@@ -933,4 +933,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 884 ファイル / export 4669 件。
+対象 884 ファイル / export 4670 件。
