@@ -7,8 +7,15 @@
  * - 本文入りの HTML（api/_lib/pageHtml.js。/・/today・/venue/N だけ）。環境変数 PAGE_HTML_KINDS で入り切りし、
  *   材料が取れないときは外枠に戻るので、この3種類のページではどちらも正しい
  */
+import { readFileSync } from "node:fs";
 import * as cheerio from "cheerio";
 import { classifyHtml } from "./botHtmlParity.js";
+import { getJSTNow, splitJstDate } from "../../src/pure/jstDate.js";
+
+// 本文の関数（api/_lib/pageHtml.js）と同じ ja の訳。断りの文と会場名の照らしに使う
+const ja = JSON.parse(
+  readFileSync(new URL("../../src/locales/ja/common.json", import.meta.url), "utf8"),
+);
 
 /** 本文入りの HTML を人に返すページなら、その種類（data-raw-body の頭）。対象でなければ null */
 export function pageHtmlKindOf(pathname) {
@@ -25,8 +32,25 @@ const canonicalPathOf = ($) => {
   }
 };
 
+/** 本文の会場・日付の食い違い（別の会場・前日の本文が出ていないか。無ければ null） */
+function placeAndDayProblem(root, pathname, nowMs) {
+  const today = getJSTNow(new Date(nowMs)).toISOString().slice(0, 10);
+  const h1 = root.find("h1").text();
+  const code = /^\/venue\/(\d+)$/.exec(pathname)?.[1];
+  if (code && !h1.includes(ja.venues[code])) return "h1 の会場がこのページでない";
+  const { month, day } = splitJstDate(today);
+  if (pathname === "/" && !h1.includes(`${month}/${day}(`)) return "h1 の日付が今日でない";
+  for (const a of root.find('a[href^="/race/"]').toArray()) {
+    const [, date, venue] =
+      /^\/race\/(\d{4}-\d{2}-\d{2})-(\d{2})-/.exec(a.attribs.href) ?? [];
+    if (date !== today) return `今日でないレースへのリンクがある（${a.attribs.href}）`;
+    if (code && Number(venue) !== Number(code)) return `別の会場のレースへのリンクがある（${a.attribs.href}）`;
+  }
+  return null;
+}
+
 /** 本文入りの HTML の中身の不備（無ければ null） */
-function pageHtmlProblem($, pathname) {
+function pageHtmlProblem($, pathname, nowMs) {
   const kind = pageHtmlKindOf(pathname);
   if (!kind) return "本文入りの HTML を返す対象でないページに本文がある";
   const root = $("#root").children();
@@ -36,8 +60,14 @@ function pageHtmlProblem($, pathname) {
   }
   if (!root.find("h1").text().trim()) return "本文の h1 が空";
   if (root.find("a[href]").length === 0) return "本文にリンクが無い";
+  if (
+    root.find("section").length === 0 &&
+    !root.children("p").last().text().startsWith(ja.home.disclaimer)
+  ) {
+    return "節が無いのに断りの文も無い";
+  }
   if (canonicalPathOf($) !== pathname) return "canonical がこのページでない";
-  return null;
+  return placeAndDayProblem(root, pathname, nowMs);
 }
 
 /**
@@ -45,8 +75,9 @@ function pageHtmlProblem($, pathname) {
  *
  * @param {string} pathname
  * @param {{status: number, body: string}} res
+ * @param {number} [nowMs] 本文の日付を照らす今の時刻
  */
-export function humanResponseProblem(pathname, { status, body }) {
+export function humanResponseProblem(pathname, { status, body }, nowMs = Date.now()) {
   if (status !== 200) return `HTTP ${status}`;
   const kind = classifyHtml(body);
   if (kind === "bot") return "ボット向け HTML が返る";
@@ -55,7 +86,7 @@ export function humanResponseProblem(pathname, { status, body }) {
   if ($('script[type="module"][src]').length === 0) {
     return "アプリの起動の script が無い";
   }
-  return kind === "page-html" ? pageHtmlProblem($, pathname) : null;
+  return kind === "page-html" ? pageHtmlProblem($, pathname, nowMs) : null;
 }
 
 // ボットの関数の CDN は s-maxage=300・stale-while-revalidate=60、材料の /api/races/today も同じ。これより古い物には合わせない
