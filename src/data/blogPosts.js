@@ -14,6 +14,7 @@ import {
   isKoreanAvailable,
 } from "./blogPostsKo.js";
 import { readJsonDirInNode } from "./blogPostFiles.js";
+import { blogSearchExclusion } from "../config/blogSearchExclusions.js";
 
 // 言語別ブログ翻訳データの設定。新言語追加時はここに1エントリ足すだけで良い
 // （BlogPost.jsx/Blog.jsxはこのマップ経由でのみ言語別データにアクセスする）
@@ -51,8 +52,13 @@ const postFiles = import.meta.env
     );
 
 // 新しい順。同じ日付は id 順（ファイルの並びに依存させない）
-export const blogPosts = Object.values(postFiles).sort(
+export const allBlogPosts = Object.values(postFiles).sort(
   (a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id),
+);
+
+// 一覧・関連記事・トップ・会場ページ・llms.txt に出す記事。検索から外した記事（src/config/blogSearchExclusions.js）は含めない
+export const blogPosts = allBlogPosts.filter(
+  (post) => !blogSearchExclusion(post.id),
 );
 
 // featured の並び（トップの「人気記事」等）は featuredRank の昇順。日付順ではなく手で決めた順
@@ -77,7 +83,8 @@ export const getPostsForLang = (lang) => {
 };
 
 // Get post by ID
-export const getPostById = (id) => blogPosts.find((post) => post.id === id);
+// 外した記事も本文と URL は残すので、全部から引く
+export const getPostById = (id) => allBlogPosts.find((post) => post.id === id);
 
 // Get latest posts
 export const getLatestPosts = (limit = 5, lang = "ja") =>

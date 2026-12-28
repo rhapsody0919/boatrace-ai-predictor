@@ -86,7 +86,7 @@ for (const post of posts.filter((p) => p.featured)) {
   rankOwners.set(post.featuredRank, post.id);
 }
 
-const { blogPosts } = await import("../../src/data/blogPosts.js");
+const { allBlogPosts: blogPosts } = await import("../../src/data/blogPosts.js");
 if (blogPosts.length !== files.length)
   fail(
     `blogPosts.js が ${blogPosts.length} 件しか返さない（ファイルは ${files.length} 件）`,

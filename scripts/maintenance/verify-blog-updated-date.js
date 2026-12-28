@@ -4,7 +4,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { blogPosts } from "../../src/data/blogPosts.js";
+import { allBlogPosts as blogPosts } from "../../src/data/blogPosts.js";
 import { renderPage } from "./verifyData/jsx-page-render.js";
 import { quietly } from "./verifyData/jsx-page-stubs.js";
 

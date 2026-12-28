@@ -18,7 +18,7 @@
  */
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { blogPosts } from "../src/data/blogPosts.js";
+import { allBlogPosts } from "../src/data/blogPosts.js";
 import { blogPostsEn } from "../src/data/blogPostsEn.js";
 import { blogPostsZhTw } from "../src/data/blogPostsZhTw.js";
 import { blogPostsKo } from "../src/data/blogPostsKo.js";
@@ -77,12 +77,15 @@ async function waitForBlogCharts(page) {
   if (failed > 0) throw new Error(`ブログの図の読み込みに失敗（${failed}件）`);
 }
 
+// 日本語の記事は、検索から外した記事も描く（保存する HTML に noindex が入る。作らないとボットに SPA の外枠が返る）
+export const BLOG_SNAPSHOT_POSTS = allBlogPosts;
+
 async function generateBlogSnapshots(openPage, baseUrl) {
   const outDir = path.join(SNAPSHOT_DIR, "blog");
   mkdirSync(outDir, { recursive: true });
 
   const { succeeded, failed: failedItems } = await renderWithFreshPage(
-    blogPosts,
+    BLOG_SNAPSHOT_POSTS,
     {
       concurrency: CONCURRENCY,
       openPage,
@@ -104,7 +107,7 @@ async function generateBlogSnapshots(openPage, baseUrl) {
   const failed = failedItems.map(({ item, error }) => ({ id: item.id, error }));
 
   console.log(
-    `✓ ブログ記事スナップショット: ${succeeded.length}/${blogPosts.length}件`,
+    `✓ ブログ記事スナップショット: ${succeeded.length}/${BLOG_SNAPSHOT_POSTS.length}件`,
   );
   if (failed.length > 0) {
     console.error(
@@ -390,7 +393,7 @@ export async function main() {
 
   // 失敗をログの途中に埋もれさせない。最後にまとめを出し、配信物にも残す（毎日の照合が読む）
   const { status, lines } = summarizeSnapshotRun({
-    total: blogPosts.length,
+    total: BLOG_SNAPSHOT_POSTS.length,
     failed,
     fatalError,
     relaunches,
