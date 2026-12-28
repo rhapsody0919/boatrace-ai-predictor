@@ -41,7 +41,7 @@ for (const [label, cookieConsent] of [["未回答", null], ["拒否", "rejected"
   test.describe(`速さの計測: 同意${label}`, () => {
     test.use({ cookieConsent });
 
-    test("gtag を作らず、GA のドメインへ要求を出さない", async ({ page }) => {
+    test("gtag を作らず、GA のドメインへ要求を出さない @blog", async ({ page }) => {
       const gaRequests = [];
       page.on("request", (request) => {
         if (/googletagmanager\.com|google-analytics\.com/.test(request.url())) gaRequests.push(request.url());
@@ -61,7 +61,7 @@ test.describe("速さの計測: 同意済み", () => {
   test.use({ cookieConsent: "accepted" });
   test.beforeEach(({ page }) => stubGtag(page));
 
-  test("起動の時間と LCP を1件ずつ送り、画面の移動・2回目の操作・隠れた後も増えない", async ({ page, baseURL }) => {
+  test("起動の時間と LCP を1件ずつ送り、画面の移動・2回目の操作・隠れた後も増えない @blog", async ({ page, baseURL }) => {
     await page.goto("/");
     await expect.poll(() => names(page)).toEqual(["perf_start"]);
     await page.locator("a.blog-preview-btn").click();
