@@ -4,6 +4,7 @@ import { getRaceMotorMaintenanceBreakdown } from "../../../services/motorQueries
 import { getRaceOddsSnapshots } from "../../../services/raceQueries2.js";
 import { getRaceFinalOdds } from "../../../services/raceQueries3.js";
 import { fetchLiveOdds } from "../../../services/liveOddsService";
+import { useResumeTick } from "../../../hooks/useResumeRefresh.js";
 import { BET_TYPES, INITIAL_LIVE_PAGES, isLiveOddsTarget } from "./oddsListHelpers";
 
 // state と ref と30秒ごとの現在時刻
@@ -74,6 +75,9 @@ function useOddsFetchEffects({
   setSnapshotState,
   setAbsentState,
 }) {
+  // 別のアプリから戻った時は、表を残したままスナップショットと欠場を取り直す（失敗は下の失敗の表示）
+  const resumeTick = useResumeTick();
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -106,7 +110,7 @@ function useOddsFetchEffects({
     return () => {
       cancelled = true;
     };
-  }, [raceId, snapshotReloadKey, setSnapshotState]);
+  }, [raceId, snapshotReloadKey, setSnapshotState, resumeTick]);
 
   useEffect(() => {
     let cancelled = false;
@@ -128,7 +132,7 @@ function useOddsFetchEffects({
     return () => {
       cancelled = true;
     };
-  }, [raceId, setAbsentState]);
+  }, [raceId, setAbsentState, resumeTick]);
 }
 
 // ライブ取得（ページ1つの取得・取り直し・開いたときの初回取得）
