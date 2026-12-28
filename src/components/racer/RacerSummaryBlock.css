@@ -121,6 +121,13 @@
   color: var(--text-secondary);
 }
 
+/* PC は注の幅に上限。出走表の勝率が後から足されても行数が変わらず、下が動かない（2026-12-28） */
+@media (min-width: 1200px) {
+  .racer-summary__note {
+    max-width: 52rem;
+  }
+}
+
 @media (max-width: 480px) {
   .racer-summary {
     padding: var(--spacing-3);
