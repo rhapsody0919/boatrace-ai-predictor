@@ -9,52 +9,60 @@
 import assert from "node:assert/strict";
 import { theoryCard } from "../../src/utils/assistTheory.js";
 
-/** カードの注記に、この順で入っている値と母数 */
+/** 段落ごとの [頭（何の率か）, 率を出る順に]。最後の段落は件数（1回だけ） */
 const EXPECTED = {
-  // 向かい風4m以上・2〜3m・1m以下か横風・追い風2〜3m・追い風4m以上
-  "TC-T1": [
-    ["16.7%", "50,778"],
-    ["15.0%", "68,715"],
-    ["12.9%", "181,494"],
-    ["11.7%", "67,942"],
-    ["13.0%", "50,442"],
-  ],
-  "TC-T2": [
-    ["11.1%", "50,442"],
-    ["10.5%", "67,942"],
-    ["8.4%", "181,494"],
-    ["7.9%", "68,715"],
-    ["51.7%", "50,778"],
-  ],
-  // 満潮・干潮・それ以外
-  "TC-T3": [
-    ["56.2%", "15,811"],
-    ["55.2%", "18,914"],
-    ["55.3%", "178,485"],
-  ],
-  // チルト −0.5・0・+0.5・+1度以上のまくり、コース別の5・6着
-  "TC-T5": [
-    ["2.8%", "31,165"],
-    ["3.2%", "45,990"],
-    ["5.0%", "3,872"],
-    ["7.7%", "1,112"],
-    ["28.4%", "190"],
-    ["52.0%", "421"],
-  ],
+  // 順は 向かい風4m以上・風速1m以下か横風・追い風4m以上
+  "TC-T1": {
+    rates: [["4〜6コースがまくりかまくり差しで1着", "16.7 12.9 13.0"]],
+    counts: "50,778 181,494 50,442",
+  },
+  // 順は 追い風4m以上・風速1m以下か横風・向かい風4m以上
+  "TC-T2": {
+    rates: [
+      ["2コースの差しで1着", "11.1 8.4 7.9"],
+      ["3コースの差しで1着", "1.8 1.4 1.6"],
+      ["1コースが1着", "50.1 57.5 51.7"],
+    ],
+    counts: "50,442 181,494 50,778",
+  },
+  // 順は 満潮・干潮・それ以外
+  "TC-T3": {
+    rates: [
+      ["1コースが1着", "56.2 55.2 55.3"],
+      ["差しで1着", "13.0 13.6 13.4"],
+      ["まくりで1着", "14.5 14.6 14.7"],
+    ],
+    counts: "15,811 18,914 178,485",
+  },
+  // まくりはチルト −0.5・0・+0.5・+1度以上、5・6着は4コースと6コースの0度・+1度以上
+  "TC-T5": {
+    rates: [
+      ["まくりで1着", "2.8 3.2 5.0 7.7"],
+      ["5・6着", "32.2 28.4 59.6 52.0"],
+    ],
+    counts: "31,165 45,990 3,872 1,112 9,367 190 8,946 421",
+  },
 };
 
-for (const [id, pairs] of Object.entries(EXPECTED)) {
+for (const [id, { rates, counts }] of Object.entries(EXPECTED)) {
   const card = theoryCard(id, {});
   assert.ok(card.meas, `${id}: 過去レースの傾向が無い（「準備中」になる）`);
-  const text = card.meas.notes.join("\n");
+  const { notes } = card.meas;
+  rates.forEach(([head, values], i) => {
+    assert.ok(notes[i]?.startsWith(head), `${id}: ${i + 1}段落目の頭が「${head}」でない`);
+    const found = [...notes[i].matchAll(/(\d+\.\d)%/g)].map((m) => m[1]);
+    assert.equal(found.join(" "), values, `${id}: 「${head}」の率`);
+  });
+  const last = notes.at(-1);
+  const text = notes.join("\n");
   let from = 0;
-  for (const [rate, n] of pairs) {
-    const at = text.indexOf(rate, from);
-    assert.ok(at >= 0, `${id}: ${rate} が無い`);
-    assert.ok(text.includes(n), `${id}: 母数 ${n} が無い`);
-    from = at + rate.length;
+  for (const n of counts.split(" ")) {
+    const at = last.indexOf(n, from);
+    assert.ok(at >= 0, `${id}: 母数 ${n} が最後の段落に無い`);
+    assert.equal(text.split(n).length, 2, `${id}: 母数 ${n} が2回以上出る`);
+    from = at + n.length;
   }
-  assert.ok(/20\d\d年\d+月/.test(text), `${id}: 期間が無い`);
+  assert.ok(/20\d\d年\d+月/.test(last), `${id}: 期間が無い`);
   assert.equal(card.prepNote, null, `${id}: 「まだ無い」の注が残っている`);
 }
 
