@@ -22,8 +22,9 @@ test("塊が取れない時は1回だけ読み直して失敗の画面を出し�
   await page.route(CHUNK, (route) => route.abort());
   await page.goto("/winning-technique");
   await expect(page.locator(".data-fetch-error")).toBeVisible();
-  // 行き止まりにしない: トップへの普通のリンクがある
-  await expect(page.getByRole("link", { name: "龍神レーダー トップページへ" })).toHaveAttribute("href", "/");
+  // 行き止まりにしない: ヘッダが残る
+  await expect(page.locator(".chunk-error-page .data-fetch-error")).toBeVisible();
+  await expect(page.locator("header")).toBeVisible();
   await page.waitForTimeout(1500);
   expect(loads).toBe(2);
   expect(await pageViews(page)).toEqual([]);
@@ -43,4 +44,27 @@ test("塊の画面へ移る間は前の画面が残り、page_view は画面が�
   await expect(title).toHaveText(before);
   expect(await pageViews(page)).toHaveLength(1);
   await expect.poll(() => pageViews(page)).toEqual([`${baseURL}/`, `${baseURL}/winning-technique`]);
+});
+
+test("失敗の画面からヘッダで別の画面へ移ると、失敗の箱が消える", async ({ page }) => {
+  await page.route(CHUNK, (route) => route.abort());
+  await page.goto("/winning-technique");
+  await expect(page.locator(".data-fetch-error")).toBeVisible();
+  await page.getByRole("button", { name: "龍神レーダー トップページへ" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".data-fetch-error")).toHaveCount(0);
+  await expect(page.locator("#root h2").first()).toBeVisible();
+});
+
+test("オフラインで分けた画面へ移ると、読み直さずに失敗の画面を出す", async ({ page, context }) => {
+  let loads = 0;
+  page.on("load", () => loads++);
+  await page.route(CHUNK, (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator("#root h2").first()).toBeVisible();
+  await context.setOffline(true);
+  await page.getByRole("link", { name: "📊 データ分析ツール" }).click();
+  await expect(page.locator(".data-fetch-error")).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(loads).toBe(1);
 });
