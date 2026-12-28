@@ -1,8 +1,8 @@
 /**
  * 画面の読み取りを中継（/api/sb、ADR-0116）へ振り分ける fetch（段2、設計 docs/design/data-cdn-cache/design.md §4.2）。
  *
- * supabase-js の global.fetch に渡す（src/services/supabaseClient.js）。許可の表の GET・HEAD だけを中継の URL に
- * 書き換え、それ以外（書き込み・auth・許可の外の表・RPC）は元の fetch のまま Supabase へ直に出す。Queries は変えない。
+ * supabase-js の global.fetch に渡す（src/services/supabaseClient.js）。許可の表の GET・HEAD と許可の RPC の POST だけを
+ * 中継の URL（GET）に書き換え、それ以外（書き込み・auth・許可の外の表・RPC）は元の fetch のまま Supabase へ直に出す。Queries は変えない。
  * - 中継の CDN のキーは URL だけなので、応答の形を変える Accept・Prefer・HEAD をクエリの印（__a・__p・__h）へ移す。
  *   知らない Accept・Prefer の値は中継しない（直で取る）
  * - 鍵の header（apikey・Authorization）は中継へ送らない（中継の関数が匿名キーを付け直す）
@@ -25,6 +25,56 @@ export const RELAY_TABLES = new Set([
   "venues",
   "venue_motor_start_dates",
 ]);
+
+/**
+ * 中継する RPC（画面と api/_lib/sbRelay.js が同じ物を読む。1件消すと両方から外れ、画面は直の POST に戻る）。
+ * 当日の値（直前情報・オッズ・結果）が返りに混じる関数は載せない。params はこの順に URL へ並べる引数と値の形。
+ * asOfParam の日付が JST の今日より後の呼び出しは、当日の値が窓に入るので CDN に置かない
+ */
+export const RELAY_RPCS = {
+  // 会場の窓は [p_race_date − 730日, p_race_date) で当日を含まない。全国は公開済みの期別成績（マイグレーション 199）
+  get_course_win_rate_baseline: {
+    tier: "daily",
+    asOfParam: "p_race_date",
+    params: { p_race_date: /^\d{4}-\d{2}-\d{2}$/, p_venue_code: /^([1-9]|1\d|2[0-4])$/ },
+  },
+};
+
+/**
+ * RPC の引数を決まった順のクエリにする。同じ中身の呼び出しが同じ CDN のキーになる。
+ * 許可の引数がちょうど揃い、値が形に合う文字列か数のときだけ。それ以外（null・物・余り・不足）は null
+ * @returns {string | null}
+ */
+export function relayRpcQuery(name, args) {
+  if (!Object.hasOwn(RELAY_RPCS, name) || typeof args !== "object" || args === null) return null;
+  const params = Object.entries(RELAY_RPCS[name].params);
+  if (Object.keys(args).length !== params.length) return null;
+  const pairs = params.map(([key, shape]) => {
+    const value = Object.hasOwn(args, key) ? args[key] : null;
+    const scalar = typeof value === "string" || typeof value === "number";
+    return scalar && shape.test(String(value)) ? `${key}=${value}` : null;
+  });
+  return pairs.includes(null) ? null : pairs.join("&");
+}
+
+const RPC_URL = /^https?:\/\/[^/?#]+\/rest\/v1\/rpc\/([a-z_][a-z0-9_]*)$/;
+
+/** supabase-js の rpc()（POST の JSON）を中継の GET にする。中継できなければ null */
+function toRelayRpcRequest(input, init, relayBase) {
+  const match = input.match(RPC_URL);
+  if (!match || typeof init.body !== "string") return null;
+  const profile = headerOf(init.headers, "content-profile");
+  if (marksFor(init.headers, "POST")?.length !== 0 || (profile && profile !== "public")) return null;
+  let args;
+  try {
+    args = JSON.parse(init.body);
+  } catch {
+    return null; // 理由: 読めない本文は中継せず、元の要求のまま Supabase に出す（失敗はそこで見える）
+  }
+  const query = relayRpcQuery(match[1], args);
+  if (query === null) return null;
+  return { url: `${relayBase}/rest/v1/rpc/${match[1]}?${query}`, init: { method: "GET", signal: init.signal } };
+}
 
 const ACCEPT_OBJECT = "application/vnd.pgrst.object+json";
 const PLAIN_ACCEPT = new Set(["application/json", "*/*"]);
@@ -65,13 +115,14 @@ function marksFor(headers, method) {
 /**
  * Supabase への要求を中継の要求に書き換える。中継しない要求なら null。
  * @param {unknown} input supabase-js は URL の文字列で渡す（それ以外は中継しない）
- * @param {{ method?: string, headers?: unknown, signal?: unknown }} [init]
+ * @param {{ method?: string, headers?: unknown, body?: unknown, signal?: unknown }} [init]
  * @param {string} relayBase 例 "https://www.boat-ai.jp/api/sb"
  * @returns {{ url: string, init: { method: string, signal?: unknown } } | null}
  */
 export function toRelayRequest(input, init = {}, relayBase) {
   if (typeof input !== "string") return null;
   const method = String(init.method ?? "GET").toUpperCase();
+  if (method === "POST") return toRelayRpcRequest(input, init, relayBase);
   if (method !== "GET" && method !== "HEAD") return null;
   const match = input.match(TABLE_URL);
   if (!match || !RELAY_TABLES.has(match[1])) return null;

@@ -10,7 +10,10 @@
  * - サービスキーは使わない。権限は今の画面（匿名キー）と同じ
  */
 
-import { UPSTREAM_FAILURE_HEADER } from "../../src/pure/relayFetch.js";
+import { RELAY_RPCS, UPSTREAM_FAILURE_HEADER, relayRpcQuery } from "../../src/pure/relayFetch.js";
+
+/** 中継してよい RPC（STABLE だけ）。定義は画面と同じ src/pure/relayFetch.js */
+export { RELAY_RPCS };
 
 /** 表の区分ごとの CDN の秒数（設計 §2.3。cache-strategy.md のパターン C） */
 export const TIERS = {
@@ -34,9 +37,6 @@ export const RELAY_TABLES = {
   venues: "static",
   venue_motor_start_dates: "static",
 };
-
-/** 中継してよい RPC（STABLE だけ）。段1は無し */
-export const RELAY_RPCS = {};
 
 const PAST_YESTERDAY = { sMaxAge: 3600, swr: 3600 };
 // 2日以上前も1日にしない（kfile-sync・result-catchup・取り込みの直しが後から書く。設計 §2.3、目安・根拠なし）
@@ -119,6 +119,31 @@ function parseQuery(raw, name, segmentKey) {
 }
 
 /**
+ * RPC の要求の判定。画面が作る形（relayRpcQuery）と1字でも違うクエリ（余り・不足・順・重複・印）は拒む
+ * （同じ中身が別の CDN のキーに割れない。画面は拒まれたら直の POST に戻る）
+ */
+function decideRpc({ method, url, name, segmentKey }) {
+  const raw = url.search
+    .slice(1)
+    .split("&")
+    .filter((pair) => pair !== `${segmentKey}=${name}`)
+    .join("&");
+  const args = Object.fromEntries(raw.split("&").map((pair) => pair.split("=")));
+  if (relayRpcQuery(name, args) !== raw) return reject(400, "param");
+  const { tier, asOfParam } = RELAY_RPCS[name];
+  return {
+    upstreamPath: `rpc/${name}`,
+    upstreamQuery: raw,
+    upstreamMethod: method,
+    accept: "application/json",
+    prefer: null,
+    tier,
+    raceIdValues: [],
+    asOfDate: args[asOfParam],
+  };
+}
+
+/**
  * 要求を判定する（純粋。fetch しない）。
  * @param {{ method: string, url: URL, kind: "table"|"rpc", name: string, segmentKey: string }} input
  *   segmentKey は Vercel が動的パスの値をクエリに足すときのキー（転送しない）
@@ -127,12 +152,13 @@ export function decideRelay({ method, url, kind, name, segmentKey }) {
   if (method !== "GET" && method !== "HEAD") return reject(405, "method");
   const allowed = kind === "rpc" ? RELAY_RPCS : RELAY_TABLES;
   if (!Object.hasOwn(allowed, name)) return reject(404, "not_allowed");
+  if (kind === "rpc") return decideRpc({ method, url, name, segmentKey });
 
   const parsed = parseQuery(url.search.slice(1), name, segmentKey);
   if (parsed.error) return reject(400, parsed.error);
   const { state, forward, raceIdValues } = parsed;
   return {
-    upstreamPath: kind === "rpc" ? `rpc/${name}` : name,
+    upstreamPath: name,
     upstreamQuery: forward.join("&"),
     upstreamMethod: state.head || method === "HEAD" ? "HEAD" : "GET",
     accept: state.accept,
@@ -142,9 +168,10 @@ export function decideRelay({ method, url, kind, name, segmentKey }) {
   };
 }
 
-/** 成功の応答の Cache-Control。race_id が全部今日（JST）より前なら過去、0件は短く */
-export function relayCacheControl({ tier, raceIdValues }, bodyText, nowMs) {
+/** 成功の応答の Cache-Control。race_id が全部今日（JST）より前なら過去、0件は短く、基準の日が先なら置かない */
+export function relayCacheControl({ tier, raceIdValues, asOfDate }, bodyText, nowMs) {
   const today = jstDate(nowMs);
+  if (asOfDate > today) return "no-store"; // 先の日付の窓は当日の値を含むので置かない
   const yesterday = jstDate(nowMs - 24 * 3600 * 1000);
   const dates = raceIdValues.flatMap((v) => (v.match(RACE_ID) ?? []).map((id) => id.slice(0, 10)));
   let ttl = TIERS[tier];
