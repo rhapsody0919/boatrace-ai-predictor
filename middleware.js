@@ -15,6 +15,7 @@
  *    対象ボットのリクエストのみ、ビルド時生成済みの静的HTML（dist/ai-snapshots/）へ
  *    rewriteする（ブログ・翻訳記事・ブログ一覧・/winning-technique・/ai-prediction・選手ページ）。通常ユーザー・Googlebotの挙動には影響しない。
  *    / と /venue/1〜24 とその言語版（/en/ 等）と /today（?date= なし）は、同じ UA のときだけ関数（/api/bot-page/*）へ rewrite する（ADR 0089、BOA-848）
+ *    検索から外した記事（src/config/blogSearchExclusions.js）の /blog/{id} は、全ての UA の応答に X-Robots-Tag: noindex を足す
  *
  * 3. /api の関門（BOA-1110 段階3、ADR-0103、docs/design/public-api-lockdown/plan.md §2.2）
  *    /api/* を api/_lib/apiGate.js の decideApiGate で判定し、1行の JSON ログ（{"api_gate":reason,…}）を出す。
@@ -33,8 +34,9 @@
  *    BLOCKED_CRAWLER_USER_AGENTS）は matcher の全パスで 403（robots.txt を守らない物への備え。Supabase の枠越え 11/19）。
  *    matcher の外のパス（静的ファイル等）は middleware が起動しないので止まらない
  */
-import { ipAddress, rewrite } from "@vercel/functions";
+import { ipAddress, next, rewrite } from "@vercel/functions";
 import { isBlockedCrawler, resolveSnapshotPath } from "./src/config/aiCrawlerBots.js";
+import { blogRobotsHeaders } from "./src/config/blogSearchExclusions.js";
 import { requireAdminAuth } from "./api/_lib/adminAuth.js";
 import {
   compileIpRanges,
@@ -191,11 +193,14 @@ export default async function middleware(request) {
     request.headers.get("user-agent"),
     url.search,
   );
+  const robots = blogRobotsHeaders(url.pathname);
   if (snapshotPath) {
     // snapshotPath はパスだけなので、new URL で元のクエリ文字列は落ちる（rewrite 先に持ち込まない）。
     // /?x=1 と /?x=2 で関数の CDN キャッシュのキーを増やさないため（ADR 0089 決定6）
-    return rewrite(new URL(snapshotPath, request.url));
+    return rewrite(new URL(snapshotPath, request.url), robots ? { headers: robots } : undefined);
   }
+  // 人と Googlebot には SPA をそのまま返し、ヘッダだけ足す（JS の前の生の応答で noindex が読める）
+  if (robots) return next({ headers: robots });
 
   // 生の HTML の本文（段4a）: 入切は PAGE_HTML_KINDS（未設定は今のまま）。bot-page の枝が先に勝ち、head の差し込みより先。クエリは落とす
   const pageHtmlPath = pageHtmlTarget({ method: request.method, pathname: url.pathname, search: url.search }, process.env);

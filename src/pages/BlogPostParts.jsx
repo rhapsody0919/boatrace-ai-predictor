@@ -6,6 +6,7 @@ import { localizePath } from "../config/languages";
 import { buildFaqPageSchema } from "../utils/blogFaqSchema";
 import { useRootClass } from "../hooks/useRootClass";
 import AdSlot from "../components/AdSlot";
+import { blogSearchExclusion } from "../config/blogSearchExclusions.js";
 
 function ArticleHeadMeta({
   post,
@@ -248,7 +249,42 @@ function PostCta({ t }) {
   );
 }
 
+// 検索から外した記事の上に出す案内。見た目はここに置く（この1か所でしか使わない）
+const SEE_INSTEAD_STYLE = {
+  margin: "0 0 1.5rem",
+  padding: "0.75rem 1rem",
+  borderLeft: "4px solid var(--brand-accent-secondary)",
+  background: "var(--surface-card)",
+  color: "var(--text-primary)",
+  lineHeight: 1.7,
+};
+const SEE_INSTEAD_LINK_STYLE = { color: "var(--brand-accent-secondary)", textDecoration: "underline" };
+
+function SeeInstead({ id, lang }) {
+  // 言語版の記事は応答のヘッダで元から検索に出ないので、案内は ja だけ
+  const exclusion = lang === "ja" ? blogSearchExclusion(id) : null;
+  if (!exclusion) return null;
+  const { seeInstead, oldModel } = exclusion;
+  return (
+    <p className="blog-post-see-instead" style={SEE_INSTEAD_STYLE}>
+      {oldModel
+        ? "この記事の数字は旧モデルの実績です。更新は終了しました。"
+        : "この記事は更新を終了しました。"}
+      {seeInstead && (
+        <>
+          いまの情報は「
+          <Link to={seeInstead.path} style={SEE_INSTEAD_LINK_STYLE}>
+            {seeInstead.label}
+          </Link>
+          」をご覧ください。
+        </>
+      )}
+    </p>
+  );
+}
+
 export {
+  SeeInstead,
   ArticleHeadMeta,
   LoadingView,
   ErrorView,
