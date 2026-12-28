@@ -14,7 +14,7 @@ import { build } from "vite";
 import { adaptCopiedRacerHtml, mainAssetsOf } from "../lib/racerSnapshotPlan.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const { output } = await build({ root, configFile: `${root}vite.config.js`, logLevel: "silent", build: { write: false } });
+const { output } = await build({ root, logLevel: "silent", build: { write: false } });
 
 const css = output.filter((o) => o.fileName.endsWith(".css")).map((o) => o.fileName);
 assert.equal(css.length, 1, `CSS は1本: ${css.join(", ")}`);
