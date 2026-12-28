@@ -99,6 +99,17 @@
                         "timeout": 5
                     }
                 ]
+            },
+            {
+                "matcher": "Agent|Task|mcp__ccd_session__start_session|mcp__ccd_session__spawn_task",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-stat-brief.sh\"",
+                        "statusMessage": "統計の依頼の決まりチェック",
+                        "timeout": 5
+                    }
+                ]
             }
         ],
         "PostToolUse": [
