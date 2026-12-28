@@ -197,6 +197,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/seriesPoints.js` | seriesPoints - 今節の得点率（phase a FR-3 Phase B） | normalizeStage, classifyStage, isExcludedStage, scoreTableFor, prelimEndRaceIdOf ほか21件 |
 | `src/pure/seriesPointsParts.js` | — | prelimEndDayOf, noRaceDaysOf, semifinalRaceIdsOf, semifinalSlotsOf, isAbsentStartRow ほか10件 |
 | `src/pure/shareVariants.js` | 共有ボタンの投稿文（AI予想・展開予測的中の結びの2種）の文面の選び方。 | SHARE_PREDICTION_VARIANTS, SHARE_TURN_HIT_VARIANTS, sharePredictionKey, shareClosingKey, pickVariant ほか1件 |
+| `src/pure/shellVersion.js` | 外枠（/index.html）と、それを HTTP で取るコード（api/_lib の page-html の関数・head の差し込みの middleware… | shellVersionTags, isOwnShell, STATIC_SHELL_PARAM |
 | `src/pure/siteFeedback.js` | サイト全体のご意見ボックス（site_feedback）の決まり。画面（src/components/siteFeedback/）と | feedbackPageType, isFeedbackHiddenPath, canSendFeedback, buildSiteFeedbackRow, FEEDBACK_KINDS ほか4件 |
 | `src/pure/siteUpdates.js` | — | BANNER_DAYS, NEW_DAYS, MAKING_MAX, isWithinJstDays, visibleUpdates ほか3件 |
 | `src/pure/sixBoatCourseStats.js` | 6艇の想定コース別成績（公式の直近3期、BOA-1291）。取得・表示は呼び出し側で行う。 | courseRowDir, oftenCourses, periodsBefore, buildSixBoatCourseRows, buildSixBoatLocalRows ほか1件 |
@@ -932,4 +933,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 883 ファイル / export 4666 件。
+対象 884 ファイル / export 4669 件。
