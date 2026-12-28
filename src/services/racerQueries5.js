@@ -23,6 +23,7 @@ import {
   getRacerBoatReturnRate,
 } from "./racerQueries3.js";
 import { parseRaceId } from "../utils/raceId";
+import { errorMessageOf } from "../utils/errorMessage.js";
 import { makeRacer } from "../pure/racerModel.js";
 import { latestRegistrationPeriod, parseRegistrationPeriod, rookieYearOf } from "../pure/rookieYear.js";
 import { getTodayJST } from "../utils/dateUtils";
@@ -68,24 +69,39 @@ async function getRacerNews(racerId) {
   return data ?? [];
 }
 
+// partial のとき、名前・成績の表示に要らない取得は1回取り直し、落ちても投げずに failed を返す（「データなし」にしない）
+async function settle(label, load, partial) {
+  if (!partial) return { value: await load(), failed: false };
+  try {
+    return { value: await load().catch(() => load()), failed: false };
+  } catch (err) {
+    console.error(`選手ページの${label}の取得エラー:`, errorMessageOf(err));
+    return { value: null, failed: true };
+  }
+}
+
 /**
  * 選手個別ページの表示に必要なデータを一括取得する
  * タイトル・メタ情報に関わるprofile/grade/newsのみを対象にする。
  * 成績・調子セクション（getRacerStats）は表示をブロックしないよう別経路で取得する
+ * プロフィールの失敗は常に投げる。最新の出走・ニュースの失敗は、partial のときだけ latestFailed・newsFailed にして返す
  * @param {number|string} racerId
- * @returns {Promise<{ profile: object|null, grade: string|null, news: object[] }>}
+ * @param {{ partial?: boolean }} [options]
+ * @returns {Promise<{ profile: object|null, grade: string|null, latestRaceDate: string|null, news: object[], latestFailed: boolean, newsFailed: boolean }>}
  */
-export async function getRacerPageData(racerId) {
-  const [profile, latestEntry, news] = await Promise.all([
+export async function getRacerPageData(racerId, { partial = false } = {}) {
+  const [profile, latest, news] = await Promise.all([
     getRacerProfile(racerId),
-    getLatestEntry(racerId),
-    getRacerNews(racerId),
+    settle("最新の出走", () => getLatestEntry(racerId), partial),
+    settle("ニュース", () => getRacerNews(racerId), partial),
   ]);
   return {
     profile,
-    grade: latestEntry.grade,
-    latestRaceDate: latestEntry.raceDate,
-    news,
+    grade: latest.value?.grade ?? null,
+    latestRaceDate: latest.value?.raceDate ?? null,
+    news: news.value ?? [],
+    latestFailed: latest.failed,
+    newsFailed: news.failed,
   };
 }
 

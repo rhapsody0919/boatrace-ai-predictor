@@ -33,7 +33,7 @@ import "./RacerProfile.css";
 export default function RacerProfile() {
   const { racerId } = useParams();
   const validId = isRacerIdFormat(racerId);
-  const { data, loading, error } = useRacerPageData(racerId, validId);
+  const { data, loading, error, incomplete, retry } = useRacerPageData(racerId, validId);
   const { stats, statsLoading } = useRacerStats(racerId, validId);
   const [historyLoad, setHistoryLoad] = useState(null);
   const { motorState, motorStatus } = useRacerMotor(racerId, validId);
@@ -53,7 +53,8 @@ export default function RacerProfile() {
   // 取得に失敗したときは noindex にしない。失敗は「index にしない選手」の証拠ではない。
   // 2026-10-03 の Googlebot の描画で、条件を満たす現役 A1 の85人が取得の失敗の画面（全員同じ中身）で
   // noindex になり、Search Console で同じ1ページを canonical にされたまま残った（inspect 10/25）
-  useRobotsMeta(!loading && !error && !indexable);
+  // 級・ニュースだけの失敗（incomplete）も同じ。判定の材料が欠けている
+  useRobotsMeta(!loading && !incomplete && !indexable);
 
   // 今節のモーター状況（直近出走）の日付が本日なら、その会場を選手ページの
   // 会場フィルタで「本日出走」として案内する（会場フィルタが全24会場から
@@ -67,8 +68,9 @@ export default function RacerProfile() {
   const summary = buildRacerSummary(period.periodRows, getTodayJST());
   const { displayName, title, description, canonicalUrl } = racerPageMeta(data, racerId, summary);
   useSocialMeta(buildSocialMeta({ loading, error, data, title, description, canonicalUrl }));
+  // 失敗の表示が入った画面は AI 向けのスナップショットに残さない
   const snapshotReady = isSnapshotReady({
-    loading, error, data, statsLoading, stats, motorState, historyState,
+    loading, error: incomplete, data, statsLoading, stats, motorState, historyState,
   });
 
   return (
@@ -103,6 +105,7 @@ export default function RacerProfile() {
           <RacerProfileLoaded
             racerId={racerId}
             data={data}
+            onRetryData={retry}
             displayName={displayName}
             front={front}
             period={period}
