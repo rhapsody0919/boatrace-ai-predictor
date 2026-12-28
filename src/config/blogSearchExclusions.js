@@ -9,7 +9,18 @@
  *   oldModel?: true, // 数字が旧モデルの実績の記事。案内の文が変わる
  * }
  */
-export const BLOG_SEARCH_EXCLUSIONS = {};
+// 旧モデルの実績のレポート（オーナー 2026-12-28）
+const ACCURACY = { path: "/accuracy", label: "イン崩れ注意度の実績" };
+export const BLOG_SEARCH_EXCLUSIONS = {
+  "weekly-report-1210": { oldModel: true, seeInstead: ACCURACY },
+  "weekly-report-1210-1214": { oldModel: true, seeInstead: ACCURACY },
+  "weekly-report-1215-1221": { oldModel: true, seeInstead: ACCURACY },
+  "weekly-report-1222-1228": { oldModel: true, seeInstead: ACCURACY },
+  "monthly-report-202601": { oldModel: true, seeInstead: ACCURACY },
+  "monthly-report-202603": { oldModel: true, seeInstead: ACCURACY },
+  "venue-monthly-202512": { oldModel: true, seeInstead: ACCURACY },
+  "10000-races-analysis": { oldModel: true, seeInstead: ACCURACY },
+};
 
 export function blogSearchExclusion(id) {
   return Object.hasOwn(BLOG_SEARCH_EXCLUSIONS, id)
