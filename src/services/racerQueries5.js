@@ -18,6 +18,7 @@ import {
   getRacerTechniqueProfile,
 } from "./racerQueries.js";
 import { getRacerVenueStats } from "./racerQueries2.js";
+import { getRacerLatestRow } from "./core2.js";
 import {
   getExhibitionTimeTrend,
   getRacerBoatReturnRate,
@@ -44,13 +45,7 @@ async function getRacerProfile(racerId) {
 // 最新の出走の級と開催日。開催日はインデックス判定（src/utils/racerIndexPolicy.js）に使う
 async function getLatestEntry(racerId) {
   if (!supabase) return { grade: null, raceDate: null };
-  const { data } = await supabase
-    .from("race_entries")
-    .select("grade, race_id")
-    .eq("racer_id", racerId)
-    .order("race_id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const data = await getRacerLatestRow(racerId);
   return {
     grade: data?.grade ?? null,
     raceDate: data?.race_id ? (parseRaceId(data.race_id)?.date ?? null) : null,

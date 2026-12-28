@@ -4,6 +4,7 @@ import { supabase } from "./supabaseClient";
 import { getMotorGenerationStart } from "./motorQueries.js";
 import { getMotorPowerIndex } from "./motorQueries2.js";
 import { getVenueMotorStats } from "./motorQueries3.js";
+import { getRacerLatestRow } from "./core2.js";
 import { parseRaceId } from "../utils/raceId";
 import { fetchCurrentMeetRaceEntries } from "./currentMeetEntries";
 import { getTodayJST } from "../utils/dateUtils";
@@ -79,13 +80,7 @@ function buildMeetTrend(meetEntries, exhibitionByKey) {
 export async function getRacerCurrentMotorStatus(racerId) {
   if (!supabase) return null;
 
-  const { data } = await supabase
-    .from("race_entries")
-    .select("race_id, motor_number")
-    .eq("racer_id", racerId)
-    .order("race_id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const data = await getRacerLatestRow(racerId);
 
   if (!data || data.motor_number === null || data.motor_number === undefined) {
     return null;

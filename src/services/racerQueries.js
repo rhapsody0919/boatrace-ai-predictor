@@ -5,6 +5,7 @@ import { supabase } from "./supabaseClient";
 import { officialPeriodOf } from "../pure/basicInfoStats.js";
 import { makeRacer } from "../pure/racerModel.js";
 import { withCache } from "./core.js";
+import { getRacerLatestRow } from "./core2.js";
 import { getRacerEntryKeysWithin, getRacerResultRows } from "./racerQueries15.js";
 
 export { fetchRacerEntriesSince } from "./racerQueries15.js";
@@ -61,13 +62,7 @@ export function getRacerFormSummary(racerId) {
         return null;
       }
 
-      const { data: current } = await supabase
-        .from("race_entries")
-        .select("race_id, win_rate, local_win_rate")
-        .eq("racer_id", racerId)
-        .order("race_id", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const current = await getRacerLatestRow(racerId);
 
       if (!current) {
         return null;
