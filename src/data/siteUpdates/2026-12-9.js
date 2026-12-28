@@ -1,6 +1,22 @@
 // 更新のお知らせの 2026-12 の分の続き（2026-12-26 の朝の作業から。date の新しい順）。形と決まりは src/data/siteUpdates.js の頭の注釈。
 export default [
   {
+    id: "2026-12-27-blog-table-fit",
+    date: "2026-12-27",
+    kind: "improvement",
+    title: "スマホで、記事の表の右の列が見やすくなりました",
+    body: "4列までの表は、文字を折り返して画面の幅に収まりやすくしました。横に送らなくても、右の列まで読める表が増えています。",
+    path: "/blog",
+    prs: [5618],
+  },
+  {
+    id: "2026-12-27-tilt-note",
+    date: "2026-12-27",
+    kind: "minor",
+    title: "直前情報の、チルトがまだ出ていないときの説明を直しました",
+    prs: [5607],
+  },
+  {
     id: "2026-12-27-kimarite-table-merge",
     date: "2026-12-27",
     kind: "improvement",
