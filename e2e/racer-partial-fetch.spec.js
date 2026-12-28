@@ -61,3 +61,67 @@ test("プロフィールが落ちたときは画面全体の失敗のまま", as
   await expect(page.locator(".racer-performance-stats")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index/);
 });
+
+// 最新の出走が遅い間も、名前と期別成績は出す（2026-12-28。検索ロボットの遅い取得で本文が出なかった）。
+// 返事を止めて、合図で返す。返す行はここに書く（録画の撮り直しに依らない）
+const LATEST_ROW = [{ grade: "A1", race_id: "2026-12-05-02-01", win_rate: 7, local_win_rate: 6, global_2rate: 50, f_count: 0, motor_number: 14 }];
+const answer = (rows) => (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(rows) });
+
+async function holdLatest(page) {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  await page.route(LATEST, async (route) => {
+    const handle = await gate;
+    await handle(route);
+  });
+  return release;
+}
+
+async function expectProfileAndPeriodShown(page) {
+  await expect(page.locator(".racer-profile-header h1")).toHaveText("池田浩二");
+  await expect(page.getByTestId("racer-summary")).toBeVisible();
+  await expect(page.locator("#racer-official table").first()).toBeVisible();
+  await expect(page.locator(".racer-profile-loading")).toHaveCount(0);
+}
+
+const headOf = (page) =>
+  page.evaluate(() => ({
+    title: document.title,
+    canonical: document.querySelector('link[rel="canonical"]')?.href,
+    jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent),
+  }));
+
+test("最新の出走が遅い間も名前と期別成績を出し、届いても見出しの高さと title・canonical・構造化データは変わらない", async ({ page }) => {
+  const release = await holdLatest(page);
+  await page.goto("/racer/3941");
+  await expectProfileAndPeriodShown(page);
+  const header = page.locator(".racer-profile-header");
+  await expect(page.locator(".racer-profile-header-grade")).toHaveCount(0);
+  await expect(page.locator("#racer-news")).toHaveCount(0);
+  const before = { head: await headOf(page), height: (await header.boundingBox()).height };
+  release(answer(LATEST_ROW));
+  await expect(page.locator(".racer-profile-header-grade")).toHaveText("A1");
+  expect(await headOf(page)).toEqual(before.head);
+  expect(Math.abs((await header.boundingBox()).height - before.height)).toBeLessThanOrEqual(1);
+});
+
+test("最新の出走が届くまでは noindex を付けず、届いて条件を満たさなければ付ける", async ({ page }) => {
+  await empty(page, NEWS);
+  const release = await holdLatest(page);
+  await page.goto("/racer/3941");
+  await expectProfileAndPeriodShown(page);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index/);
+  release(answer([]));
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^noindex/);
+});
+
+test("最新の出走が遅れて落ちても、名前と期別成績は出たまま級だけ失敗の表示にする", async ({ page }) => {
+  await empty(page, NEWS);
+  const release = await holdLatest(page);
+  await page.goto("/racer/3941");
+  await expectProfileAndPeriodShown(page);
+  release((route) => route.abort());
+  await expect(page.locator(".inline-fetch-error", { hasText: "最新の級を読み込めませんでした" })).toBeVisible();
+  await expectProfileAndPeriodShown(page);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index/);
+});

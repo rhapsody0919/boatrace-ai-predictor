@@ -24,12 +24,20 @@ export function useRacerPageData(racerId, validId) {
     );
   useEffect(() => {
     let cancelled = false;
+    // プロフィールが届いた時点で名前と成績を出し、最新の出走・ニュースは後から足す。片方が遅いだけで本文が
+    // 出なかった（検索ロボットの遅い取得、2026-12-28）。pending の間は noindex を付けない
+    const options = {
+      partial: true,
+      onProfile: (profile) => {
+        if (cancelled) return;
+        setData({ ...NOT_FOUND_PAGE_DATA, profile, pending: true });
+        setLoading(false);
+      },
+    };
     // 失敗したら1回だけ取り直す。Googlebot の描画で取得が落ちると、全選手が同じ「失敗の画面」になり
     // 1ページの重複として扱われた（Search Console の URL 検査 10/25、/racer/4760 に76件）
     const load = validId
-      ? getRacerPageData(racerId, { partial: true }).catch(() =>
-          getRacerPageData(racerId, { partial: true }),
-        )
+      ? getRacerPageData(racerId, options).catch(() => getRacerPageData(racerId, options))
       : Promise.resolve(NOT_FOUND_PAGE_DATA);
     load
       .then((result) => {
@@ -47,8 +55,8 @@ export function useRacerPageData(racerId, validId) {
       cancelled = true;
     };
   }, [racerId, validId]);
-  // 一部でも取得に失敗している（全体の失敗を含む）
-  const incomplete = Boolean(error || data?.latestFailed || data?.newsFailed);
+  // 判定の材料がそろっていない（全体・一部の失敗、最新の出走・ニュースの到着待ち）
+  const incomplete = Boolean(error || data?.pending || data?.latestFailed || data?.newsFailed);
   return { data, loading, error, incomplete, retry };
 }
 

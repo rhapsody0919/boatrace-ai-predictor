@@ -81,12 +81,16 @@ async function settle(label, load, partial) {
  * 成績・調子セクション（getRacerStats）は表示をブロックしないよう別経路で取得する
  * プロフィールの失敗は常に投げる。最新の出走・ニュースの失敗は、partial のときだけ latestFailed・newsFailed にして返す
  * @param {number|string} racerId
- * @param {{ partial?: boolean }} [options]
+ * onProfile は、プロフィールが届いた時点で1回呼ぶ（最新の出走・ニュースを待たずに名前と成績を出すため）。選手がいないときは呼ばない
+ * @param {{ partial?: boolean, onProfile?: (profile: object) => void }} [options]
  * @returns {Promise<{ profile: object|null, grade: string|null, latestRaceDate: string|null, news: object[], latestFailed: boolean, newsFailed: boolean }>}
  */
-export async function getRacerPageData(racerId, { partial = false } = {}) {
+export async function getRacerPageData(racerId, { partial = false, onProfile } = {}) {
   const [profile, latest, news] = await Promise.all([
-    getRacerProfile(racerId),
+    getRacerProfile(racerId).then((row) => {
+      if (row) onProfile?.(row);
+      return row;
+    }),
     settle("最新の出走", () => getLatestEntry(racerId), partial),
     settle("ニュース", () => getRacerNews(racerId), partial),
   ]);
