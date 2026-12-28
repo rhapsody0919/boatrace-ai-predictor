@@ -8,7 +8,7 @@ import { buildRacerRaceHistoryRows } from "./racerRaceHistoryRows.js";
 import { isUsableRaceResult } from "../utils/raceResultUsable.js";
 import { racerHistoryCutoff } from "../utils/racerVenueBoatStats.js";
 import { fetchAllByIn, withCache } from "./core.js";
-import { fetchRacerEntriesSince } from "./racerQueries.js";
+import { fetchRacerEntriesSince, getRacerEntryKeys } from "./racerQueries.js";
 import { fetchRacerScopedRunsOrNull } from "./racerQueries4.js";
 import { tablesFromRacerScopedRuns } from "../pure/racerScopedRunTables.js";
 
@@ -34,13 +34,7 @@ export function getRacerVenueStats(racerId) {
       // getRacerScopedRaceStats/getRacerRaceHistoryも同じ窓）。画面の期間の始まりは、窓の初日と記録の始まりの
       // 遅い方を値から出す（src/i18n.js の {{recordSince}}、racerAllPeriodLabel）。beforeInfo.detailTableNote など
       // 「2025年12月」の直書きが残る訳は、窓の初日が記録の始まりを越える 2027-12-03 以降に誤りになる
-      const cutoffStr = racerHistoryCutoff();
-
-      const entries = await fetchRacerEntriesSince(
-        racerId,
-        "race_id, boat_number",
-        cutoffStr,
-      );
+      const entries = await getRacerEntryKeys(racerId);
 
       if (entries.length === 0) {
         return [];
@@ -302,11 +296,7 @@ export function getRacerRaceHistory(racerId) {
         return [];
       }
 
-      const entries = await fetchRacerEntriesSince(
-        racerId,
-        "race_id, boat_number",
-        racerHistoryCutoff(),
-      );
+      const entries = await getRacerEntryKeys(racerId);
 
       if (entries.length === 0) {
         return [];

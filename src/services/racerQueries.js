@@ -5,6 +5,7 @@ import { supabase } from "./supabaseClient";
 import { officialPeriodOf } from "../pure/basicInfoStats.js";
 import { makeRacer } from "../pure/racerModel.js";
 import { fetchAllPages } from "./fetchAllPages.js";
+import { racerHistoryCutoff } from "../utils/racerVenueBoatStats.js";
 import { FETCH_ALL_BY_IN_ORDER, fetchAllByIn, withCache } from "./core.js";
 
 /**
@@ -27,6 +28,33 @@ export function fetchRacerEntriesSince(racerId, select, sinceRaceId) {
     }
     return query.range(from, to);
   });
+}
+
+// まとめた読みを共有する時間。同じ画面を開いた分の呼び出しだけを束ねる（各関数の結果のキャッシュは今まで通り）
+const SHARED_READ_TTL = 60 * 1000;
+
+const daysAgoUtc = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().split("T")[0];
+};
+
+/**
+ * 1選手の走の一覧（race_id・boat_number、730日の窓、race_id の昇順）。会場別成績・出走履歴・決まり手・回収率・展示の推移が同じ読みを使う。
+ * 90日・180日の関数はこの中を race_id で絞る
+ */
+export function getRacerEntryKeys(racerId) {
+  return withCache(
+    `racer-entry-keys-v1-${racerId}`,
+    () => fetchRacerEntriesSince(racerId, "race_id, boat_number", racerHistoryCutoff()),
+    SHARED_READ_TTL,
+  );
+}
+
+/** 走の一覧のうち直近 days 日の分 */
+export async function getRacerEntryKeysWithin(racerId, days) {
+  const since = daysAgoUtc(days);
+  return (await getRacerEntryKeys(racerId)).filter((e) => e.race_id >= since);
 }
 
 /**
@@ -134,17 +162,9 @@ export function getRacerTechniqueProfile(racerId) {
         return { racer_id: racerId, win_count: 0, techniques: [] };
       }
 
-      const ninetyDaysAgo = new Date();
-      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-      const cutoffStr = ninetyDaysAgo.toISOString().split("T")[0];
+      const entries = await getRacerEntryKeysWithin(racerId, 90);
 
-      const { data: entries } = await supabase
-        .from("race_entries")
-        .select("race_id, boat_number")
-        .eq("racer_id", racerId)
-        .gte("race_id", cutoffStr);
-
-      if (!entries || entries.length === 0) {
+      if (entries.length === 0) {
         return { racer_id: racerId, win_count: 0, techniques: [] };
       }
 
