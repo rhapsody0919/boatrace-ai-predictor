@@ -20,8 +20,10 @@
   white-space: nowrap;
 }
 
+/* 塗りのある札の字は、状態色に本文の字の色を2割混ぜる（ライトは濃く、ダークは明るくなる）。状態色そのままだと、
+   同じ色の薄い塗りの上で 4.5:1 に届かない（F はライト 3.87〜4.02:1、2026-12-28） */
 .rlb__chip--flying {
-  color: var(--color-error-text);
+  color: color-mix(in srgb, var(--color-error-text) 80%, var(--text-primary));
   background: color-mix(in srgb, var(--color-error) 18%, transparent);
 }
 
@@ -31,12 +33,12 @@
 }
 
 .rlb__chip--rookie {
-  color: var(--color-info-text);
+  color: color-mix(in srgb, var(--color-info-text) 80%, var(--text-primary));
   background: color-mix(in srgb, var(--color-info) 12%, transparent);
 }
 
 .rlb__chip--local {
-  color: var(--color-success-text);
+  color: color-mix(in srgb, var(--color-success-text) 80%, var(--text-primary));
   background: color-mix(in srgb, var(--color-success) 12%, transparent);
 }
 

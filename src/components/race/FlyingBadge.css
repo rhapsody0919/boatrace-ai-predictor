@@ -26,7 +26,8 @@
 
 .flying-badge.is-f2 {
   color: var(--color-white);
-  background: var(--color-error);
+  /* --color-error の地は白字で 3.76:1 */
+  background: var(--color-error-dark);
 }
 
 /* 「今節」の印（BOA-440）。同じバッジの中に一段明るい地で入れ、F本数と続けて読ませる。
@@ -42,8 +43,9 @@
   border-radius: var(--radius-sm);
 }
 
+/* F2 の赤地は白字なので、「今節」は明るくせず一段暗くする（明るい地は 2.79:1） */
 .flying-badge.is-f2 .flying-badge-meet {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.2);
 }
 
 /* L（出遅れ）。F の金・赤と取り違えないよう灰にする */
