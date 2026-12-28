@@ -6,15 +6,16 @@
  * 「言えない」「合わない」等と書く行にだけ、値と件数を求める。
  * 理由（逆だった・小さい・件数が足りない・測っていない）は言い方が多く、数字のある行まで落とすので、求めず文で促すだけにする。
  * 厳しすぎるかの判断はしない。
- * 見るのは PR が足した行だけ（前からの行は落とさない）。
+ * 見るのは日付が SINCE 以降の行と、日付の無い行だけ（前からの行は落とさない）。
  *
- * 使い方: node scripts/maintenance/verify-stat-findings-row.js --base=origin/master
- *   base を解決できない場合、CI（環境変数 CI）では失敗、手元ではスキップする。
+ * 使い方: node scripts/maintenance/verify-stat-findings-row.js
  */
-import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+/** この検査を足した日。これより前の行は見ない */
+const SINCE = "2026-12-29";
 const FILE = "docs/knowledge/stat-findings.md";
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -35,12 +36,11 @@ export function missingParts(line) {
     .map(([name]) => name);
 }
 
-/** git diff の出力から、足された行だけを取り出す */
-export const addedLines = (diff) =>
-  diff
-    .split("\n")
-    .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
-    .map((l) => l.slice(1));
+/** 見る行か。行の中のいちばん新しい日付が SINCE 以降、または日付が無い */
+export const isNewRow = (line) => {
+  const dates = line.match(/20\d\d-\d\d-\d\d/g);
+  return dates === null || dates.sort().at(-1) >= SINCE;
+};
 
 const failures = [];
 const same = (label, actual, expected) => {
@@ -66,31 +66,19 @@ same(
 );
 same("否定の無い行は見ない", missingParts("- 展示の書き換えは無かった"), []);
 same("箇条書きでない行は見ない", missingParts("言えない"), []);
-same("足した行だけを取り出す", addedLines("+++ b/x\n+- a\n-- b\n  c\n+d"), [
-  "- a",
-  "d",
-]);
+same("この日からの行は見る", isNewRow("- 差なし（2026-12-29）"), true);
+same("前からの行は見ない", isNewRow("- 差なし（2026-12-28）"), false);
+same("日付の無い行は見る", isNewRow("- 差なし"), true);
 
-const base =
-  process.argv.find((a) => a.startsWith("--base="))?.slice(7) ??
-  "origin/master";
-try {
-  const diff = execFileSync(
-    "git",
-    ["diff", "--unified=0", `${base}...HEAD`, "--", FILE],
-    { cwd: ROOT, encoding: "utf8" },
-  );
-  for (const line of addedLines(diff)) {
-    const missing = missingParts(line);
-    if (missing.length > 0)
-      failures.push(
-        `${FILE} の新しい行に無い物: ${missing.join("、")}\n    ${line.slice(0, 120)}`,
-      );
-  }
-} catch (err) {
-  const message = `${base} との差分を読めない: ${String(err.message).split("\n")[0]}`;
-  if (process.env.CI) failures.push(message);
-  else console.log(`スキップ: ${message}`);
+const rows = readFileSync(path.join(ROOT, FILE), "utf8").split("\n");
+if (rows.filter((l) => l.startsWith("- ")).length < 100)
+  failures.push(`${FILE} の行が読めていない（形が変わった）`);
+for (const line of rows.filter(isNewRow)) {
+  const missing = missingParts(line);
+  if (missing.length > 0)
+    failures.push(
+      `${FILE} の行に無い物: ${missing.join("、")}\n    ${line.slice(0, 120)}`,
+    );
 }
 
 if (failures.length > 0) {
