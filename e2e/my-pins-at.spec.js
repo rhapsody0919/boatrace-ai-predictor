@@ -11,15 +11,15 @@ const seed = (page) =>
     localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items: [{ card: "race.pins", params: { raceIds: ids } }] }));
   }, { KEY, ids: [raceIdOf(VENUE, 2)] });
 
-test("時点はキャッシュに入れた時刻（20分前に取った物を開けば20分前の時刻）", async ({ page }) => {
+test("時点はキャッシュに入れた時刻（50秒前に取った物を開けば取った時の時刻）", async ({ page }) => {
   await routePredictions(page);
   await seed(page);
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   await expect(part(page).locator(".my-pins__row")).toHaveCount(1, { timeout: 20000 });
-  // 取った物を20分前に入れた形にして開き直す（30分の内なので取り直さない）
+  // 取った物を50秒前に入れた形にして開き直す（当日の予測は60秒の内なので取り直さない。録画の時計は 18:15:18 で、分は変わる）
   const expected = await page.evaluate((cacheKey) => {
     const entry = JSON.parse(localStorage.getItem(cacheKey));
-    entry.timestamp -= 20 * 60 * 1000;
+    entry.timestamp -= 50 * 1000;
     localStorage.setItem(cacheKey, JSON.stringify(entry));
     return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(entry.timestamp);
   }, `boatai:predictions-light-${e2eTodayJST()}`);
