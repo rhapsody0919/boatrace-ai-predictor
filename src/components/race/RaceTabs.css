@@ -330,3 +330,12 @@
   font-weight: 700;
   line-height: 1;
 }
+
+/* 戻った時の取り直しの失敗の1行は、ボタンを右に残して高さを抑える（375px で3段・約110px になり、出入りのずれが大きい） */
+.race-tabs > .inline-fetch-error {
+  flex-wrap: nowrap;
+}
+
+.race-tabs > .inline-fetch-error > button {
+  flex-shrink: 0;
+}
