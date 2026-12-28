@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4022,
+    "sourceFiles": 4024,
     "filesWithAccess": 387,
-    "tableReaders": 1136,
+    "tableReaders": 1135,
     "tableWriters": 226,
     "rpcCallers": 73,
     "nameMentions": 358,
@@ -6314,7 +6314,7 @@
       },
       "readers": [
         {
-          "ref": "api/_lib/pageHtmlData.js:76",
+          "ref": "api/_lib/pageHtmlData.js:64",
           "op": "select",
           "via": "embed",
           "columns": [
@@ -6949,7 +6949,7 @@
         },
         "race_title": {
           "readers": [
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "scripts/lib/snsTodayDigestV3.js:85",
             "src/services/meetQueries2.js:107",
             "src/services/meetQueries3.js:43",
@@ -6964,7 +6964,7 @@
         },
         "series_day": {
           "readers": [
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "api/_lib/racerEntryExhibition.js:173",
             "scripts/lib/pointRankRun.js:161",
             "scripts/lib/snsTodayDigestV3.js:85",
@@ -6986,7 +6986,7 @@
         },
         "is_final_day": {
           "readers": [
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "api/_lib/racerEntryExhibition.js:173",
             "scripts/lib/snsTodayDigestV3.js:85",
             "scripts/verification/verify-series-points-official.mjs:158",
@@ -11189,7 +11189,7 @@
       },
       "readers": [
         {
-          "ref": "api/_lib/pageHtmlData.js:76",
+          "ref": "api/_lib/pageHtmlData.js:64",
           "op": "select",
           "via": "embed",
           "columns": [
@@ -12444,7 +12444,7 @@
         },
         "rank1": {
           "readers": [
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "api/_lib/snsClaimCheckReaders.js:316",
             "scripts/analysis/analyze-upset-factors.js:94",
             "scripts/analysis/campaign-backtest-score.js:59",
@@ -16753,16 +16753,7 @@
           ]
         },
         {
-          "ref": "api/_lib/pageHtmlData.js:62",
-          "op": "rest",
-          "via": "rest",
-          "columns": [
-            "race_id",
-            "venue_code"
-          ]
-        },
-        {
-          "ref": "api/_lib/pageHtmlData.js:76",
+          "ref": "api/_lib/pageHtmlData.js:64",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -18468,8 +18459,7 @@
         "race_id": {
           "readers": [
             "api/_lib/analogyV16.js:26",
-            "api/_lib/pageHtmlData.js:62",
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "api/_lib/racerEntryExhibition.js:196",
             "api/_lib/snsClaimCheckReaders.js:229",
             "api/_lib/snsClaimCheckReaders.js:315",
@@ -18718,8 +18708,7 @@
         "venue_code": {
           "readers": [
             "api/_lib/analogyV16.js:26",
-            "api/_lib/pageHtmlData.js:62",
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "scripts/analysis/analyze-upset-factors.js:81",
             "scripts/analysis/backtest-unified-model.js:109",
             "scripts/analysis/calibrate-unified-model.js:145",
@@ -18788,7 +18777,7 @@
         },
         "race_number": {
           "readers": [
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "scripts/analysis/turn-prediction-venue-deep-analysis.js:93",
             "scripts/daily/scrape-results.js:293",
             "scripts/lib/morningDigestFetch.js:57",
@@ -18830,7 +18819,7 @@
         "start_time": {
           "readers": [
             "api/_lib/analogyV16.js:26",
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "api/_lib/racerEntryExhibition.js:196",
             "api/_lib/snsClaimCheckReaders.js:39",
             "api/odds/live.js:72",
@@ -18987,7 +18976,7 @@
         },
         "race_grade": {
           "readers": [
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "scripts/analysis/turn-prediction-venue-deep-analysis.js:93",
             "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/lib/morningDigestFetch.js:57",
@@ -19013,7 +19002,7 @@
         },
         "cancellation_status": {
           "readers": [
-            "api/_lib/pageHtmlData.js:76",
+            "api/_lib/pageHtmlData.js:64",
             "api/_lib/racerEntryExhibition.js:196",
             "api/_lib/snsClaimCheckReaders.js:229",
             "api/_lib/snsClaimCheckReaders.js:315",
