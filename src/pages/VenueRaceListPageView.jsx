@@ -29,7 +29,7 @@ import AdSlot from "../components/AdSlot";
 // SG・G1・G2 の開催中だけ、節のページ（得点率ランキング・勝ち上がり）への帯（BOA-1189）。会場カードの頭に置き、
 // 次のレースの直前の塊（自動スクロールの着地点）に一緒に入れる。一覧の頭に置くと、着いたときに上へ隠れていた
 // （導線の点検 2026-12-01、取りまとめの判断 B）
-function MeetBannerAndCards({ showBanner, venueCode, date, venueRaces, showCardsInGrid }) {
+function MeetBannerAndCards({ showBanner, venueCode, date, venueRaces, showCardsInGrid, error }) {
   return (
     <>
       {/* グランプリの開催中だけ、大村の会場ページから特集へ（節のページはグランプリを対象外にしているので VenueMeetBanner は出ない） */}
@@ -41,11 +41,14 @@ function MeetBannerAndCards({ showBanner, venueCode, date, venueRaces, showCards
           today={date}
         />
       )}
-      <VenueCards
-        venueCode={venueCode}
-        date={date}
-        showCardsInGrid={showCardsInGrid}
-      />
+      {/* 開催の無い日は水面傾向のカードを置かない。取得中の枠（約490px）を取ってから消えて、下の節が跳ねた */}
+      {(venueRaces.length > 0 || error) && (
+        <VenueCards
+          venueCode={venueCode}
+          date={date}
+          showCardsInGrid={showCardsInGrid}
+        />
+      )}
     </>
   );
 }
@@ -173,7 +176,7 @@ export default function VenueRaceListView({
   const venueCards = (
     <MeetBannerAndCards
       showBanner={isToday && !loading && !error}
-      {...{ venueCode, date, venueRaces, showCardsInGrid }}
+      {...{ venueCode, date, venueRaces, showCardsInGrid, error }}
     />
   );
 

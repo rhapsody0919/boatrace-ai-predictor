@@ -1,9 +1,9 @@
 // 会場ページの各レースの「AI の1着の見込み」（艇番の順の6マス）。承認: docs/design/venue-ai-picks/mock/（オーナー 2026-12-20）。
 // 形・材料・丸めは トップと /today の「今日の AI予想」（src/pure/todayAiPicks.js）と同じ。出す位置は出走表の下。
 // 終わったレースにも朝の見込みを残す（枠・太字は付けない＝当たり外れの印にしない）。精度・回収率・的中率は言わない。
-// 中止・欠場・見込みが無いレースは何も出さない。ボット向け HTML には載せない（オーナー 2026-12-20）
+// 中止・欠場・見込みが無いレースは、画面より下なら何も出さない。画面の中か上なら高さを保って1文を出す（縮むと CLS になる）。ボット向け HTML には載せない（オーナー 2026-12-20）
 // i18n-allow-file: 新しい節は ja だけ（言語版の会場ページでは出さない。AGENTS.md「新しいページは ja 専用」）
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import BoatBadge from "../race/BoatBadge";
@@ -16,6 +16,7 @@ import "./VenueRacePicks.css";
 const EXPLANATION =
   "朝の出走表と前日までの走から、艇ごとに「1着になる見込み」を計算したものです。艇番の順に並べ、いちばん高い艇を枠で囲んでいます（終わったレースは枠なし）。押すと、2着以内・3着以内の見込みなどを見られます。毎朝1回作り、締切の後は書き換えません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。";
 const NOTE = "AI の見込みで、結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。";
+const NONE_TEXT = "このレースの AI の1着の見込みは出ていません。";
 const CACHE_MS = 5 * 60 * 1000;
 
 // 同じ日の取得は、1ページの12レースで1回だけ。5分で捨てる（取得に失敗した分はすぐ捨てて次で取り直す）
@@ -35,12 +36,18 @@ function firstOfVenue(byRace, raceId) {
   return [...byRace.keys()].filter((id) => id.startsWith(prefix)).sort()[0];
 }
 
-function usePick(raceId) {
+// 見込みの無いレースの欄は、読み終えた時に画面の中か上にあれば高さを保つ（keep）。画面より下なら消す
+function usePick(raceId, boxRef) {
   const [state, setState] = useState({ status: "loading" });
   useEffect(() => {
     let alive = true;
     loadDay(raceId.slice(0, 10))
-      .then((byRace) => alive && setState({ status: "ok", pick: byRace.get(raceId) ?? null, isFirst: firstOfVenue(byRace, raceId) === raceId }))
+      .then((byRace) => {
+        if (!alive) return;
+        const pick = byRace.get(raceId) ?? null;
+        const keep = !pick && boxRef.current?.getBoundingClientRect().top < window.innerHeight;
+        setState({ status: "ok", pick, keep, isFirst: firstOfVenue(byRace, raceId) === raceId });
+      })
       .catch((error) => {
         console.error("AI の1着の見込みを読み込めませんでした:", error);
         if (alive) setState({ status: "error" });
@@ -48,7 +55,7 @@ function usePick(raceId) {
     return () => {
       alive = false;
     };
-  }, [raceId]);
+  }, [raceId, boxRef]);
   return state;
 }
 
@@ -79,34 +86,72 @@ function Cells({ it, finished }) {
   );
 }
 
+// 欄の中身。ghost は高さを取るためだけの見えない写し（試験の印は付けない）
+function Body({ it, href, finished, isFirst, ghost = false }) {
+  const testId = (id) => (ghost ? undefined : id);
+  return (
+    <>
+      <div className="venue-picks__head">
+        <b>AI の1着の見込み</b>
+        <TermHintButton termKey="venueRacePicks" explanation={EXPLANATION} />
+        <Link to={href} className="venue-picks__go" aria-label="AI予想タブで詳しく見る" data-testid={testId("venue-race-picks-go")}>
+          ›
+        </Link>
+      </div>
+      <Link to={href} className="venue-picks__link" data-testid={testId("venue-race-picks-link")}>
+        <Cells it={it} finished={finished} />
+      </Link>
+      {isFirst && (
+        <p className="venue-picks__note" data-testid={testId("venue-race-picks-note")}>
+          {NOTE}
+        </p>
+      )}
+    </>
+  );
+}
+
+const GHOST = { pcts: [17, 17, 17, 17, 16, 16], shown: ["17", "17", "17", "17", "16", "16"], fav: 1 };
+const SAME_CELL = { gridArea: "1 / 1" };
+
+// 見込みが着いた後の欄と同じ高さの枠。見えない写しを敷き、その上に文を置く（高さを画面の幅ごとの数で持たない）。
+// 断りが付くのは会場でいちばん若い見込みのレースで、読み込み中は分からないので 1R と見なす
+function Frame({ href, isFirst, busy = false, children }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)" }} aria-busy={busy || undefined}>
+      <div style={{ ...SAME_CELL, visibility: "hidden" }} aria-hidden="true">
+        <Body it={GHOST} href={href} finished isFirst={isFirst} ghost />
+      </div>
+      {children && <div style={{ ...SAME_CELL, alignSelf: "center", textAlign: "center" }}>{children}</div>}
+    </div>
+  );
+}
+
 // finished: 結果が出たレース
 function JaVenueRacePicks({ raceId, raceHref, finished }) {
-  const state = usePick(raceId);
+  const boxRef = useRef(null);
+  const state = usePick(raceId, boxRef);
   const href = `${raceHref}?tab=aiPrediction`; // raceHref は言語の接頭辞つき（VenueRaceBlock が localize 済み）
-  if (state.status === "ok" && !state.pick) return null;
+  const none = state.status === "ok" && !state.pick;
+  if (none && !state.keep) return null;
+  const isFirstRace = raceId.endsWith("-01");
   return (
-    <section className="venue-picks" data-testid="venue-race-picks" aria-label="AI の1着の見込み">
-      {state.status === "loading" && <div className="venue-picks__loading" aria-busy="true" />}
-      {state.status === "error" && <InlineFetchError message="AI の1着の見込みを読み込めませんでした" />}
-      {state.status === "ok" && (
-        <>
-          <div className="venue-picks__head">
-            <b>AI の1着の見込み</b>
-            <TermHintButton termKey="venueRacePicks" explanation={EXPLANATION} />
-            <Link to={href} className="venue-picks__go" aria-label="AI予想タブで詳しく見る" data-testid="venue-race-picks-go">
-              ›
-            </Link>
-          </div>
-          <Link to={href} className="venue-picks__link" data-testid="venue-race-picks-link">
-            <Cells it={state.pick} finished={finished} />
-          </Link>
-          {state.isFirst && (
-            <p className="venue-picks__note" data-testid="venue-race-picks-note">
-              {NOTE}
-            </p>
-          )}
-        </>
+    <section ref={boxRef} className="venue-picks" data-testid={none ? "venue-race-picks-none" : "venue-race-picks"} aria-label="AI の1着の見込み">
+      {state.status === "loading" && (
+        <Frame href={href} isFirst={isFirstRace} busy>
+          <p className="venue-picks__note">AI の1着の見込みを読み込み中…</p>
+        </Frame>
       )}
+      {state.status === "error" && (
+        <Frame href={href} isFirst={isFirstRace}>
+          <InlineFetchError message="AI の1着の見込みを読み込めませんでした" />
+        </Frame>
+      )}
+      {none && (
+        <Frame href={href} isFirst={isFirstRace}>
+          <p className="venue-picks__note">{NONE_TEXT}</p>
+        </Frame>
+      )}
+      {state.status === "ok" && state.pick && <Body it={state.pick} href={href} finished={finished} isFirst={state.isFirst} />}
     </section>
   );
 }
