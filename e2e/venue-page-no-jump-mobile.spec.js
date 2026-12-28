@@ -86,6 +86,7 @@ async function openVenue(page, { width, races, picks }) {
 async function landThenRelease(page, release) {
   await expect(page.locator(".race-grid > .race-card")).toHaveCount(12, { timeout: 45000 });
   await expect(page.locator(".venue-picks [aria-busy]")).toHaveCount(12);
+  await expect(page.locator(".venue-picks [aria-busy]").first()).toContainText("読み込み中");
   await expect(page.getByTestId("venue-day-water-card")).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   const heights = () => page.locator(".venue-picks").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
@@ -109,7 +110,7 @@ for (const width of [375, 412]) {
   test(`見込みの無い日は、画面の中と上の欄の高さを保つ ${width}px`, async ({ page }) => {
     const { release } = await openVenue(page, { width, races: VENUE, picks: false });
     await landThenRelease(page, release);
-    await expect(page.getByTestId("venue-race-picks-none").first()).toContainText("見込みはありません");
+    await expect(page.getByTestId("venue-race-picks-none").first()).toContainText("見込みは出ていません");
     expect(await page.evaluate(() => window.__readShift())).toBeLessThan(MAX_SHIFT);
   });
 

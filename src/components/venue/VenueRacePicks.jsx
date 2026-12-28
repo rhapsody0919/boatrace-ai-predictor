@@ -16,7 +16,7 @@ import "./VenueRacePicks.css";
 const EXPLANATION =
   "朝の出走表と前日までの走から、艇ごとに「1着になる見込み」を計算したものです。艇番の順に並べ、いちばん高い艇を枠で囲んでいます（終わったレースは枠なし）。押すと、2着以内・3着以内の見込みなどを見られます。毎朝1回作り、締切の後は書き換えません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。";
 const NOTE = "AI の見込みで、結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。";
-const NONE_TEXT = "このレースの AI の見込みはありません。";
+const NONE_TEXT = "このレースの AI の1着の見込みは出ていません。";
 const CACHE_MS = 5 * 60 * 1000;
 
 // 同じ日の取得は、1ページの12レースで1回だけ。5分で捨てる（取得に失敗した分はすぐ捨てて次で取り直す）
@@ -136,7 +136,11 @@ function JaVenueRacePicks({ raceId, raceHref, finished }) {
   const isFirstRace = raceId.endsWith("-01");
   return (
     <section ref={boxRef} className="venue-picks" data-testid={none ? "venue-race-picks-none" : "venue-race-picks"} aria-label="AI の1着の見込み">
-      {state.status === "loading" && <Frame href={href} isFirst={isFirstRace} busy />}
+      {state.status === "loading" && (
+        <Frame href={href} isFirst={isFirstRace} busy>
+          <p className="venue-picks__note">AI の1着の見込みを読み込み中…</p>
+        </Frame>
+      )}
       {state.status === "error" && (
         <Frame href={href} isFirst={isFirstRace}>
           <InlineFetchError message="AI の1着の見込みを読み込めませんでした" />
