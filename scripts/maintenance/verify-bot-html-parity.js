@@ -8,8 +8,9 @@
  *    本文の文字列（見出し・会場名・節の名前・グレード・レース番号・締切時刻・最終更新）・リンク先・
  *    head（title・description・canonical・hreflang・JSON-LD）が、Playwright で人として描いたページにすべてあること
  *    （hreflang は hreflang と href の組、JSON-LD は JSON として読んだ値で比べる。人の側は document 全体を見る）
- * 2. 取り違え: bingbot で取った直後に人の UA で同じ URL を取り、SPA の外枠が返ること（ボット向けが返ったら重大）
- * 3. Googlebot: Googlebot の UA で / を取ると SPA の外枠であること
+ * 2. 取り違え: bingbot で取った直後に人の UA で同じ URL を取り、SPA の外枠か、/・/today・/venue/N なら本文入りの HTML
+ *    （中身の条件は scripts/lib/botHtmlParityResponse.js）が返ること（ボット向けが返ったら重大）
+ * 3. Googlebot: Googlebot の UA で / を取ると、人と同じ条件を満たすこと
  * 4. スナップショット生成: /ai-snapshots/status.json が ok であること（ブログ等の生成の失敗はビルドを止めないので、ここで見つける。SEO 再点検 F5）
  *
  * 記録だけ（失敗にしない）:
@@ -39,6 +40,10 @@ import {
   parityPaths,
   pickOpenVenues,
 } from "../lib/botHtmlParity.js";
+import {
+  generatedAtMs,
+  humanResponseProblem,
+} from "../lib/botHtmlParityResponse.js";
 import { racerSnapshotProblems } from "../lib/snapshotStatus.js";
 import { internalApiHeaders } from "../../api/_lib/internalApiHeaders.js";
 import { resolveSnapshotPath } from "../../src/config/aiCrawlerBots.js";
@@ -95,7 +100,7 @@ async function get(pathname, ua) {
       : { "user-agent": ua },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
-  return { status: res.status, body: await res.text() };
+  return { status: res.status, headers: res.headers, body: await res.text() };
 }
 
 /** ヘッダーが届くまでの時間（ms）。本文は読み切ってから次へ進む */
@@ -203,6 +208,7 @@ async function fetchBotHtml(paths, failures) {
   const botHtml = new Map();
   for (const p of paths) {
     const bot = await get(p, UA.bingbot);
+    const at = generatedAtMs(bot.headers, Date.now());
     const human = await get(p, UA.human);
     save(`${fixtureName(p)}.bot.html`, bot.body);
     if (p === "/") save("top.human-ua.html", human.body);
@@ -211,13 +217,12 @@ async function fetchBotHtml(paths, failures) {
     console.log(
       `[取り違え] ${p}: bingbot → HTTP ${bot.status} ${botKind} / 直後の人 → HTTP ${human.status} ${humanKind}`,
     );
-    if (humanKind !== "spa") {
-      failures.push(
-        `[重大・取り違え] 人の UA の ${p} に SPA の外枠が返らない（${humanKind}、HTTP ${human.status}）`,
-      );
+    const problem = humanResponseProblem(p, human);
+    if (problem) {
+      failures.push(`[重大・取り違え] 人の UA の ${p}: ${problem}`);
     }
     if (bot.status === 200 && botKind === "bot") {
-      botHtml.set(p, bot.body);
+      botHtml.set(p, { html: bot.body, at });
     } else {
       failures.push(
         `[配信] bingbot の ${p} にボット向け HTML が返らない（${botKind}、HTTP ${bot.status}）`,
@@ -231,11 +236,8 @@ async function checkGooglebot(failures) {
   const gb = await get("/", UA.googlebot);
   const gbKind = classifyHtml(gb.body);
   console.log(`[Googlebot] /: HTTP ${gb.status} ${gbKind}`);
-  if (gbKind !== "spa") {
-    failures.push(
-      `[Googlebot] / に SPA の外枠が返らない（${gbKind}、HTTP ${gb.status}）`,
-    );
-  }
+  const problem = humanResponseProblem("/", gb);
+  if (problem) failures.push(`[Googlebot] /: ${problem}`);
 }
 
 /** スナップショット生成の結果（status.json） */
@@ -260,17 +262,30 @@ async function checkSnapshotStatus(failures, notes) {
   }
 }
 
-/** 1ページ分の部分集合の照合（人の画面を開いて、ボット向け HTML の中身が揃うまで待つ） */
-async function parityOnePage(page, p, html, failures) {
-  let bot = extractBotItems(html);
+/**
+ * 時計をボット向け HTML が作られた時刻にそろえて人の画面を開く。本文入りの HTML のときは、アプリが描き替えるまで待つ
+ * （生の本文を人の画面として照合しない。描き替わらなければ起動の失敗）
+ */
+async function openHumanPage(page, p, at) {
+  await page.clock.setFixedTime(at);
   await page.goto(`${ORIGIN}${p}`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("[data-raw-body]", {
+    state: "detached",
+    timeout: RENDER_TIMEOUT_MS,
+  });
+}
+
+/** 1ページ分の部分集合の照合（人の画面を開いて、ボット向け HTML の中身が揃うまで待つ） */
+async function parityOnePage(page, p, { html, at }, failures) {
+  let bot = extractBotItems(html);
+  await openHumanPage(page, p, at);
   let { snapshot, missing } = await waitForParity(page, bot, RENDER_TIMEOUT_MS);
   if (missing.length > 0) {
     // 材料の更新（5分ごと）をボットと人で別の時点で読んだだけかもしれないので、1回だけ両方を取り直す
     const again = await get(p, UA.bingbot);
     if (again.status === 200 && classifyHtml(again.body) === "bot") {
       bot = extractBotItems(again.body);
-      await page.goto(`${ORIGIN}${p}`, { waitUntil: "domcontentloaded" });
+      await openHumanPage(page, p, generatedAtMs(again.headers, Date.now()));
       ({ snapshot, missing } = await waitForParity(
         page,
         bot,
@@ -312,9 +327,14 @@ async function checkSubsetParity(paths, botHtml, failures) {
     });
     const page = await context.newPage();
     for (const p of paths) {
-      const html = botHtml.get(p);
-      if (!html) continue;
-      await parityOnePage(page, p, html, failures);
+      const fetched = botHtml.get(p);
+      if (!fetched) continue;
+      try {
+        await parityOnePage(page, p, fetched, failures);
+      } catch (error) {
+        if (error.name !== "TimeoutError") throw error;
+        failures.push(`[照合] ${p}: 人の画面が開けない・描き替わらない（${error.message.split("\n")[0]}）`);
+      }
     }
   } finally {
     await browser.close();
