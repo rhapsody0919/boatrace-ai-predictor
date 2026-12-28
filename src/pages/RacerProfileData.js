@@ -47,7 +47,9 @@ export function useRacerPageData(racerId, validId) {
       cancelled = true;
     };
   }, [racerId, validId]);
-  return { data, loading, error, retry };
+  // 一部でも取得に失敗している（全体の失敗を含む）
+  const incomplete = Boolean(error || data?.latestFailed || data?.newsFailed);
+  return { data, loading, error, incomplete, retry };
 }
 
 // 成績・調子セクションはprofile/grade/newsとは別経路で取得し、
