@@ -165,3 +165,69 @@ test("最新の出走が落ちても成績の節は出し、調子の所だけ�
   await expect(page.locator("#racer-stats .inline-fetch-error", { hasText: "全国勝率の差を読み込めませんでした" })).toBeVisible();
   await expect(avgStCard(page)).toBeVisible();
 });
+
+// 級の失敗は要約の後に出す。遅れて出ても名前・要約・PC の左の目次は動かない
+for (const width of [375, 1440]) {
+  test(`最新の出走が遅れて落ちても、名前・要約・目次の位置が変わらない ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const release = await holdLatest(page);
+    await page.goto("/racer/3941");
+    await expectProfileAndPeriodShown(page);
+    const parts = [page.locator(".racer-profile-header"), page.getByTestId("racer-summary")];
+    if (width === 1440) parts.push(page.locator(".racer-pc__rail .racer-toc"));
+    const boxes = () => Promise.all(parts.map(async (part) => Math.round((await part.boundingBox()).y)));
+    await expect(parts.at(-1)).toBeVisible();
+    const before = await boxes();
+    release((route) => route.abort());
+    const error = page.locator(".inline-fetch-error", { hasText: "最新の級を読み込めませんでした" });
+    await expect(error).toBeVisible();
+    expect(await boxes()).toEqual(before);
+    const summary = await page.getByTestId("racer-summary").boundingBox();
+    expect((await error.boundingBox()).y).toBeGreaterThanOrEqual(summary.y + summary.height);
+  });
+}
+
+// 出走表の勝率が注に足されても行数が増えず、要約の下が動かない
+test("最新の出走が届いても要約の高さが変わらない 1440px", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const release = await holdLatest(page);
+  await page.goto("/racer/3941");
+  await expectProfileAndPeriodShown(page);
+  const summary = page.getByTestId("racer-summary");
+  const note = page.getByTestId("racer-summary-note");
+  await expect(note).not.toContainText("7.00");
+  const before = (await summary.boundingBox()).height;
+  release(answer(LATEST_ROW));
+  await expect(note).toContainText("7.00");
+  expect(Math.abs((await summary.boundingBox()).height - before)).toBeLessThanOrEqual(1);
+});
+
+// 成績のカードの並びの中の失敗の表示は、待ちの枠と同じ高さ（下が動かない）
+for (const width of [375, 1440]) {
+  test(`調子の失敗の表示は待ちの枠と同じ高さで、下の札が動かない ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const release = await holdLatest(page);
+    await page.goto("/racer/3941");
+    const waiting = formCard(page);
+    await expect(waiting).toHaveAttribute("aria-busy", "true");
+    await expect(avgStCard(page)).toBeVisible();
+    // 絞り込みの履歴が届くと PC の2列に組み替わる。組み替わった後で比べる
+    await expect(page.locator("#racer-stats .racer-cond-stats")).toBeVisible();
+    await expect(page.locator("#racer-stats .racer-stat-chart").first()).toBeVisible();
+    // 成績の節の見出しからの相対の位置で比べる（節より上の到着の影響を受けないよう、1回の評価で測る）
+    const offsets = () =>
+      page.evaluate(() => {
+        const stats = document.querySelector("#racer-stats");
+        const top = stats.querySelector("h2").getBoundingClientRect().top;
+        const [slot, next] = stats.querySelector(".racer-stat-cards-grid").children;
+        const rect = slot.getBoundingClientRect();
+        return { y: rect.top - top, height: rect.height, next: next.getBoundingClientRect().top - top };
+      });
+    const before = await offsets();
+    release((route) => route.abort());
+    const error = page.locator("#racer-stats .inline-fetch-error", { hasText: "全国勝率" });
+    await expect(error).toBeVisible();
+    const after = await offsets();
+    for (const key of ["y", "height", "next"]) expect(Math.abs(after[key] - before[key]), key).toBeLessThanOrEqual(1);
+  });
+}

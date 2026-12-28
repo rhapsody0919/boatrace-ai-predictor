@@ -25,16 +25,17 @@
     display: contents;
   }
 
-  #racer-stats > .racer-stat-cards-grid > .racer-stat-card {
+  /* 失敗の表示（.inline-fetch-error）は、代わりに入る札と同じ置き場 */
+  #racer-stats > .racer-stat-cards-grid > :is(.racer-stat-card, .inline-fetch-error) {
     grid-column: 1;
     margin-bottom: var(--spacing-4);
   }
 
-  #racer-stats > .racer-stat-cards-grid > .racer-stat-card:first-child {
+  #racer-stats > .racer-stat-cards-grid > :is(.racer-stat-card, .inline-fetch-error):first-child {
     grid-row: 2;
   }
 
-  #racer-stats > .racer-stat-cards-grid > .racer-stat-card:last-child {
+  #racer-stats > .racer-stat-cards-grid > :is(.racer-stat-card, .inline-fetch-error):last-child {
     grid-row: 4;
   }
 

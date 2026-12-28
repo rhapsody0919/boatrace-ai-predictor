@@ -168,10 +168,6 @@ export default function RacerProfileLoaded({
         inyaFacts={front.frontTaking}
         wide={wide}
       />
-      {/* 級は最新の出走から取る。札が無いだけだと「級なし」に見えるので失敗と書く */}
-      {data.latestFailed && (
-        <InlineFetchError message="最新の級を読み込めませんでした。" onRetry={onRetryData} />
-      )}
       {/* 幅が変わっても下の節（絞り込みの状態を持つ）を作り直さないよう、本文の包みと目次・節の位置は PC とスマホで同じにする */}
       <div className={wide ? "racer-pc" : undefined}>
         {wide && (
@@ -188,6 +184,11 @@ export default function RacerProfileLoaded({
               {todayRuns}
               {summaryBlock}
             </div>
+          )}
+          {/* 級は最新の出走から取る。札が無いだけだと「級なし」に見えるので失敗と書く。遅れて出ても名前・要約・
+              PC の左の目次が動かないよう、要約の直後に置く */}
+          {data.latestFailed && (
+            <InlineFetchError message="最新の級を読み込めませんでした。" onRetry={onRetryData} />
           )}
           {data.profile && !wide && <RacerPageToc />}
           {body}
