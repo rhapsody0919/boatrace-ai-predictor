@@ -264,7 +264,7 @@ async function checkSnapshotStatus(failures, notes) {
 
 /**
  * 時計をボット向け HTML が作られた時刻にそろえて人の画面を開く。本文入りの HTML のときは、アプリが描き替えるまで待つ
- * （生の本文を人の画面として照合しない。描き替わらなければ起動の失敗）
+ * （生の本文を人の画面として照合しない。描き替わらなければ起動の失敗で、照合は終了コード 2 で止まる）
  */
 async function openHumanPage(page, p, at) {
   await page.clock.setFixedTime(at);
@@ -329,12 +329,7 @@ async function checkSubsetParity(paths, botHtml, failures) {
     for (const p of paths) {
       const fetched = botHtml.get(p);
       if (!fetched) continue;
-      try {
-        await parityOnePage(page, p, fetched, failures);
-      } catch (error) {
-        if (error.name !== "TimeoutError") throw error;
-        failures.push(`[照合] ${p}: 人の画面が開けない・描き替わらない（${error.message.split("\n")[0]}）`);
-      }
+      await parityOnePage(page, p, fetched, failures);
     }
   } finally {
     await browser.close();
