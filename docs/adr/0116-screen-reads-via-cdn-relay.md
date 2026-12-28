@@ -36,3 +36,15 @@
 - 本番の Supabase の件数のうち画面は約1/3。自分のバッチ・関数（約41%）は範囲外で、別の作業で減らす
 - データは表ごとの TTL の分だけ古くなり、同じブラウザの `withCache` の上に重なる（日次の表で最大約50分）
 - claude/ の枝は Preview を作らないので、HIT と配線は本番に出してから確かめる
+
+## 追記（2026-12-28）: Supabase の 5xx は直で取り直さない
+
+窓口の審査（system-architect、2026-12-28）を通した。
+
+中継や予測 API の 5xx の後に直で読み直すと、原因が DB のとき、弱った DB に同じ読みが重なる。
+
+1. **決定4 の改め**: 中継は Supabase が status 500 以上を返したときの 502 に印 `x-sb-relay-upstream`（値は上流の status）を付け、画面は印つきの応答を直で取り直さず、失敗の表示にする。ほかは今までどおり（取り直す物も取り直さない物も増やさない）。502 の本文には上流の error code だけを残す
+2. **`/api/predictions` にも同じ決まり**: Supabase の RPC が status 500 以上のときだけ印を付け、画面は同じ RPC を直に呼ばない。ほかの失敗は今までどおり直で1回呼ぶ。失敗の応答は no-store
+3. **[ADR-0113](./0113-race-facts-two-era-rows-behind-racer-rpc.md) の系の 57014 の取り直しは、名指しした関数だけの例外**。`get_racer_runs` の打ち切りだけを1回取り直す（`src/pure/retryOnStatementTimeout.js`、docs/design/racer-runs-rpc-speed/db-draft.md の U）。ほかの関数・表へ広げない
+
+上流が 5xx を返さずに応答しない形で詰まるとき（届かないとき）は、今までどおり直で取り直す。
