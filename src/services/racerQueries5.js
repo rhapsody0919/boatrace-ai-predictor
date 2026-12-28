@@ -14,11 +14,11 @@ import {
   getRacerAllPeriodStats as fetchRacerAllPeriodStats,
   getRacerFormSummary,
   getRacerFormTrend,
+  getRacerLatestRow,
   getRacerOfficialAvgSt,
   getRacerTechniqueProfile,
 } from "./racerQueries.js";
 import { getRacerVenueStats } from "./racerQueries2.js";
-import { getRacerLatestRow } from "./core2.js";
 import {
   getExhibitionTimeTrend,
   getRacerBoatReturnRate,

@@ -2,7 +2,7 @@
 
 import { supabase } from "./supabaseClient";
 import { withCache, fetchAllByIn } from "./core.js";
-import { getRacerLatestRow } from "./core2.js";
+import { getRacerLatestRow } from "./racerQueries.js";
 import { getRacerScopedRaceStats } from "./racerQueries2.js";
 import { fetchRacerFrontTakingCountsOrNull } from "./racerQueries4.js";
 import {

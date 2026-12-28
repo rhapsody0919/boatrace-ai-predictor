@@ -60,7 +60,7 @@ async function valuesOf(racerId) {
     q5.getRacerPageData(racerId),
     q1.getRacerFormSummary(racerId),
     q6.getRacerLatestEntry(racerId),
-    motor.getRacerCurrentMotorStatus(racerId),
+    motor.getRacerCurrentMotorStatus(racerId, q1.getRacerLatestRow),
   ]);
   const newestReads = fake
     .queriesOn("race_entries")
