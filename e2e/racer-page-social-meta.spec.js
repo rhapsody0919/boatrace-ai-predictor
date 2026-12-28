@@ -12,10 +12,21 @@ const socialSelectors = [
   'meta[name="twitter:image"]',
 ];
 
+// 直近の出走表の行（級の元）。本文は待たずに出て、級は後から description に足される（#5685）
+const LATEST = /\/rest\/v1\/race_entries\?select=grade(%2C|,)race_id/;
+const LATEST_ROW = [{ grade: "A1", race_id: "2026-12-05-02-01", win_rate: 7, local_win_rate: 6, global_2rate: 50, f_count: 0, motor_number: 14 }];
+
 async function openRacer(page) {
+  // 期別の値より後に級が届く順を毎回作る（先に読んだ description が後から変わって落ちた、12/29）
+  await page.route(LATEST, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.fulfill({ json: LATEST_ROW });
+  });
   await page.goto("/racer/3941");
   // 期別の値が届くと title・description が差し替わる（BOA-1688）。差し替わった後の値で比べる
   await expect(page).toHaveTitle(/池田浩二.*勝率\d+\.\d{2}/);
+  // 級が足されて description が落ち着くのを待ってから読む
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /・A1）/);
 }
 
 test("選手の OGP・X カードを title・description・canonical にそろえる", async ({ page }) => {
