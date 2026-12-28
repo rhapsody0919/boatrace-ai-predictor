@@ -1,5 +1,6 @@
 // /my の「気になるレース」の「HH:MM 時点」は予測をキャッシュに入れた（取った）時刻で、部品を開いた時刻ではない。
 // 取得の失敗（fetchFailed の印）は「気になるレースは無い」にせず、失敗と取り直しを出す
+// 決定: 当日の締切前後で変わる値のブラウザのキャッシュは60秒（窓口の設計 2026-12-28、system-architect の審査を経た。オーナー 2026-12-28 の「オッズや直前情報などの更新されるデータの扱いを考慮する」「改善した方が良さそう」の範囲）
 import { test, expect, e2eTodayJST } from "./fixtures.js";
 import { PREDICTIONS, VENUE, raceIdOf, routePredictions } from "./favorite-runs-fixture.js";
 
@@ -11,15 +12,15 @@ const seed = (page) =>
     localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items: [{ card: "race.pins", params: { raceIds: ids } }] }));
   }, { KEY, ids: [raceIdOf(VENUE, 2)] });
 
-test("時点はキャッシュに入れた時刻（50秒前に取った物を開けば取った時の時刻）", async ({ page }) => {
+test("時点はキャッシュに入れた時刻（前の分に取った物を開けば取った時の時刻）", async ({ page }) => {
   await routePredictions(page);
   await seed(page);
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   await expect(part(page).locator(".my-pins__row")).toHaveCount(1, { timeout: 20000 });
-  // 取った物を50秒前に入れた形にして開き直す（当日の予測は60秒の内なので取り直さない。録画の時計は 18:15:18 で、分は変わる）
+  // 取った物を前の分の末に入れた形にして開き直す（録画の時計は 18:15:18 なので60秒の内で取り直さない。分は必ず変わる）
   const expected = await page.evaluate((cacheKey) => {
     const entry = JSON.parse(localStorage.getItem(cacheKey));
-    entry.timestamp -= 50 * 1000;
+    entry.timestamp -= (entry.timestamp % 60000) + 1;
     localStorage.setItem(cacheKey, JSON.stringify(entry));
     return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(entry.timestamp);
   }, `boatai:predictions-light-${e2eTodayJST()}`);
