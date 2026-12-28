@@ -57,23 +57,6 @@ export async function getRacerEntryKeysWithin(racerId, days) {
   return (await getRacerEntryKeys(racerId)).filter((e) => e.race_id >= since);
 }
 
-// 全国勝率の推移（90日）と約90日前の値（その前の14日の探索窓）を1回で読む。1選手の104日は1000行に届かない
-function getRacerRecentRates(racerId) {
-  return withCache(
-    `racer-recent-rates-v1-${racerId}`,
-    async () => {
-      const { data } = await supabase
-        .from("race_entries")
-        .select("race_id, win_rate, local_win_rate")
-        .eq("racer_id", racerId)
-        .gte("race_id", daysAgoUtc(104))
-        .order("race_id");
-      return data ?? [];
-    },
-    SHARED_READ_TTL,
-  );
-}
-
 /**
  * 指定選手の全国勝率の節ごとの推移を取得する（BOA-152）
  * race_entries.win_rate/local_win_rate は節単位でのみ更新されるため、
@@ -86,13 +69,20 @@ export function getRacerFormTrend(racerId) {
         return { racer_id: racerId, trend: [] };
       }
 
-      const cutoff = daysAgoUtc(90);
-      const data = await getRacerRecentRates(racerId);
+      const ninetyDaysAgo = new Date();
+      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+      const cutoff = ninetyDaysAgo.toISOString().split("T")[0];
+
+      const { data } = await supabase
+        .from("race_entries")
+        .select("race_id, win_rate, local_win_rate")
+        .eq("racer_id", racerId)
+        .gte("race_id", cutoff)
+        .order("race_id");
 
       // 日付単位でdedupe（同日の複数レースは同じ値のため最初の1件を採用）
       const byDate = new Map();
-      data
-        .filter((e) => e.race_id >= cutoff)
+      (data ?? [])
         .map((e) => ({ ...e, race_date: e.race_id.slice(0, 10) }))
         .forEach((e) => {
           if (!byDate.has(e.race_date)) {
@@ -132,8 +122,22 @@ export function getRacerFormSummary(racerId) {
       }
 
       // 約90日前時点の直近の記録を探す（cutoff以前・探索窓2週間で最新のもの）
-      const cutoff = daysAgoUtc(90);
-      const past = (await getRacerRecentRates(racerId)).findLast((e) => e.race_id <= cutoff);
+      const ninetyDaysAgo = new Date();
+      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+      const cutoff = ninetyDaysAgo.toISOString().split("T")[0];
+      const windowStart = new Date(ninetyDaysAgo);
+      windowStart.setDate(windowStart.getDate() - 14);
+      const windowStartStr = windowStart.toISOString().split("T")[0];
+
+      const { data: past } = await supabase
+        .from("race_entries")
+        .select("win_rate")
+        .eq("racer_id", racerId)
+        .gte("race_id", windowStartStr)
+        .lte("race_id", cutoff)
+        .order("race_id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
       const pastWinRate = past?.win_rate ?? null;
       return {
