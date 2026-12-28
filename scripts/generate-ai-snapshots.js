@@ -77,15 +77,13 @@ async function waitForBlogCharts(page) {
   if (failed > 0) throw new Error(`ブログの図の読み込みに失敗（${failed}件）`);
 }
 
-// 日本語の記事は、検索から外した記事も描く（保存する HTML に noindex が入る。作らないとボットに SPA の外枠が返る）
-export const BLOG_SNAPSHOT_POSTS = allBlogPosts;
-
+// 検索から外した記事も描く（保存する HTML に noindex が入る。作らないとボットに SPA の外枠が返る）
 async function generateBlogSnapshots(openPage, baseUrl) {
   const outDir = path.join(SNAPSHOT_DIR, "blog");
   mkdirSync(outDir, { recursive: true });
 
   const { succeeded, failed: failedItems } = await renderWithFreshPage(
-    BLOG_SNAPSHOT_POSTS,
+    allBlogPosts,
     {
       concurrency: CONCURRENCY,
       openPage,
@@ -107,7 +105,7 @@ async function generateBlogSnapshots(openPage, baseUrl) {
   const failed = failedItems.map(({ item, error }) => ({ id: item.id, error }));
 
   console.log(
-    `✓ ブログ記事スナップショット: ${succeeded.length}/${BLOG_SNAPSHOT_POSTS.length}件`,
+    `✓ ブログ記事スナップショット: ${succeeded.length}/${allBlogPosts.length}件`,
   );
   if (failed.length > 0) {
     console.error(
@@ -393,7 +391,7 @@ export async function main() {
 
   // 失敗をログの途中に埋もれさせない。最後にまとめを出し、配信物にも残す（毎日の照合が読む）
   const { status, lines } = summarizeSnapshotRun({
-    total: BLOG_SNAPSHOT_POSTS.length,
+    total: allBlogPosts.length,
     failed,
     fatalError,
     relaunches,
