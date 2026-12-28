@@ -22,6 +22,8 @@ test("塊が取れない時は1回だけ読み直して失敗の画面を出し�
   await page.route(CHUNK, (route) => route.abort());
   await page.goto("/winning-technique");
   await expect(page.locator(".data-fetch-error")).toBeVisible();
+  // 行き止まりにしない: トップへの普通のリンクがある
+  await expect(page.getByRole("link", { name: "龍神レーダー トップページへ" })).toHaveAttribute("href", "/");
   await page.waitForTimeout(1500);
   expect(loads).toBe(2);
   expect(await pageViews(page)).toEqual([]);
