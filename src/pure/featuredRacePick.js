@@ -70,6 +70,15 @@ export function stormFeaturedRow({ race, makuri }, digestDate, basePct = null) {
 }
 
 /**
+ * 注目レースの理由の文（朝の保存の文）を出すか。人のカード（FeaturedRaceCard）とボット向け /today が同じ関数を使う。
+ * 注意度の画面で、旧のイン崩れ指数で書いた文を出すと隣の注意度の値と食い違うので出さない（BOA-822 公開のファン評価 P1）
+ */
+export function showsFeaturedReason(reason, cautionEnabled) {
+  if (!reason) return false;
+  return !(cautionEnabled && reason.includes("イン崩れ指数"));
+}
+
+/**
  * 画面が使う注目の行。注意度が使える日は pickStormRace で選び（0件の日は null）、使えない日は朝の保存の行のまま。
  * 注意度の形が不正（RangeError）なときも朝の保存の行にする（欄の側が失敗として出す）。
  * @param {{day: {digest_date: string, notes?: unknown}|null, sections: {makuri?: object[]}, featured: object|null}} view

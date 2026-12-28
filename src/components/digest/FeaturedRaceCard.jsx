@@ -18,6 +18,7 @@ import {
   useTodayCaution,
   useTodayCautionVisible,
 } from "../../hooks/useTodayCaution";
+import { showsFeaturedReason } from "../../pure/featuredRacePick.js";
 import "./FeaturedRaceCard.css";
 
 /** 何を分母に何を数えた割合か、文で書く（RateWithBaseline と同じ方針） */
@@ -61,16 +62,6 @@ function FeaturedCautionStat({ row, storm }) {
       )}
     </div>
   );
-}
-
-/**
- * 理由の文は朝の生成で保存した文。注意度の画面で、旧のイン崩れ指数で書いた文（公開の日の朝の行、
- * 注意度が全部欠けて旧の指数で選んだ日）を出すと、隣の注意度の値と食い違うので出さない（BOA-822 公開のファン評価 P1）
- */
-function showFeaturedReason(row, caution) {
-  const reason = row.detail?.reason;
-  if (!reason) return false;
-  return !(caution.enabled && reason.includes("イン崩れ指数"));
 }
 
 /** 当日の値の欄。フラグの側は注意度（無い行は出さない）、外は旧のイン崩れ指数 */
@@ -181,7 +172,7 @@ function FeaturedRaceCard({ row, resultLine = null }) {
         </div>
         {storm && <p className="featured-race__disclaimer">過去の実績の割合で、今日の結果を保証するものではありません。</p>}
 
-        {showFeaturedReason(row, caution) && (
+        {showsFeaturedReason(row.detail?.reason, caution.enabled) && (
           <p className="featured-race__reason">{row.detail.reason}</p>
         )}
 

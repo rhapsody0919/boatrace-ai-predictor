@@ -6,7 +6,7 @@
  * 守るもの:
  * 1. 200・Content-Type・Cache-Control（第1段と同じ）。head の title・description・canonical・robots が人の /today と同じ、
  *    hreflang なし（ja 専用）、JSON-LD は index.html の共通の3つと BreadcrumbList（ホーム › 本日のデータ一覧）
- * 2. 本文: 見出し・日付と開催数・期間・注目レース（会場・レース番号・締切・理由の文・リンク）・各セクションの名前と件数・
+ * 2. 本文: 見出し・日付と開催数・期間・注目レース（会場・レース番号・締切・理由の文は人の画面が出すときだけ・リンク）・各セクションの名前と件数・
  *    逃げ／まくり／逃がしのレースのリンク（人と同じ /race/{id}、初期表示の6枚だけ。人の DigestCardGrid と同じ）・フライング／帰郷は件数と説明だけ・用語・免責・ホームへのリンク
  * 3. 選手の値を取りに行かない（select に racer_id・racer_name・grade・boat_number・motor_2rate 等が無い）、本文に選手の値が入らない
  * 4. 材料が取れない・壊れた・環境変数が無い → 503・no-store（「まだ公開されていません」にしない）。正しく読めて行が無い・
@@ -195,7 +195,8 @@ const links = (html) =>
     b.includes("<p><span>浜名湖 11R</span> <span>締切 16:02</span></p>"),
     true,
   );
-  check("注目レースの理由の文", b.includes("全国56走で87.5%"), true);
+  // このフィクスチャの理由はイン崩れ指数の数値を含み、人のカードは隠す（showsFeaturedReason）。出す側は verify-bot-today-featured
+  check("人の画面が隠す理由の文は出さない", b.includes("全国56走で87.5%"), false);
   check(
     "逃げの件数（人の DigestSection と同じ。候補23件で23件）",
     b.includes("<span>23件</span>"),
