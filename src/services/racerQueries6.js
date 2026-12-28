@@ -2,6 +2,7 @@
 
 import { supabase } from "./supabaseClient";
 import { withCache, fetchAllByIn } from "./core.js";
+import { getRacerLatestRow } from "./racerQueries.js";
 import { getRacerScopedRaceStats } from "./racerQueries2.js";
 import { fetchRacerFrontTakingCountsOrNull } from "./racerQueries4.js";
 import {
@@ -104,14 +105,8 @@ export async function getRaceFrontTakingByRacer(racerIds, beforeRaceId) {
  */
 export async function getRacerLatestEntry(racerId) {
   if (!supabase) throw new Error("Supabase client not initialized");
-  const { data } = await supabase
-    .from("race_entries")
-    .select("race_id, win_rate, global_2rate, f_count")
-    .eq("racer_id", racerId)
-    .order("race_id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  return data ?? null;
+  const data = await getRacerLatestRow(racerId);
+  return data && { race_id: data.race_id, win_rate: data.win_rate, global_2rate: data.global_2rate, f_count: data.f_count };
 }
 
 /**

@@ -9,6 +9,30 @@ import { getRacerEntryKeysWithin, getRacerResultRows } from "./racerQueries15.js
 
 export { fetchRacerEntriesSince } from "./racerQueries15.js";
 
+// 同じ画面を開いた分の呼び出しだけを束ねる（各関数の結果のキャッシュは今まで通り）
+const LATEST_ROW_TTL = 60 * 1000;
+
+/**
+ * 選手の最新の出走表の行（race_id が一番大きい1走）。級と開催日・勝率・2連率・F を、同じ画面の関数が1回の読みで使う。
+ * motor_number は今節のモーターを寄せる次の段のための列（URL を録画の撮り直しの1回で済ませる）。走が無ければ null。失敗は throwOnError で throw（保存しない）
+ */
+export function getRacerLatestRow(racerId) {
+  return withCache(
+    `racer-latest-row-v1-${racerId}`,
+    async () => {
+      const { data } = await supabase
+        .from("race_entries")
+        .select("grade, race_id, win_rate, local_win_rate, global_2rate, f_count, motor_number")
+        .eq("racer_id", racerId)
+        .order("race_id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data ?? null;
+    },
+    LATEST_ROW_TTL,
+  );
+}
+
 /**
  * 指定選手の全国勝率の節ごとの推移を取得する（BOA-152）
  * race_entries.win_rate/local_win_rate は節単位でのみ更新されるため、
@@ -61,13 +85,7 @@ export function getRacerFormSummary(racerId) {
         return null;
       }
 
-      const { data: current } = await supabase
-        .from("race_entries")
-        .select("race_id, win_rate, local_win_rate")
-        .eq("racer_id", racerId)
-        .order("race_id", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const current = await getRacerLatestRow(racerId);
 
       if (!current) {
         return null;
