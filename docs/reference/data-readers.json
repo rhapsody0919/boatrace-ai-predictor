@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4020,
-    "filesWithAccess": 386,
-    "tableReaders": 1135,
+    "sourceFiles": 4022,
+    "filesWithAccess": 387,
+    "tableReaders": 1136,
     "tableWriters": 226,
     "rpcCallers": 73,
     "nameMentions": 358,
@@ -1525,7 +1525,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/exhibitionRunForRaces.js:212",
+          "ref": "scripts/lib/exhibitionRunForRaces.js:213",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1895,7 +1895,7 @@
             "scripts/lib/analogyV16Exhibition.js:258",
             "scripts/lib/beforeinfoBackfill/io.js:57",
             "scripts/lib/beforeinfoBackfill/io.js:64",
-            "scripts/lib/exhibitionRunForRaces.js:212",
+            "scripts/lib/exhibitionRunForRaces.js:213",
             "scripts/lib/sns/todayDigestStatus.js:39",
             "scripts/lib/snsTodayDigestV3.js:93",
             "scripts/maintenance/backfill-exhibition-by-race-id.js:48",
@@ -1963,7 +1963,7 @@
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
             "scripts/lib/beforeinfoBackfill/io.js:64",
-            "scripts/lib/exhibitionRunForRaces.js:212",
+            "scripts/lib/exhibitionRunForRaces.js:213",
             "scripts/maintenance/verify-analogy-v16.js:318",
             "src/services/meetQueries2.js:158",
             "src/services/motorQueries6.js:129",
@@ -1986,7 +1986,7 @@
             "scripts/analysis/verify-race-analysis-rpc.js:35",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/beforeinfoBackfill/io.js:64",
-            "scripts/lib/exhibitionRunForRaces.js:212",
+            "scripts/lib/exhibitionRunForRaces.js:213",
             "src/services/raceQueries.js:287",
             "src/services/raceQueries2.js:193",
             "src/services/raceQueries3.js:91"
@@ -6471,6 +6471,15 @@
           "columns": []
         },
         {
+          "ref": "scripts/lib/raceLabelsFromPage.js:38",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_id",
+            "race_labels"
+          ]
+        },
+        {
           "ref": "scripts/lib/raceresultBackfill/io.js:27",
           "op": "select",
           "via": "client",
@@ -6830,6 +6839,7 @@
             "scripts/analysis/verify-volatility-predictive-power.js:72",
             "scripts/lib/analogyV16Exhibition.js:191",
             "scripts/lib/pointRankRun.js:161",
+            "scripts/lib/raceLabelsFromPage.js:38",
             "scripts/lib/raceresultBackfill/io.js:27",
             "scripts/lib/raceresultBackfill/io.js:61",
             "scripts/lib/snsAutoPlanRunnerStore.js:58",
@@ -7046,7 +7056,9 @@
           ]
         },
         "race_labels": {
-          "readers": [],
+          "readers": [
+            "scripts/lib/raceLabelsFromPage.js:38"
+          ],
           "writers": [],
           "sql": [
             "rpc:data_health_pre_race_fields"
@@ -30634,7 +30646,7 @@
     {
       "job": "exhibition",
       "entry": "api/cron/exhibition.js",
-      "reachableFiles": 64,
+      "reachableFiles": 65,
       "writes": {
         "exhibition_data": [
           "scripts/lib/exhibitionJobParts.js:70",
@@ -31217,7 +31229,7 @@
     {
       "job": "race_info",
       "entry": "api/cron/race-info.js",
-      "reachableFiles": 64,
+      "reachableFiles": 65,
       "writes": {
         "exhibition_data": [
           "scripts/lib/exhibitionJobParts.js:70",

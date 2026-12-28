@@ -491,6 +491,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/raceInfoFetch.js` | 出走表・直前情報の取得（update-race-info.js から分けた部分）: racelist・beforeinfo を取って読む。 | fetchRaceInfoDetailed, fetchRaceInfo, fetchRaceInfos, defaultFetch |
 | `scripts/lib/raceInfoRunForRaces.js` | — | runForRaces |
 | `scripts/lib/raceInfoWrite.js` | レース情報の書き込みの部品（update-race-info.js の flushRaceInfo から分けた）: races の列の更新の繰り返し・ | updateRacesEach, conditionGroups, planRacesGrade, racesUpdates, writeCounters ほか2件 |
+| `scripts/lib/raceLabelsFromPage.js` | 直前情報のページの札（安定板使用等）を race_conditions.race_labels に足す | mergeRaceLabels, addRaceLabels |
 | `scripts/lib/raceListParser.js` | 公式の出走表ページ（boatrace.jp racelist）の全項目パーサー（純関数。DB・取得先に接続しない） | scrapeSeriesDay, scrapeRaceMeta, parseDeadlines, parseRaceListDocument, parseRaceListPage ほか1件 |
 | `scripts/lib/raceNoticesFetch.js` | — | createInformationFetcher |
 | `scripts/lib/raceNoticesJob.js` | レース特記事項（A5、race_special_notes）の共通ラッパ向けハンドラー（BOA-353 T4b-11-1、plan.md §2.2）。 | runRaceNoticesJob, RACE_NOTICES_CONCURRENCY |
@@ -930,4 +931,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 881 ファイル / export 4661 件。
+対象 882 ファイル / export 4663 件。
