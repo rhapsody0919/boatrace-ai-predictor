@@ -4,7 +4,8 @@ import { test, expect } from "./fixtures.js";
 // 時計は31分進める（ブラウザの置き場の当日の時間がどちらの長さでも切れる）
 const DATE = "2026-10-26";
 const LATER = 31 * 60 * 1000;
-const FAILED = "最新に更新できませんでした。前に取得した値を表示しています。";
+const FAILED =
+  "一部を最新に更新できませんでした。前に取得した値を表示しています。";
 
 const race = (date, result) => ({
   raceId: `${date}-09-01`,
