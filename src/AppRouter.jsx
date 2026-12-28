@@ -47,6 +47,7 @@ import ZhTwGuide from "./pages/ZhTwGuide";
 import KoGuide from "./pages/KoGuide";
 import ResponsibleGambling from "./pages/ResponsibleGambling";
 import CookieConsent from "./components/CookieConsent";
+import Header from "./components/Header";
 import SiteFeedback from "./components/siteFeedback/SiteFeedback";
 import HreflangTags from "./components/HreflangTags";
 import { withLocale } from "./components/withLocale";
@@ -447,7 +448,8 @@ export default function AppRouter() {
       <InitialLanguageRedirect />
       <ChunkGuard>
         {/* page_view・head・スクロールは画面と同じ Suspense に置く。塊が来る前に前の title で送らない */}
-        <Suspense fallback={null}>
+        {/* 分けた画面を直に開いた時と読み直しの後は、塊が届くまでヘッダだけを出す（白いままにしない） */}
+        <Suspense fallback={<div className="app"><Header /></div>}>
           <AdRefresh />
           <ScrollToTop />
           <PageViewTracker />

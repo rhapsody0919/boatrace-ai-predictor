@@ -68,3 +68,12 @@ test("オフラインで分けた画面へ移ると、読み直さずに失敗�
   await page.waitForTimeout(1500);
   expect(loads).toBe(1);
 });
+
+test("分けた画面を直に開くと、塊が届くまでヘッダが出る", async ({ page }) => {
+  await page.route(CHUNK, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.fallback();
+  });
+  await page.goto("/winning-technique", { waitUntil: "commit" });
+  await expect(page.locator("#root header")).toBeVisible({ timeout: 2500 });
+});
