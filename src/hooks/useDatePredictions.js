@@ -20,8 +20,11 @@ export function useDatePredictions(date) {
   const [loading, setLoading] = useState(true);
   const [isFullData, setIsFullData] = useState(false);
   const [error, setError] = useState(null);
+  // 今の日付。日付が替わった後に届いた前の日の取り直しは捨てる
+  const latestDate = useRef(date);
 
   useEffect(() => {
+    latestDate.current = date;
     if (!date) return;
     let cancelled = false;
 
@@ -86,7 +89,7 @@ export function useDatePredictions(date) {
     let cancelled = false;
     getPredictions(date)
       .then((data) => {
-        if (cancelled) return;
+        if (cancelled || latestDate.current !== date) return;
         if (data.fetchFailed || !data.races?.length) {
           reportResumeFailure();
           return;
@@ -97,7 +100,7 @@ export function useDatePredictions(date) {
       })
       .catch((err) => {
         console.error("予測データの取り直しエラー:", err);
-        if (!cancelled) reportResumeFailure();
+        if (!cancelled && latestDate.current === date) reportResumeFailure();
       });
     return () => {
       cancelled = true;

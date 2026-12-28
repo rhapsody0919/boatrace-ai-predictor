@@ -141,3 +141,94 @@ test("進入・展示とオッズは読み直し、過去走の集計は読み�
   await page.clock.runFor(5_000);
   expect(hits.get_race_return_rate).toBe(before.get_race_return_rate);
 });
+
+test("オッズの取り直しに失敗したら、前の表と欠場を残して上の1行だけを出す", async ({
+  page,
+}) => {
+  await setup(page);
+  let down = false;
+  const reply = (json) => (route) =>
+    down
+      ? route.fulfill({ status: 500, json: { message: "test" } })
+      : route.fulfill({ json });
+  await page.route(
+    "**/rest/v1/race_odds?*",
+    reply([
+      {
+        captured_at: `${DATE}T00:50:00+00:00`,
+        trifecta_all: { "1-2-3": 12.3, "1-3-4": 23.4, "3-1-4": 34.5 },
+        exacta_all: { "1-2": 5.6 },
+        odds_win_1: 1.5,
+      },
+    ]),
+  );
+  await page.route(
+    "**/rest/v1/exhibition_data?*",
+    reply(
+      [1, 2, 3, 4, 5, 6].map((boat_number) => ({
+        boat_number,
+        exhibition_time: boat_number === 2 ? null : 6.8,
+        is_absent: boat_number === 2,
+      })),
+    ),
+  );
+  await page.locator(".race-tabs-btn", { hasText: "オッズ" }).click();
+  const odds = page.locator(".race-odds-list-tab");
+  await expect(odds).toContainText("23.4");
+  // 欠場の2号艇は買い目に出ない
+  await expect(odds).not.toContainText("テスト選手2");
+  const before = await odds.innerText();
+  down = true;
+  await page.clock.fastForward(LATER);
+  await leaveAndReturn(page);
+  await expect(page.locator(".race-tabs > .inline-fetch-error")).toBeVisible();
+  await page.clock.runFor(5_000);
+  await expect(page.locator(".inline-fetch-error")).toHaveCount(1);
+  expect(await odds.innerText()).toBe(before);
+});
+
+test("取り直しの間に別の日のレースへ移ったら、前の日の応答は捨てる", async ({
+  page,
+}) => {
+  await setup(page);
+  const next = "2026-10-27";
+  let release;
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  const kiryu = {
+    ...race(next, null),
+    raceId: `${next}-01-01`,
+    venueCode: 1,
+    venue: "桐生",
+    entries: race(next, null).entries.map((e) => ({
+      ...e,
+      name: `次日選手${e.number}`,
+    })),
+  };
+  await page.route("**/api/predictions/**", async (route) => {
+    if (route.request().url().includes(next))
+      return route.fulfill({ json: { races: [kiryu] } });
+    await held;
+    return route.fulfill({ json: { races: [race(DATE, null)] } });
+  });
+  await page.clock.fastForward(LATER);
+  const sent = page.waitForRequest("**/api/predictions/**");
+  await leaveAndReturn(page);
+  await sent;
+  // 次の日の全部の版まで届いてから、前の日の応答を返す（先に返すと次の日の版で上書きされて見えない）
+  const full = page.waitForResponse((r) => r.url().endsWith(next));
+  await page.evaluate((path) => {
+    history.pushState({}, "", path);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, `/race/${kiryu.raceId}`);
+  await expect(page.getByText("次日選手1").first()).toBeVisible();
+  await (await full).finished();
+  await page.clock.runFor(1_000);
+  const late = page.waitForResponse((r) => r.url().includes(DATE));
+  release();
+  await (await late).finished();
+  // 「変わらない」の確かめは、描き直しを待つ実時間が要る
+  await page.waitForTimeout(1_000);
+  await expect(page.getByText("次日選手1").first()).toBeVisible();
+});

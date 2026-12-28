@@ -4,7 +4,10 @@ import { getRaceMotorMaintenanceBreakdown } from "../../../services/motorQueries
 import { getRaceOddsSnapshots } from "../../../services/raceQueries2.js";
 import { getRaceFinalOdds } from "../../../services/raceQueries3.js";
 import { fetchLiveOdds } from "../../../services/liveOddsService";
-import { useResumeTick } from "../../../hooks/useResumeRefresh.js";
+import {
+  reportResumeFailure,
+  useResumeTick,
+} from "../../../hooks/useResumeRefresh.js";
 import { BET_TYPES, INITIAL_LIVE_PAGES, isLiveOddsTarget } from "./oddsListHelpers";
 
 // state と ref と30秒ごとの現在時刻
@@ -75,8 +78,10 @@ function useOddsFetchEffects({
   setSnapshotState,
   setAbsentState,
 }) {
-  // 別のアプリから戻った時は、表を残したままスナップショットと欠場を取り直す（失敗は下の失敗の表示）
+  // 別のアプリから戻った時は、表を残したままスナップショットと欠場を取り直す
   const resumeTick = useResumeTick();
+  // 取れているレース。取り直しの失敗は前の値を残し（欠場艇を買い目に戻さない）、タブの上の失敗だけを出す
+  const loaded = useRef({ snapshot: null, absent: null });
 
   useEffect(() => {
     mountedRef.current = true;
@@ -99,13 +104,16 @@ function useOddsFetchEffects({
     ])
       .then(([data, final]) => {
         if (!cancelled) {
+          loaded.current.snapshot = raceId;
           setSnapshotState({ raceId, data, final, failed: false });
         }
       })
       .catch((err) => {
         // 取得失敗を「データなし」にしない。失敗として持ち、再取得できるようにする
         console.error("オッズ一覧取得エラー:", err?.message ?? String(err));
-        if (!cancelled) setSnapshotState({ raceId, data: null, failed: true });
+        if (cancelled) return;
+        if (loaded.current.snapshot === raceId) reportResumeFailure();
+        else setSnapshotState({ raceId, data: null, failed: true });
       });
     return () => {
       cancelled = true;
@@ -122,12 +130,15 @@ function useOddsFetchEffects({
         const absent = rows
           .filter((r) => r.is_absent === true)
           .map((r) => Number(r.boat_number));
+        loaded.current.absent = raceId;
         setAbsentState({ raceId, absent, failed: false });
       })
       .catch((err) => {
         // 欠場の判定は補助（出走表とオッズのキーでも判定できる）。取れなくても表は出す
         console.error("欠場情報の取得エラー:", err?.message ?? String(err));
-        if (!cancelled) setAbsentState({ raceId, absent: [], failed: true });
+        if (cancelled) return;
+        if (loaded.current.absent === raceId) reportResumeFailure();
+        else setAbsentState({ raceId, absent: [], failed: true });
       });
     return () => {
       cancelled = true;
