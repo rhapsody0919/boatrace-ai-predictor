@@ -9,14 +9,15 @@
 import assert from "node:assert/strict";
 import { resourceCacheKind, perfEventName, lcpValue } from "../../src/pure/perfTiming.js";
 
-assert.equal(resourceCacheKind({ transferSize: 1300, encodedBodySize: 1000 }), "net");
-assert.equal(resourceCacheKind({ transferSize: 0, encodedBodySize: 1000 }), "cache");
-assert.equal(resourceCacheKind({ transferSize: 300, encodedBodySize: 1000 }), "cache", "304 の確かめ");
-assert.equal(resourceCacheKind({ transferSize: 300, encodedBodySize: 0 }), "cache", "304（Chromium は本文 0）");
-assert.equal(resourceCacheKind({ transferSize: 0, encodedBodySize: 0 }), "unk");
-assert.equal(resourceCacheKind({ encodedBodySize: 1000 }), "unk", "transferSize が無いブラウザ");
-assert.equal(resourceCacheKind(undefined), "unk");
-
+// 送るイベント名で照らす
+const nameOf = (entry) => perfEventName("start", resourceCacheKind(entry));
+assert.equal(nameOf({ transferSize: 1300, encodedBodySize: 1000 }), "perf_start_net");
+assert.equal(nameOf({ transferSize: 0, encodedBodySize: 1000 }), "perf_start_cache");
+assert.equal(nameOf({ transferSize: 300, encodedBodySize: 1000 }), "perf_start_cache", "304 の確かめ");
+assert.equal(nameOf({ transferSize: 300, encodedBodySize: 0 }), "perf_start_cache", "304（Chromium は本文 0）");
+assert.equal(nameOf({ transferSize: 0, encodedBodySize: 0 }), "perf_start_unk");
+assert.equal(nameOf({ encodedBodySize: 1000 }), "perf_start_unk", "transferSize が無いブラウザ");
+assert.equal(nameOf(undefined), "perf_start_unk");
 assert.equal(perfEventName("lcp", "cache"), "perf_lcp_cache");
 
 const entries = [{ startTime: 800.4 }, { startTime: 2500.6 }];
