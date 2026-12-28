@@ -54,18 +54,6 @@ function restReader({ date, env, fetchImpl, timeoutMs = TIMEOUT_MS }) {
 }
 
 /**
- * その会場の今日の開催: "open"（レースがある）・"closed"（ほかの会場はあるのにこの会場は0件）・"unknown"（全場が0件＝取り込みの前か失敗。開催なしと言わない）
- * @param {{date: string, venueCode: number, env?: Record<string, string|undefined>, fetchImpl?: typeof fetch}} args
- */
-export async function readVenueDay({ date, venueCode, env = process.env, fetchImpl = (...a) => fetch(...a) }) {
-  const getRows = restReader({ date, env, fetchImpl });
-  const rows = await getRows(`races?select=venue_code&race_id=like.${date}-*`);
-  if (rows.length >= 1000) throw new PageHtmlFetchError("races が1000行に達した（切られた疑い）"); // 1日は最大288行
-  if (rows.length === 0) return "unknown";
-  return rows.some((r) => r.venue_code === venueCode) ? "open" : "closed";
-}
-
-/**
  * その日の全場の races（1回の読み。締切の時刻・中止・グレード・節名・日目）。
  * 中止は画面の isRaceCancelled と同じ（確定かつ結果なし）。race_results・race_conditions は race_id が主キーなので入れ子は1件か null
  * @param {{date: string, env?: Record<string, string|undefined>, fetchImpl?: typeof fetch}} args
@@ -76,6 +64,7 @@ export async function readDayRaces({ date, env = process.env, fetchImpl = (...a)
   const rows = await getRows(`races?select=${select}&race_id=like.${date}-*`);
   if (rows.length >= 1000) throw new PageHtmlFetchError("races が1000行に達した（切られた疑い）"); // 1日は最大288行
   return rows.map((r) => ({
+    race_id: r.race_id,
     venue_code: r.venue_code,
     race_number: r.race_number,
     start_time: r.start_time ? String(r.start_time).slice(0, 5) : null,

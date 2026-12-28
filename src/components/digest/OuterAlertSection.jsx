@@ -27,7 +27,7 @@ import {
   splitByDeadline,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
-import { ADULT_NOTE, filterPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
+import { ADULT_NOTE, filterPicks, pickLineTail, pickVerdict, PICKS_BEFORE_READY, PICKS_HEADING, PICKS_LEAD, PICKS_NONE, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getYesterdayJST } from "../../utils/dateUtils";
 import { trackEvent } from "../../utils/analytics.js";
 import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
@@ -376,7 +376,7 @@ function TodayAiPicks({ data, compact, mobile }) {
       {data.status === "error" && <InlineFetchError message="今日の AI予想を読み込めませんでした" />}
       {data.status === "loading" && <div aria-busy="true" className="ai-picks__wait" />}
       {data.status === "ok" && items.length === 0 && (
-        <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? "今日の予想は朝（8時ごろ）に出ます。" : "今日の AI予想が出ているレースはありません。"}</p>
+        <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? PICKS_BEFORE_READY : PICKS_NONE}</p>
       )}
       {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} allInDom={!compact} first={mobile ? MOBILE_PICKS_OPEN : PICKS_TOP_OPEN} />}
       {data.status !== "loading" && (
