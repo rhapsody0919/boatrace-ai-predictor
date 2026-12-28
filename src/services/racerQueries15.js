@@ -53,21 +53,20 @@ export async function getRacerEntryKeysWithin(racerId, days) {
   return (await getRacerEntryKeys(racerId)).filter((e) => e.race_id >= since);
 }
 
-// 走の一覧の全部の race_id について、表を1回だけ読む
-function getRacerRaceTable(racerId, table, select) {
+// 走の一覧の全部の race_id についての読みを、1回だけ行う
+function shareByRace(racerId, table, read) {
   return withCache(
     `racer-shared-${table}-v1-${racerId}`,
-    async () => {
-      const entries = await getRacerEntryKeys(racerId);
-      return fetchAllByIn(table, select, "race_id", entries.map((e) => e.race_id));
-    },
+    async () => read((await getRacerEntryKeys(racerId)).map((e) => e.race_id)),
     SHARED_READ_TTL,
   );
 }
 
 /** 走の一覧のレースの races の行（出走履歴と会場別成績が使う） */
 export function getRacerRaceRows(racerId) {
-  return getRacerRaceTable(racerId, "races", "race_id, venue_code, race_grade");
+  return shareByRace(racerId, "races", (raceIds) =>
+    fetchAllByIn("races", "race_id, venue_code, race_grade", "race_id", raceIds),
+  );
 }
 
 /**
@@ -75,9 +74,12 @@ export function getRacerRaceRows(racerId) {
  * 列は出走履歴が要る物に合わせる
  */
 export function getRacerResultRows(racerId) {
-  return getRacerRaceTable(
-    racerId,
-    "race_results",
-    "race_id, rank1, rank2, rank3, rank4, rank5, rank6, winning_technique, payout_win, payout_place_1, payout_place_2, race_status, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6",
+  return shareByRace(racerId, "race_results", (raceIds) =>
+    fetchAllByIn(
+      "race_results",
+      "race_id, rank1, rank2, rank3, rank4, rank5, rank6, winning_technique, payout_win, payout_place_1, payout_place_2, race_status, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6",
+      "race_id",
+      raceIds,
+    ),
   );
 }
