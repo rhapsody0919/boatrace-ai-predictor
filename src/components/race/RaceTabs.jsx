@@ -27,6 +27,7 @@
  * タブを押しても内容が画面の外になる件は、ユーザーの操作で切り替えたときだけタブの位置まで縦に戻す（以前のまま）
  */
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { trackEvent } from "../../utils/analytics";
 import { useResumeWatcher } from "../../hooks/useResumeRefresh.js";
 import InlineFetchError from "../InlineFetchError";
@@ -158,6 +159,7 @@ function RaceTabs({
   onActiveTabChange,
   requestedTab,
 }) {
+  const { t } = useTranslation();
   const resume = useResumeWatcher();
   const [activeId, setActiveId] = useActiveTabId(
     tabs,
@@ -202,7 +204,12 @@ function RaceTabs({
 
   return (
     <div className="race-tabs">
-      {resume.failed && <InlineFetchError onRetry={resume.retry} />}
+      {resume.failed && (
+        <InlineFetchError
+          message={t("home.resumeFailed")}
+          onRetry={resume.retry}
+        />
+      )}
       <TabBar
         tabs={tabs}
         activeTab={activeTab}
