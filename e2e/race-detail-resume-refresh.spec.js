@@ -4,6 +4,7 @@ import { test, expect } from "./fixtures.js";
 // 時計は31分進める（ブラウザの置き場の当日の時間がどちらの長さでも切れる）
 const DATE = "2026-10-26";
 const LATER = 31 * 60 * 1000;
+const FAILED = "最新に更新できませんでした。前に取得した値を表示しています。";
 
 const race = (date, result) => ({
   raceId: `${date}-09-01`,
@@ -93,7 +94,7 @@ test("取り直しに失敗したら前の表示を残して失敗を出し、�
   await page.clock.fastForward(LATER);
   await leaveAndReturn(page);
   const alert = page.locator(".race-tabs .inline-fetch-error").first();
-  await expect(alert).toBeVisible();
+  await expect(alert).toContainText(FAILED);
   await expect(page.locator(".race-tabs-btn").first()).toBeVisible();
   server.down = false;
   await alert.getByRole("button").click();
@@ -181,7 +182,9 @@ test("オッズの取り直しに失敗したら、前の表と欠場を残し�
   down = true;
   await page.clock.fastForward(LATER);
   await leaveAndReturn(page);
-  await expect(page.locator(".race-tabs > .inline-fetch-error")).toBeVisible();
+  await expect(page.locator(".race-tabs > .inline-fetch-error")).toContainText(
+    FAILED,
+  );
   await page.clock.runFor(5_000);
   await expect(page.locator(".inline-fetch-error")).toHaveCount(1);
   expect(await odds.innerText()).toBe(before);
