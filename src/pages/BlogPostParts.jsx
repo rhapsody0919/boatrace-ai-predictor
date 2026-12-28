@@ -258,7 +258,8 @@ const SEE_INSTEAD_STYLE = {
   color: "var(--text-primary)",
   lineHeight: 1.7,
 };
-const SEE_INSTEAD_LINK_STYLE = { color: "var(--brand-accent-secondary)", textDecoration: "underline" };
+// リンクの色は本文の中のリンクとそろえる。上下の余白は押せる高さを取るため（インラインなので行間は変わらない）
+const SEE_INSTEAD_LINK_STYLE = { color: "var(--brand-accent-secondary)", textDecoration: "underline", padding: "0.8rem 0" };
 
 function SeeInstead({ id, lang }) {
   // 言語版の記事は応答のヘッダで元から検索に出ないので、案内は ja だけ

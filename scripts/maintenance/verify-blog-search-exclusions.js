@@ -102,6 +102,7 @@ async function pageOf(id) {
       robots: view.document.querySelector('meta[name="robots"]').getAttribute("content"),
       notice: notice?.textContent ?? null,
       href: notice?.querySelector("a")?.getAttribute("href") ?? null,
+      tapPadding: notice?.querySelector("a")?.style.padding ?? null,
       canonical: view.document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
     };
     await view.unmount();
@@ -121,6 +122,8 @@ test("記事のページ: 印があれば noindex と案内（canonical は自�
     assert.equal(marked.robots, "noindex, follow");
     assert.equal(marked.notice, "この記事は更新を終了しました。いまの情報は「津の会場ページ」をご覧ください。");
     assert.equal(marked.href, "/venue/9");
+    // この枠で唯一の行き先なので、スマホで押せる高さ（約44px）を上下の余白で取る
+    assert.equal(marked.tapPadding, "0.8rem 0px");
     assert.equal(marked.canonical, "https://www.boat-ai.jp/blog/verify-marked");
     const record = await pageOf("verify-record");
     assert.equal(record.notice, "この記事の数字は旧モデルの実績です。更新は終了しました。");
