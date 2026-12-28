@@ -76,7 +76,11 @@ if (process.env.PRINT) {
   for (const [id, r] of Object.entries(results)) console.log(id, JSON.stringify(digests(r.values)), r.newestReads, JSON.stringify(r.values));
   process.exit(0);
 }
-const EXPECTED = {};
+const EXPECTED = {
+  5001: { page: "836754ba636f012f", summary: "a0402494232f6bd8", latest: "b9b831072a666051", status: "af4049f33d00683c" },
+  5002: { page: "2dede3128d238ab7", summary: "82a56ef804432077", latest: "a0b3c5082b87b06c", status: "74234e98afe7498f" },
+  5003: { page: "c0c50f396d70be15", summary: "74234e98afe7498f", latest: "74234e98afe7498f", status: "74234e98afe7498f" },
+};
 for (const [id, expected] of Object.entries(EXPECTED)) assert.deepEqual(digests(results[id].values), expected, id);
 for (const [id, r] of Object.entries(results)) assert.equal(r.newestReads, 1, `${id}: 最新の1走の読み`);
 console.log("verify-racer-latest-row: OK");
