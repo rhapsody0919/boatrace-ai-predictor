@@ -30,4 +30,12 @@ for (const boat of [1, 2, 3]) {
     `${boat}号艇がF持ち: ${boat + 1}〜6号艇の1着${cell(boat, true)}。F持ちでないとき${cell(boat, false)}。`,
   );
 }
-console.log("OK: TC-T4 の率と母数が flying.json と一致");
+// 数えていない 4〜6号艇では「今日当てはまる」にしない
+const racers = [1, 2, 3, 4, 5, 6].map((boat) => ({ boat, fCount: 1 }));
+for (const boat of [1, 2, 3, 4, 5, 6]) {
+  const { today } = theoryCard("TC-T4", { boat, racers });
+  assert.equal(today.state, boat <= 3 ? "hit" : "pending", `${boat}号艇`);
+}
+console.log(
+  "OK: TC-T4 の率と母数が flying.json と一致、4〜6号艇は当てはめない",
+);

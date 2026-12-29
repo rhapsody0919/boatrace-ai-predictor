@@ -328,8 +328,12 @@ function windRelToday(id, ctx) {
 
 /** 文だけのセオリーの「今日」。id ごとに、材料の足りないときは null */
 const TEXT_TODAY = {
-  "TC-T4": (ctx, boat, r) =>
-    r?.fCount > 0 ? hit(C.theoryTodayBoat(boat, `F${r.fCount}`)) : null,
+  // 数えたのは 1〜3号艇の F 持ちだけ。4〜6号艇の F 札から開いたときは「当てはまる」と言わない
+  "TC-T4": (ctx, boat, r) => {
+    if (!(r?.fCount > 0)) return null;
+    const mark = C.theoryTodayBoat(boat, `F${r.fCount}`);
+    return boat <= 3 ? hit(mark) : pending(C.theoryFlyingNotCounted(mark));
+  },
   "TC-T5": (ctx, boat, r) =>
     r?.tilt != null && ctx.post
       ? hit(C.theoryTodayBoat(boat, C.tiltMark(r.tilt)))

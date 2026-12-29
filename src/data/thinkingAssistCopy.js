@@ -32,26 +32,36 @@ export const ASSIST_COPY = Object.freeze({
   }),
   // 図の「良い方の札」「項目名 6艇中◯位」（名前の期間は札では省く。読み上げ・要約は factNames）。同じ値の艇は from〜to、
   // of は値のある艇の数（欠場で5艇。G1 束11、オーナー承認 2026-12-02）
-  factMark: (name, r) => `${name.replace("（直近30走）", "")} ${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
+  factMark: (name, r) =>
+    `${name.replace("（直近30走）", "")} ${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
   factsHeading: (boat) => `差がつく材料（${boat}号艇）`,
   // 札の題（「項目名 6艇中◯位」。間は全角の空き）の順位。同じ値の艇は from〜to、一番下は良い悪いの語を添える（G1 束10a、オーナー承認 2026-12-02）。
   // of は値のある艇の数（欠場で5艇になる）
-  factRank: (r, bad) => `${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位${bad && r.to === r.of && r.of > 1 ? `（一番${bad}）` : ""}`,
+  factRank: (r, bad) =>
+    `${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位${bad && r.to === r.of && r.of > 1 ? `（一番${bad}）` : ""}`,
   // 件数を添える（どれだけのレースから出した割合か。BOA-808 の3）。選手本人の成績に読まれないよう、条件（このときの着順）を頭に置く。p は小数1桁
-  factValue: (p, n, base, target = 1) => `このときの${TARGET_LABEL[target]} ${n.toLocaleString("ja-JP")}件中 ${p}%（全体 ${base}%）`,
+  factValue: (p, n, base, target = 1) =>
+    `このときの${TARGET_LABEL[target]} ${n.toLocaleString("ja-JP")}件中 ${p}%（全体 ${base}%）`,
   // 率と全体の差（ポイント。公開している値どうしの差で、丸めた率からは引かない）
-  factDiff: (pt) => `差 ${pt >= 0.05 ? "+" : pt <= -0.05 ? "−" : ""}${Math.abs(pt).toFixed(1)}ポイント`,
+  factDiff: (pt) =>
+    `差 ${pt >= 0.05 ? "+" : pt <= -0.05 ? "−" : ""}${Math.abs(pt).toFixed(1)}ポイント`,
   // 全貌動画（sns-video-studio の scene6）が使う旧の札の文。画面の札は factValue
-  factHit: (word, p, n, base, target = 1) => `▲6艇で一番${word}とき ${TARGET_LABEL[target]} ${p}%・${n.toLocaleString("ja-JP")}件（全体 ${base}%）`,
+  factHit: (word, p, n, base, target = 1) =>
+    `▲6艇で一番${word}とき ${TARGET_LABEL[target]} ${p}%・${n.toLocaleString("ja-JP")}件（全体 ${base}%）`,
   factNoToday: "今日の値なし",
   // 差の大きさ（v16 の judgeGap の level）。札では「詳しく ›」に替え、押した先のセオリーカード（TC-F）の判定に出す
   factLevel: Object.freeze({
-    large: "差が大きい", some: "差がある",
+    large: "差が大きい",
+    some: "差がある",
     small: "差は小さい",
     unclear: "件数が少なく差ははっきりしない",
   }),
   // 札の理由（level が unclear の札だけ。件数は入れない短い版。言い分けは analogyFacts.judgeLabelKey の3通り）
-  factReason: Object.freeze({ unclearFew: "件数が少なく差ははっきりしない", unclearTiny: "差はほとんど無い", unclear: "ぶれが大きく差ははっきりしない" }),
+  factReason: Object.freeze({
+    unclearFew: "件数が少なく差ははっきりしない",
+    unclearTiny: "差はほとんど無い",
+    unclear: "ぶれが大きく差ははっきりしない",
+  }),
   factFinalOff: (round) => `${round}の日は使わない`,
   factsNotCause: "過去の割合で、原因とは限らない",
   // 深掘りの残りの材料を畳んだ見出し（2026-10-09 ユーザー決定 A）
@@ -61,9 +71,11 @@ export const ASSIST_COPY = Object.freeze({
     `${boat}号艇の差がつく材料 ${n}項目${target === 1 ? "" : `（${TARGET_LABEL[target]}）`}`,
   // 2行目は「項目名 6艇中◯位」の塊を「・」でつなぐ（塊の中では折り返さない）。残りは「ほか{n}項目」。
   // 順位は同じ値の艇なら from〜to、of は値のある艇の数（欠場で5艇。G1 束10b、オーナー承認 2026-12-02）
-  factsEntryRank: (r) => `${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
+  factsEntryRank: (r) =>
+    `${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
   factsEntryRest: (rest) => `ほか${rest}項目`,
-  factsEntryNone: (boat) => `${boat}号艇の全部の材料（今日は一番上・一番下の項目なし）`,
+  factsEntryNone: (boat) =>
+    `${boat}号艇の全部の材料（今日は一番上・一番下の項目なし）`,
   scopeVenue: (venue) => `${venue}・級の並びが同じ`,
   scopeChip: (label, n) => `${label} ${n.toLocaleString("ja-JP")}件`,
   // 同じ呼び名で件数が違う札に、違う理由を短く添える（BOA-809、2026-10-10 ユーザー決定）
@@ -160,7 +172,8 @@ export const ASSIST_COPY = Object.freeze({
   // 展示後の展示ST の入口（平均ST の点が無いレースでも入れる。ファン評価 1周目 指摘3・4）
   exhStOpen: "展示STを6艇で比べる",
   // 直近30走に切り替えても、手がかりは「このコース」の平均ST で見ている（ファン評価 1周目 指摘2）
-  flowHintBasis: "手がかりは平均ST（このコース・枠なり）で見ている。図は直近30走",
+  flowHintBasis:
+    "手がかりは平均ST（このコース・枠なり）で見ている。図は直近30走",
   // 何の形のときの攻め手かを書く（同 指摘9）
   attackMark: (form) => `${form}なら攻め手`,
   // 買い目の図の「過去の1着」がどの範囲の値か（艇ごとに違う。271 の指摘の型「どのレースから出した数字か」）
@@ -235,10 +248,14 @@ export const ASSIST_COPY = Object.freeze({
   orgVenueNote: "会場ごとに測る区間が違うので、この会場の中での順位で見る。",
   orgToPower: "秒数は機力レンズ",
   flowMissBar: "当てはまらないとき",
-  flowHintSource: "平均ST（このコース・枠なり・直近30走）の並び。展示STではない",
+  flowHintSource:
+    "平均ST（このコース・枠なり・直近30走）の並び。展示STではない",
   // 展開レンズの展示前の横軸の切り替え（BOA-815 案A。龍神ソナーと同じ「このコース｜直近30走」）
   stBasisGroup: "使う平均ST",
-  stBasis: Object.freeze({ course: "このコース（枠なり）", overall: "直近30走" }),
+  stBasis: Object.freeze({
+    course: "このコース（枠なり）",
+    overall: "直近30走",
+  }),
   stFilled: "全体で補った",
   flowCourseNote:
     "枠なりのレースでこの枠を走った直近30走の平均（F・Lを除く、前日まで）。この枠の走が5走未満の艇は、直近30走（どの枠でも）で補って「全体で補った」と出す",
@@ -337,12 +354,14 @@ export const ASSIST_COPY = Object.freeze({
   }),
   featWhy: Object.freeze({
     stFast: (v, n) => `平均ST（直近30走） ${v}（次に早い艇 ${n}）`,
-    seriesGood: (v, n) => `今節の平均着順点（前日まで） ${v}点（次の艇 ${n}点）`,
+    seriesGood: (v, n) =>
+      `今節の平均着順点（前日まで） ${v}点（次の艇 ${n}点）`,
     recentWin: (v, n) => `直近30走の1着率 ${v}（次の艇 ${n}）`,
     natTop: (v, n) => `全国勝率 ${v}（次の艇 ${n}）`,
     locTop: (v, n) => `当地勝率 ${v}（次の艇 ${n}）`,
     locNone: "当地勝率の記録が無い",
-    tech: (wins, t, k) => `直近90日の1着${wins}回のうち${t}が${k}回（6艇の比べではない）`,
+    tech: (wins, t, k) =>
+      `直近90日の1着${wins}回のうち${t}が${k}回（6艇の比べではない）`,
   }),
   kvSt: "平均ST",
   kvPretest: "前検タイム",
@@ -350,10 +369,13 @@ export const ASSIST_COPY = Object.freeze({
   kvCourse: (c) => `${c}コースで走ったとき`,
   courseWin: (k, n) => `1着 ${k}/${n}走`,
   // courseAssumedSub: 展示進入が無いうちは艇番どおりのコースとみなす（前付けがあるレースでは実際の進入とずれる）
-  courseNote: "進入コース・直近2年", courseAssumedSub: "艇番どおりに入る想定",
+  courseNote: "進入コース・直近2年",
+  courseAssumedSub: "艇番どおりに入る想定",
   // 走数を出す。5走未満は直近30走で補った値（BOA-815 方針4）
   stCourseChip: (v, n, filled) =>
-    filled ? `このコース（枠なり） ${v}（全体で補った）` : `このコース（枠なり） ${v}（${n}走）`,
+    filled
+      ? `このコース（枠なり） ${v}（全体で補った）`
+      : `このコース（枠なり） ${v}（${n}走）`,
   kvStLabel: "平均ST（直近30走）",
   stVenueChip: (venue, v) => `${venue} ${v}`,
   seriesRank: (rank) =>
@@ -476,6 +498,8 @@ export const ASSIST_COPY = Object.freeze({
   theoryBarLegend: "棒を押すと件数とぶれ幅（件数が少ないほど広い）が開く",
   tidePrep: "今日の分は会場の本日のページに",
   theoryTodayBoat: (boat, t) => `${boat}号艇は${t}`,
+  theoryFlyingNotCounted: (mark) =>
+    `${mark}。4〜6号艇がF持ちのときは数えていない`,
   theoryTodayRound: (round) => `今日は${round}`,
   theoryTodayX1: (v, rank) => `今日の1号艇は ${v}（6艇で${rank}番目）`,
   theoryPendingExhibition: "展示の後に分かる",
@@ -560,7 +584,7 @@ export const GLOSSARY = Object.freeze({
   級: { lead: "選手の格付け。上から A1・A2・B1・B2。半年ごとに成績で決まる" },
   F: {
     lead: "フライング（スタートの早すぎ）の回数",
-    items: ["持っていると罰則が重くなるので、スタートを控えやすい"],
+    items: ["持っていると罰則が重くなる"],
   },
   全国勝率: {
     lead: "全国のレースの成績を点にした平均（1着ほど高い）。高いほど強い選手",
@@ -668,7 +692,9 @@ export const GLOSSARY = Object.freeze({
   // 展開レンズ「今日の展示を入れると」の見出しの「?」。画面から移した読み方（plan.md §14、G1 束5c）
   展示タイムの順位ごとの割合: {
     lead: "今日の展示タイムが6艇の中で何位か（1〜2位・3〜4位・5〜6位）ごとに、攻める艇の1着と1号艇の逃げが過去にあった割合。全国の全レースでは、順位が上の区分ほど攻める艇の1着が多い",
-    items: ["件数が少ない区分は、割合の差が偶然でも動く。件数を見て、全国の全レースの値と比べる。1号艇は展示が速く出やすい（同じ選手でも約0.02秒）が、その分を差し引いても順位ごとの差はほとんど変わらない。過去の割合で、原因とは限らない"],
+    items: [
+      "件数が少ない区分は、割合の差が偶然でも動く。件数を見て、全国の全レースの値と比べる。1号艇は展示が速く出やすい（同じ選手でも約0.02秒）が、その分を差し引いても順位ごとの差はほとんど変わらない。過去の割合で、原因とは限らない",
+    ],
   },
   水質: {
     lead: "海水・淡水・汽水",

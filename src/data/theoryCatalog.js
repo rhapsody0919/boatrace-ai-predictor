@@ -97,7 +97,7 @@ export const TEXT_THEORY = Object.freeze({
     title: "F持ち",
     cond: "F持ちの選手",
     likely:
-      "1〜3号艇のどれでも、F持ちの時の方が、それより外の艇が1着の割合が高かった",
+      "過去のレースでは、1〜3号艇がF持ちの時の方が、その艇より外の艇の1着が多かった",
     // 値は data/analysis/theory-cards/flying.json の写し（verify-theory-card-flying-note.js が照らす）
     fixedNote: [
       "1号艇がF持ち: 2〜6号艇の1着47.3%（59,320レース中）。F持ちでないとき44.8%（358,357レース中）。",
