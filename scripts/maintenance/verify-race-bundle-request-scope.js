@@ -41,10 +41,11 @@ const vite = await createServer({
   },
 });
 try {
-  const load = (name) => vite.ssrLoadModule(`/src/services/${name}.js`);
-  const core = await load("core");
-  const motor = await load("motorQueries3");
-  const racer = await load("racerQueries");
+  // 読み先は字で書く（guard-weakening が、何を見る verify かをここから拾う）
+  const load = (file) => vite.ssrLoadModule(`/${file}`);
+  const core = await load("src/services/core.js");
+  const motor = await load("src/services/motorQueries3.js");
+  const racer = await load("src/services/racerQueries.js");
   core.setRequestScope(() => requests.getStore() ?? null);
 
   // 1件の要求が使う読み: withCache を通る物と、withCache の外の相乗り（場のモーターの行）
