@@ -900,6 +900,9 @@
     "pcMotor": "機",
     "pcFeedback": "意見、錯誤回報"
   },
+  "raceHint": {
+    "title": "龍神提示"
+  },
   "raceNow": {
     "title": "比賽現況",
     "resultTitle": "比賽結果",

@@ -900,6 +900,9 @@
     "pcMotor": "모터",
     "pcFeedback": "의견·오류 보내기"
   },
+  "raceHint": {
+    "title": "용신 힌트"
+  },
   "raceNow": {
     "title": "레이스 현황",
     "resultTitle": "레이스 결과",

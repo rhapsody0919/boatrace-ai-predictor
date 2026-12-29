@@ -49,6 +49,7 @@ export function BaseBarValue({ rate, open }) {
 export function BaseBarMore({ v, k, n, rate, base, lo, hi }) {
   return (
     <p className="ta-bar-more ta-num">
+      {/* i18n-allow: 思考アシストとレース詳細の龍神ヒントの日本語の画面だけで出すシートの部品 */}
       {v
         ? ASSIST_COPY.baseMore(
             pct1(base),

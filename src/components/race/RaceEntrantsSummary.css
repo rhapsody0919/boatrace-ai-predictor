@@ -94,3 +94,61 @@
   flex-basis: 100%;
   padding-left: 30px;
 }
+
+/* 出走6艇の下の「龍神ヒント」（BOA-1814）。当てはまるレースだけ出る。1行が1つの押せる欄（44px 以上） */
+.race-hint {
+  margin: 0 0 0.75rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.race-hint__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-2) 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.race-hint__scope {
+  font-size: var(--font-size-xs);
+  font-weight: normal;
+  color: var(--text-secondary);
+}
+
+.race-hint__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.race-hint__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--spacing-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.race-hint__text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* レース詳細は画面の下に 12R の移動の帯（z-index 1500）があるので、欄から開くシートを帯より上に出す */
+body.race-hint-sheet .ta-sheet-bg {
+  z-index: 1600;
+}

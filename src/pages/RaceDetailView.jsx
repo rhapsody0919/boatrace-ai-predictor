@@ -23,6 +23,7 @@ import { FETCH_FAILED_ERROR, NO_DATA_ERROR } from "../hooks/useDatePredictions";
 import { isRaceCancelled } from "../utils/raceCancellation";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
+import RaceHintStrip from "../components/race/RaceHintStrip";
 import RacePcNow from "../components/race/RacePcNow";
 import AdSlot from "../components/AdSlot";
 
@@ -113,7 +114,11 @@ function RaceDetailLoaded({
               />
             </aside>
           )}
-          <div className="race-pc__main">{main}</div>
+          <div className="race-pc__main">
+            {/* 出走6艇のすぐ下の欄。PC の左の面は画面の高さで切れるので、隣の本文の一番上に置く */}
+            {showEntrants && <RaceHintStrip raceId={raceId} />}
+            {main}
+          </div>
           {showEntrants && hasSide && (
             <aside className="race-pc__side">
               <RacePcNow prediction={prediction} racePrediction={racePrediction} />
@@ -126,7 +131,10 @@ function RaceDetailLoaded({
         <>
           {/* 中止のレースは出走6艇を出さない。中止の知らせを最初の画面に残す（ファン評価1周目 指摘1） */}
           {showEntrants && (
-            <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
+            <>
+              <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
+              <RaceHintStrip raceId={raceId} />
+            </>
           )}
           {main}
         </>

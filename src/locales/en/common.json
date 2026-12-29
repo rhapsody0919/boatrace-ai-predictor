@@ -906,6 +906,9 @@
     "pcMotor": "Motor",
     "pcFeedback": "Send feedback"
   },
+  "raceHint": {
+    "title": "Ryujin Hint"
+  },
   "raceNow": {
     "title": "Race now",
     "resultTitle": "Race result",

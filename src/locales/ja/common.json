@@ -3025,6 +3025,9 @@
     "pcMotor": "機",
     "pcFeedback": "ご意見・不具合を送る"
   },
+  "raceHint": {
+    "title": "龍神ヒント"
+  },
   "raceNow": {
     "title": "レースの今",
     "resultTitle": "レースの結果",

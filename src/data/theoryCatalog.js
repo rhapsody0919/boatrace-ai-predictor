@@ -55,6 +55,24 @@ export const ENTRY_THEORY = Object.freeze({
 });
 
 /**
+ * F 持ち（その期の前の日までに F がある）の艇が 1〜3号艇にいるレースと、いないレースで、その艇より外の艇番の
+ * 1着のレース数と母数 [1着, レース数]。条件はそろえていない素の件数。
+ * 出どころは data/analysis/theory-cards/flying.json（BOA-1814。レース詳細の1行と TC-T4 が同じ値を読む）
+ */
+export const FLYING_OUTER_WIN = Object.freeze({
+  1: { held: [28050, 59320], none: [160502, 358357] },
+  2: { held: [19460, 59126], none: [110272, 358551] },
+  3: { held: [11866, 59482], none: [65965, 358195] },
+});
+export const FLYING_SCOPE = "全24場・2019年5月〜2026年12月26日";
+export const ratePct = ([k, n]) => ((100 * k) / n).toFixed(1);
+/** 外の艇の艇番の範囲（1号艇なら「2〜6号艇」） */
+export const outerBoats = (boat) => `${boat + 1}〜6号艇`;
+
+const flyingLine = ([boat, { held, none }]) =>
+  `${boat}号艇がF持ち: ${outerBoats(Number(boat))}の1着 ${ratePct(held)}%（${held[1].toLocaleString("ja-JP")}レース中）。F持ちでないとき ${ratePct(none)}%（${none[1].toLocaleString("ja-JP")}レース中）。`;
+
+/**
  * 文のセオリー。fixedNote（文字列か段落の配列）は過去の固定の値、無いカードは「準備中」。
  * TC-T1・T2・T3・T5・T9 の値の出どころは data/analysis/theory-cards/ の JSON（BOA-1815）
  */
@@ -97,6 +115,10 @@ export const TEXT_THEORY = Object.freeze({
     title: "F持ち",
     cond: "F持ちの選手",
     likely: "スタートを控えやすい。イン側にいると外の攻めが通りやすい",
+    fixedNote: [
+      ...Object.entries(FLYING_OUTER_WIN).map(flyingLine),
+      `${FLYING_SCOPE}。同じ期の中で、そのレースの前の日までにFがある艇をF持ちとした。率は艇番ごとで、進入コースではない。ほかの艇のF持ちや、選手・モーターの違いはそろえていない。`,
+    ],
   },
   "TC-T5": {
     title: "チルト",
