@@ -53,6 +53,14 @@ const scrollIssues = (page, selector) =>
     return issues;
   }, selector);
 
+/** 展示タイムの図が描かれていて、箱（カード）より広くない */
+const chartFits = (page) =>
+  page.evaluate(() => {
+    const card = document.querySelector(".rbi-chart-card");
+    const chart = card?.querySelector(".recharts-wrapper");
+    return !!chart && chart.getBoundingClientRect().width <= card.clientWidth;
+  });
+
 test.describe("レイアウト: レース詳細の表の字の下限（2026-12-16）", () => {
   for (const [url, selectors] of CASES) {
     test(`${url}: 表の字が 1199px 以下で 11px 以上、1200px 以上で 13px 以上`, async ({ page }) => {
@@ -61,6 +69,11 @@ test.describe("レイアウト: レース詳細の表の字の下限（2026-12-1
       await page.goto(url, { waitUntil: "domcontentloaded" });
       for (const sel of selectors) {
         await expect(page.locator(`${sel}:visible`).first(), `${sel} が見える`).toBeVisible({ timeout: 30000 });
+      }
+      // 直前情報の図（recharts）は、付いた直後の1コマだけ列が分かれる前の幅で描かれ、ページが横にあふれる
+      // （CI の 495px・195px）。図が箱に収まってから測る
+      if (url.endsWith("tab=beforeInfo")) {
+        await expect.poll(() => chartFits(page), "直前情報の図が箱に収まる").toBe(true);
       }
       // 閉じた <details> の中の表も測る
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));

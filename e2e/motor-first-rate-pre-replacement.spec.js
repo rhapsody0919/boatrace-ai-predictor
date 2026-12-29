@@ -48,14 +48,13 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
   await page.goto(KOJIMA_7R);
   const rows = page.locator(".motor-ranking-table tbody tr");
   await expect(rows).toHaveCount(6, { timeout: 90000 });
-  const heads = await page.locator(".motor-ranking-table thead th").allTextContents();
-  const col = (prefix) => heads.findIndex((h) => h.startsWith(prefix));
-  const iRate = col("1着率");
-  const iFinal = col("優出");
-  const iChamp = col("優勝");
-  expect(iRate).toBeGreaterThan(-1);
-  const cells = await rows.evaluateAll((trs, idx) =>
-    trs.map((tr) => {
+  // 見出しと行は同じ時点で読む。会場内順位の列は後から届いて1着率の左に足されるので、
+  // 別々に読むと列の番号がずれて、隣の列の値を読む
+  const { iRate, iFinal, iChamp, cells } = await page.locator(".motor-ranking-table").first().evaluate((table) => {
+    const heads = [...table.querySelectorAll("thead th")].map((h) => h.textContent);
+    const col = (prefix) => heads.findIndex((h) => h.startsWith(prefix));
+    const idx = { iRate: col("1着率"), iFinal: col("優出"), iChamp: col("優勝") };
+    const cells = [...table.querySelectorAll("tbody tr")].map((tr) => {
       const tds = [...tr.querySelectorAll("td")];
       const text = (i) => (i < 0 ? null : tds[i].textContent.replace("\u200b", ""));
       return {
@@ -65,7 +64,10 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
         reason: tr.querySelector(".motor-rate1-dash-reason")?.textContent.replace("\u200b", "") ?? null,
         hasMark: tr.querySelector(".motor-rate1-pre") !== null || tr.textContent.includes("入れ替え前を含む"),
       };
-    }), { iRate, iFinal, iChamp });
+    });
+    return { ...idx, cells };
+  });
+  expect(iRate).toBeGreaterThan(-1);
   const runsOf = (c) => countOf.get(String(c.motor));
   const dashed = cells.filter((c) => runsOf(c) > 2);
   const shown = cells.filter((c) => runsOf(c) <= 2);

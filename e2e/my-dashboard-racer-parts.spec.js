@@ -104,6 +104,7 @@ test("今日走る選手の今節は「走らない」の文を出さず、元�
   await seed(page, [{ card: "racer.meetStanding", params: { racerId: 4320 } }]);
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   await asked;
-  await expect(page.locator(".my-part .racer-meet-standing").or(page.getByText("今節の順位はまだ出せません"))).toBeVisible({ timeout: 30000 });
+  // 「まだ出せません」の文は隠れたまま常に DOM にあり、元の部品が読み込み中の空の枠の時は2つ当たって即座に落ちる。見えている物で照らす
+  await expect(page.locator(".my-part .racer-meet-standing").or(page.getByText("今節の順位はまだ出せません")).filter({ visible: true })).toBeVisible({ timeout: 30000 });
   await expect(page.getByText("今日は出走がありません")).toHaveCount(0);
 });

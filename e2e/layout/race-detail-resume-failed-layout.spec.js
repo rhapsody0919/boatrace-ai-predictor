@@ -49,8 +49,14 @@ test("取り直しの失敗の知らせは、ボタンが文の右に並び、�
           },
         }),
   );
+  // 全部の版（2段目）が届く前に時計を進めると、キャッシュが進んだ後の時刻で残り、戻った時の取り直しが
+  // キャッシュで足りて失敗しない（遅い CI で知らせが出ずに落ちた）。残った合図を待ってから進める
+  const fullCached = page.waitForEvent("console", (message) =>
+    message.text().startsWith(`[Cache SET] predictions-${DATE} `),
+  );
   await page.goto(`/race/${DATE}-09-01`);
   await expect(page.locator(".race-tabs-btn").first()).toBeVisible();
+  await fullCached;
   down = true;
   await page.clock.fastForward(31 * 60 * 1000);
   await page.evaluate(() => {
