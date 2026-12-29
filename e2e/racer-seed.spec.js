@@ -20,13 +20,20 @@ const material = {
 };
 
 async function seeded(page, racerId = "3941", text = serializeRacerSeed(buildRacerSeed(material, racerId))) {
-  await page.route(`**/racer/${racerId}`, async (route) => {
-    const response = await route.fetch();
-    const html = (await response.text())
-      .replace('<div id="root"></div>', () => `<div id="root">${racerRawBodyHtml(material, racerId)}</div>`)
-      .replace("</body>", () => `<script type="application/json" id="${RACER_SEED_ELEMENT_ID}">${text}</script></body>`);
-    await route.fulfill({ response, body: html });
-  });
+  const path = `/racer/${racerId}`;
+  await page.route(
+    (url) => url.pathname === path,
+    async (route) => {
+      if (route.request().resourceType() !== "document") return route.fallback();
+      // 外枠は手元の vite が返す index.html（配備と同じ形）。録画の外の手元の画面なので、試験の側から取る
+      const shell = await (await fetch(route.request().url())).text();
+      const body = shell
+        .replace('<div id="root"></div>', () => `<div id="root">${racerRawBodyHtml(material, racerId)}</div>`)
+        .replace("</body>", () => `<script type="application/json" id="${RACER_SEED_ELEMENT_ID}">${text}</script></body>`);
+      expect(body, "外枠に差し込めない").toContain(RACER_SEED_ELEMENT_ID);
+      return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body });
+    },
+  );
 }
 
 // 返さない（取得が間に合わない読み手の形）
