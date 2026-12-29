@@ -3,7 +3,12 @@
  * 「〜やすい」「得意」「苦戦」は差を言える所まで来た時だけ（docs/knowledge/number-wording.md の「言える」）。
  * 来ていなければ過去の記録の事実の文にする。原因・今日の結果・買い目は書かない。
  */
-import { PICK_LINES, pickRaceHints, rateOf } from "./raceHintPick.js";
+import {
+  PICK_LINES,
+  pickRaceHints,
+  rateOf,
+  thinHints,
+} from "./raceHintPick.js";
 import { lineName } from "./raceHintNames.js";
 import { lossLine, pairBasis } from "./raceHintLoss.js";
 
@@ -28,6 +33,9 @@ export const SAY_LINES = Object.freeze({
 
 const MARK = ["", "①", "②", "③", "④", "⑤", "⑥"];
 
+// 割合の差。線ちょうどの組（60% 対 55%）が浮動小数の誤差で線の下にならないよう、先に丸める
+const gap = (a, b) => Math.round((a - b) * 1e9) / 1e9;
+
 /** 2つのセルの割合の差の z（プールした2標本） */
 function zTwo([n1, x1], [n2, x2]) {
   if (!n1 || !n2) return 0;
@@ -38,7 +46,7 @@ function zTwo([n1, x1], [n2, x2]) {
 
 /** 会場・全国の集計の向き: up/down は差を言える、more/less は過去の事実、flat は差が小さい */
 export function cellVerdict(cell, base) {
-  const d = rateOf(cell) - rateOf(base);
+  const d = gap(rateOf(cell), rateOf(base));
   if (Math.abs(d) < SAY_LINES.diff) return "flat";
   const sure =
     cell[0] >= SAY_LINES.races &&
@@ -50,7 +58,7 @@ export function cellVerdict(cell, base) {
 
 /** 本人の割合と級の平均: strong/weak は得意・苦戦、above/below は過去の事実、even は平均くらい */
 export function personVerdict([n, x], p0) {
-  const d = x / n - p0;
+  const d = gap(x / n, p0);
   if (Math.abs(d) < SAY_LINES.personDiff) return "even";
   const z = (x - n * p0) / Math.sqrt(n * p0 * (1 - p0));
   const sure = n >= SAY_LINES.runs && Math.abs(z) >= SAY_LINES.z;
@@ -65,7 +73,7 @@ const past = (verdict) =>
 // 「勝ちやすい」「負けやすい」は、差を言えて 5ポイント以上の時だけ（目安・根拠なし）
 const clearly = (verdict, cell, base) =>
   (verdict === "up" || verdict === "down") &&
-  Math.abs(rateOf(cell) - rateOf(base)) >= SAY_LINES.clear;
+  Math.abs(gap(rateOf(cell), rateOf(base))) >= SAY_LINES.clear;
 
 // 「勝ちやすい」は半分を超える時だけ（半分に届かない割合を勝つと読ませない）。「負けやすい」は、下がっても
 // 6割ある割合には書かない（lost の線。会場と全国の比べは lostVenue）。どちらも目安（根拠なし）
@@ -193,7 +201,7 @@ function against(c, cond, rate, p0, lead) {
   if (
     !lead ||
     lead.family === "motor" ||
-    Math.abs(rate - p0) < SAY_LINES.personDiff
+    Math.abs(gap(rate, p0)) < SAY_LINES.personDiff
   )
     return false;
   const toOne = (c.boats[0] === 1 ? 1 : -1) * Math.sign(rate - p0);
@@ -275,6 +283,18 @@ function basisOf(c, input) {
   return `${MARK[boat]}が${input.boats[boat - 1].grade}のレース`;
 }
 
+// 件数が少ない集計の事実。一言は付けず、値・比べる相手・件数の文だけ
+function factOf(c, input, data) {
+  const line = LINE_OF[c.family](c, input);
+  return {
+    family: c.family,
+    ...lineName(c, { ...line, cell: c.cell }, input, data.cells.meta),
+    rate: rateOf(c.cell),
+    refLabel: line.refLabel,
+    refRate: line.p0 ?? c.p0,
+  };
+}
+
 /**
  * 欄に出す行（最大3）。input は raceHintPick.js の形に venueName と boats[].name を足した物。
  * 戻り値の rate・n が根拠の値、refRate が比べる相手（棒の縦線）
@@ -309,5 +329,12 @@ export function raceHintLines(input, data) {
   });
   // 1枚以下のレースは、①が負けた時の勝ち方を足す（ほかの枚は押しのけない）
   const loss = lines.length <= 1 ? lossLine(input, data) : null;
-  return loss ? [...lines, loss] : lines;
+  const all = loss ? [...lines, loss] : lines;
+  const extras = thinHints(input, data)
+    .filter((c) => !picked.some((p) => p.family === c.family))
+    .map((c) => factOf(c, input, data));
+  // 1枚目を開いた中に残す
+  return extras.length && all.length
+    ? [{ ...all[0], extras }, ...all.slice(1)]
+    : all;
 }

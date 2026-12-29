@@ -18,6 +18,8 @@ export const PICK_LINES = Object.freeze({
   motorBand: 10,
   strongWind: 5,
   cards: 3,
+  // 集計のレース数がこれ未満の物は、差を言えないので一言にしない（開いた中に件数つきで残す。目安・根拠なし）
+  thin: 200,
 });
 
 /** 見出し（1枚目）にしない種類。ほかに線を超える物があればそれを先に出す */
@@ -241,17 +243,28 @@ function order(sorted) {
   return { first, counter, rest };
 }
 
+const isThin = (c) =>
+  !c.family.startsWith("person") && c.cell[0] < PICK_LINES.thin;
+const isBig = (c) => Math.abs(c.score) >= PICK_LINES.line;
+
+/** 件数が少ないので一言にしない集計。開いた中に事実として出す */
+export const thinHints = (input, data) =>
+  raceHintCandidates(input, data).filter((c) => isThin(c) && isBig(c));
+
 /** 出す候補（最大3枚。種類は1つずつ）。目立つ物が無ければ①の本人を fallback の1枚にする */
 export function pickRaceHints(input, data) {
   const all = raceHintCandidates(input, data);
-  const big = all.filter((c) => Math.abs(c.score) >= PICK_LINES.line);
+  const big = all.filter((c) => isBig(c) && !isThin(c));
   // 前付けの常連がいるレースの会場の値は、前付けの1枚の中で見る
   const hasFront = big.some((c) => c.family === "front");
   const sorted = big
     .filter((c) => !(hasFront && c.family === "venue"))
     .sort(bySize);
   if (!sorted.length || Math.abs(sorted[0].score) < PICK_LINES.entry) {
-    const one = all.find((c) => c.family === "person1");
+    // ①の本人の値が無く、少ない集計しか残らない時は、会場の①の1着率を出す
+    const one =
+      all.find((c) => c.family === "person1") ??
+      (all.some(isThin) ? all.find((c) => c.family === "venue") : null);
     return one ? [{ ...one, fallback: true }] : [];
   }
   const { first, counter, rest } = order(sorted);

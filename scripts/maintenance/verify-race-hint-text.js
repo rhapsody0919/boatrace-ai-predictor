@@ -236,9 +236,9 @@ assert.equal(
   "全国と逆の会場は、会場の向きで書く",
 );
 assert.equal(
-  front([150, 60], [1700, 1100]).text,
-  "浜名湖でイン屋がいると、①の1着は少なかった",
-  "200レースに届かない時は「やすい」と書かない",
+  front([150, 60], [1700, 1100]),
+  undefined,
+  "200レースに届かない集計は一言にしない",
 );
 assert.equal(
   front([20, 2], [1700, 1100]).text,
@@ -267,6 +267,109 @@ for (const [n, x, word] of [
     front([n, x], [30000, 18000]).text,
     `浜名湖でイン屋がいると、①の1着は${word}`,
   );
+
+// 差がちょうど5ポイントの組も「やすい」と書く（60% 対 55% は引くと 0.0499…）
+assert.equal(
+  front([3000, 1650], [30000, 18000]).text,
+  "イン屋がいる浜名湖は、①が負けやすい",
+);
+// 差を言えない比べは過去形
+assert.equal(
+  front([300, 174], [1700, 918]).text,
+  "浜名湖でイン屋がいると、①の1着は多かった",
+);
+
+// モーターの文と件数の文。①と外の艇
+const motor = (boat, key, baseKey) => {
+  const boats = self(0, 0).input.boats.map((b, i) => ({
+    ...b,
+    course: null,
+    motor2Rate: i === boat - 1 ? 45 : 30,
+  }));
+  return raceHintLines(
+    { ...input, windSpeed: 2, boats },
+    {
+      ...data,
+      cells: {
+        meta: data.cells.meta,
+        cells: { [key]: [1000, 600], [baseKey]: [20000, 10000] },
+      },
+    },
+  )[0];
+};
+const inside = motor(1, "m1|A1・A1|高", "mall|A1・A1");
+assert.equal(inside.text, "モーター2連率が高い①は、1着が多かった");
+assert.equal(
+  inside.countText,
+  "今日と同じ級（①A1・②A1）で、①のモーター2連率が高い全国の1,000レース",
+);
+const outer = motor(4, "mk|A1|4", "mkall|A1|4");
+assert.equal(outer.label, "④の1着率");
+assert.equal(
+  outer.countText,
+  "④がA1で、④のモーター2連率が高い全国の1,000レース",
+);
+
+// F持ちの外の艇の名前は、F持ちより外の艇番
+const second = self(0, 0).input.boats.map((b, i) => ({
+  ...b,
+  flying: i === 1,
+  course: null,
+}));
+assert.equal(
+  raceHintLines(
+    { ...input, windSpeed: 2, boats: second },
+    {
+      ...data,
+      cells: {
+        meta: data.cells.meta,
+        cells: {
+          "F|A1・A1|2|1": [3000, 1200],
+          "F|A1・A1|2|0": [30000, 9500],
+        },
+      },
+    },
+  )[0].label,
+  "③〜⑥の1着率",
+);
+
+// 200レース未満の集計は一言にせず、1枚目の中に件数つきで残す
+const thinCells = {
+  ...data.cells.cells,
+  "front|A1・A1|1": [5000, 2000],
+  "front|A1・A1|0": [40000, 26000],
+  "vfront|A1・A1|06|1": [72, 30],
+  "vfront|A1・A1|06|0": [900, 500],
+};
+const takers = self(0, 0).input.boats.map((b, i) => ({
+  ...b,
+  course: null,
+  frontTaker: i === 4,
+}));
+const kept = raceHintLines(
+  { ...input, windSpeed: 2, boats: takers },
+  { ...data, cells: { meta: data.cells.meta, cells: thinCells } },
+);
+assert.ok(kept.every((l) => l.family !== "front"));
+assert.equal(kept[0].extras[0].family, "front");
+assert.equal(kept[0].extras[0].rate, 30 / 72);
+assert.match(kept[0].extras[0].countText, /72レース$/);
+// 本人の値が無く少ない集計しか無い時は、会場の①の1着率を出す
+const only = raceHintLines(
+  {
+    ...input,
+    windSpeed: 2,
+    boats: self(0, 0).input.boats.map((b) => ({ ...b, course: null })),
+  },
+  {
+    ...data,
+    cells: {
+      meta: data.cells.meta,
+      cells: { "venue|A1・A1|06": [150, 60], "pair|A1・A1": [50000, 30000] },
+    },
+  },
+);
+assert.equal(only[0].family, "venue");
 
 // 数字には名前を、件数には数えた条件を添える。30走未満は回数で言う
 assert.equal(wind.label, "①の1着率");
