@@ -261,7 +261,7 @@ export function CourseSection({ summary, courseBaseline, anchorId, action = null
         </>
       )}
       {courseBaseline?.status === "error" && (
-        <InlineFetchError message="全選手の同じコースの1着率を読み込めませんでした。" onRetry={courseBaseline.reload} />
+        <InlineFetchError message="比べる値（同じコースの全選手の1着率）を読み込めませんでした。" onRetry={courseBaseline.reload} />
       )}
     </div>
   );

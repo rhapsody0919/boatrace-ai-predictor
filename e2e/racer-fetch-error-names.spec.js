@@ -28,5 +28,5 @@ test("全国順位の失敗は、節の名前を出す", async ({ page }) => {
 test("比べる基準の失敗は、何の1着率かを出す", async ({ page }) => {
   await fail(page, "**/rest/v1/rpc/get_course_win_rate_baseline*");
   await page.goto("/racer/3941");
-  await expect(errorWith(page, "全選手の同じコースの1着率を読み込めませんでした。")).toBeVisible({ timeout: 30000 });
+  await expect(errorWith(page, "比べる値（同じコースの全選手の1着率）を読み込めませんでした。")).toBeVisible({ timeout: 30000 });
 });
