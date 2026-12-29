@@ -1,8 +1,8 @@
 // src/services/supabaseDataService.js から scripts/maintenance/split-data-layer.mjs で字のまま移した（領域: meet）。
 // getMeetScoreboard は取得（クエリ）と、取得後の整形・集計の純関数に分けてある
 
-import { supabase } from "./supabaseClient";
-import { meetStartFromRows } from "../utils/meetGrouping";
+import { supabase } from "./supabaseClient.js";
+import { meetStartFromRows } from "../utils/meetGrouping.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { officialAsOfDate } from "../utils/meetPageModel.js";
 import {
@@ -14,7 +14,7 @@ import {
   officialMarkOf,
 } from "../pure/seriesPoints.js";
 import { jointMeetSeriesOf } from "../pure/jointMeetSeries.js";
-import { PRETEST_LOOKBACK_DAYS, shiftDate } from "../utils/pretestRows";
+import { PRETEST_LOOKBACK_DAYS, shiftDate } from "../utils/pretestRows.js";
 import { fetchAllByIn, isPastRace, withCache } from "./core.js";
 import { headFieldsOf, seriesFieldsOf, runFieldsOf } from "./meetQueries4.js";
 

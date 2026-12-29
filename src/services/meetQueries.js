@@ -1,11 +1,11 @@
 // src/services/supabaseDataService.js から scripts/maintenance/split-data-layer.mjs で字のまま移した（領域: meet）。
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import {
   groupIntoCurrentMeet,
   groupIntoMeetBeforeRace,
-} from "../utils/meetGrouping";
+} from "../utils/meetGrouping.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
 
