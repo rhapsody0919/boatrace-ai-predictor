@@ -7,6 +7,9 @@ import { parseRaceId } from "./raceId.js";
 /** 種の形の版。読み手は違えば捨てる（配備をまたいで CDN に残った材料のため） */
 export const RACER_SEED_VERSION = 1;
 
+/** 種を置く script の id（#root の外。React の最初の描画で消えない） */
+export const RACER_SEED_ELEMENT_ID = "racer-seed";
+
 const COURSE_KEYS = ["entries", "p1", "p2", "p3", "avg_st", "f", "l0", "l1", "k0", "k1"];
 
 /** racer_period_stats の列。画面の取得（src/services の getRacerAllPeriodStats）と同じ */
