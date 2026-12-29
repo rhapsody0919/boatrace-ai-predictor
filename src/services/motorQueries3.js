@@ -1,9 +1,9 @@
 // src/services/supabaseDataService.js から scripts/maintenance/split-data-layer.mjs で字のまま移した（領域: motor）。
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
-import { supabase } from "./supabaseClient";
-import { isInMotorGeneration } from "../utils/motorGeneration";
-import { isFinalStage } from "../constants/raceStageConfig";
+import { supabase } from "./supabaseClient.js";
+import { isInMotorGeneration } from "../utils/motorGeneration.js";
+import { isFinalStage } from "../constants/raceStageConfig.js";
 import {
   pastMotorRows,
   recalcMotorRows,

@@ -1,9 +1,9 @@
 // モーターの推移の線（レーン B、オーナー 2026-11-25 承認のモック改訂2）のための取得。
 // このレースの6基の、今の世代（そのレースの日以前で最新の使用開始日から）の走を1走1行で返す
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { findBoatColumnIndex, getRacesForVenueSince } from "./motorQueries.js";
 import { chunkArray, fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
-import { motorGenerationStartAsOf } from "../utils/motorGeneration";
+import { motorGenerationStartAsOf } from "../utils/motorGeneration.js";
 import { isFinalStage } from "../pure/raceStageConfig.js";
 import { isUsableRaceResult } from "../utils/raceResultUsable.js";
 

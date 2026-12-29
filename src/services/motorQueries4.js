@@ -2,7 +2,7 @@
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
 import { getTodayJST } from "../utils/dateUtils.js";
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { shiftDate } from "../utils/pretestRows.js";
 import { competitionRank } from "../utils/competitionRank.js";
 import {
