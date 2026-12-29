@@ -80,6 +80,7 @@ const data = {
     meta: {
       m,
       flyingFrom: "2025-12-03",
+      to: "2026-12-26",
       terms: { from: "2025-05-01", to: "2026-10-31" },
     },
     cells: {
@@ -138,6 +139,11 @@ const flyingSelf = (n) => {
   ).find((l) => l.family === "person1");
 };
 assert.equal(flyingSelf(10).condition, "flying");
+assert.equal(
+  flyingSelf(10).countText,
+  "本人がF持ちで1コースに入った10走で8勝（2025年12月〜2026年12月）",
+  "F持ちの走は出走履歴の期間（公式の期の終わりではない）",
+);
 assert.equal(flyingSelf(9).condition, null);
 
 // 半分に届かない割合が全国より高くても「勝ちやすい」と書かない

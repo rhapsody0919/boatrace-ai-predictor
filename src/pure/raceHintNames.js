@@ -23,7 +23,7 @@ function personCount(c, line, input, meta) {
   const course = input.boats[c.boats[0] - 1].course;
   const [from, to, cond] = {
     wind: [meta.terms?.from, meta.terms?.to, "風5m以上で"],
-    flying: [meta.flyingFrom, meta.terms?.to, "F持ちで"],
+    flying: [meta.flyingFrom, meta.to, "F持ちで"],
     all: [course?.from, course?.to, ""],
   }[line.condition ?? "all"];
   const [n, x] = line.cell;
