@@ -133,7 +133,7 @@ function RaceDetailLoaded({
           {showEntrants && (
             <>
               <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
-              {showEntrants && <RaceHintStrip raceId={raceId} prediction={prediction} />}
+              <RaceHintStrip raceId={raceId} prediction={prediction} />
             </>
           )}
           {main}
