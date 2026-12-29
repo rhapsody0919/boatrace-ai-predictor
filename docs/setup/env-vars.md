@@ -36,6 +36,8 @@
 | `GITHUB_TOKEN` / `GITHUB_REPOSITORY` / `GITHUB_RUN_ID` / `GITHUB_OUTPUT` ほか `GITHUB_*` | GitHub Actions が自動で入れる（`scripts/lib/jobWatch.js`・`scripts/db/db-apply-notify.js`）。手元では要らない |
 | `LINEAR_API_URL` | Linear の API の向き先の上書き（`scripts/linear-cli.js`）。ふだんは置かない |
 | `PAGE_HEAD_KINDS` | ページごとの head を生の HTML に差し込む種類の一覧（`api/_lib/pageHeadMiddleware.js`、ADR-0114）。Vercel の環境変数 |
+| `PAGE_HTML_ENABLED` | "1" のときだけ生の HTML の本文を出す（`api/_lib/pageHtml.js`・`api/_lib/pageHtmlRoute.js`）。Vercel の環境変数 |
+| `PAGE_HTML_KINDS` | 本文を出す種類の一覧（`venue`・`today`・`top`。`api/_lib/pageHtmlRoute.js`、`docs/design/raw-html-body/design.md`）。選手ページの `racer`・`racer:N` は差し込みの実装が入ってから効く（ADR-0114 の 2026-12-29 追記）。Vercel の環境変数 |
 | `VERCEL` / `VERCEL_ENV` / `VERCEL_REGION` / `VERCEL_GIT_*` | Vercel が自動で入れる。ビルド・関数が本番か Preview かの分岐に読む |
 | `TZ` | `scripts/*` の日付の計算を JST にそろえる（多くの入口が自分で `Asia/Tokyo` に設定する） |
 | `VITE_SNS_CAPTURE` | SNS 動画用の撮影モード（`src/main.jsx`）。ふだんは置かない |

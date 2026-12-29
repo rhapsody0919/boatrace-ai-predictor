@@ -59,6 +59,7 @@ middleware.js ──(AI の UA で ADR-0089・0032 の対象)──▶ 今どお
   - 時間切れのときは素通りにしつつ、head の取得は `waitUntil`（`@vercel/functions`）で最後まで走らせ、CDN を温める（打ち切ると MISS が続き差し込みが永久に効かない型を避ける）
 - **返す応答**: `Content-Type: text/html; charset=utf-8`、`Cache-Control`・`CDN-Cache-Control`・`Vercel-CDN-Cache-Control` は vercel.json の人の HTML と同じ文字列（no-store）、`X-Content-Type-Options: nosniff` を自分で付ける。外枠の `content-encoding`・`content-length`・`etag` は写さない（fetch は展開した本文を返す）。`Server-Timing` に取得の時間を入れる
 - **UA で head を変えない**。本文は AI・bingbot 等だけに人の画面の部分集合を出す（ADR-0089）。head は全ての UA に同じ関数の値で、AI の UA は rewrite 先の HTML の head、ほかの UA は差し込みの head を受ける。Googlebot は人と同じ外枠＋head（ADR-0089 の「Googlebot に出し分けない」を保つ）。時間切れの素通りは UA でなく負荷で決まり、人にも同じ確率で起きるので、UA の出し分けではない
+- 2026-12-29 追記: 本文は「AI・bingbot 等だけ」でなく全員に出してよくなった（末尾の「最初の本文を全員に見せる」）
 - クエリ文字列は head の材料に使わない（キャッシュのキーを増やさない。ADR-0089 決定6と同じ）
 - matcher は `/races/:path*` を足す（`scripts/maintenance/verify-middleware-routing.js` の matcher の解釈が「固定パス」と「/prefix/:path*」の2形だけのため。`/races/:date` の一覧でも middleware は起動し、素通りする）。会場コード・日付・選手番号の形の外は素通り
 - **入切は環境変数 `PAGE_HEAD_KINDS`**（差し込む kind をカンマ区切り。未設定・空は差し込まない＝今と同じ）。kind ごとに再配備だけで出し・戻しができる。オーナーが Vercel の Production に足す。受け渡し（決定3）が本番に入ってから入れる
@@ -185,3 +186,15 @@ middleware.js ──(AI の UA で ADR-0089・0032 の対象)──▶ 今どお
 - middleware の matcher に `/ai-prediction` を足した。入切は他の種類と同じ `PAGE_HEAD_KINDS`。**本番に入れるのは PAGE_HEAD_KINDS に aiPrediction を足す操作（オーナー）で、足すまでは差し込みが切れている**
 - 全 UA に同じ HTML を返す決定2は変えない。AI クローラーの静的スナップショット（ADR-0032）は別の PR（PR4）で、そちらが先に勝つ
 - 守り: `scripts/maintenance/verify-page-head-ai-prediction.js`
+
+## 最初の本文を全員に見せる（2026-12-29 追記、オーナー決定 2026-12-28）
+
+- オーナーの決定（2026-12-28）: 「最初から全員に見せてよい」。対象は選手・会場・開催・今日・トップの各ページの最初の本文。**オッズは除く**
+- 決定2の「本文は AI・bingbot 等だけに出す」は、この範囲では当てはまらない。UA で出し分けないことは変えない（人にも Googlebot にも同じ物）。AI の UA・bingbot 等は今どおり bot-page・スナップショットが先に勝つ
+- 本文に入れてよいのは、人の画面に出ている物だけ（ADR-0089 の考え方を保つ）
+- トップ・/today・会場の本文は、関数が HTML を返す形（`docs/design/raw-html-body/design.md`）で先に出ている
+- 選手ページは、本 ADR の head の差し込みに本文と、画面の初期値にする材料（種）を相乗りさせる。関数が HTML を丸ごと返す形は使わない（却下した選択肢の理由のまま。`/racer/*` は vercel.json の no-store の内）。React の最初の描画は `#root` を置き換えるので、本文を HTML に入れるだけでは取得が遅いときに消える。種はそのためにある
+- 入切は `PAGE_HTML_KINDS` の `racer`（全員）か `racer:N`（登録番号を100で割った余りが N 未満の選手。N は 0〜100）。`PAGE_HTML_ENABLED` が "1" で、`PAGE_HEAD_KINDS` に racer があるときだけ効く。未設定は切
+- 出し方: `racer:25` を定時の配備1〜2回ぶん出して壊れないかを確かめ、`racer`（全員）にする。値を変えるのはオーナー
+- 戻し方: `PAGE_HTML_KINDS` から外して再配備。急ぐときは Instant Rollback。HTML は no-store なので CDN に残らない
+
