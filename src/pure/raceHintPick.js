@@ -1,0 +1,266 @@
+/**
+ * 龍神ヒント（BOA-1814）の、レースに当てはまる過去の数字の候補と、出す順の選び方。
+ * 値は src/data/raceHint/ の静的な集計と、画面がデータ出走表で持っているこのレースの値（級・F・モーター2連率・
+ * 前付けの常連・風・本人のコース別の成績）だけで決まる。
+ * 差の縮め（m）は並べる順にだけ使い、画面に出すのは生の割合と母数。
+ *
+ * input = { venue: "06", windSpeed: 6, motorFresh: false,
+ *           boats: [{ id: 4544, grade: "A1", flying: false, motor2Rate: 32.1, frontTaker: false,
+ *                     course: { n, x, from, to }, fRuns: { n, x } }, …6艇] }
+ * course は艇番のコースの公式の期別成績の合算（from・to は合算した期の始めと終わりの日）、fRuns は flyingRuns() の値。
+ * 取れない時は null
+ */
+
+/** 候補を出す線と並べる線。どれも目安（根拠なし） */
+export const PICK_LINES = Object.freeze({
+  entry: 0.05,
+  line: 0.03,
+  motorBand: 10,
+  strongWind: 5,
+  cards: 3,
+});
+
+/** 見出し（1枚目）にしない種類。ほかに線を超える物があればそれを先に出す */
+const DEMOTE = ["person1", "venue"];
+
+const pairKey = (input) => `${input.boats[0].grade}・${input.boats[1].grade}`;
+
+const cellOf = (data, key) => data.cells.cells[key] ?? [0, 0];
+export const rateOf = ([n, x]) => (n ? x / n : null);
+
+const shrunk = (n, x, p0, m) =>
+  n && p0 != null && m != null ? (x - n * p0) / (n + m) : 0;
+
+/**
+ * 出走履歴（getRacerScopedRaceStats の行）から、F持ちの時のそのコースの { n, x }。F数の無い走は数えない。
+ * 期間は比べる平均と同じ meta の flyingFrom〜to
+ */
+export function flyingRuns(records, course, { flyingFrom, to }) {
+  const runs = records.filter(
+    (r) =>
+      r.fCount > 0 &&
+      r.actualCourse === course &&
+      r.rank1 &&
+      r.date >= flyingFrom &&
+      r.date <= to,
+  );
+  return {
+    n: runs.length,
+    x: runs.filter((r) => r.rank1 === r.boatNumber).length,
+  };
+}
+
+/** 2連率が「他の5艇の平均」より高い・低い艇の差。欠け・入れ替えの直後は null */
+export function motorDiffs(input) {
+  const v = input.boats.map((b) => b.motor2Rate);
+  const zeros = v.filter((x) => !x).length;
+  if (input.motorFresh || v.some((x) => x == null) || zeros > 1) return null;
+  const sum = v.reduce((a, x) => a + x, 0);
+  return v.map((x) => Math.round((x - (sum - x) / 5) * 1000) / 1000);
+}
+
+// 比べた2つのセルから候補を作る。sign は「割合が上がると①に有利なら +1」
+function compare(family, cell, base, m, sign, extra = {}) {
+  const p0 = rateOf(base);
+  if (!cell[0] || p0 == null) return null;
+  const score = shrunk(cell[0], cell[1], p0, m);
+  const toOne = sign * Math.sign(rateOf(cell) - p0);
+  return { family, cell, base, p0, score, toOne, ...extra };
+}
+
+// 本人の期の窓が平均の窓とずれる時は、比べない（公式の最新の期の取り込みの前後・出走0の期を飛ばして古い期を
+// 足した選手・窓より前のレース）。窓の中の一部だけ（新人）は比べる
+const inWindow = (course, terms) =>
+  course?.from >= terms.from && course.to === terms.to;
+
+function personCandidates(input, data) {
+  return input.boats.map((b, i) => {
+    const boat = i + 1;
+    if (!inWindow(b.course, data.cells.meta.terms)) return null;
+    const base = cellOf(data, `gcourse|${b.grade}|${boat}`);
+    const m = data.cells.meta.m[boat === 1 ? "one" : "lane"];
+    const family = boat === 1 ? "person1" : "person";
+    const cell = [b.course.n, b.course.x];
+    return compare(family, cell, base, m, boat === 1 ? 1 : -1, {
+      boats: [boat],
+    });
+  });
+}
+
+function flyingCandidates(input, data) {
+  const pair = pairKey(input);
+  return [1, 2, 3]
+    .filter((k) => input.boats[k - 1].flying)
+    .map((k) =>
+      compare(
+        "flying",
+        cellOf(data, `F|${pair}|${k}|1`),
+        cellOf(data, `F|${pair}|${k}|0`),
+        data.cells.meta.m.F,
+        -1,
+        {
+          boats: [k],
+        },
+      ),
+    );
+}
+
+function motorBoat1(input, data, diff) {
+  const { motorBand } = PICK_LINES;
+  if (Math.abs(diff) < motorBand) return null;
+  const pair = pairKey(input);
+  const band = diff > 0 ? "高" : "低";
+  return compare(
+    "motor",
+    cellOf(data, `m1|${pair}|${band}`),
+    cellOf(data, `mall|${pair}`),
+    data.cells.meta.m.motor1,
+    1,
+    {
+      boats: [1],
+      high: diff > 0,
+    },
+  );
+}
+
+// 2〜6号艇のモーターが良い艇は1枚にまとめる（値は差がいちばん大きい艇の枠と級）
+function motorOuter(input, data, diffs) {
+  const found = [2, 3, 4, 5, 6]
+    .filter((no) => diffs[no - 1] >= PICK_LINES.motorBand)
+    .map((no) => {
+      const g = input.boats[no - 1].grade;
+      return compare(
+        "motor",
+        cellOf(data, `mk|${g}|${no}`),
+        cellOf(data, `mkall|${g}|${no}`),
+        data.cells.meta.m.motorK,
+        -1,
+        {
+          boats: [no],
+          high: true,
+        },
+      );
+    })
+    .filter(Boolean)
+    .sort((a, b) => Math.abs(b.score) - Math.abs(a.score));
+  if (!found.length) return null;
+  return {
+    ...found[0],
+    shown: found[0].boats[0],
+    boats: found.map((c) => c.boats[0]).sort(),
+  };
+}
+
+function motorCandidates(input, data) {
+  const diffs = motorDiffs(input);
+  if (!diffs) return [];
+  return [motorBoat1(input, data, diffs[0]), motorOuter(input, data, diffs)];
+}
+
+// 前付けの常連。並べる順は全国、見せる値は会場（会場の走が30未満なら全国。30 は number-wording.md の灰の線）
+function frontCandidate(input, data) {
+  const takers = [2, 3, 4, 5, 6].filter((no) => input.boats[no - 1].frontTaker);
+  if (!takers.length) return null;
+  const pair = pairKey(input);
+  const m = data.cells.meta.m.front;
+  const national = compare(
+    "front",
+    cellOf(data, `front|${pair}|1`),
+    cellOf(data, `front|${pair}|0`),
+    m,
+    1,
+  );
+  if (!national) return null;
+  const local = compare(
+    "front",
+    cellOf(data, `vfront|${pair}|${input.venue}|1`),
+    cellOf(data, `vfront|${pair}|${input.venue}|0`),
+    m,
+    1,
+  );
+  const shownCell = local && local.cell[0] >= 30 ? local : null;
+  return {
+    ...national,
+    ...(shownCell && {
+      cell: shownCell.cell,
+      base: shownCell.base,
+      p0: shownCell.p0,
+      toOne: shownCell.toOne,
+    }),
+    local: Boolean(shownCell),
+    boats: takers,
+  };
+}
+
+function venueCandidate(input, data) {
+  const pair = pairKey(input);
+  return compare(
+    "venue",
+    cellOf(data, `venue|${pair}|${input.venue}`),
+    cellOf(data, `pair|${pair}`),
+    data.cells.meta.m.venue,
+    1,
+  );
+}
+
+function windCandidate(input, data) {
+  if (!(input.windSpeed >= PICK_LINES.strongWind)) return null;
+  const pair = pairKey(input);
+  return compare(
+    "wind",
+    cellOf(data, `vwind|${pair}|${input.venue}|5m以上`),
+    cellOf(data, `venue|${pair}|${input.venue}`),
+    data.cells.meta.m.wind,
+    1,
+  );
+}
+
+export function raceHintCandidates(input, data) {
+  return [
+    ...personCandidates(input, data),
+    ...flyingCandidates(input, data),
+    ...motorCandidates(input, data),
+    frontCandidate(input, data),
+    venueCandidate(input, data),
+    windCandidate(input, data),
+  ].filter(Boolean);
+}
+
+const bySize = (a, b) => Math.abs(b.score) - Math.abs(a.score);
+
+// 1枚目: 本人の①と会場より、ほかの線を超える物を先にする。そのとき①の本人は2枚目の席
+function order(sorted) {
+  const top = sorted[0];
+  const other = sorted.find(
+    (c) => !DEMOTE.includes(c.family) && Math.abs(c.score) >= PICK_LINES.entry,
+  );
+  const first = other ?? top;
+  const rest = sorted.filter((c) => c !== first && c.family !== first.family);
+  const one = other && rest.find((c) => c.family === "person1");
+  const counter = one ?? rest.find((c) => c.toOne && c.toOne !== first.toOne);
+  return { first, counter, rest };
+}
+
+/** 出す候補（最大3枚。種類は1つずつ）。目立つ物が無ければ①の本人を fallback の1枚にする */
+export function pickRaceHints(input, data) {
+  const all = raceHintCandidates(input, data);
+  const big = all.filter((c) => Math.abs(c.score) >= PICK_LINES.line);
+  // 前付けの常連がいるレースの会場の値は、前付けの1枚の中で見る
+  const hasFront = big.some((c) => c.family === "front");
+  const sorted = big
+    .filter((c) => !(hasFront && c.family === "venue"))
+    .sort(bySize);
+  if (!sorted.length || Math.abs(sorted[0].score) < PICK_LINES.entry) {
+    const one = all.find((c) => c.family === "person1");
+    return one ? [{ ...one, fallback: true }] : [];
+  }
+  const { first, counter, rest } = order(sorted);
+  const chosen = [first, ...(counter ? [counter] : [])];
+  for (const c of rest)
+    if (
+      chosen.length < PICK_LINES.cards &&
+      !chosen.some((q) => q.family === c.family)
+    )
+      chosen.push(c);
+  return chosen;
+}
