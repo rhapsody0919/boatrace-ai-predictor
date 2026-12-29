@@ -4,6 +4,7 @@
  * 来ていなければ過去の記録の事実の文にする。原因・今日の結果・買い目は書かない。
  */
 import { PICK_LINES, pickRaceHints, rateOf } from "./raceHintPick.js";
+import { lineName } from "./raceHintNames.js";
 import { lossLine, pairBasis } from "./raceHintLoss.js";
 
 /**
@@ -20,6 +21,8 @@ export const SAY_LINES = Object.freeze({
   cond: 10,
   // 「よく勝っている」「勝ちやすい」と書く割合の下限（半分に届かない割合を勝つと読ませない）
   often: 0.5,
+  lost: 0.6,
+  lostVenue: 0.5,
 });
 
 const MARK = ["", "①", "②", "③", "④", "⑤", "⑥"];
@@ -59,9 +62,10 @@ export function personVerdict([n, x], p0) {
 const lean = (verdict) =>
   verdict === "up" || verdict === "more" ? "多め" : "少なめ";
 
-// 「勝ちやすい」は半分を超える時だけ（半分に届かない割合を勝つと読ませない）
-const easy = (verdict, rate) => {
-  if (verdict === "down") return "①が負けやすい";
+// 「勝ちやすい」は半分を超える時だけ（半分に届かない割合を勝つと読ませない）。「負けやすい」は、下がっても
+// 6割ある割合には書かない（lost の線。会場と全国の比べは lostVenue）。どちらも目安（根拠なし）
+const easy = (verdict, rate, lost = SAY_LINES.lost) => {
+  if (verdict === "down") return rate < lost ? "①が負けやすい" : null;
   if (verdict === "up" && rate > SAY_LINES.often) return "①が勝ちやすい";
   return null;
 };
@@ -109,7 +113,9 @@ function frontLine(c, input) {
 function venueLine(c, input) {
   const v = cellVerdict(c.cell, c.base);
   const name = input.venueName;
-  const word = easy(v, rateOf(c.cell));
+  const word =
+    easy(v, rateOf(c.cell), SAY_LINES.lostVenue) ??
+    (v === "down" ? "①が全国ほど勝てていない" : null);
   const more = v === "up" || v === "more" ? "多かった" : "少なかった";
   let text = word ? `${name}は、${word}` : `${name}の①は、全国より1着が${more}`;
   if (v === "flat") text = `${name}の①の1着は、全国並みだった`;
@@ -117,17 +123,11 @@ function venueLine(c, input) {
 }
 
 function motorText(c, v) {
-  const b = marks(c.boats);
-  const kind = c.high ? "良い" : "低め";
-  const sure = c.high ? "up" : "down";
-  if (v === sure)
-    return `${b}はモーターが${kind}。${c.high ? "勝ちやすい" : "負けやすい"}材料`;
-  const head = `${b}はモーターが${kind}。`;
-  if (v === "flat") return `${head}全国では1着はほぼ同じだった`;
-  // 差の向きがモーターの良し悪しどおりなら「全国でも」、逆なら「全国では」
-  const agrees = (lean(v) === "多め") === c.high;
-  const which = c.high ? "良いモーター" : "低めのモーター";
-  return `${head}全国${agrees ? "でも" : "では"}${which}は1着が${lean(v)}`;
+  const who = MARK[c.shown ?? c.boats[0]];
+  const head = `${marks(c.boats)}はモーターの2連率が${c.high ? "高い" : "低い"}。こういう時の${who}`;
+  return v === "flat"
+    ? `${head}の1着は、ほぼ同じだった`
+    : `${head}は1着が${lean(v)}`;
 }
 
 // 値は全国の、c.shown の艇の枠（高い艇がいくつあっても1艇の枠と級）
@@ -135,7 +135,7 @@ function motorLine(c) {
   const v = cellVerdict(c.cell, c.base);
   return {
     text: motorText(c, v),
-    refLabel: "全部",
+    refLabel: "モーターを問わず",
     scope: "全国",
     shownBoat: c.shown ?? c.boats[0],
   };
@@ -195,15 +195,16 @@ function laneText(name, course, grade, verdict, rate) {
   if (verdict === "strong") return `${name}は${course}コースが得意`;
   if (verdict === "weak") return `${name}は${course}コースで苦戦`;
   const head = `${name}の${course}コースは、`;
-  if (verdict === "even") return `${head}${grade}の平均くらい`;
-  if (verdict === "below") return `${head}${grade}にしては勝ちが少ない`;
+  if (verdict === "even") return `${head}${grade}なら普通`;
+  if (verdict === "below")
+    return `${name}は、${grade}にしては${course}コースで勝てていない`;
   return rate >= SAY_LINES.often
     ? `${name}は${course}コースでよく勝っている`
     : `${head}${grade}にしては勝ちが多い`;
 }
 
 function conditionText(name, cond, grade, verdict, rate, but) {
-  if (verdict === "even") return `${name}は${cond.at}は、${grade}の平均くらい`;
+  if (verdict === "even") return `${name}は${cond.at}は、${grade}なら普通`;
   const head = `${name}は${cond.at}、${grade}にしては勝ちが`;
   if (verdict === "weak" || verdict === "below") return `${head}少ない`;
   if (rate < SAY_LINES.often) return `${head}多い`;
@@ -238,6 +239,7 @@ function personLine(c, input, data, lead) {
     condition: use ? cond.key : null,
     // 風の本人の値は静的な表の期間。ほかは画面が持っている値の期間
     period: cond?.key === "wind" ? data.cells.meta.terms : null,
+    even: verdict === "even",
     scope: "本人",
   };
 }
@@ -271,10 +273,13 @@ export function raceHintLines(input, data) {
       ? personLine(c, input, data, i ? lead : null)
       : LINE_OF[c.family](c, input);
     const cell = line.cell ?? c.cell;
+    const named = { ...line, cell };
     return {
       family: c.family,
       boats: c.boats ?? [],
       text: line.text,
+      ...lineName(c, named, input, data.cells.meta),
+      even: line.even ?? false,
       rate: rateOf(cell),
       n: cell[0],
       wins: cell[1],
