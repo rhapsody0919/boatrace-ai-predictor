@@ -52,6 +52,7 @@ const cardOf = ({ boat_number: boat, f_count: count }) => {
   };
 };
 
+// i18n-allow-start: 欄は日本語の画面だけに出す（下の部品の中で ja 以外は何も返さない）
 // 表の1行。行のどこを押しても開く（キーボードと読み上げは右端のボタン。押すと行の onClick に届く）
 function HintRow({ entry, onOpen }) {
   const boat = entry.boat_number;
@@ -97,7 +98,6 @@ export default function RaceHintStrip({ raceId, prediction }) {
   useRootClass("body", "race-hint-sheet", Boolean(opened));
   // 予想する時の材料なので、結果の出たレースには出さない
   if (i18n.language !== "ja" || prediction?.result?.finished) return null;
-  // i18n-allow-start: 日本語の画面だけに出す欄（上で ja 以外は返す）
   if (failed) return <InlineFetchError message={`${t("raceHint.title")}を読み込めませんでした`} onRetry={retry} />;
   const hits = rows.filter((r) => FLYING_OUTER_WIN[r.boat_number] && r.f_count > 0);
   if (hits.length === 0) return null;
@@ -149,5 +149,5 @@ export default function RaceHintStrip({ raceId, prediction }) {
       )}
     </section>
   );
-  // i18n-allow-end
 }
+// i18n-allow-end
