@@ -189,7 +189,10 @@ export function adaptCopiedRacerHtml(html, { mainAssets, distHas }) {
     return { ok: false, reason: "保存の目印が無い（SPA の外枠・描きかけ）" };
   if (/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(html))
     return { ok: false, reason: "noindex" };
+  // 画面が塊を後から取ると、描いた版の名の先読みの link が <head> に残る。残すと次の版で写せないので外す
+  // （無くても動的 import が取る）
   const out = html
+    .replace(/<link rel="modulepreload"[^>]*>/g, "")
     .replace(/\/assets\/main-[A-Za-z0-9_-]+\.js/g, mainAssets.js)
     .replace(/\/assets\/main-[A-Za-z0-9_-]+\.css/g, mainAssets.css);
   const refs = [

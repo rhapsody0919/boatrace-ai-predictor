@@ -321,6 +321,12 @@ const ctx = {
     r.ok,
   );
 }
+{
+  // 塊の名は版ごとに変わる。先読みの link が指す前の版の塊で「このビルドに無い参照」にしない
+  const link = '<link rel="modulepreload" as="script" crossorigin="" href="/assets/Chart-OLD3.js">';
+  const r = adaptCopiedRacerHtml(copiedPage().replace("</head>", `${link}</head>`), ctx);
+  check("写し: 先読みの link（modulepreload）を外して写す", r.ok && !r.html.includes("modulepreload"), JSON.stringify(r).slice(0, 200));
+}
 
 // ---- 後半の場面（verifyData/racer-snapshot-plan-scenes.js） ----
 runRacerSnapshotPlanScenes1({ check, completedHtml, loadGenerator, NOW, hoursAgo, okStatus, copiedPage, ctx });
