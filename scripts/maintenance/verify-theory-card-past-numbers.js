@@ -1,7 +1,7 @@
 /**
- * verify-theory-card-past-numbers.js - セオリーカード TC-T1・T2・T3・T5 が過去の数字（件数つき）を出し、「準備中」に戻らない（BOA-1815）
+ * verify-theory-card-past-numbers.js - セオリーカード TC-T1・T2・T3・T5・T9 が過去の数字（件数つき）を出し、「準備中」に戻らない（BOA-1815）
  *
- * 期待値は data/analysis/theory-cards/results.json（2026-12-29 に測った値、scripts/analysis/theory-cards/by-*.sql）の写し。
+ * 期待値は data/analysis/theory-cards/ の results.json・weight-venue.json（2026-12-29 に測った値、scripts/analysis/theory-cards/by-*.sql）の写し。
  * 画面が使う theoryCard を呼んで見る。数え直して値を変えるときは、この試験も同じ PR で直す
  *
  * 実行: node scripts/maintenance/verify-theory-card-past-numbers.js
@@ -13,7 +13,12 @@ import { theoryCard } from "../../src/utils/assistTheory.js";
 const EXPECTED = {
   // 順は 向かい風4m以上・風速1m以下か横風・追い風4m以上
   "TC-T1": {
-    rates: [["全24場。コースは本番の進入。4〜6コースのどれかがまくりかまくり差しで1着", "16.7 12.9 13.0"]],
+    rates: [
+      [
+        "全24場。コースは本番の進入。4〜6コースのどれかがまくりかまくり差しで1着",
+        "16.7 12.9 13.0",
+      ],
+    ],
     counts: "50,778 181,494 50,442",
   },
   // 順は 追い風4m以上・風速1m以下か横風・向かい風4m以上
@@ -43,15 +48,31 @@ const EXPECTED = {
     counts: "31,165 45,990 3,872 1,112 9,367 190 8,946 421",
     inline: true, // 件数は率の横に付ける
   },
+  // 順は 軽い・重い・その間。単位は秒（6艇の平均との差）
+  "TC-T9": {
+    rates: [
+      ["直線の展示タイム", "0.030 0.037 0.000"],
+      ["まわり足の展示タイム", "0.069 0.016 0.004"],
+    ],
+    counts: "4,722 4,097 66,283 5,435 4,673 77,204",
+    value: /(\d\.\d{3})秒/g,
+    inline: true,
+  },
 };
 
-for (const [id, { rates, counts, inline }] of Object.entries(EXPECTED)) {
+for (const [
+  id,
+  { rates, counts, inline, value = /(\d+\.\d)%/g },
+] of Object.entries(EXPECTED)) {
   const card = theoryCard(id, {});
   assert.ok(card.meas, `${id}: 過去レースの傾向が無い（「準備中」になる）`);
   const { notes } = card.meas;
   rates.forEach(([head, values], i) => {
-    assert.ok(notes[i]?.startsWith(head), `${id}: ${i + 1}段落目の頭が「${head}」でない`);
-    const found = [...notes[i].matchAll(/(\d+\.\d)%/g)].map((m) => m[1]);
+    assert.ok(
+      notes[i]?.startsWith(head),
+      `${id}: ${i + 1}段落目の頭が「${head}」でない`,
+    );
+    const found = [...notes[i].matchAll(value)].map((m) => m[1]);
     assert.equal(found.join(" "), values, `${id}: 「${head}」の率`);
   });
   const last = notes.at(-1);
@@ -69,7 +90,13 @@ for (const [id, { rates, counts, inline }] of Object.entries(EXPECTED)) {
 }
 
 const tide = theoryCard("TC-T3", {});
-assert.ok(tide.likely.endsWith("この形になっていない"), "TC-T3: 通説と数字が合わないことをつなぐ文が無い");
-for (const v of ["江戸川", "大村", "丸亀", "福岡"]) assert.ok(tide.meas.notes.join().includes(v), `TC-T3: 会場名 ${v} が無い`);
+assert.ok(
+  tide.likely.endsWith("この形になっていない"),
+  "TC-T3: 通説と数字が合わないことをつなぐ文が無い",
+);
+for (const v of ["江戸川", "大村", "丸亀", "福岡"])
+  assert.ok(tide.meas.notes.join().includes(v), `TC-T3: 会場名 ${v} が無い`);
 
-console.log(`OK: セオリーカード ${Object.keys(EXPECTED).length} 枚の過去の数字`);
+console.log(
+  `OK: セオリーカード ${Object.keys(EXPECTED).length} 枚の過去の数字`,
+);
