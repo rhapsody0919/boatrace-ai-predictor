@@ -84,7 +84,7 @@ export function toRelayRequest(input, init = {}, relayBase) {
   };
 }
 
-/** Supabase が 5xx を返した失敗の印（値は上流の status）。中継と /api/predictions が付ける */
+/** Supabase が 5xx を返した失敗の印（値は上流の status。中継の時間切れは 504）。中継と /api/predictions が付ける */
 export const UPSTREAM_FAILURE_HEADER = "x-sb-relay-upstream";
 
 /** @param {{ headers: { has: (name: string) => boolean } }} response */
