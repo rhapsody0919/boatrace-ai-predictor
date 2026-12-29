@@ -6,10 +6,11 @@
  * 1. 本文を作る関数が投げても 200 で title・canonical が残り、bodyHtml と seed は null
  * 2. 名前に閉じタグと `<` があっても、本文と種の字に生の `<` の形で出ない
  * 3. 種は版・登録番号・最新の出走日・全ての期の行を持つ（期を間引かない）。表は直近4期だけ
+ * 4. 版違い・壊れた JSON・別の選手の種は読まない
  */
 import assert from "node:assert/strict";
 import { respondRacerHead } from "../../api/_lib/pageHeadRacer.js";
-import { RACER_SEED_VERSION, serializeRacerSeed } from "../../src/pure/racerSeed.js";
+import { parseRacerSeed, RACER_SEED_VERSION, serializeRacerSeed } from "../../src/pure/racerSeed.js";
 
 const EVIL = "峰</script><img src=x>";
 const period = (year, no) => ({
@@ -59,5 +60,11 @@ assert.deepEqual(
 );
 assert.equal(json.bodyHtml.match(/<th scope="row">/g).length, 4);
 assert.ok(json.bodyHtml.includes("登録番号 4320・佐賀支部・A1"));
+
+const text = serializeRacerSeed(json.seed);
+assert.equal(parseRacerSeed(text, "4320").racerId, "4320");
+assert.equal(parseRacerSeed(text, "3941"), null);
+assert.equal(parseRacerSeed(serializeRacerSeed({ ...json.seed, seedV: RACER_SEED_VERSION + 1 }), "4320"), null);
+for (const broken2 of ["{", "null", "[]", "", null]) assert.equal(parseRacerSeed(broken2, "4320"), null, String(broken2));
 
 console.log("verify-racer-raw-body: OK");

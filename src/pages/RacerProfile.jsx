@@ -10,6 +10,7 @@ import {
 } from "../utils/racerIndexPolicy";
 import { getDaysAgoJST, getTodayJST, isToday } from "../utils/dateUtils";
 import {
+  useRacerSeed,
   useRacerPageData,
   useRacerStats,
   useRacerMotor,
@@ -33,12 +34,13 @@ import "./RacerProfile.css";
 export default function RacerProfile() {
   const { racerId } = useParams();
   const validId = isRacerIdFormat(racerId);
-  const { data, loading, error, incomplete, retry } = useRacerPageData(racerId, validId);
+  const seed = useRacerSeed(racerId);
+  const { data, loading, error, incomplete, retry } = useRacerPageData(racerId, validId, seed);
   const { stats, statsLoading } = useRacerStats(racerId, validId);
   const [historyLoad, setHistoryLoad] = useState(null);
   const { motorState, motorStatus } = useRacerMotor(racerId, validId);
   const historyState = historyLoad?.racerId === racerId ? historyLoad.state : "loading";
-  const periodStats = useRacerPeriodStats(racerId, validId);
+  const periodStats = useRacerPeriodStats(racerId, validId, seed);
   // 進入コース別成績（公式）の差の基準（全選手の同じコース、直近3期）。期別の節にまとめて渡す
   const courseBaseline = useCourseWinRateNational();
   const period = { ...periodStats, courseBaseline };
