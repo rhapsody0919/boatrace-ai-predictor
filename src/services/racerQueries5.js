@@ -7,7 +7,7 @@
  * 級別は racer_profiles.grade_at_scrape ではなく race_entries の最新出走時点の値を使う
  * （docs/adr/0023-racer-grade-freshness.md）。
  */
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import {
   getAllRacersLite,
   getRacerAggregatedStats,
@@ -23,11 +23,11 @@ import {
   getExhibitionTimeTrend,
   getRacerBoatReturnRate,
 } from "./racerQueries3.js";
-import { parseRaceId } from "../utils/raceId";
+import { parseRaceId } from "../utils/raceId.js";
 import { errorMessageOf } from "../utils/errorMessage.js";
 import { makeRacer } from "../pure/racerModel.js";
 import { latestRegistrationPeriod, parseRegistrationPeriod, rookieYearOf } from "../pure/rookieYear.js";
-import { getTodayJST } from "../utils/dateUtils";
+import { getTodayJST } from "../utils/dateUtils.js";
 
 async function getRacerProfile(racerId) {
   if (!supabase) return null;
