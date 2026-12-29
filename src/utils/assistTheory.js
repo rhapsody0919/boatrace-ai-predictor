@@ -12,6 +12,7 @@ import {
   ENTRY_THEORY,
   FORM_THEORY,
   TEXT_THEORY,
+  flyingNotCounted,
 } from "../data/theoryCatalog.js";
 import { ASSIST_COPY as C } from "../data/thinkingAssistCopy.js";
 import { guideStepsWith } from "../pure/predictionAssistGuide.js";
@@ -332,7 +333,7 @@ const TEXT_TODAY = {
   "TC-T4": (ctx, boat, r) => {
     if (!(r?.fCount > 0)) return null;
     const mark = C.theoryTodayBoat(boat, `F${r.fCount}`);
-    return boat <= 3 ? hit(mark) : pending(C.theoryFlyingNotCounted(mark));
+    return boat <= 3 ? hit(mark) : pending(flyingNotCounted(mark));
   },
   "TC-T5": (ctx, boat, r) =>
     r?.tilt != null && ctx.post

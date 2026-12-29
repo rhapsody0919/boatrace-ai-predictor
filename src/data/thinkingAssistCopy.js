@@ -476,7 +476,6 @@ export const ASSIST_COPY = Object.freeze({
   theoryBarLegend: "棒を押すと件数とぶれ幅（件数が少ないほど広い）が開く",
   tidePrep: "今日の分は会場の本日のページに",
   theoryTodayBoat: (boat, t) => `${boat}号艇は${t}`,
-  theoryFlyingNotCounted: (mark) => `${mark}。4〜6号艇がF持ちのときは数えていない`,
   theoryTodayRound: (round) => `今日は${round}`,
   theoryTodayX1: (v, rank) => `今日の1号艇は ${v}（6艇で${rank}番目）`,
   theoryPendingExhibition: "展示の後に分かる",

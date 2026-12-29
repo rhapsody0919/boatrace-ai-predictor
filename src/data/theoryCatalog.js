@@ -54,6 +54,10 @@ export const ENTRY_THEORY = Object.freeze({
   },
 });
 
+/** 4〜6号艇の F 札から開いたときの「今日」の文（数えたのは1〜3号艇だけ） */
+export const flyingNotCounted = (mark) =>
+  `${mark}。4〜6号艇がF持ちのときは数えていない`;
+
 /**
  * 文のセオリー。fixedNote（文字列か段落の配列）は過去の固定の値、無いカードは「準備中」。
  * TC-T1・T2・T3・T5・T9 の値の出どころは data/analysis/theory-cards/ の JSON（BOA-1815）
