@@ -18,7 +18,7 @@ export default function RacerFrontTaking({ summary, failed, onRetry }) {
 
   let body;
   if (failed) {
-    body = <InlineFetchError onRetry={onRetry} />;
+    body = <InlineFetchError message="前付けの傾向を読み込めませんでした。" onRetry={onRetry} />;
   } else if (!summary) {
     body = <div className="drt-skeleton racer-front-taking__skeleton" aria-hidden="true" />;
   } else if (summary.runs === 0) {
