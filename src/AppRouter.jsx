@@ -449,7 +449,8 @@ export default function AppRouter() {
       <ChunkGuard>
         {/* page_view・head・スクロールは画面と同じ Suspense に置く。塊が来る前に前の title で送らない */}
         {/* 分けた画面を直に開いた時と読み直しの後は、塊が届くまでヘッダだけを出す（白いままにしない） */}
-        <Suspense fallback={<div className="app"><Header /></div>}>
+        {/* 控えのヘッダは押せない（押した後で画面のヘッダに差し替わり、開いたメニューが閉じる） */}
+        <Suspense fallback={<div className="app" inert><Header /></div>}>
           <AdRefresh />
           <ScrollToTop />
           <PageViewTracker />
