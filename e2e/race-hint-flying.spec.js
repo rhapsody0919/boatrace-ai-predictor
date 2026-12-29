@@ -39,13 +39,14 @@ for (const width of [320, 375, 1440]) {
     await open(page, [2]);
     const hint = page.getByTestId("race-hint");
     const table = hint.getByRole("table", { name: "龍神ヒント" });
-    await expect(table.getByRole("columnheader", { name: "当てはまる時" })).toBeVisible();
-    const row = table.getByRole("row", { name: /F持ち/ });
+    await expect(table.getByRole("columnheader", { name: "F持ち" })).toBeVisible();
+    await expect(table.getByRole("columnheader", { name: "Fなし" })).toBeVisible();
+    const row = table.getByRole("row", { name: /3〜6号艇が1着/ });
     await expect(row.getByRole("rowheader")).toContainText("3〜6号艇が1着");
     await expect(row.getByRole("cell").nth(0)).toHaveText("32.9%59,126レース中");
     await expect(row.getByRole("cell").nth(1)).toHaveText("30.8%358,551レース中");
     await expect(hint).toContainText("過去のレース・全24場・2019年5月〜2026年12月26日");
-    await expect(hint).not.toContainText("各行は艇ごと");
+    await expect(hint).not.toContainText("2艇以上がF持ちのレース");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     if (width === 1440) expect((await table.boundingBox()).width).toBeLessThanOrEqual(720);
     // 行のボタン以外（数字の上）を押しても開く
@@ -78,8 +79,8 @@ test("2艇は2行と別々の値の断り、3艇目も印を出して押すと�
   await open(page, [1, 2, 3]);
   const hint = page.getByTestId("race-hint");
   await expect(hint.getByRole("rowheader")).toHaveCount(2);
-  await expect(hint).toContainText("各行は艇ごとの割合で、F持ちが重なるレースに絞った値ではありません。");
-  await hint.getByText("3号艇もF持ち").click();
+  await expect(hint).toContainText("2艇以上がF持ちのレースだけの値ではありません。");
+  await hint.getByRole("row", { name: /もF持ち/ }).click();
   await expect(page.getByRole("dialog")).toContainText("3号艇 F1");
 });
 
@@ -98,12 +99,13 @@ test("F 数の取得に失敗したら、欄を黙って消さずに失敗を出
   await expect(page.getByTestId("race-hint")).toBeVisible();
 });
 
-test("F の取得が遅れて欄が後から出ても、ページの layout-shift の合計が小さい", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+test("F の取得が遅れて欄が画面の中に後から出ても、下の節が下がる量は欄の高さより小さい", async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  // 時計を固定しているので時刻では区切らず、欄を出す直前までの件数で区切る
   await page.addInitScript(() => {
-    window.__shift = 0;
+    window.__shifts = [];
     new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shift += e.value;
+      for (const e of list.getEntries()) window.__shifts.push(e.value);
     }).observe({ type: "layout-shift", buffered: true });
   });
   await beforeResult(page);
@@ -114,12 +116,23 @@ test("F の取得が遅れて欄が後から出ても、ページの layout-shif
     await route.fulfill({ json: rows([1, 2]) });
   });
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".race-tabs-btn").first()).toBeVisible({ timeout: 25000 });
-  release();
-  await expect(page.getByTestId("race-hint")).toBeVisible();
+  const section = page.locator(".prediction-section");
+  await expect(section).toBeVisible({ timeout: 25000 });
+  await expect(page.getByTestId("race-entrants").locator(".race-entrants__item")).toHaveCount(6);
   await page.waitForTimeout(1500);
-  // CLS の「良」の上限 0.1 より小さい目安（根拠なし）。race-detail-entrants-cls-layout.spec.js と同じ値
-  expect(await page.evaluate(() => window.__shift)).toBeLessThan(0.02);
+  const top = () => section.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const before = await top();
+  const count = await page.evaluate(() => window.__shifts.length);
+  release();
+  const hint = page.getByTestId("race-hint");
+  await expect(hint).toBeInViewport();
+  await page.waitForTimeout(1500);
+  // 欄のすぐ下の節の余白を詰めているので、下がる量は欄の高さより小さい。詰めが外れると超える
+  expect((await top()) - before).toBeLessThan((await hint.boundingBox()).height);
+  // 欄の分のずれだけの合計。上限は CLS の「良」の 0.1
+  const shift = await page.evaluate((n) => window.__shifts.slice(n).reduce((sum, v) => sum + v, 0), count);
+  expect(shift).toBeGreaterThan(0);
+  expect(shift).toBeLessThan(0.1);
 });
 
 test("日本語でない画面には出さない", async ({ page }) => {
