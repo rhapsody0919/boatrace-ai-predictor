@@ -7,9 +7,8 @@
  * - 5xx の本文が止まる時は、今までの 5xx の失敗（502・上流の status の印）
  * - 時間内の応答（本文が少し遅れる物も）と 5xx は今までどおり
  * - 既定の時間切れは匿名の statement_timeout（3秒）より長く、Edge の応答開始の上限（25秒）より短い
- * 偽の上流は手元の HTTP サーバーで、関数の fetch はそのまま動かす。
+ * 偽の上流は globalThis.fetch の差し替えで、本物と同じく signal の abort で応答の待ちと本文の読みを失敗させる。
  */
-import http from "node:http";
 import { createRelayHandler, UPSTREAM_TIMEOUT_MS } from "../../api/_lib/sbRelay.js";
 import { createRelayFetch } from "../../src/pure/relayFetch.js";
 
@@ -25,23 +24,43 @@ function check(label, actual, expected) {
   }
 }
 
-let mode = "ok";
-let closed = 0;
-const JSON_TYPE = { "content-type": "application/json" };
-const server = http.createServer((req, res) => {
-  res.on("close", () => (closed += 1));
-  if (mode === "silent") return;
-  const status = mode.startsWith("5xx") ? 503 : 200;
-  res.writeHead(status, JSON_TYPE);
-  if (mode === "ok") return res.end('[{"code":1}]');
-  if (mode === "5xx") return res.end('{"code":"57014"}');
-  res.write('[{"code":');
-  if (mode === "slow") setTimeout(() => res.end("1}]"), TIMEOUT_MS / 4);
-});
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const SB = `http://127.0.0.1:${server.address().port}`;
+const SB = "https://example.supabase.test";
 process.env.VITE_SUPABASE_URL = SB;
 process.env.VITE_SUPABASE_ANON_KEY = "anon-test-key";
+
+let mode = "ok";
+let upstreamSignal = null;
+const JSON_TYPE = { "content-type": "application/json" };
+const encode = (text) => new TextEncoder().encode(text);
+const onAbort = (signal, listener) => signal?.addEventListener("abort", listener, { once: true });
+const abortError = () => new DOMException("This operation was aborted", "AbortError");
+
+/** 本文の先頭だけ返して止まる。slow は少し後に続きを返し、ほかは abort で error になる */
+function partialBody(signal, slow) {
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(encode('[{"code":'));
+      onAbort(signal, () => controller.error(abortError()));
+      if (!slow) return;
+      setTimeout(() => {
+        if (signal?.aborted) return;
+        controller.enqueue(encode("1}]"));
+        controller.close();
+      }, TIMEOUT_MS / 4);
+    },
+  });
+}
+
+globalThis.fetch = (url, init) => {
+  const signal = init?.signal;
+  upstreamSignal = signal ?? null;
+  if (mode === "silent") return new Promise((_, reject) => onAbort(signal, () => reject(abortError())));
+  const status = mode.startsWith("5xx") ? 503 : 200;
+  let body = partialBody(signal, mode === "slow");
+  if (mode === "ok") body = '[{"code":1}]';
+  if (mode === "5xx") body = '{"code":"57014"}';
+  return Promise.resolve(new Response(body, { status, headers: JSON_TYPE }));
+};
 console.error = () => {}; // 関数が出す失敗のログ（期待した失敗）を出さない
 
 const RELAY = "https://www.boat-ai.jp/api/sb";
@@ -61,7 +80,7 @@ const screenFetch = createRelayFetch(
 async function read(nextMode) {
   mode = nextMode;
   directCalls = 0;
-  closed = 0;
+  upstreamSignal = null;
   let timer;
   const hang = new Promise((resolve) => (timer = setTimeout(() => resolve("返らない"), HANG_MS)));
   try {
@@ -89,15 +108,12 @@ for (const [label, nextMode, expected] of [
   check(`${label}: status・印・Cache-Control`, got, expected);
   check(`${label}: 直の読み`, directCalls, 0);
   if (expected[0] === 504) {
-    check(`${label}: 接続先を出さない`, text.includes("127.0.0.1"), false);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    check(`${label}: 上流の接続を閉じる`, closed, 1);
+    check(`${label}: 接続先を出さない`, text.includes("supabase"), false);
+    check(`${label}: 上流への要求を止める`, upstreamSignal?.aborted ?? false, true);
   }
 }
 check("既定の時間切れの範囲", UPSTREAM_TIMEOUT_MS > 3000 && UPSTREAM_TIMEOUT_MS < 25000, true);
 
-server.closeAllConnections();
-server.close();
 if (failures.length > 0) {
   process.stdout.write(`verify-sb-relay-upstream-timeout: ${failures.length}/${checked} 件が期待と違う\n`);
   for (const f of failures) process.stdout.write(`  - ${f}\n`);
