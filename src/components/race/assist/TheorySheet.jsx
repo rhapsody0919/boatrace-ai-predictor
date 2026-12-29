@@ -4,7 +4,12 @@ import Fold from "./Fold";
 import BoatBadge from "../BoatBadge";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { POOL } from "../../../data/glossaryPeriods";
-import { FLYING_OUTER_WIN, outerBoats, ratePct } from "../../../data/theoryCatalog";
+import {
+  FLYING_COLS,
+  FLYING_OUTER_WIN,
+  outerBoats,
+  ratePct,
+} from "../../../data/theoryCatalog";
 
 const f1 = (v) => (v == null ? "—" : v.toFixed(1));
 /** 差（ポイント）。丸めて0になるときは「±0.0」（「-0.0」を出さない。ファン評価 PR5 1周目 指摘14） */
@@ -41,8 +46,11 @@ function FlyingTable({ boat: on }) {
           <th scope="col">
             <span className="ta-sr">条件と着順</span>
           </th>
-          <th scope="col">当てはまる時</th>
-          <th scope="col">でない時</th>
+          {FLYING_COLS.map((name) => (
+            <th key={name} scope="col">
+              {name}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -52,7 +60,7 @@ function FlyingTable({ boat: on }) {
             <tr key={key} className={boat === on ? "ta-flying-on" : undefined} aria-current={boat === on ? "true" : undefined}>
               <th scope="row">
                 <BoatBadge n={boat} size="sm" />
-                <span className="ta-sr">号艇</span> F持ち
+                <span className="ta-sr">号艇</span>が
                 <br />
                 {outerBoats(boat)}が1着
               </th>
