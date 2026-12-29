@@ -6,6 +6,7 @@ import { lazyPage } from "../lazyPage.js";
 import { useRootClass } from "../../hooks/useRootClass";
 import { getRaceEntryOfficialRatesBreakdown } from "../../services/raceQueries.js";
 import {
+  FLYING_COLS,
   FLYING_OUTER_WIN,
   FLYING_SCOPE,
   TEXT_THEORY,
@@ -63,7 +64,7 @@ function HintRow({ entry, onOpen }) {
       <th scope="row">
         <span className="race-hint__cond">
           <BoatBadge n={boat} size="sm" />
-          <span className="ta-sr">号艇</span>F持ち
+          <span className="ta-sr">号艇</span>が
         </span>
         <span className="race-hint__what">{outerBoats(boat)}が1着</span>
       </th>
@@ -115,8 +116,11 @@ export default function RaceHintStrip({ raceId, prediction }) {
               <th scope="col">
                 <span className="ta-sr">条件と着順</span>
               </th>
-              <th scope="col">当てはまる時</th>
-              <th scope="col">でない時</th>
+              {FLYING_COLS.map((name) => (
+                <th key={name} scope="col">
+                  {name}
+                </th>
+              ))}
               <th scope="col">
                 <span className="ta-sr">開く</span>
               </th>
@@ -128,7 +132,12 @@ export default function RaceHintStrip({ raceId, prediction }) {
             ))}
             {third && (
               <tr className="race-hint__row race-hint__more" onClick={() => setOpened(third)}>
-                <td colSpan={3}>{third.boat_number}号艇もF持ち（押すと割合が見られます）</td>
+                <td colSpan={3}>
+                  <span className="race-hint__cond">
+                    <BoatBadge n={third.boat_number} size="sm" />
+                    <span className="ta-sr">号艇</span>もF持ち（押すと割合が見られます）
+                  </span>
+                </td>
                 <td className="race-hint__go">
                   <button type="button" aria-haspopup="dialog" aria-label={`${third.boat_number}号艇がF持ちの時の割合を開く`}>
                     ›
@@ -139,7 +148,7 @@ export default function RaceHintStrip({ raceId, prediction }) {
           </tbody>
         </table>
         <p className="race-hint__note">
-          {hits.length > 1 && <span>各行は艇ごとの割合で、F持ちが重なるレースに絞った値ではありません。</span>}
+          {hits.length > 1 && <span>2艇以上がF持ちのレースだけの値ではありません。</span>}
           <span>過去のレース・{FLYING_SCOPE}</span>
         </p>
       </div>

@@ -64,6 +64,8 @@ export const FLYING_OUTER_WIN = Object.freeze({
   2: { held: [19460, 59126], none: [110272, 358551] },
   3: { held: [11866, 59482], none: [65965, 358195] },
 });
+/** 2列の表の列名（F持ちの型の呼び名。欄とシートで同じ） */
+export const FLYING_COLS = ["F持ち", "Fなし"];
 export const FLYING_SCOPE = "全24場・2019年5月〜2026年12月26日";
 export const ratePct = ([k, n]) => ((100 * k) / n).toFixed(1);
 /** 外の艇の艇番の範囲（1号艇なら「2〜6号艇」） */
