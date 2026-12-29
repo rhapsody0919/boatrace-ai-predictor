@@ -166,10 +166,12 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerPageHead.js` | 選手ページ（/racer/:id）の head の値（title・description・canonical）。人の画面（src/pages/RacerProf… | periodSentence, racerPageMeta |
 | `src/pure/racerRank.js` | 選手ページの「全選手の中の順位」の計算（純関数。オーナー承認 2026-12-16、案A。docs/design/racer-rank-view/）。 | entryFromPeriodRow, listedEntries, rankOf, rankInterval, WIN_SD_PER_RUN ほか2件 |
 | `src/pure/racerRankView.js` | 選手ページの「全選手の中の順位」の画面用の組み立て（純関数。承認 2026-12-16 の案A）。 | axisPos, buildRankView, DIST_BINS |
+| `src/pure/racerRawBody.js` | 選手ページの生の HTML の本文。取得の間に合わない読み手に、名前・級・公式成績を残すための短い形で、 | racerRawBodyHtml |
 | `src/pure/racerRecentForm.js` | 「直近30走の2連対率」の順位表の計算（純関数）。元の行は表 racer_recent_form（1選手1行、件数だけ。docs/design/racer-re… | isListedRecentRow, buildRecentFormRanking, RECENT_WINDOW, PREV_DAYS, RECENT_MAX_DAYS ほか3件 |
 | `src/pure/racerRunRows.js` | 1選手の走ごとの行（推移の図の1走1点と、押したときの枠の中身）を、出走の行・結果・本番ST の行から作る。 | finishRankOf, runRowsOf |
 | `src/pure/racerRunsTables.js` | RPC get_racer_runs（マイグレーション 212・213、ADR-0113）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerRuns, officialGradeOf |
 | `src/pure/racerScopedRunTables.js` | RPC get_racer_scoped_race_rows（マイグレーション 203）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerScopedRuns |
+| `src/pure/racerSeed.js` | 選手ページの「種」: サーバーが生の HTML に埋め、React が最初の描画の初期値にする材料（ADR-0114 の 2026-12-29 追記）。 | buildRacerSeed, RACER_SEED_VERSION, RACER_SEED_ELEMENT_ID, RACER_SEED_PERIOD_COLUMNS, serializeRacerSeed |
 | `src/pure/racerStBaseline.js` | 選手ページの ST の推移に引く「今の級×同じ進入コースの全国平均」（オーナー 2026-11-27、ファン4人の議論の推奨）。 | stCourseGradeAvg |
 | `src/pure/racerStRanking.js` | 選手どうしの ST の順位表「スタートの速さランキング」の計算（純関数。オーナー承認 2026-12-11 のモック v2）。 | isListedRow, rankingMetricsOf, buildStRanking, RANKING_WINDOW, RANKING_MAX_DAYS ほか2件 |
 | `src/pure/racerStRankingView.js` | — | axisPercent, bandSpan, fieldAverage, formatMetric, formatTick ほか3件 |
@@ -938,4 +940,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 889 ファイル / export 4693 件。
+対象 891 ファイル / export 4699 件。

@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4048 |
+| 読んだファイル | 4056 |
 | 読み書きのあるファイル | 389 |
 | 表の読み手（箇所） | 1130 |
 | 表の書き手（箇所） | 226 |
@@ -856,7 +856,7 @@
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:77`, `scripts/analysis/in-collapse-caution/round1/fetch_delta.mjs:7`, `scripts/maintenance/backfill-kb-gaps.js:81`, `scripts/maintenance/delete-phantom-races.js:88`, `scripts/maintenance/fix-opening-day-race-id-date.js:66`, `scripts/maintenance/fix-tsu-2025-12-02-date.js:39`, `scripts/ml/analogy/v16_morning.py:321`
 - 読み手（172）: 
   - `api/_lib/analogyV16.js:30` rest(rest) [boat_number, is_absent, race_id]
-  - `api/_lib/pageHeadRacer.js:68` rest(rest) [grade, race_id, racer_id]
+  - `api/_lib/pageHeadRacer.js:71` rest(rest) [grade, race_id, racer_id]
   - `api/_lib/racerEntryExhibition.js:171` rest(rest) [boat_number, race_id, racer_id]
   - `api/_lib/snsClaimCheckReaders.js:40` rest(rest) [is_absent, race_id]
   - `api/_lib/snsClaimCheckReaders.js:230` rest(rest) [is_absent, race_id]
@@ -1510,7 +1510,7 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 本体で読む RPC: data_health_racer_period_stats, data_health_table_rows
 - 読み手（11）: 
-  - `api/_lib/pageHeadRacer.js:69` rest(rest) [calc_to, finals, period_no, period_year, racer_id, starts, top2_rate, win_rate, wins]
+  - `api/_lib/pageHeadRacer.js:72` rest(rest) [period_no, period_year, racer_id]
   - `scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9` select [*, period_no, period_year, racer_id]
   - `scripts/maintenance/verify-racer-rank-fetch.js:51` select [*] （検査）
   - `scripts/maintenance/verifyData/full-picture-scene2-b-10.js:128` rest(rest)
@@ -1530,7 +1530,7 @@
 - 本体で読む RPC: data_health_table_rows
 - 取得のジョブ: racer_profiles
 - 読み手（19）: 
-  - `api/_lib/pageHeadRacer.js:67` rest(rest) [birth_date, blood_type, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
+  - `api/_lib/pageHeadRacer.js:70` rest(rest) [birth_date, blood_type, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
   - `scripts/analysis/verify-racer-season-stats-accuracy.js:95` select [racer_id]
   - `scripts/lib/raceNoticesRun.js:33` select(helper:fetchAll)
   - `scripts/lib/racerNews/officialGradeAnnouncements.js:164` select [branch, name, racer_id]

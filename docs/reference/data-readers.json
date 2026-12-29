@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4048,
+    "sourceFiles": 4056,
     "filesWithAccess": 389,
     "tableReaders": 1130,
     "tableWriters": 226,
@@ -7107,7 +7107,7 @@
           ]
         },
         {
-          "ref": "api/_lib/pageHeadRacer.js:68",
+          "ref": "api/_lib/pageHeadRacer.js:71",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -8834,7 +8834,7 @@
         "race_id": {
           "readers": [
             "api/_lib/analogyV16.js:30",
-            "api/_lib/pageHeadRacer.js:68",
+            "api/_lib/pageHeadRacer.js:71",
             "api/_lib/racerEntryExhibition.js:171",
             "api/_lib/snsClaimCheckReaders.js:230",
             "api/_lib/snsClaimCheckReaders.js:40",
@@ -9115,7 +9115,7 @@
         },
         "grade": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:68",
+            "api/_lib/pageHeadRacer.js:71",
             "scripts/analysis/backtest-unified-model.js:100",
             "scripts/analysis/calibrate-unified-model.js:136",
             "scripts/analysis/campaign-backtest-fetch-races.js:96",
@@ -9369,7 +9369,7 @@
         },
         "racer_id": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:68",
+            "api/_lib/pageHeadRacer.js:71",
             "api/_lib/racerEntryExhibition.js:171",
             "scripts/analysis/aggregate-racer-stats.js:430",
             "scripts/analysis/analyze-indicator-predictive-power.js:131",
@@ -15131,19 +15131,13 @@
       },
       "readers": [
         {
-          "ref": "api/_lib/pageHeadRacer.js:69",
+          "ref": "api/_lib/pageHeadRacer.js:72",
           "op": "rest",
           "via": "rest",
           "columns": [
-            "calc_to",
-            "finals",
             "period_no",
             "period_year",
-            "racer_id",
-            "starts",
-            "top2_rate",
-            "win_rate",
-            "wins"
+            "racer_id"
           ]
         },
         {
@@ -15253,7 +15247,7 @@
       "columns": {
         "racer_id": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:69",
+            "api/_lib/pageHeadRacer.js:72",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
             "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:213",
@@ -15269,7 +15263,7 @@
         },
         "period_year": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:69",
+            "api/_lib/pageHeadRacer.js:72",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
             "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:213",
@@ -15283,7 +15277,7 @@
         },
         "period_no": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:69",
+            "api/_lib/pageHeadRacer.js:72",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
             "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:213",
@@ -15300,9 +15294,7 @@
           "sql": []
         },
         "calc_to": {
-          "readers": [
-            "api/_lib/pageHeadRacer.js:69"
-          ],
+          "readers": [],
           "writers": [],
           "sql": []
         },
@@ -15342,16 +15334,12 @@
           "sql": []
         },
         "win_rate": {
-          "readers": [
-            "api/_lib/pageHeadRacer.js:69"
-          ],
+          "readers": [],
           "writers": [],
           "sql": []
         },
         "top2_rate": {
-          "readers": [
-            "api/_lib/pageHeadRacer.js:69"
-          ],
+          "readers": [],
           "writers": [],
           "sql": []
         },
@@ -15366,23 +15354,17 @@
           "sql": []
         },
         "starts": {
-          "readers": [
-            "api/_lib/pageHeadRacer.js:69"
-          ],
+          "readers": [],
           "writers": [],
           "sql": []
         },
         "finals": {
-          "readers": [
-            "api/_lib/pageHeadRacer.js:69"
-          ],
+          "readers": [],
           "writers": [],
           "sql": []
         },
         "wins": {
-          "readers": [
-            "api/_lib/pageHeadRacer.js:69"
-          ],
+          "readers": [],
           "writers": [],
           "sql": []
         },
@@ -15999,7 +15981,7 @@
       },
       "readers": [
         {
-          "ref": "api/_lib/pageHeadRacer.js:67",
+          "ref": "api/_lib/pageHeadRacer.js:70",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -16219,7 +16201,7 @@
       "columns": {
         "racer_id": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "scripts/analysis/verify-racer-season-stats-accuracy.js:95",
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "scripts/lib/racerProfileSync.js:273",
@@ -16240,7 +16222,7 @@
         },
         "name": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "scripts/maintenance/fix-opening-day-entries-from-b.js:312",
             "scripts/sns/delete-x-post.js:129",
@@ -16256,7 +16238,7 @@
         },
         "name_kana": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "src/services/racerQueries.js:297",
             "src/services/racerQueries5.js:35"
           ],
@@ -16267,7 +16249,7 @@
         },
         "birth_date": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "src/services/racerQueries.js:297",
             "src/services/racerQueries5.js:35"
           ],
@@ -16278,7 +16260,7 @@
         },
         "height_cm": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "src/services/racerQueries.js:297",
             "src/services/racerQueries5.js:35"
           ],
@@ -16289,7 +16271,7 @@
         },
         "weight_kg": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "src/services/racerQueries.js:297",
             "src/services/racerQueries5.js:35"
           ],
@@ -16300,7 +16282,7 @@
         },
         "blood_type": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "src/services/racerQueries5.js:35"
           ],
           "writers": [
@@ -16310,7 +16292,7 @@
         },
         "branch": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "src/services/racerQueries.js:297",
             "src/services/racerQueries14.js:55",
@@ -16323,7 +16305,7 @@
         },
         "hometown": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "scripts/maintenance/fix-opening-day-entries-from-b.js:312",
             "src/services/racerQueries.js:297",
             "src/services/racerQueries5.js:35"
@@ -16335,7 +16317,7 @@
         },
         "registration_period": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:67",
+            "api/_lib/pageHeadRacer.js:70",
             "src/services/racerQueries.js:297",
             "src/services/racerQueries14.js:55",
             "src/services/racerQueries5.js:35"
