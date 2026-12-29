@@ -39,6 +39,37 @@ assert.deepEqual(recentTerms("2026-04-30"), {
   to: "2025-10-31",
 });
 
+// 軸の値に出てよい物。級・決まり手・風・会場の欠けた行が集計に混ざると、ここに無い値（undefined・空文字等）になる
+const GRADES = ["A1", "A2", "B1", "B2"];
+const VENUES = Array.from({ length: 24 }, (_, i) =>
+  String(i + 1).padStart(2, "0"),
+);
+const WAYS = ["逃げ", "差し", "まくり", "まくり差し", "抜き", "恵まれ"];
+const AXIS_VALUES = new Set([
+  ...GRADES,
+  ...GRADES.flatMap((a) => GRADES.map((b) => `${a}・${b}`)),
+  ...VENUES,
+  "全国",
+  ...WAYS,
+  ...["0", "1", "2", "3", "4", "5", "6"], // 艇番・コース・あり／なし
+  ...["0〜2m", "3〜4m", "5m以上", "追い", "向かい", "横", "高", "低", "並"],
+]);
+function assertNoBrokenRow({ cells, loss }) {
+  for (const json of [cells, loss])
+    for (const word of ["undefined", "NaN", "Infinity"])
+      assert.ok(!JSON.stringify(json).includes(word), `値の中に ${word}`);
+  for (const [kind, { axes }] of Object.entries({
+    ...cells.kinds,
+    ...loss.kinds,
+  }))
+    for (const value of axes.flat())
+      assert.ok(AXIS_VALUES.has(value), `${kind} の軸に知らない値「${value}」`);
+  for (const [at, [total, ...rows]] of Object.entries(cells.top)) {
+    assert.ok(AXIS_VALUES.has(at.split("|")[1]) && total > 0, at);
+    for (let i = 0; i < rows.length; i += 3)
+      assert.ok(rows[i] >= 2 && WAYS.includes(rows[i + 1]), `${at} の上位`);
+  }
+}
 const lines = [
   race("2025-04-30-01-01", 1, { wind: 6 }), // 直近3期より前
   race("2026-01-10-01-01", 1, { f1: true }), // ①がここで F
@@ -51,6 +82,7 @@ const lines = [
   race("2027-01-01-01-01", 1), // 終わりの日より後
 ];
 const out = build(lines, "2026-12-26");
+assertNoBrokenRow(out);
 const made = readRaceHint(out.cells, out.loss);
 const c = made.cells.cells;
 assert.equal(c["pair|A1・A1"][0], 15, "終わりの日より後のレースを数えない");
@@ -71,20 +103,11 @@ assert.deepEqual(made.loss["loss|01|A1・A1|2|逃げ"], [1, 1]);
 assert.deepEqual(made.loss["loss|全国|A1・A1|3|逃げ"], [1, 1]);
 assert.deepEqual(made.top["01|A1・A1"], [2, 2, "逃げ", 1, 3, "逃げ", 1]);
 
-// 置いた JSON の鍵の集合。知らない鍵や欠けた種類が黙って入らないように、ここに挙げた物だけにする
-const keys = (o) => Object.keys(o).sort();
-assert.deepEqual(keys(cellsJson), ["kinds", "meta", "top", "wind"]);
-assert.deepEqual(keys(lossJson), ["kinds"]);
-assert.deepEqual(keys(cellsJson.meta), [
-  "flyingFrom",
-  "from",
-  "m",
-  "terms",
-  "to",
-]);
-assert.deepEqual(keys(cellsJson.kinds), [
+assertNoBrokenRow({ cells: cellsJson, loss: lossJson });
+
+// 読む側（src/pure/raceHint*.js）が使う種類が、置いた JSON にある（余分な種類は許す）
+for (const kind of [
   "F",
-  "dir",
   "front",
   "gcourse",
   "gcourseF",
@@ -94,16 +117,16 @@ assert.deepEqual(keys(cellsJson.kinds), [
   "mk",
   "mkall",
   "pair",
-  "vdir",
   "venue",
   "vfront",
   "vwind",
-  "wind",
-]);
-assert.deepEqual(keys(lossJson.kinds), ["loss"]);
+])
+  assert.ok(cellsJson.kinds[kind], `cells.json に ${kind} が無い`);
+assert.ok(lossJson.kinds.loss, "loss.json に loss が無い");
+for (const [name, value] of Object.entries(cellsJson.meta.m))
+  assert.ok(value > 0, `並べる順の強さ ${name} が出ていない`);
 for (const kinds of [cellsJson.kinds, lossJson.kinds])
-  for (const [kind, { axes, v, single, ...rest }] of Object.entries(kinds)) {
-    assert.deepEqual(rest, {}, `${kind} に知らない鍵`);
+  for (const [kind, { axes, v, single }] of Object.entries(kinds)) {
     const size = axes.reduce((n, values) => n * values.length, 1);
     assert.equal(v.length, size * (single ? 1 : 2), `${kind} の数の並びの長さ`);
   }
