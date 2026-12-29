@@ -79,13 +79,21 @@ function FinishLine({ runs }) {
   );
 }
 
-/** @param {{finishes: Array<{date:string, raceNo:number, finish:string}>|null|"failed", venueName: string|null}} props */
+/** @param {{finishes: Array<{date:string, raceNo:number, finish:string}>|null|"failed"|"loading", venueName: string|null}} props */
 export default function RacerMeetFinishLine({ finishes, venueName, onRetry }) {
   if (finishes === null) return null;
   return (
     <div data-testid="racer-meet-finishes">
       <h3 style={S.title}>今節の着順{venueName ? `（${venueName}、結果の出た走まで）` : ""}</h3>
-      {finishes === "failed" ? (
+      {finishes === "loading" ? (
+        // 失敗の表示を見えないまま置いて、同じ高さを保つ（押すたびに下が動かない）
+        <div style={{ position: "relative" }} aria-busy="true" data-testid="racer-meet-finishes-loading">
+          <div style={{ visibility: "hidden" }}>
+            <InlineFetchError message="今節の着順を読み込めませんでした。" onRetry={onRetry} />
+          </div>
+          <p style={{ ...S.note, position: "absolute", top: 0, left: 0 }}>今節の着順を読み込み中…</p>
+        </div>
+      ) : finishes === "failed" ? (
         <InlineFetchError message="今節の着順を読み込めませんでした。" onRetry={onRetry} />
       ) : (
         <>
