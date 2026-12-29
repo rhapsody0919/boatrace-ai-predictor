@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * 龍神ヒントの集計の元を、公式の成績の取り込み（本番の DB）から月ごとに書き出す。読み取り専用ロール claude_ro だけを使う。
+ *
+ *   node --env-file=$HOME/.config/ryujin/private/ro-db.env scripts/analysis/race-hint/export.mjs <置き場> <終わりの日 YYYY-MM-DD>
+ *
+ * 置き場はリポジトリの外。1か月＝1問い合わせ（並べない）。取得済みの月は飛ばすが、終わりの日の月とその前の月は必ず取り直す
+ * （途中まで取った月が残らないように。進入コースは翌日に入る走があるので、終わりの日の2日後より後に回す）。
+ * 1行 = race_id|艇番:登番:級:コース:着:ST:FかLの印:モーター2連率,…|風向|風速|決まり手
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
+
+/** この日より前は過去の取り込み（kb_archive_*）、この日からは本体の表 */
+const MAIN_FROM = "2025-12-03";
+const FIRST_MONTH = "2019-04";
+const [dir, to] = process.argv.slice(2);
+if (!dir || !/^\d{4}-\d{2}-\d{2}$/.test(to ?? "")) {
+  throw new Error("使い方: export.mjs <置き場> <終わりの日 YYYY-MM-DD>");
+}
+
+const nextMonth = (m) => {
+  const [y, n] = m.split("-").map(Number);
+  return n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, "0")}`;
+};
+const nextDay = (d) =>
+  new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
+const min = (a, b) => (a < b ? a : b);
+const max = (a, b) => (a > b ? a : b);
+
+const boat = (cols) =>
+  `string_agg(concat_ws(':',${cols}),',' order by boat_number) bs`;
+const line = (wd, ws, kim) =>
+  `select string_agg(concat_ws('|',b.race_id,b.bs,coalesce(${wd}::text,''),coalesce(${ws}::text,''),coalesce(${kim},'')),';' order by b.race_id) t`;
+
+const oldSql = (from, end) =>
+  `with b as (select race_id, ${boat("boat_number,coalesce(racer_id,0),coalesce(class,''),coalesce(course,0),coalesce(finish_rank,0),coalesce(start_timing::text,''),case when is_flying or is_late_start then 1 else 0 end,coalesce(motor_2rate::text,'')")} from kb_archive_boats where race_id>='${from}' and race_id<'${end}' group by 1) ${line("r.wind_direction", "r.wind_speed", "r.technique")} from b join kb_archive_races r using(race_id)`;
+
+const mainSql = (from, end) =>
+  `with b as (select f.race_id, ${boat("f.boat_number,coalesce(f.racer_id,0),coalesce(f.racer_class,''),coalesce(f.course,0),coalesce(f.finish_rank,0),coalesce(f.start_timing::text,''),case when f.is_flying or f.is_late_start then 1 else 0 end,coalesce(e.motor_2rate::text,'')").replace("order by boat_number", "order by f.boat_number")} from run_facts f left join race_entries e on e.race_id=f.race_id and e.boat_number=f.boat_number where f.race_id>='${from}' and f.race_id<'${end}' group by 1) ${line("c.wind_direction", "c.wind_speed", "r.winning_technique")} from b left join race_conditions c using(race_id) left join race_results r using(race_id)`;
+
+const query = (sql) => {
+  for (let i = 1; ; i++) {
+    try {
+      const out = execFileSync(
+        process.execPath,
+        ["scripts/db/ro-query.js", "--json", sql],
+        { encoding: "utf8", maxBuffer: 1 << 27 },
+      );
+      return JSON.parse(out).rows[0]?.t ?? "";
+    } catch (e) {
+      if (i >= 5) throw new Error(`書き出しに5回失敗: ${e.message}`);
+    }
+  }
+};
+
+mkdirSync(dir, { recursive: true });
+const last = to.slice(0, 7);
+for (let m = FIRST_MONTH; m <= last; m = nextMonth(m)) {
+  const file = `${dir}/${m}.txt`;
+  const redo = nextMonth(m) >= last;
+  if (existsSync(file) && !redo) continue;
+  const from = `${m}-01`;
+  const end = min(`${nextMonth(m)}-01`, nextDay(to));
+  const parts = [];
+  if (from < MAIN_FROM) parts.push(query(oldSql(from, min(end, MAIN_FROM))));
+  if (end > MAIN_FROM) parts.push(query(mainSql(max(from, MAIN_FROM), end)));
+  const rows = parts.filter(Boolean).join(";").split(";").filter(Boolean);
+  if (rows.length === 0) throw new Error(`${m}: 0レース。書き出しを止める`);
+  writeFileSync(`${file}.tmp`, `${rows.join("\n")}\n`);
+  renameSync(`${file}.tmp`, file);
+  console.log(`${m} ${rows.length}レース`);
+}
