@@ -12,11 +12,18 @@
 import assert from "node:assert/strict";
 import { respondWithPageHead } from "../../api/_lib/pageHeadMiddleware.js";
 import { PAGE_HEAD_VERSION } from "../../src/pure/pageHead.js";
-import { RACER_SEED_VERSION } from "../../src/pure/racerSeed.js";
+import { buildRacerSeed, RACER_SEED_VERSION } from "../../src/pure/racerSeed.js";
 
 const SHELL = '<!doctype html><html><head><title>既定</title></head><body><div id="root"></div></body></html>';
 const BODY = '<div data-raw-body="racer:4320"><h1>峰竜太 $& $1</h1></div>';
-const seed = { seedV: RACER_SEED_VERSION, racerId: "4320", profile: { name: "峰</script>$&" }, periodRows: [] };
+// 種は /api/page-head と同じ関数で作る（作る側と差し込む側の食い違いを拾う）
+const material = {
+  profile: { name: "峰</script>$&" },
+  grade: "A1",
+  latestRaceId: "2026-12-20-24-07",
+  periodRows: [{ period_year: 2026, period_no: 2 }, { period_year: 2026, period_no: 1 }],
+};
+const seed = buildRacerSeed(material, "4320");
 const head = (extra) => ({
   v: PAGE_HEAD_VERSION, kind: "racer", title: "峰竜太", description: "説明",
   canonical: "https://www.boat-ai.jp/racer/4320", jsonLd: [], seed, bodyHtml: BODY, ...extra,
@@ -54,7 +61,12 @@ for (const kinds of ["racer", "venue,racer:21", "racer:100"]) {
   assert.equal(log.body, "injected", kinds);
   assert.ok(html.includes(`<div id="root">${BODY}</div>`), kinds);
   const text = /<script type="application\/json" id="racer-seed">(.*?)<\/script>/s.exec(html)[1];
-  assert.deepEqual(JSON.parse(text), seed, kinds);
+  assert.ok(!text.includes("<"), kinds);
+  assert.deepEqual(
+    JSON.parse(text),
+    { seedV: RACER_SEED_VERSION, racerId: "4320", profile: material.profile, grade: "A1", latestRaceDate: "2026-12-20", periodRows: material.periodRows },
+    kinds,
+  );
 }
 for (const kinds of ["racer:20", "racer:0"]) headOnly(await run({ kinds }), "cohort_out", kinds);
 
