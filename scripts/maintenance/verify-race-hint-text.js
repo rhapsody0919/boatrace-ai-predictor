@@ -77,7 +77,11 @@ const self = (n, x, wn = 0, wx = 0) => ({
 });
 const data = {
   cells: {
-    meta: { m, terms: { from: "2025-05-01", to: "2026-10-31" } },
+    meta: {
+      m,
+      flyingFrom: "2025-12-03",
+      terms: { from: "2025-05-01", to: "2026-10-31" },
+    },
     cells: {
       "gcourse|A1|1": [10000, 7070],
       "gcourseW|A1|1": [10000, 6570],
@@ -115,7 +119,7 @@ assert.equal(one.basis, null);
 const few = lines(self(40, 22)).find((l) => l.family === "person1");
 assert.equal(
   few.text,
-  "①松田の1コースは、A1にしては勝ちが少ない",
+  "①松田は、A1にしては1コースで勝てていない",
   "40走でも z が 3 に届かない",
 );
 assert.equal(few.condition, null);
@@ -156,7 +160,7 @@ assert.equal(
 assert.equal(lane(100, 47), "①松田は1コースで苦戦");
 assert.equal(
   lane(20, 9),
-  "①松田の1コースは、A1にしては勝ちが少ない",
+  "①松田は、A1にしては1コースで勝てていない",
   "30走未満は苦戦と書かない",
 );
 
@@ -247,3 +251,34 @@ assert.deepEqual(
   ["wind", "loss"],
 );
 assert.ok(!/undefined|NaN/.test(JSON.stringify(left)));
+
+// 数字には名前を、件数には数えた条件を添える。30走未満は回数で言う
+assert.equal(wind.label, "①の1着");
+assert.equal(
+  wind.countText,
+  "今日と同じ級（①A1・②A1）で、風5m以上の浜名湖の372レース",
+);
+assert.equal(one.label, "強い風の21走で17勝");
+assert.equal(one.byCount, true);
+assert.equal(
+  one.countText,
+  "本人が1コースに入った強い風の21走（2025年5月〜2026年10月）",
+);
+
+// 下の向き: 会場と全国の比べは50%以上、ほかは60%以上なら「負けやすい」と書かない
+const venue = (n, x) =>
+  lines(
+    self(0, 0),
+    { windSpeed: 2 },
+    {
+      "venue|A1・A1|06": [n, x],
+      "pair|A1・A1": [50000, 37000],
+    },
+  )[0].text;
+assert.equal(venue(1000, 652), "浜名湖は、①が全国ほど勝てていない");
+assert.equal(venue(1000, 450), "浜名湖は、①が負けやすい");
+assert.equal(
+  front([300, 190], [1700, 1300]).text,
+  "浜名湖でイン屋がいると、①の1着は少なめ",
+  "6割ある割合は「負けやすい」と書かない",
+);
