@@ -10,7 +10,7 @@ import {
   settleMotorBreakdown,
 } from "../pure/raceMotorBreakdown.js";
 import { makeMotorStat } from "../pure/motorModel.js";
-import { isPastRace, withCache } from "./core.js";
+import { isPastRace, withCache, inflightFor } from "./core.js";
 import { beforeKey, getMotorGenerationStart } from "./motorQueries.js";
 import {
   fetchPretestByRacer,
@@ -104,7 +104,8 @@ const venueRowsInflight = new Map();
 function fetchVenueMotorStatsRows(venueCode, asOfDate) {
   const upTo = asOfDate ?? "9999-12-31";
   const key = `${venueCode}-${upTo}`;
-  if (!venueRowsInflight.has(key)) {
+  const inflight = inflightFor(venueRowsInflight);
+  if (!inflight.has(key)) {
     const promise = (async () => {
       const { data: latestRow } = await supabase
         .from("venue_motor_stats")
@@ -123,10 +124,10 @@ function fetchVenueMotorStatsRows(venueCode, asOfDate) {
         .eq("scraped_date", latestRow.scraped_date)
         .lte("scraped_date", upTo);
       return data ?? [];
-    })().finally(() => venueRowsInflight.delete(key));
-    venueRowsInflight.set(key, promise);
+    })().finally(() => inflight.delete(key));
+    inflight.set(key, promise);
   }
-  return venueRowsInflight.get(key);
+  return inflight.get(key);
 }
 
 /**
