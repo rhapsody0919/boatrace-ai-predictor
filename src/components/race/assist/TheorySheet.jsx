@@ -4,6 +4,7 @@ import Fold from "./Fold";
 import BoatBadge from "../BoatBadge";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { POOL } from "../../../data/glossaryPeriods";
+import { FLYING_OUTER_WIN, outerBoats, ratePct } from "../../../data/theoryCatalog";
 
 const f1 = (v) => (v == null ? "—" : v.toFixed(1));
 /** 差（ポイント）。丸めて0になるときは「±0.0」（「-0.0」を出さない。ファン評価 PR5 1周目 指摘14） */
@@ -29,6 +30,46 @@ function Today({ today }) {
     </p>
   );
 }
+
+// i18n-allow-start: 思考アシストとレース詳細の龍神ヒントの日本語の画面だけで出す表
+/** TC-T4 の艇ごとの値。龍神ヒントから開いた時は、押した艇の行に地を敷く */
+function FlyingTable({ boat: on }) {
+  return (
+    <table className="ta-table ta-table-flying">
+      <thead>
+        <tr>
+          <th scope="col">
+            <span className="ta-sr">条件と着順</span>
+          </th>
+          <th scope="col">当てはまる時</th>
+          <th scope="col">でない時</th>
+        </tr>
+      </thead>
+      <tbody>
+        {Object.entries(FLYING_OUTER_WIN).map(([key, { held, none }]) => {
+          const boat = Number(key);
+          return (
+            <tr key={key} className={boat === on ? "ta-flying-on" : undefined} aria-current={boat === on ? "true" : undefined}>
+              <th scope="row">
+                <BoatBadge n={boat} size="sm" />
+                <span className="ta-sr">号艇</span> F持ち
+                <br />
+                {outerBoats(boat)}が1着
+              </th>
+              {[held, none].map((v, i) => (
+                <td key={i} className="ta-num">
+                  {ratePct(v)}%<br />
+                  {v[1].toLocaleString("ja-JP")}レース中
+                </td>
+              ))}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+// i18n-allow-end
 
 /** 過去レースの傾向（実測）。無いカードは「準備中」で数値を出さない（FR-6 受入基準） */
 function Measured({ card }) {
@@ -95,6 +136,7 @@ function Measured({ card }) {
           </table>
         </div>
       )}
+      {card.id === "TC-T4" && <FlyingTable boat={card.boat} />}
       {m.notes.map((n) => (
         <p key={n} className="ta-note">
           {n}

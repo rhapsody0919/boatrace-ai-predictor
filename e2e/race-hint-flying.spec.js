@@ -54,7 +54,12 @@ for (const width of [320, 375, 1440]) {
     await expect(sheet).toContainText("2号艇 F1");
     // 画面の下の移動の帯が、シートの一番下を隠さない
     expect(await page.evaluate(() => Boolean(document.elementFromPoint(window.innerWidth / 2, window.innerHeight - 5)?.closest(".ta-sheet-bg")))).toBe(true);
-    await expect(sheet).toContainText("1号艇がF持ち: 2〜6号艇の1着 47.3%（59,320レース中）。F持ちでないとき 44.8%（358,357レース中）");
+    await expect(sheet).toContainText("F持ちがスタートを控えるかは、ここでは調べていない");
+    const sheetRows = sheet.getByRole("row");
+    await expect(sheetRows).toHaveCount(4);
+    await expect(sheetRows.nth(1).getByRole("cell").nth(0)).toHaveText("47.3%59,320レース中");
+    await expect(sheetRows.nth(2)).toHaveAttribute("aria-current", "true");
+    await expect(sheetRows.nth(2).getByRole("cell").nth(1)).toHaveText("30.8%358,551レース中");
     await page.keyboard.press("Escape");
     await expect(sheet).toHaveCount(0);
   });

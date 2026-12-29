@@ -993,6 +993,15 @@
   font-weight: var(--font-weight-normal);
 }
 
+/* TC-T4 の艇ごとの値。行の見出しは薄い字にしない。押した艇の行に薄い地 */
+.ta-table-flying th[scope="row"] {
+  color: var(--text-primary);
+}
+
+.ta-table-flying tr.ta-flying-on {
+  background: color-mix(in srgb, var(--brand-accent-primary) 12%, var(--surface-card));
+}
+
 .ta-warn {
   color: var(--color-error-text);
   font-weight: var(--font-weight-bold);

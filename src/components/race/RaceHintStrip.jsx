@@ -44,11 +44,12 @@ const cardOf = ({ boat_number: boat, f_count: count }) => {
   const { title, cond, likely, fixedNote } = TEXT_THEORY["TC-T4"];
   return {
     id: "TC-T4",
+    boat,
     title,
     cond,
     likely,
     today: { state: "hit", text: `${boat}号艇 F${count}` },
-    meas: { scope: null, bars: [], notes: fixedNote },
+    meas: { scope: null, bars: [], notes: [fixedNote] },
   };
 };
 

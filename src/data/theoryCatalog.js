@@ -69,9 +69,6 @@ export const ratePct = ([k, n]) => ((100 * k) / n).toFixed(1);
 /** 外の艇の艇番の範囲（1号艇なら「2〜6号艇」） */
 export const outerBoats = (boat) => `${boat + 1}〜6号艇`;
 
-const flyingLine = ([boat, { held, none }]) =>
-  `${boat}号艇がF持ち: ${outerBoats(Number(boat))}の1着 ${ratePct(held)}%（${held[1].toLocaleString("ja-JP")}レース中）。F持ちでないとき ${ratePct(none)}%（${none[1].toLocaleString("ja-JP")}レース中）。`;
-
 /**
  * 文のセオリー。fixedNote（文字列か段落の配列）は過去の固定の値、無いカードは「準備中」。
  * TC-T1・T2・T3・T5・T9 の値の出どころは data/analysis/theory-cards/ の JSON（BOA-1815）
@@ -114,11 +111,10 @@ export const TEXT_THEORY = Object.freeze({
   "TC-T4": {
     title: "F持ち",
     cond: "F持ちの選手",
-    likely: "スタートを控えやすい。イン側にいると外の攻めが通りやすい",
-    fixedNote: [
-      ...Object.entries(FLYING_OUTER_WIN).map(flyingLine),
-      `${FLYING_SCOPE}。同じ期の中で、そのレースの前の日までにFがある艇をF持ちとした。率は艇番ごとで、進入コースではない。ほかの艇のF持ちや、選手・モーターの違いはそろえていない。`,
-    ],
+    likely:
+      "過去のレースでは、1〜3号艇のそれぞれで、その艇がF持ちの時は、F持ちでない時より、外の艇が1着になった割合が高かった。F持ちがスタートを控えるかは、ここでは調べていない",
+    // 艇ごとの値は FLYING_OUTER_WIN をシートが表にする
+    fixedNote: `${FLYING_SCOPE}。同じ期の中で、そのレースの前の日までにFがある選手の艇をF持ちとした。割合は艇番ごとで、進入コースではない。ほかの艇のF持ちや、選手・モーターの違いはそろえていない。`,
   },
   "TC-T5": {
     title: "チルト",
