@@ -212,7 +212,7 @@ export default function RacerRankSection({ racerId, racerName }) {
   const [state, retry] = useRankViews(racerId);
   // 既定は今の級の期（オーナー承認 2026-12-21）。今期のタブは開いたときだけ全選手を読む
   const [tab, setTab] = useState("period");
-  if (state.status === "error") return <InlineFetchError onRetry={retry} />;
+  if (state.status === "error") return <InlineFetchError message="全国順位を読み込めませんでした。" onRetry={retry} />;
   const heading = (
     <h2>
       {racerName ? `${racerName}の` : ""}全国順位

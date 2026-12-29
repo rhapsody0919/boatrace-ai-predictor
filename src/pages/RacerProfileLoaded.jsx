@@ -23,7 +23,7 @@ import { useRootClass } from "../hooks/useRootClass";
 import { OPEN_SITE_FEEDBACK_EVENT } from "../components/siteFeedback/openEvent";
 
 function PeriodSection({ periodFailed, periodRows, onRetry, racerName, courseBaseline }) {
-  if (periodFailed) return <InlineFetchError onRetry={onRetry} />;
+  if (periodFailed) return <InlineFetchError message="公式成績（期別・進入コース別）を読み込めませんでした。" onRetry={onRetry} />;
   // 期別の行が届く前は、読み終わりと同じ見出しと表の頭の枠で場所を取る（届いた時に下の節が跳ねない）
   if (!periodRows) return <RacerOfficialStatsLoading racerName={racerName} />;
   return <RacerOfficialStats rows={periodRows} racerName={racerName} courseBaseline={courseBaseline} />;

@@ -103,7 +103,7 @@ function TermConditionTable({ me, line, lineOf, termStart, today }) {
  */
 export default function RacerRankTerm({ racerId, today, bandHint, renderRows }) {
   const [state, retry] = useTermRankViews(racerId, today);
-  if (state.status === "error") return <InlineFetchError onRetry={retry} />;
+  if (state.status === "error") return <InlineFetchError message="今期の順位を読み込めませんでした。" onRetry={retry} />;
   // 届く前も場所を取る（タブを押した瞬間にカードが縮んでから伸びない）
   if (state.status !== "ready") return <p className="racer-rank-sub racer-rank-term-loading">今期の全選手の成績を読み込み中...</p>;
   const { me, views, line, lineOf, termStart } = state;
