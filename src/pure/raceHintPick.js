@@ -77,13 +77,19 @@ function personCandidates(input, data) {
   return input.boats.map((b, i) => {
     const boat = i + 1;
     if (!inWindow(b.course, data.cells.meta.terms)) return null;
-    const cell = [b.course.n, b.course.x];
     const base = cellOf(data, `gcourse|${b.grade}|${boat}`);
     const m = data.cells.meta.m[boat === 1 ? "one" : "lane"];
     const family = boat === 1 ? "person1" : "person";
-    return compare(family, cell, base, m, boat === 1 ? 1 : -1, {
-      boats: [boat],
-    });
+    return compare(
+      family,
+      [b.course.n, b.course.x],
+      base,
+      m,
+      boat === 1 ? 1 : -1,
+      {
+        boats: [boat],
+      },
+    );
   });
 }
 

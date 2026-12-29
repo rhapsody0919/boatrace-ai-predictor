@@ -96,7 +96,7 @@ const self = (from, to) =>
 assert.deepEqual(self("2026-05-01", "2026-10-31"), ["person1"]);
 assert.deepEqual(self("2024-11-01", "2026-04-30"), []); // 最新の期が未取り込み
 assert.deepEqual(self("2024-11-01", "2026-10-31"), []); // 古い期まで足した
-assert.deepEqual(self(undefined, undefined), []);
+assert.deepEqual(self(null, null), []);
 
 // F持ちの時の本人は、F数のある走だけを、そのコースの進入で数える
 const run = (fCount, actualCourse, rank1, date = "2026-03-01") => ({
