@@ -6,7 +6,7 @@
  *   ここで header に戻して印を消す（Vary に頼らない）
  * - 自分で拒んだ応答には x-sb-relay-reject を付ける（画面は直で1回取り直す、ADR-0116 決定4）。PostgREST 自身の 4xx には付けない
  * - 失敗をデータなしにしない（ADR-0069）: Supabase の 5xx・届かないは 502、どれも no-store
- * - Supabase の 5xx だけに x-sb-relay-upstream を付ける（画面は直で取り直さない、ADR-0116 決定4）。本文は error code だけ残す
+ * - Supabase の 5xx と時間切れに x-sb-relay-upstream を付ける（画面は直で取り直さない、ADR-0116 決定4）。本文は error code だけ残す
  * - サービスキーは使わない。権限は今の画面（匿名キー）と同じ
  */
 
@@ -37,6 +37,9 @@ export const RELAY_TABLES = {
 
 /** 中継してよい RPC（STABLE だけ）。段1は無し */
 export const RELAY_RPCS = {};
+
+// 上流の応答と本文を読み切るまで。匿名の statement_timeout 3秒の失敗は先に受け取り、Edge の応答開始の上限25秒より前に切る（10秒は目安）
+export const UPSTREAM_TIMEOUT_MS = 10_000;
 
 const PAST_YESTERDAY = { sMaxAge: 3600, swr: 3600 };
 // 2日以上前も1日にしない（kfile-sync・result-catchup・取り込みの直しが後から書く。設計 §2.3、目安・根拠なし）
@@ -179,6 +182,13 @@ async function upstreamFailure(upstream) {
   return noStore(502, message, { [UPSTREAM_FAILURE_HEADER]: String(upstream.status) }, body);
 }
 
+/** 時間切れも Supabase の失敗と同じ印を付ける（詰まった DB へ画面が直で読み直さない） */
+function upstreamTimeout() {
+  const message = "upstream timeout";
+  console.error(`[sb-relay] ${message}`);
+  return noStore(504, message, { [UPSTREAM_FAILURE_HEADER]: "504" }, { message });
+}
+
 /** Supabase へ送る header（匿名キーは関数の物。画面の鍵の header は使わない） */
 function upstreamHeaders(decision, key) {
   const headers = {
@@ -207,8 +217,9 @@ function relayResponse(req, upstream, decision, bodyText) {
  * Edge 関数の本体を作る。
  * @param {"table"|"rpc"} kind
  * @param {string} segmentKey 動的パスのファイル名の [] の中
+ * @param {{ timeoutMs?: number }} [options] timeoutMs は試験だけが短くする
  */
-export function createRelayHandler(kind, segmentKey) {
+export function createRelayHandler(kind, segmentKey, { timeoutMs = UPSTREAM_TIMEOUT_MS } = {}) {
   return async function handler(req) {
     const url = new URL(req.url);
     const name = safeDecode(url.pathname.split("/").pop() ?? "") ?? "";
@@ -223,18 +234,30 @@ export function createRelayHandler(kind, segmentKey) {
     if (!base || !key) return noStore(502, "relay not configured");
 
     const query = decision.upstreamQuery ? `?${decision.upstreamQuery}` : "";
-    let upstream;
+    // signal は本文の読み取りも切る。finally で止めるので、読み終えるまで動く
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), timeoutMs);
     try {
-      upstream = await fetch(`${base}/rest/v1/${decision.upstreamPath}${query}`, {
-        method: decision.upstreamMethod,
-        headers: upstreamHeaders(decision, key),
-      });
+      let upstream;
+      try {
+        upstream = await fetch(`${base}/rest/v1/${decision.upstreamPath}${query}`, {
+          method: decision.upstreamMethod,
+          headers: upstreamHeaders(decision, key),
+          signal: abort.signal,
+        });
+      } catch (error) {
+        if (abort.signal.aborted) return upstreamTimeout();
+        console.error("[sb-relay] upstream unreachable:", error);
+        return noStore(502, "upstream unreachable"); // fetch の例外の文は接続先を含みうるので返さない
+      }
+      if (upstream.status >= 500) return await upstreamFailure(upstream);
+      const bodyText = decision.upstreamMethod === "HEAD" ? "" : await upstream.text();
+      return relayResponse(req, upstream, decision, bodyText);
     } catch (error) {
-      console.error("[sb-relay] upstream unreachable:", error);
-      return noStore(502, "upstream unreachable"); // fetch の例外の文は接続先を含みうるので返さない
+      if (abort.signal.aborted) return upstreamTimeout();
+      throw error;
+    } finally {
+      clearTimeout(timer);
     }
-    if (upstream.status >= 500) return upstreamFailure(upstream);
-    const bodyText = decision.upstreamMethod === "HEAD" ? "" : await upstream.text();
-    return relayResponse(req, upstream, decision, bodyText);
   };
 }
