@@ -189,13 +189,18 @@ function NoStanding({ load, retry }) {
   );
 }
 
-/** @param {{racerId: string}} props */
-export default function RacerMeetStanding({ racerId }) {
+/**
+ * @param {{racerId: string, latestRaceDate?: string|null}} props
+ * latestRaceDate は最新の出走の日（種かページの基本の取得。問い合わせは増やさない）。今日なら走っているので、今日の走の読みを
+ * 待たずに段の高さを取る。古い種・節の次の日は今日と合わないので、空きは作らない
+ */
+export default function RacerMeetStanding({ racerId, latestRaceDate }) {
   const localize = useLocalizedPath();
   const { load, retry } = useStanding(racerId);
   const [activeFor, setActiveFor] = useState(null);
+  const expected = latestRaceDate === getTodayJST();
+  if (load ? load.pending : expected) return <section className="racer-meet-standing" aria-label="今節" aria-busy="true" />;
   if (!load) return null;
-  if (load.pending) return <section className="racer-meet-standing" aria-label="今節" aria-busy="true" />;
   const s = load.data;
   if (load.failed || s?.standingFailed || (s && !s.hasStanding)) return <NoStanding load={load} retry={retry} />;
   if (!s) return null;

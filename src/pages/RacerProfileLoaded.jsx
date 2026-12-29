@@ -63,7 +63,7 @@ function RacerSections({
       </div>
       {/* 今日走る選手だけ、今節の全員の得点率の中の位置（2026-11-30 オーナー承認のモック）。取得が遅れて届くので、
           上の帯・プロフィールの2列より下に置き、届いたときに上の並びを押し下げない（#3831 の E2E） */}
-      {data.profile && <RacerMeetStanding racerId={racerId} />}
+      {data.profile && <RacerMeetStanding racerId={racerId} latestRaceDate={data.latestRaceDate} />}
       <div id="racer-official">
         <PeriodSection
           periodFailed={period.periodFailed}
