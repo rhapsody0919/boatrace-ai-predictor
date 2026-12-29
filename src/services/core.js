@@ -41,6 +41,14 @@ function readCacheEntry(storageKey) {
   }
 }
 
+// 試作（push しない）: サーバーで束を作るときは、要求ごとの控え {memory, inflight} に差し替える
+let requestScope = null;
+export const setRequestScope = (provider) => {
+  requestScope = provider;
+};
+
+export const inflightFor = (fallback) => requestScope?.()?.inflight ?? fallback;
+
 const cache = {
   memory: new Map(),
 
@@ -54,13 +62,16 @@ const cache = {
   get(key, ttl) {
     const remainingMs = (storedAt) =>
       cacheTtlMs(key, storedAt, Date.now(), ttl) - (Date.now() - storedAt);
+    const scope = requestScope?.();
     // 1. メモリから
-    const memCached = this.memory.get(key);
+    const memCached = (scope?.memory ?? this.memory).get(key);
     if (memCached && remainingMs(memCached.timestamp) > 0) {
       const remaining = Math.round(remainingMs(memCached.timestamp) / 1000);
       console.log(`[Cache HIT] Memory: ${key} (${remaining}s remaining)`);
       return memCached.data;
     }
+
+    if (scope) return null;
 
     // 2. localStorageから
     try {
@@ -94,6 +105,11 @@ const cache = {
     const timestamp = Date.now();
 
     // メモリに保存（サイズ制限なし）
+    const scope = requestScope?.();
+    if (scope) {
+      scope.memory.set(key, { data, timestamp });
+      return;
+    }
     this.memory.set(key, { data, timestamp });
 
     // localStorageに保存（サイズ制限あり: 500KB以下のみ）
@@ -205,8 +221,9 @@ export function withCache(
     return Promise.resolve(cached);
   }
 
-  if (inflightRequests.has(key)) {
-    return inflightRequests.get(key);
+  const inflight = inflightFor(inflightRequests);
+  if (inflight.has(key)) {
+    return inflight.get(key);
   }
 
   console.log(`[Cache MISS] ${key}`);
@@ -221,9 +238,9 @@ export function withCache(
       return data;
     })
     .finally(() => {
-      inflightRequests.delete(key);
+      inflight.delete(key);
     });
-  inflightRequests.set(key, promise);
+  inflight.set(key, promise);
   return promise;
 }
 
