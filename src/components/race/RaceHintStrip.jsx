@@ -85,17 +85,18 @@ function HintRow({ entry, onOpen }) {
 
 /**
  * 出走6艇の下の「龍神ヒント」＝そのレースに当てはまる過去の値（BOA-1814）。今は1〜3号艇の F 持ちだけ。
- * 当てはまらないレースは欄ごと出さない（結果の出たレースは呼び手が出さない）。表の行は内の艇から2つで、
+ * 当てはまらないレースと結果の出たレースは欄ごと出さない。表の行は内の艇から2つで、
  * 3艇目は1行の印にして押すと読める。数字は過去の事実で、買い目も着順の約束も書かない。日本語の画面だけ
  */
-export default function RaceHintStrip({ raceId }) {
+export default function RaceHintStrip({ raceId, prediction }) {
   const { t, i18n } = useTranslation();
   const { rows, failed, retry } = useFlyingEntries(raceId);
   const [opened, setOpened] = useState(null);
   const close = useCallback(() => setOpened(null), []);
   // シートを開いている間の印（画面の下の移動の帯より上に出す。RaceEntrantsSummary.css）
   useRootClass("body", "race-hint-sheet", Boolean(opened));
-  if (i18n.language !== "ja") return null;
+  // 予想する時の材料なので、結果の出たレースには出さない
+  if (i18n.language !== "ja" || prediction?.result?.finished) return null;
   // i18n-allow-start: 日本語の画面だけに出す欄（上で ja 以外は返す）
   if (failed) return <InlineFetchError message={`${t("raceHint.title")}を読み込めませんでした`} onRetry={retry} />;
   const hits = rows.filter((r) => FLYING_OUTER_WIN[r.boat_number] && r.f_count > 0);
