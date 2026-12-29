@@ -80,16 +80,10 @@ function personCandidates(input, data) {
     const base = cellOf(data, `gcourse|${b.grade}|${boat}`);
     const m = data.cells.meta.m[boat === 1 ? "one" : "lane"];
     const family = boat === 1 ? "person1" : "person";
-    return compare(
-      family,
-      [b.course.n, b.course.x],
-      base,
-      m,
-      boat === 1 ? 1 : -1,
-      {
-        boats: [boat],
-      },
-    );
+    const cell = [b.course.n, b.course.x];
+    return compare(family, cell, base, m, boat === 1 ? 1 : -1, {
+      boats: [boat],
+    });
   });
 }
 
