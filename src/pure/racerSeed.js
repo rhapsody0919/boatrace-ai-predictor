@@ -36,3 +36,24 @@ export function buildRacerSeed({ profile, grade, latestRaceId = null, periodRows
 
 /** script type="application/json" の中に置く字。`<` を全て逃がし、値の中の閉じタグで抜けないようにする */
 export const serializeRacerSeed = (seed) => JSON.stringify(seed).replaceAll("<", "\\u003c");
+
+/**
+ * 埋められた種を読む。無い・壊れた JSON・版違い・別の選手の種は null（種が無いときと同じ動きにする）
+ * @param {string|null|undefined} text
+ * @param {string} racerId URL の登録番号
+ */
+export function parseRacerSeed(text, racerId) {
+  if (!text) return null;
+  let seed;
+  try {
+    seed = JSON.parse(text);
+  } catch {
+    return null; // 壊れた JSON は種なし（画面は今までどおり取得して描く）
+  }
+  const usable =
+    seed?.seedV === RACER_SEED_VERSION &&
+    seed.racerId === racerId &&
+    typeof seed.profile?.name === "string" &&
+    Array.isArray(seed.periodRows);
+  return usable ? seed : null;
+}
