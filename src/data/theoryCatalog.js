@@ -56,7 +56,7 @@ export const ENTRY_THEORY = Object.freeze({
 
 /** 4〜6号艇の F 札から開いたときの「今日」の文（数えたのは1〜3号艇だけ） */
 export const flyingNotCounted = (mark) =>
-  `${mark}。4〜6号艇がF持ちのときは数えていない`;
+  `${mark}。下の数字は1〜3号艇がF持ちの時だけ（4〜6号艇は未集計）`;
 
 /**
  * 文のセオリー。fixedNote（文字列か段落の配列）は過去の固定の値、無いカードは「準備中」。
@@ -101,7 +101,7 @@ export const TEXT_THEORY = Object.freeze({
     title: "F持ち",
     cond: "F持ちの選手",
     likely:
-      "過去のレースでは、1〜3号艇がF持ちの時の方が、その艇より外の艇の1着が多かった",
+      "過去のレースでは、1〜3号艇がF持ちの時の方が、その艇より外の艇が1着の割合が高かった",
     // 値は data/analysis/theory-cards/flying.json の写し（verify-theory-card-flying-note.js が照らす）
     fixedNote: [
       "1号艇がF持ち: 2〜6号艇の1着47.3%（59,320レース中）。F持ちでないとき44.8%（358,357レース中）。",
