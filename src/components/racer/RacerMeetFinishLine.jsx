@@ -86,7 +86,7 @@ export default function RacerMeetFinishLine({ finishes, venueName }) {
     <div data-testid="racer-meet-finishes">
       <h3 style={S.title}>今節の着順{venueName ? `（${venueName}、結果の出た走まで）` : ""}</h3>
       {finishes === "failed" ? (
-        <InlineFetchError message="今節の着順を読み込めなかった" />
+        <InlineFetchError message="今節の着順を読み込めませんでした。" />
       ) : (
         <>
           <FinishLine runs={finishes} />

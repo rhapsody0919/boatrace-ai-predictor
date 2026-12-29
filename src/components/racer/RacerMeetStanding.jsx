@@ -180,7 +180,7 @@ function NoStanding({ load, retry }) {
   const failed = load.failed || s?.standingFailed;
   return (
     <section className="racer-meet-standing" aria-label="今節">
-      {failed && <InlineFetchError message="今節の順位を取得できませんでした" onRetry={retry} />}
+      {failed && <InlineFetchError message="今節の順位を読み込めませんでした。" onRetry={retry} />}
       {s && <RacerMeetFinishLine finishes={s.finishes} venueName={s.venueName} />}
     </section>
   );
