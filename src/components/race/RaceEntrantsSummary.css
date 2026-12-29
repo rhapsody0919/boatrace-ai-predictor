@@ -95,57 +95,138 @@
   padding-left: 30px;
 }
 
-/* 出走6艇の下の「龍神ヒント」（BOA-1814）。当てはまるレースだけ出る。1行が1つの押せる欄（44px 以上） */
+/* 出走6艇の下の「龍神ヒント」（BOA-1814）。当てはまるレースだけ出る2列の表。行のどこを押しても開く */
 .race-hint {
   margin: 0 0 0.75rem;
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  background: var(--surface-card);
   color: var(--text-primary);
-}
-
-.race-hint__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--spacing-2);
-  margin: 0;
-  padding: var(--spacing-2) var(--spacing-2) 0;
   font-size: var(--font-size-sm);
   line-height: 1.5;
 }
 
-.race-hint__scope {
-  font-size: var(--font-size-xs);
-  font-weight: normal;
-  color: var(--text-secondary);
+.race-hint__head {
+  margin: 0 0 var(--spacing-1);
+  font-size: var(--font-size-sm);
 }
 
-.race-hint__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.race-hint__table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-card);
+}
+
+.race-hint__table th,
+.race-hint__table td {
+  padding: var(--spacing-1) var(--spacing-2);
+  font-weight: normal;
+  text-align: left;
+}
+
+.race-hint__table thead th {
+  font-size: var(--font-size-xs);
+  text-align: right;
 }
 
 .race-hint__row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-2);
-  width: 100%;
-  min-height: 44px;
-  padding: var(--spacing-2);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: var(--font-size-sm);
-  text-align: left;
+  height: 44px;
+  border-top: 1px solid var(--border-hairline);
   cursor: pointer;
 }
 
-.race-hint__text {
-  flex: 1;
-  min-width: 0;
+.race-hint__row:hover {
+  background: color-mix(in srgb, var(--brand-accent-primary) 10%, var(--surface-card));
+}
+
+.race-hint__cond {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.race-hint__what {
+  display: block;
+  white-space: nowrap;
+}
+
+.race-hint__table td.race-hint__num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.race-hint__num small {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.race-hint__table td.race-hint__go {
+  width: 1%;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.race-hint__go button {
+  min-width: 24px;
+  min-height: 44px;
+  padding: 0 var(--spacing-1);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--brand-accent-primary);
+  cursor: pointer;
+}
+
+.race-hint__note {
+  display: flex;
+  flex-direction: column;
+  margin: var(--spacing-1) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+/* 320px の幅では母数の「レース中」を次の行にして、左の列が折れないようにする */
+@media (max-width: 360px) {
+  .race-hint__unit {
+    display: block;
+  }
+
+  .race-hint__table th,
+  .race-hint__table td {
+    padding-inline: var(--spacing-1);
+  }
+}
+
+/* 欄が出た時だけ下の節の余白を詰める（後から出て下が下がる分を減らす） */
+@media (max-width: 768px) {
+  .race-hint + .prediction-section {
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* PC は表を 720px までにして、期間の注記は右 */
+@media (min-width: 1440px) {
+  .race-hint__body {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--spacing-3);
+  }
+
+  .race-hint__table {
+    max-width: 720px;
+  }
+
+  .race-hint__note {
+    flex: 1;
+  }
+
+  .race-hint + .prediction-section {
+    margin-top: var(--spacing-3);
+    padding-top: 0;
+  }
 }
 
 /* レース詳細は画面の下に 12R の移動の帯（z-index 1500）があるので、欄から開くシートを帯より上に出す */

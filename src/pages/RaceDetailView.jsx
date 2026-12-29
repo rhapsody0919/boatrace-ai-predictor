@@ -83,6 +83,8 @@ function RaceDetailLoaded({
   const hasSide = useMinWidth(1800);
   useRootClass("body", "race-pc-header", isPc);
   const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
+  // 龍神ヒントは予想する時の材料なので、結果の出たレースには出さない
+  const showHint = showEntrants && !prediction?.result?.finished;
   const main = (
     <RaceDetailMain
       {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
@@ -116,7 +118,7 @@ function RaceDetailLoaded({
           )}
           <div className="race-pc__main">
             {/* 出走6艇のすぐ下の欄。PC の左の面は画面の高さで切れるので、隣の本文の一番上に置く */}
-            {showEntrants && <RaceHintStrip raceId={raceId} />}
+            {showHint && <RaceHintStrip raceId={raceId} />}
             {main}
           </div>
           {showEntrants && hasSide && (
@@ -133,7 +135,7 @@ function RaceDetailLoaded({
           {showEntrants && (
             <>
               <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
-              <RaceHintStrip raceId={raceId} />
+              {showHint && <RaceHintStrip raceId={raceId} />}
             </>
           )}
           {main}

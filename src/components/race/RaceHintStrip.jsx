@@ -52,10 +52,41 @@ const cardOf = ({ boat_number: boat, f_count: count }) => {
   };
 };
 
+// 表の1行。行のどこを押しても開く（キーボードと読み上げは右端のボタン。押すと行の onClick に届く）
+function HintRow({ entry, onOpen }) {
+  const boat = entry.boat_number;
+  const { held, none } = FLYING_OUTER_WIN[boat];
+  return (
+    <tr className="race-hint__row" onClick={() => onOpen(entry)}>
+      <th scope="row">
+        <span className="race-hint__cond">
+          <BoatBadge n={boat} size="sm" />
+          <span className="ta-sr">号艇</span>F持ち
+        </span>
+        <span className="race-hint__what">{outerBoats(boat)}が1着</span>
+      </th>
+      {[held, none].map((v, i) => (
+        <td key={i} className="race-hint__num">
+          <span>{ratePct(v)}%</span>
+          <small>
+            {v[1].toLocaleString("ja-JP")}
+            <span className="race-hint__unit">レース中</span>
+          </small>
+        </td>
+      ))}
+      <td className="race-hint__go">
+        <button type="button" aria-haspopup="dialog" aria-label={`${boat}号艇がF持ちの時の割合を開く`}>
+          ›
+        </button>
+      </td>
+    </tr>
+  );
+}
+
 /**
  * 出走6艇の下の「龍神ヒント」＝そのレースに当てはまる過去の値（BOA-1814）。今は1〜3号艇の F 持ちだけ。
- * 当てはまらないレースは欄ごと出さない。内の艇から最大2行（3艇とも F 持ちのときの値はシートで読める）。
- * 数字は過去の事実で、買い目も着順の約束も書かない。日本語の画面だけ
+ * 当てはまらないレースは欄ごと出さない（結果の出たレースは呼び手が出さない）。表の行は内の艇から2つで、
+ * 3艇目は1行の印にして押すと読める。数字は過去の事実で、買い目も着順の約束も書かない。日本語の画面だけ
  */
 export default function RaceHintStrip({ raceId }) {
   const { t, i18n } = useTranslation();
@@ -67,32 +98,49 @@ export default function RaceHintStrip({ raceId }) {
   if (i18n.language !== "ja") return null;
   // i18n-allow-start: 日本語の画面だけに出す欄（上で ja 以外は返す）
   if (failed) return <InlineFetchError message={`${t("raceHint.title")}を読み込めませんでした`} onRetry={retry} />;
-  const hits = rows
-    .filter((r) => FLYING_OUTER_WIN[r.boat_number] && r.f_count > 0)
-    .slice(0, 2);
+  const hits = rows.filter((r) => FLYING_OUTER_WIN[r.boat_number] && r.f_count > 0);
   if (hits.length === 0) return null;
+  const third = hits[2];
   return (
-    <section className="race-hint" data-testid="race-hint" aria-label={t("raceHint.title")}>
-      <h2 className="race-hint__head">
+    <section className="race-hint" data-testid="race-hint" aria-labelledby="race-hint-title">
+      <h2 className="race-hint__head" id="race-hint-title">
         {t("raceHint.title")}
-        <span className="race-hint__scope">過去のレース・{FLYING_SCOPE}</span>
       </h2>
-      <ul className="race-hint__list">
-        {hits.map((r) => {
-          const { held, none } = FLYING_OUTER_WIN[r.boat_number];
-          return (
-            <li key={r.boat_number}>
-              <button type="button" className="race-hint__row" onClick={() => setOpened(r)}>
-                <BoatBadge n={r.boat_number} size="sm" />
-                <span className="race-hint__text">
-                  F持ち。{outerBoats(r.boat_number)}が1着だったのは{ratePct(held)}%（{held[1].toLocaleString("ja-JP")}レース中）、{r.boat_number}号艇がF持ちでないと{ratePct(none)}%
-                </span>
-                <span aria-hidden="true">›</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="race-hint__body">
+        <table className="race-hint__table" aria-labelledby="race-hint-title">
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className="ta-sr">条件と着順</span>
+              </th>
+              <th scope="col">当てはまる時</th>
+              <th scope="col">でない時</th>
+              <th scope="col">
+                <span className="ta-sr">開く</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {hits.slice(0, 2).map((r) => (
+              <HintRow key={r.boat_number} entry={r} onOpen={setOpened} />
+            ))}
+            {third && (
+              <tr className="race-hint__row race-hint__more" onClick={() => setOpened(third)}>
+                <td colSpan={3}>{third.boat_number}号艇もF持ち（押すと割合が見られます）</td>
+                <td className="race-hint__go">
+                  <button type="button" aria-haspopup="dialog" aria-label={`${third.boat_number}号艇がF持ちの時の割合を開く`}>
+                    ›
+                  </button>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        <p className="race-hint__note">
+          {hits.length > 1 && <span>各行は艇ごとの割合で、F持ちが重なるレースに絞った値ではありません。</span>}
+          <span>過去のレース・{FLYING_SCOPE}</span>
+        </p>
+      </div>
       {opened && (
         <Suspense fallback={null}>
           <TheorySheet card={cardOf(opened)} onClose={close} />
