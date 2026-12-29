@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4056,
-    "filesWithAccess": 389,
-    "tableReaders": 1130,
+    "sourceFiles": 4075,
+    "filesWithAccess": 390,
+    "tableReaders": 1131,
     "tableWriters": 226,
     "rpcCallers": 73,
     "nameMentions": 358,
@@ -27802,6 +27802,13 @@
           "test": true
         },
         {
+          "ref": "scripts/maintenance/verify-sb-relay-upstream-timeout.js:87",
+          "op": "select",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verify-sb-relay.js:86",
           "op": "rest",
           "via": "rest",
@@ -32329,7 +32336,7 @@
   "unresolved": [
     {
       "file": "api/_lib/sbRelay.js",
-      "line": 228,
+      "line": 243,
       "reason": "REST の表の名前が式（/rest/v1/${…}）"
     },
     {
