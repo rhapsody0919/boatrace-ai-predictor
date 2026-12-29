@@ -82,11 +82,10 @@ export function lossLine(input, data) {
   const [first, second] = clear
     ? rows.slice(0, 2)
     : rows.slice(0, 2).sort(byBoat);
-  const head =
-    scope === "全国" ? "全国では、①が負けた時" : `${scope}で①が負けた時`;
+  const where = scope === "全国" ? "全国では、" : `${scope}で`;
   const text = clear
-    ? `${head}は、${nameOf(first)}が多かった`
-    : `${head}に多いのは、${nameOf(first)}と${nameOf(second)}`;
+    ? `${where}①が負けた時は、${nameOf(first)}が多かった`
+    : `${where}①が負けた時に多いのは、${nameOf(first)}と${nameOf(second)}`;
   return {
     family: "loss",
     boats: clear ? [first.boat] : [first.boat, second.boat],
