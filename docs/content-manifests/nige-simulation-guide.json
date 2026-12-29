@@ -2,15 +2,15 @@
   "schema": "content-pr-manifest/v1",
   "id": "nige-simulation-guide",
   "kind": "revision",
-  "ticket": "BOA-1725",
+  "ticket": "起票なし（定期の手入れの回 2026-12-30: 入るリンクの追加）",
   "paths": [
     "public/blog/nige-simulation-guide.md"
   ],
   "files": {
-    "public/blog/nige-simulation-guide.md": "3fb3db93ef4ed07fe1bbc37d7ebcf249e331672df4b340927ab51e0ec81ce052"
+    "public/blog/nige-simulation-guide.md": "2467939e134031f884a96c1dd7f99f145d3a4bae4da8bac9e686915e4337ad3b"
   },
-  "content_sha256": "697e9dbfe538fe155e49c565ab574b668041d780008e79d4491b5e7cbdbfbc91",
-  "content_at": "2026-11-27T16:04:35+09:00",
+  "content_sha256": "30dee25c16da5bd298c7e3e01aeedfd5f114d8a0302cae0c92f09e0295166e7e",
+  "content_at": "2026-12-30T08:38:24+09:00",
   "judgement_words": [],
   "reviews": [
     {
@@ -19,9 +19,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "697e9dbfe538fe155e49c565ab574b668041d780008e79d4491b5e7cbdbfbc91",
+      "reviewed_sha256": "30dee25c16da5bd298c7e3e01aeedfd5f114d8a0302cae0c92f09e0295166e7e",
       "model": "sonnet",
-      "at": "2026-11-27T16:05:35+09:00"
+      "at": "2026-12-30T08:40:10+09:00"
     },
     {
       "role": "wording-editor",
@@ -29,9 +29,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "697e9dbfe538fe155e49c565ab574b668041d780008e79d4491b5e7cbdbfbc91",
+      "reviewed_sha256": "30dee25c16da5bd298c7e3e01aeedfd5f114d8a0302cae0c92f09e0295166e7e",
       "model": "sonnet",
-      "at": "2026-11-27T16:05:10+09:00"
+      "at": "2026-12-30T08:39:58+09:00"
     },
     {
       "role": "fan",
@@ -39,9 +39,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "697e9dbfe538fe155e49c565ab574b668041d780008e79d4491b5e7cbdbfbc91",
+      "reviewed_sha256": "30dee25c16da5bd298c7e3e01aeedfd5f114d8a0302cae0c92f09e0295166e7e",
       "model": "opus",
-      "at": "2026-11-27T16:06:30+09:00"
+      "at": "2026-12-30T08:39:50+09:00"
     },
     {
       "role": "seo-marketer",
@@ -49,14 +49,14 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "697e9dbfe538fe155e49c565ab574b668041d780008e79d4491b5e7cbdbfbc91",
+      "reviewed_sha256": "30dee25c16da5bd298c7e3e01aeedfd5f114d8a0302cae0c92f09e0295166e7e",
       "model": "sonnet",
-      "at": "2026-11-27T16:05:15+09:00"
+      "at": "2026-12-30T08:39:46+09:00"
     }
   ],
   "author": {
-    "model": "claude-opus-5-5",
-    "lane": "session:seo-hiyori-article"
+    "model": "claude-fable-5-2",
+    "lane": "routine:seo-article"
   },
-  "created_at": "2026-11-27T16:07:20+09:00"
+  "created_at": "2026-12-30T08:40:19+09:00"
 }
