@@ -5,6 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { GLOSSARY } from "../../src/data/thinkingAssistCopy.js";
 import { theoryCard } from "../../src/utils/assistTheory.js";
 
 const data = JSON.parse(
@@ -14,11 +15,14 @@ const data = JSON.parse(
 );
 const card = theoryCard("TC-T4", {});
 assert.ok(card.meas, "TC-T4: 過去の数字が無い");
-assert.doesNotMatch(
+// 下で照らす数字の向きと同じ言い方のまま（「低かった」や買い方の勧めに変われば落ちる）
+assert.equal(
   card.likely,
-  /控え/,
-  "TC-T4: 調べていないことを言い切っている",
+  "過去のレースでは、1〜3号艇がF持ちの時の方が、その艇より外の艇が1着の割合が高かった",
 );
+// 調べていない「スタートを控える」を、用語の「?」にも、数えた結果の説明にも書かない
+assert.doesNotMatch(JSON.stringify(GLOSSARY.F), /控え/, "用語の F");
+assert.doesNotMatch(JSON.stringify(data), /控え/, "flying.json");
 // 行は 1〜3号艇 × F持ちでない・F持ちの6行だけ。余分な行・欠けた行・壊れた行があれば落とす
 assert.deepEqual(data.fields, ["boat", "holdsF", "n", "outerWin"]);
 assert.deepEqual(
@@ -67,6 +71,7 @@ const racers = [1, 2, 3, 4, 5, 6].map((boat) => ({ boat, fCount: 1 }));
 for (const boat of [1, 2, 3, 4, 5, 6]) {
   const { today } = theoryCard("TC-T4", { boat, racers });
   assert.equal(today.state, boat <= 3 ? "hit" : "pending", `${boat}号艇`);
+  if (boat > 3) assert.match(today.text, /4〜6号艇は未集計/, `${boat}号艇の文`);
 }
 console.log(
   "OK: TC-T4 の率と母数が flying.json と一致、4〜6号艇は当てはめない",
