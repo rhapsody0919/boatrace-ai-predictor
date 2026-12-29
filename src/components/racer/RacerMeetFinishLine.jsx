@@ -80,13 +80,13 @@ function FinishLine({ runs }) {
 }
 
 /** @param {{finishes: Array<{date:string, raceNo:number, finish:string}>|null|"failed", venueName: string|null}} props */
-export default function RacerMeetFinishLine({ finishes, venueName }) {
+export default function RacerMeetFinishLine({ finishes, venueName, onRetry }) {
   if (finishes === null) return null;
   return (
     <div data-testid="racer-meet-finishes">
       <h3 style={S.title}>今節の着順{venueName ? `（${venueName}、結果の出た走まで）` : ""}</h3>
       {finishes === "failed" ? (
-        <InlineFetchError message="今節の着順を読み込めませんでした。" />
+        <InlineFetchError message="今節の着順を読み込めませんでした。" onRetry={onRetry} />
       ) : (
         <>
           <FinishLine runs={finishes} />

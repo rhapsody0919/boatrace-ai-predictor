@@ -174,14 +174,17 @@ function GapText({ s }) {
   return P(<>{goalName(s)}より <b>{fmt(Math.abs(s.gap))}</b> {s.gap > 0 ? "上" : "下"}{rest}</>);
 }
 
+// 届く前の高さの確保（CSS の min-height）は、失敗が決まったら外す。残すと下の空きが読み込み中に見える
+const sectionClass = (failed) => `racer-meet-standing${failed ? " racer-meet-standing--failed" : ""}`;
+
 // 順位が出せない段（節の得点の取得の失敗・空）。今節の着順（P-05）が取れていればそれだけを出す
 function NoStanding({ load, retry }) {
   const s = load.data;
   const failed = load.failed || s?.standingFailed;
   return (
-    <section className="racer-meet-standing" aria-label="今節">
+    <section className={sectionClass(failed || s?.finishes === "failed")} aria-label="今節">
       {failed && <InlineFetchError message="今節の順位を読み込めませんでした。" onRetry={retry} />}
-      {s && <RacerMeetFinishLine finishes={s.finishes} venueName={s.venueName} />}
+      {s && <RacerMeetFinishLine finishes={s.finishes} venueName={s.venueName} onRetry={retry} />}
     </section>
   );
 }
@@ -199,7 +202,7 @@ export default function RacerMeetStanding({ racerId }) {
   const me = s.bars[s.meIndex];
   const active = activeFor ?? s.meIndex;
   return (
-    <section className="racer-meet-standing" aria-label="今節">
+    <section className={sectionClass(s.finishes === "failed")} aria-label="今節">
       <h2 className="racer-meet-standing__title">今節{s.meetLabel && <small>{s.meetLabel}・{s.prelimOver ? "予選の終了時点" : "結果の出たレースまで"}</small>}</h2>
       <p className="racer-meet-standing__rank">
         <span className="racer-meet-standing__rank-n">{me.rank}</span>位
@@ -217,7 +220,7 @@ export default function RacerMeetStanding({ racerId }) {
       <p className="racer-meet-standing__legend">
         棒の高さは得点率（0〜{s.yMax}）。得点率は予選の得点（1着10点・2着8点・3着6点・4着4点・5着2点・6着1点。ドリーム戦・特選は高い配点、F 等は減点）の合計 ÷ 走数。{s.tie && `破線の枠は${s.tie.rank}位で同率の${s.tie.tied}人（${s.slots}位までに残る席は${s.tie.seats}）。`}薄い棒は、ほかの選手より走った回数が少ない選手。{!s.prelimOver && `目安は${s.slots}位の得点率`}
       </p>
-      <RacerMeetFinishLine finishes={s.finishes} venueName={s.venueName} />
+      <RacerMeetFinishLine finishes={s.finishes} venueName={s.venueName} onRetry={retry} />
       {s.meetPath && (
         <p className="racer-meet-standing__legend">
           全員の順位は<Link to={localize(s.meetPath)}>節のページ</Link>に
