@@ -5,7 +5,7 @@
 
 const MARK = ["", "①", "②", "③", "④", "⑤", "⑥"];
 
-/** 走がこれ未満の本人の値は、割合より回数を先に言う（30 は number-wording.md の灰の線。灰にはしない） */
+/** 走がこれ未満の本人の値は、件数の行に何勝かも書く（30 は number-wording.md の灰の線。灰にはしない） */
 const FEW_RUNS = 30;
 
 const month = (d) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月`;
@@ -17,37 +17,24 @@ const isPerson = (c) => c.family === "person" || c.family === "person1";
 const sameGrades = (input) =>
   `今日と同じ級（①${input.boats[0].grade}・②${input.boats[1].grade}）`;
 
-// 本人の値の条件と期間。風は静的な表、F持ちは出走履歴に F数がある期間、ほかは公式の期別成績の合算の期
+// 本人の件数の文: 条件・コース・走数と、数えた期間。風は静的な表、F持ちは出走履歴に F数がある期間、
+// ほかは公式の期別成績の合算の期
 function personCount(c, line, input, meta) {
-  const boat = c.boats[0];
-  const [from, to, what] = {
-    wind: [meta.terms?.from, meta.terms?.to, `強い風の`],
-    flying: [meta.flyingFrom, meta.terms?.to, ""],
-    all: [
-      input.boats[boat - 1].course?.from,
-      input.boats[boat - 1].course?.to,
-      "",
-    ],
+  const course = input.boats[c.boats[0] - 1].course;
+  const [from, to, cond] = {
+    wind: [meta.terms?.from, meta.terms?.to, "風5m以上で"],
+    flying: [meta.flyingFrom, meta.terms?.to, "F持ちで"],
+    all: [course?.from, course?.to, ""],
   }[line.condition ?? "all"];
-  const held = line.condition === "flying" ? "F持ちで" : "";
-  return `本人が${held}${boat}コースに入った${what}${count(line.cell[0])}走（${month(from)}〜${month(to)}）`;
-}
-
-function personName(c, line, input, meta) {
   const [n, x] = line.cell;
-  const byCount = n < FEW_RUNS;
-  const cond = { wind: "強い風の", flying: "F持ちの" }[line.condition] ?? "";
-  return {
-    label: byCount ? `${cond}${n}走で${x}勝` : `${MARK[c.boats[0]]}の1着`,
-    byCount,
-    countText: personCount(c, line, input, meta),
-  };
+  const wins = n < FEW_RUNS ? `で${x}勝` : "";
+  return `本人が${cond}${c.boats[0]}コースに入った${count(n)}走${wins}（${month(from)}〜${month(to)}）`;
 }
 
-// 静的な集計の行の、件数の文
+// 静的な集計の行の、件数の文。全国の集計には「全国」と書く
 const COUNT_OF = {
   flying: (c, input, n) =>
-    `${sameGrades(input)}で、${MARK[c.boats[0]]}がF持ちの${n}レース`,
+    `${sameGrades(input)}で、${MARK[c.boats[0]]}がF持ちの全国の${n}レース`,
   wind: (c, input, n) =>
     `${sameGrades(input)}で、風5m以上の${input.venueName}の${n}レース`,
   front: (c, input, n) =>
@@ -56,23 +43,26 @@ const COUNT_OF = {
     `${sameGrades(input)}の${input.venueName}の${n}レース`,
   motor: (c, input, n) => {
     const boat = c.shown ?? c.boats[0];
-    const rate = `モーターの2連率が${c.high ? "高い" : "低い"}${n}レース`;
+    const rate = `モーター2連率が${c.high ? "高い" : "低い"}全国の${n}レース`;
     if (boat === 1) return `${sameGrades(input)}で、①の${rate}`;
     return `${MARK[boat]}が${input.boats[boat - 1].grade}で、${MARK[boat]}の${rate}`;
   },
 };
 
+// 値の呼び方。F持ちの外の艇は、その艇より外の艇番を書く
+function labelOf(c, input) {
+  if (isPerson(c)) return `${input.boats[c.boats[0] - 1].name}の1着率`;
+  const boat = c.shown ?? c.boats?.[0] ?? 1;
+  if (c.family === "flying") return `${MARK[boat + 1]}〜⑥の1着率`;
+  return `${c.family === "motor" ? MARK[boat] : "①"}の1着率`;
+}
+
 /** c は候補、line は一言の関数が作った値（cell・condition） */
 export function lineName(c, line, input, meta) {
-  if (isPerson(c)) return personName(c, line, input, meta);
-  const boat = c.shown ?? c.boats?.[0] ?? 1;
-  const label = {
-    flying: "外の艇の1着",
-    motor: `${MARK[boat]}の1着`,
-  }[c.family];
   return {
-    label: label ?? "①の1着",
-    byCount: false,
-    countText: COUNT_OF[c.family](c, input, count(line.cell[0])),
+    label: labelOf(c, input),
+    countText: isPerson(c)
+      ? personCount(c, line, input, meta)
+      : COUNT_OF[c.family](c, input, count(line.cell[0])),
   };
 }

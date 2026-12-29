@@ -16,6 +16,7 @@ export const SAY_LINES = Object.freeze({
   z: 3,
   races: 200,
   diff: 0.03,
+  clear: 0.05,
   runs: 30,
   personDiff: 0.05,
   cond: 10,
@@ -26,7 +27,6 @@ export const SAY_LINES = Object.freeze({
 });
 
 const MARK = ["", "①", "②", "③", "④", "⑤", "⑥"];
-const marks = (boats) => boats.map((n) => MARK[n]).join("");
 
 /** 2つのセルの割合の差の z（プールした2標本） */
 function zTwo([n1, x1], [n2, x2]) {
@@ -58,25 +58,35 @@ export function personVerdict([n, x], p0) {
   return sure ? "weak" : "below";
 }
 
-// 言い切らない時の比べの言い方（「増えた」は昔より増えたと読めるので使わない）
-const lean = (verdict) =>
-  verdict === "up" || verdict === "more" ? "多め" : "少なめ";
+// 集計の比べの言い方は過去形（「増えた」は昔より増えたと読めるので使わない）
+const past = (verdict) =>
+  verdict === "up" || verdict === "more" ? "多かった" : "少なかった";
+
+// 「勝ちやすい」「負けやすい」は、差を言えて 5ポイント以上の時だけ（目安・根拠なし）
+const clearly = (verdict, cell, base) =>
+  (verdict === "up" || verdict === "down") &&
+  Math.abs(rateOf(cell) - rateOf(base)) >= SAY_LINES.clear;
 
 // 「勝ちやすい」は半分を超える時だけ（半分に届かない割合を勝つと読ませない）。「負けやすい」は、下がっても
 // 6割ある割合には書かない（lost の線。会場と全国の比べは lostVenue）。どちらも目安（根拠なし）
-const easy = (verdict, rate, lost = SAY_LINES.lost) => {
-  if (verdict === "down") return rate < lost ? "①が負けやすい" : null;
-  if (verdict === "up" && rate > SAY_LINES.often) return "①が勝ちやすい";
-  return null;
+const easy = ({ cell, base }, lost = SAY_LINES.lost) => {
+  const verdict = cellVerdict(cell, base);
+  if (!clearly(verdict, cell, base)) return null;
+  if (verdict === "down") return rateOf(cell) < lost ? "①が負けやすい" : null;
+  return rateOf(cell) > SAY_LINES.often ? "①が勝ちやすい" : null;
 };
 
 function flyingLine(c) {
   const v = cellVerdict(c.cell, c.base);
   const k = MARK[c.boats[0]];
-  let text = `全国では、${k}がF持ちだと外の艇の1着が${lean(v)}`;
+  let text = `全国では、${k}がF持ちだと外の艇の1着が${past(v)}`;
   if (v === "flat")
     text = `全国では、${k}がF持ちでも外の艇の1着はほぼ同じだった`;
-  if (v === "up" && rateOf(c.cell) > SAY_LINES.often)
+  if (
+    v === "up" &&
+    clearly(v, c.cell, c.base) &&
+    rateOf(c.cell) > SAY_LINES.often
+  )
     text = `${k}がF持ちだと、外の艇が勝ちやすい`;
   return { text, refLabel: "Fなし", scope: "全国" };
 }
@@ -85,8 +95,8 @@ function flyingLine(c) {
 function conditionOne(c, sure, plain) {
   const v = cellVerdict(c.cell, c.base);
   if (v === "flat") return `${plain}でも、①の1着はほぼ同じだった`;
-  const word = easy(v, rateOf(c.cell));
-  return word ? `${sure}は、${word}` : `${plain}と、①の1着は${lean(v)}`;
+  const word = easy(c);
+  return word ? `${sure}は、${word}` : `${plain}と、①の1着は${past(v)}`;
 }
 
 function windLine(c, input) {
@@ -105,7 +115,7 @@ function frontLine(c, input) {
     if (v === "flat") text = `${name}はイン屋がいても、①の1着はほぼ同じだった`;
     return { text, refLabel: "いない時", scope: name };
   }
-  let text = `全国では、イン屋がいると${easy(v, rateOf(c.cell)) ?? `①の1着は${lean(v)}`}`;
+  let text = `全国では、イン屋がいると${easy(c) ?? `①の1着は${past(v)}`}`;
   if (v === "flat") text = "全国では、イン屋がいても①の1着はほぼ同じだった";
   return { text, refLabel: "いない時", scope: "全国" };
 }
@@ -113,21 +123,23 @@ function frontLine(c, input) {
 function venueLine(c, input) {
   const v = cellVerdict(c.cell, c.base);
   const name = input.venueName;
-  const word =
-    easy(v, rateOf(c.cell), SAY_LINES.lostVenue) ??
-    (v === "down" ? "①が全国ほど勝てていない" : null);
-  const more = v === "up" || v === "more" ? "多かった" : "少なかった";
-  let text = word ? `${name}は、${word}` : `${name}の①は、全国より1着が${more}`;
+  const short =
+    v === "down" && clearly(v, c.cell, c.base)
+      ? "①が全国ほど勝てていない"
+      : null;
+  const word = easy(c, SAY_LINES.lostVenue) ?? short;
+  let text = word
+    ? `${name}は、${word}`
+    : `${name}の①は、全国より1着が${past(v)}`;
   if (v === "flat") text = `${name}の①の1着は、全国並みだった`;
   return { text, refLabel: "全国", scope: name };
 }
 
 function motorText(c, v) {
-  const who = MARK[c.shown ?? c.boats[0]];
-  const head = `${marks(c.boats)}はモーターの2連率が${c.high ? "高い" : "低い"}。こういう時の${who}`;
+  const head = `モーター2連率が${c.high ? "高い" : "低い"}${MARK[c.shown ?? c.boats[0]]}`;
   return v === "flat"
-    ? `${head}の1着は、ほぼ同じだった`
-    : `${head}は1着が${lean(v)}`;
+    ? `${head}も、1着はほぼ同じだった`
+    : `${head}は、1着が${past(v)}`;
 }
 
 // 値は全国の、c.shown の艇の枠（高い艇がいくつあっても1艇の枠と級）
@@ -159,6 +171,7 @@ function condition(c, input, data, lead) {
       base: `gcourseF|${b.grade}|${boat}`,
       at: "F持ちの時",
       even: "F持ちでも",
+      ref: "F持ちの",
     };
   const wind = windRuns(data, b.id, boat);
   if (input.windSpeed >= PICK_LINES.strongWind && wind)
@@ -168,6 +181,7 @@ function condition(c, input, data, lead) {
       base: `gcourseW|${b.grade}|${boat}`,
       at: "強い風の時",
       even: "強い風でも",
+      ref: "強い風の",
     };
   return null;
 }
@@ -190,24 +204,25 @@ function against(c, cond, rate, p0, lead) {
   );
 }
 
-// 本人の一言。線に届かない段は記録の事実で言い、級の平均と比べていることを「A2にしては」で言う
+// 本人の一言。線に届かない段は、級の平均より多め・少なめと言う
 function laneText(name, course, grade, verdict, rate) {
   if (verdict === "strong") return `${name}は${course}コースが得意`;
   if (verdict === "weak") return `${name}は${course}コースで苦戦`;
   const head = `${name}の${course}コースは、`;
-  if (verdict === "even") return `${head}${grade}なら普通`;
-  if (verdict === "below")
-    return `${name}は、${grade}にしては${course}コースで勝てていない`;
+  if (verdict === "even") return `${head}${grade}の平均くらい`;
+  const vs = `${name}の${course}コースの1着は、${grade}の平均より`;
+  if (verdict === "below") return `${vs}少なめ`;
   return rate >= SAY_LINES.often
     ? `${name}は${course}コースでよく勝っている`
-    : `${head}${grade}にしては勝ちが多い`;
+    : `${vs}多め`;
 }
 
 function conditionText(name, cond, grade, verdict, rate, but) {
-  if (verdict === "even") return `${name}は${cond.at}は、${grade}なら普通`;
-  const head = `${name}は${cond.at}、${grade}にしては勝ちが`;
-  if (verdict === "weak" || verdict === "below") return `${head}少ない`;
-  if (rate < SAY_LINES.often) return `${head}多い`;
+  if (verdict === "even")
+    return `${name}は、${cond.at}も、${grade}の平均くらい`;
+  const head = `${name}の${cond.at}の1着は、${grade}の平均より`;
+  if (verdict === "weak" || verdict === "below") return `${head}少なめ`;
+  if (rate < SAY_LINES.often) return `${head}多め`;
   return but
     ? `${name}は、${cond.even}勝っている`
     : `${name}は${cond.even}よく勝っている`;
@@ -235,7 +250,7 @@ function personLine(c, input, data, lead) {
     cell,
     base: null,
     p0,
-    refLabel: `${b.grade}平均`,
+    refLabel: `${cond?.ref ?? ""}${b.grade}平均`,
     condition: use ? cond.key : null,
     // 風の本人の値は静的な表の期間。ほかは画面が持っている値の期間
     period: cond?.key === "wind" ? data.cells.meta.terms : null,

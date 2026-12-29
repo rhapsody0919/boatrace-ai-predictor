@@ -28,8 +28,13 @@ export function zWithin(a, b, total) {
 // 2〜6号艇の「逃げ」は進入が変わって1コースを取った時に出る
 const nameOf = (r) =>
   r.way === "逃げ" && r.boat > 1
-    ? `${MARK[r.boat]}が1コースに入って逃げ`
+    ? `1コースを取った${MARK[r.boat]}の逃げ`
     : `${MARK[r.boat]}の${r.way}`;
+// 2つ並べる時、決まり手が同じなら「③と④のまくり」と1回で言う
+const bothOf = (a, b) =>
+  a.way === b.way && a.way !== "逃げ"
+    ? `${MARK[a.boat]}と${MARK[b.boat]}の${a.way}`
+    : `${nameOf(a)}と${nameOf(b)}`;
 // 並べる時と内訳は、回数の順でなく艇番・決まり手の決まった順
 const byBoat = (a, b) =>
   a.boat - b.boat || WAYS.indexOf(a.way) - WAYS.indexOf(b.way);
@@ -82,10 +87,7 @@ export function lossLine(input, data) {
   const [first, second] = clear
     ? rows.slice(0, 2)
     : rows.slice(0, 2).sort(byBoat);
-  const where = scope === "全国" ? "全国では、" : `${scope}で`;
-  const text = clear
-    ? `${where}①が負けた時は、${nameOf(first)}が多かった`
-    : `${where}①が負けた時に多いのは、${nameOf(first)}と${nameOf(second)}`;
+  const text = `${scope}で①が負けた時は、${clear ? nameOf(first) : bothOf(first, second)}が多かった`;
   return {
     family: "loss",
     boats: clear ? [first.boat] : [first.boat, second.boat],
@@ -100,8 +102,7 @@ export function lossLine(input, data) {
     breakdown: breakdownOf(found, data.loss),
     basis: pairBasis(input),
     label: nameOf(first),
-    byCount: false,
-    countText: `同じ級の${scope}で、①が負けた${total.toLocaleString("ja-JP")}レース`,
+    countText: `今日と同じ級（①${input.boats[0].grade}・②${input.boats[1].grade}）で、①が負けた${scope}の${total.toLocaleString("ja-JP")}レース`,
     even: false,
     condition: null,
     period: null,
