@@ -13,7 +13,12 @@ import { theoryCard } from "../../src/utils/assistTheory.js";
 const EXPECTED = {
   // 順は 向かい風4m以上・風速1m以下か横風・追い風4m以上
   "TC-T1": {
-    rates: [["全24場。コースは本番の進入。4〜6コースのどれかがまくりかまくり差しで1着", "16.7 12.9 13.0"]],
+    rates: [
+      [
+        "全24場。コースは本番の進入。4〜6コースのどれかがまくりかまくり差しで1着",
+        "16.7 12.9 13.0",
+      ],
+    ],
     counts: "50,778 181,494 50,442",
   },
   // 順は 追い風4m以上・風速1m以下か横風・向かい風4m以上
@@ -55,12 +60,18 @@ const EXPECTED = {
   },
 };
 
-for (const [id, { rates, counts, inline, value = /(\d+\.\d)%/g }] of Object.entries(EXPECTED)) {
+for (const [
+  id,
+  { rates, counts, inline, value = /(\d+\.\d)%/g },
+] of Object.entries(EXPECTED)) {
   const card = theoryCard(id, {});
   assert.ok(card.meas, `${id}: 過去レースの傾向が無い（「準備中」になる）`);
   const { notes } = card.meas;
   rates.forEach(([head, values], i) => {
-    assert.ok(notes[i]?.startsWith(head), `${id}: ${i + 1}段落目の頭が「${head}」でない`);
+    assert.ok(
+      notes[i]?.startsWith(head),
+      `${id}: ${i + 1}段落目の頭が「${head}」でない`,
+    );
     const found = [...notes[i].matchAll(value)].map((m) => m[1]);
     assert.equal(found.join(" "), values, `${id}: 「${head}」の率`);
   });
@@ -79,7 +90,13 @@ for (const [id, { rates, counts, inline, value = /(\d+\.\d)%/g }] of Object.entr
 }
 
 const tide = theoryCard("TC-T3", {});
-assert.ok(tide.likely.endsWith("この形になっていない"), "TC-T3: 通説と数字が合わないことをつなぐ文が無い");
-for (const v of ["江戸川", "大村", "丸亀", "福岡"]) assert.ok(tide.meas.notes.join().includes(v), `TC-T3: 会場名 ${v} が無い`);
+assert.ok(
+  tide.likely.endsWith("この形になっていない"),
+  "TC-T3: 通説と数字が合わないことをつなぐ文が無い",
+);
+for (const v of ["江戸川", "大村", "丸亀", "福岡"])
+  assert.ok(tide.meas.notes.join().includes(v), `TC-T3: 会場名 ${v} が無い`);
 
-console.log(`OK: セオリーカード ${Object.keys(EXPECTED).length} 枚の過去の数字`);
+console.log(
+  `OK: セオリーカード ${Object.keys(EXPECTED).length} 枚の過去の数字`,
+);
