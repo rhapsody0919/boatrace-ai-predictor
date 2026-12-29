@@ -39,7 +39,9 @@
   color: var(--text-primary);
 }
 
-.racer-front-taking__skeleton {
+/* drt-skeleton（表の中の短い帯、幅 2.5em）より強く当てて、節の幅いっぱいにする */
+.racer-front-taking__skeleton.drt-skeleton {
+  width: 100%;
   height: 5rem;
   border-radius: var(--radius-md);
 }
