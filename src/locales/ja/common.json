@@ -1899,6 +1899,7 @@
       "nnw": "北北西"
     },
     "exhibitionChartTitle": "展示タイム",
+    "exhibitionChartError": "展示タイムの図を読み込めませんでした",
     "exhibitionChartEmpty": "展示タイムはまだ取得できていません",
     "secondsUnit": "秒",
     "detailTableTitle": "展示情報",

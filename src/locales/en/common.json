@@ -2615,6 +2615,7 @@
       "nnw": "NNW"
     },
     "exhibitionChartTitle": "Exhibition time",
+    "exhibitionChartError": "Couldn't load the exhibition time chart.",
     "exhibitionChartEmpty": "Exhibition times aren't available yet",
     "secondsUnit": "s",
     "detailTableTitle": "Exhibition details",

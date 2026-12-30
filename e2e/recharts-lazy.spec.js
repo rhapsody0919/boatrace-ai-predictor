@@ -1,0 +1,59 @@
+// 展示の図の recharts は図を出す時に読む（本体の束に入れない）。塊を止めている間は図の枠だけが出て、届くと図が出る。
+import { test, expect } from "./fixtures.js";
+
+test("直前情報の展示タイムの図は、図の塊が届いてから出る", async ({ page }) => {
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  let asked = 0;
+  // preview は /assets/ExhibitionBarChart-*.js、dev は /src/…/ExhibitionBarChart.jsx
+  await page.route(/\/ExhibitionBarChart[-.][^/]*$/, async (route) => {
+    asked++;
+    await gate;
+    await route.fallback();
+  });
+  await page.goto("/race/2026-09-29-16-12");
+  await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
+  const card = page.locator(".race-before-info-tab .rbi-chart-card");
+  await expect(card.locator(".rbi-chart-note")).toBeVisible({ timeout: 30000 });
+  expect(asked, "図の塊を別に読む").toBeGreaterThan(0);
+  await expect(card.locator(".recharts-surface")).toHaveCount(0);
+  release();
+  await expect(card.locator(".recharts-surface")).toHaveCount(1, { timeout: 30000 });
+});
+
+const CHUNK = /\/ExhibitionBarChart[-.][^/]*$/;
+const tabButton = (page) => page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]');
+const chartCard = (page) => page.locator(".race-before-info-tab .rbi-chart-card");
+
+async function expectFrameOnly(page) {
+  const card = chartCard(page);
+  await expect(card.locator(".inline-fetch-error")).toContainText("展示タイムの図を読み込めませんでした", { timeout: 30000 });
+  await expect(card.locator(".rbi-chart-note")).toBeVisible();
+  await expect(tabButton(page)).toBeVisible();
+}
+
+test("図の塊が取れないときは図の枠だけが失敗し、再読み込みで図が出る", async ({ page }) => {
+  let blocked = true;
+  await page.route(CHUNK, (route) => (blocked ? route.fulfill({ status: 404, body: "" }) : route.fallback()));
+  await page.goto("/race/2026-09-29-16-12");
+  await tabButton(page).click();
+  await expectFrameOnly(page);
+  blocked = false;
+  await chartCard(page).locator(".inline-fetch-error__retry").click();
+  await expect(chartCard(page).locator(".recharts-surface")).toHaveCount(1, { timeout: 30000 });
+});
+
+test("圏外で直前情報を押しても画面は残り、再読み込みで画面を失わない", async ({ page, context }) => {
+  await page.goto("/race/2026-09-29-16-12");
+  await expect(tabButton(page)).toBeVisible({ timeout: 30000 });
+  await page.waitForLoadState("networkidle");
+  await context.setOffline(true);
+  await tabButton(page).click();
+  await expectFrameOnly(page);
+  await chartCard(page).locator(".inline-fetch-error__retry").click();
+  await page.waitForTimeout(1000);
+  await expectFrameOnly(page);
+  await context.setOffline(false);
+  await chartCard(page).locator(".inline-fetch-error__retry").click();
+  await expect(chartCard(page).locator(".recharts-surface")).toHaveCount(1, { timeout: 30000 });
+});
