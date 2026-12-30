@@ -355,6 +355,32 @@ await runScrapeMonitorScenes8({ check, show, at, iso });
     "疑似ジョブ（scrape-pseudo）はcronに登録しない（手動リクエストのみ）",
     !crons.some((c) => c.path.includes("pseudo")),
   );
+  // cron の行が無いと job は一度も起動せず、mode の行もできないので監視にも出ない（course_daily_counts は行が無いまま 12/12 から止まった）。
+  // mode は DB にあり CI から見えないので、行を置かないと決めた job だけを名指しする（off のまま行がある job は対象外）
+  const withoutCron = new Set([
+    "pseudo", // 手動リクエストのみ（上の確かめ）
+    "comment_rank_raw", // 行はオーナーの別の PR（api/cron/comment-rank-raw.js の頭）
+    "page_html_purge", // 行はオーナーが足す（api/cron/page-html-purge.js の頭）
+  ]);
+  const fileOf = { analogy_v16_exhibition: "analogy-exhibition" }; // 口の名前が job の名前と違う物
+  const missing = Object.keys(SCRAPE_JOBS).filter(
+    (job) =>
+      !withoutCron.has(job) &&
+      !(`/api/cron/${fileOf[job] ?? job.replaceAll("_", "-")}` in byPath),
+  );
+  check(
+    "レジストリの job には vercel.json の cron の行がある（名指しの例外を除く）",
+    missing.length === 0,
+    missing.join(", "),
+  );
+  const daily = byPath["/api/cron/course-daily-counts"];
+  check(
+    "cron式（UTC→JST換算）: course-daily-counts は指定時刻の JST 22:00 と補足の 22:30",
+    daily !== undefined &&
+      show(jstTimes(daily)) === show([22 * 60, 22 * 60 + 30]) &&
+      SCRAPE_JOBS.course_daily_counts.targetTimeJst === "22:00",
+    String(daily),
+  );
   const files = {
     "scrape-monitor": SCRAPE_JOBS["scrape-monitor"],
     "scrape-summary": SCRAPE_JOBS["scrape-monitor"],
