@@ -16,7 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   cancelledByTimeout,
-  classifyLog,
+  classifyFailedJobs,
   decideRun,
   handledMarkers,
   jstDate,
@@ -40,7 +40,6 @@ const CONFIG = JSON.parse(
 const KEY_LABEL = "job-watch-key";
 const FAILURE_LABEL = "job-watch-failure";
 const CANARY_PATH = ".github/workflows/key-canary.yml";
-const LOG_TAIL = 200_000;
 
 function fail(message) {
   console.error(`::error::${message}`);
@@ -61,7 +60,11 @@ async function gh(
   method,
   pathAndQuery,
   body,
-  { raw = false, accept = "application/vnd.github+json" } = {},
+  {
+    raw = false,
+    accept = "application/vnd.github+json",
+    allow404 = false,
+  } = {},
 ) {
   const res = await fetch(`https://api.github.com${pathAndQuery}`, {
     method,
@@ -73,6 +76,7 @@ async function gh(
     },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (allow404 && res.status === 404) return null;
   if (!res.ok)
     fail(
       `GitHub API ${method} ${pathAndQuery.split("?")[0]} が ${res.status} を返した`,
@@ -120,25 +124,11 @@ const workflowYamlAt = (p, ref) =>
 const runJobs = (runId) =>
   listAll(`/repos/${repo}/actions/runs/${runId}/jobs?filter=latest`, "jobs");
 
-// 時間切れの job は cancelled になる（BOA-1162）。時間切れと分かった run だけ cancelled の job のログも読む
-async function failedJobLog(jobs, { timedOut = false } = {}) {
-  const texts = [];
-  for (const j of jobs.filter(
-    (x) =>
-      x.conclusion === "failure" ||
-      x.conclusion === "timed_out" ||
-      (timedOut && x.conclusion === "cancelled"),
-  )) {
-    const text = await gh(
-      "GET",
-      `/repos/${repo}/actions/jobs/${j.id}/logs`,
-      null,
-      { raw: true },
-    );
-    texts.push(text.slice(-LOG_TAIL));
-  }
-  return texts.join("\n");
-}
+const jobLog = (jobId) =>
+  gh("GET", `/repos/${repo}/actions/jobs/${jobId}/logs`, null, {
+    raw: true,
+    allow404: true,
+  });
 
 /**
  * 結論が cancelled の run が GitHub の時間切れか（concurrency の置き換え・人の取り消しでないか）。
@@ -178,7 +168,7 @@ const commentOn = (number, body) =>
   gh("POST", `/repos/${repo}/issues/${number}/comments`, { body });
 
 const line = (r, reason) =>
-  `- [${r.name} #${r.run_number}（${r.attempt}回目）](${r.html_url}) ${jstDate(r.createdAt)} ${r.timedOut ? "時間切れ（GitHub の上限で cancelled）・" : ""}${reason}`;
+  `- [${r.name} #${r.run_number}（${r.attempt}回目）](${r.html_url}) ${jstDate(r.createdAt)} ${r.timedOut ? "時間切れ（GitHub の上限で cancelled）・" : ""}${r.logMissing ? "ログは読めなかった・" : ""}${reason}`;
 
 async function writeIssue(label, title, intro, items) {
   if (items.length === 0) return;
@@ -371,10 +361,10 @@ async function scan() {
       r.conclusion === "cancelled" && (await timedOutCancel(r, jobs));
     if (r.conclusion === "cancelled" && !timedOut) continue;
     failedCount += 1;
-    const category = classifyLog(await failedJobLog(jobs, { timedOut }));
-    const run = { ...r, category, timedOut, newerRun: newerRun(r) };
+    const log = await classifyFailedJobs(jobs, { timedOut, fetchLog: jobLog });
+    const run = { ...r, ...log, timedOut, newerRun: newerRun(r) };
     run.outsideCanary =
-      category === "config" ? await scope.outsideCanaryOf(r) : [];
+      run.category === "config" ? await scope.outsideCanaryOf(r) : [];
     classified.push(run);
     const d = decideRun(run, {
       rerunAllowed,
