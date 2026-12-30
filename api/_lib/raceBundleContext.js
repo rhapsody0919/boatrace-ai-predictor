@@ -78,6 +78,22 @@ async function readPredictions(store, url) {
   return response;
 }
 
+/** 相乗りの読みは切らず、待つのだけをこの要求の残り時間でやめる */
+function orAbort(promise, signal) {
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(signal.reason);
+    promise.then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
+    if (signal.aborted) stop();
+    else signal.addEventListener("abort", stop, { once: true });
+  });
+}
+
+/** 束に入る読みは鍵で控える。入らない読み（single()・件数）の失敗は、束を控えない印にする（406 は0行） */
+function record(store, plain, key, status, text) {
+  if (plain) store.reads.set(key, { status, text });
+  else if (status >= 400 && status !== 406) store.failed = true;
+}
+
 async function read(store, input, init) {
   const url = String(input);
   const method = String(init.method ?? "GET").toUpperCase();
@@ -99,15 +115,15 @@ async function read(store, input, init) {
   });
   let reply;
   try {
-    reply = await (plain ? shared(lastingRead ? lasting : store.pending, key, send) : send());
+    reply = await orAbort(plain ? shared(lastingRead ? lasting : store.pending, key, send) : send(), store.signal);
   } catch (error) {
     // 時間切れは 504、届かないは 502。相乗りして待った束にも、それぞれ数える
     const timedOut = store.signal.aborted || error.name === "TimeoutError";
-    if (plain) store.reads.set(key, { status: timedOut ? 504 : 502, text: "" });
+    record(store, plain, key, timedOut ? 504 : 502, "");
     throw error;
   }
   const { status, headers: replyHeaders, text } = reply;
-  if (plain) store.reads.set(key, { status, text });
+  record(store, plain, key, status, text);
   return new Response(status === 204 ? null : text, { status, headers: replyHeaders });
 }
 
@@ -144,6 +160,7 @@ export async function runBundleRequest({ origin, supabaseOrigin, deadlineMs }, w
     supabaseOrigin,
     deadlineMs,
     emptyDay: false,
+    failed: false,
     realFetch: install(),
     signal: AbortSignal.timeout(deadlineMs),
     limit: createLimiter(MAX_CONCURRENT),
@@ -163,5 +180,5 @@ export async function runBundleRequest({ origin, supabaseOrigin, deadlineMs }, w
   });
   // 予想が 200 で0件の日は、直の RPC を拒んで「取得の失敗」に化ける。レースが無い、に直す
   if (store.emptyDay && error?.code === "PREDICTIONS_FAILED") error.code = "RACE_NOT_FOUND";
-  return { reads: store.reads, refused: store.refused, timedOut: store.signal.aborted, error };
+  return { reads: store.reads, refused: store.refused, timedOut: store.signal.aborted, failed: store.failed, error };
 }
