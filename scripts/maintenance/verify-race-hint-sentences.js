@@ -3,18 +3,15 @@
  *
  * 「差なし」を書かない・全国の集計は「全国では、」で始める・「得意」は半分以上だけ・「負けやすい」は半分未満だけ・
  * 200レース未満の会場は値だけ。種類ごとに、ほかの種類のセルを抜いた集計を渡して1枚目に出させる。
- * 文の一覧は SENTENCES_OUT=<ファイル> で書き出せる。
+ * 文の一覧は SENTENCES=1 で標準出力に出せる。
  */
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import packed from "../../src/data/raceHint/cells.json" with { type: "json" };
+import breakdown from "../../src/data/raceHint/loss.json" with { type: "json" };
 import { readRaceHint } from "../../src/pure/raceHintCells.js";
 import { raceHintLines, SAY_LINES } from "../../src/pure/raceHintText.js";
 
-const read = (name) =>
-  JSON.parse(
-    readFileSync(new URL(`../../src/data/raceHint/${name}`, import.meta.url)),
-  );
-const data = readRaceHint(read("cells.json"), read("loss.json"));
+const data = readRaceHint(packed, breakdown);
 const { cells, meta } = data.cells;
 const GRADES = ["A1", "A2", "B1", "B2"];
 const VENUES =
@@ -163,14 +160,10 @@ assert.deepEqual(
   ["flying", "front", "loss", "motor", "person", "person1", "venue", "wind"],
   "全部の種類の文を作っている",
 );
-if (process.env.SENTENCES_OUT)
-  writeFileSync(
-    process.env.SENTENCES_OUT,
-    [...sentences]
-      .map(([k, l]) => `${k}\t${l.refLabel}\t${l.countText}`)
-      .sort()
-      .join("\n"),
-  );
+// 文の一覧は SENTENCES=1 で標準出力に出す
+if (process.env.SENTENCES)
+  for (const [k, l] of sentences)
+    console.log(`${k}\t${l.refLabel}\t${l.countText}`);
 // 1枚目の本人が条件つきで平均くらいの時、2枚目に「ただ、」を付けない
 const lead = boats(["A1", "A1", "A1", "A1", "A1", "A1"], (no) =>
   no <= 2 ? { course: { n: 100, x: no === 1 ? 90 : 40, ...meta.terms } } : {},
