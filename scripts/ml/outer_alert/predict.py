@@ -157,6 +157,13 @@ def lp3(p3: np.ndarray) -> np.ndarray:
     return np.log(p / (1 - p))
 
 
+def win_probs(models: list, X) -> np.ndarray:
+    """1着の確率 (R,6)。木ごとに6艇で割り直してから平均する（stage_probs の seed の平均と同じ順。1本ならその木の値そのもの）。X は艇番の順の (R*6, 列)"""
+    if not models:
+        raise ValueError("1着の木が無い")
+    return np.mean([(q := np.asarray(m.predict(X), float).reshape(-1, 6)) / q.sum(1, keepdims=True) for m in models], 0)
+
+
 def load_booster(path: str, sha256: str):
     import lightgbm as lgb
     got = hashlib.sha256(open(path, "rb").read()).hexdigest()
@@ -165,16 +172,14 @@ def load_booster(path: str, sha256: str):
     return lgb.Booster(model_file=path)
 
 
-def predict(inp: dict, man: dict, model, growth, b2: list, b3: list) -> tuple[list, list]:
-    """(書く行, 関門で外したレース)。model・growth と b2・b3（C1 の2着・3着、seed ごと）の要素は predict(DataFrame) を持つ物"""
+def predict(inp: dict, man: dict, win: list, growth, b2: list, b3: list) -> tuple[list, list]:
+    """(書く行, 関門で外したレース)。win（1着の木。種の平均）・b2・b3（C1 の2着・3着、seed ごと）の要素と growth は predict(DataFrame) を持つ物"""
     skipped = [dict(race_id=r["race_id"], reason=why) for r in inp["races"] if (why := gate(r))]
     races = [r for r in inp["races"] if not gate(r)]
     if not races:
         return [], skipped
     df = build({**inp, "races": races}).sort_values(["race_id", "boat"]).reset_index(drop=True)
-    df["p"] = model.predict(df[M2_COLS])
-    pw = df["p"].to_numpy().reshape(-1, 6)
-    pw = pw / pw.sum(1, keepdims=True)
+    pw = win_probs(win, df[M2_COLS])
     p3 = top3_prob(trifecta_probs(pw, *man["lambda"]))  # 新人の成長モデルの入力（HS）
     df["p3"] = p3.reshape(-1)
     X = df[M2_COLS].to_numpy(float).reshape(-1, 6, len(M2_COLS))
@@ -213,12 +218,12 @@ def main():
     gate_day = day_gate(x, x["races"], man)
     rows, skipped = [], []
     if gate_day["day_ok"]:
-        model = load_booster(os.path.join(a.models, man["win_model"]), man["models"][man["win_model"]]["sha256"])
+        win = [load_booster(os.path.join(a.models, f), man["models"][f]["sha256"]) for f in man["win_models"]]
         growth = load_booster(os.path.join(a.models, man["growth_model"]), man["models"][man["growth_model"]]["sha256"])
         b2, b3 = ([load_booster(os.path.join(a.models, f), man["models"][f]["sha256"]) for f in man["cond_models"][s]] for s in ("s2", "s3"))
-        if model.feature_name() != M2_COLS or growth.feature_name() != GBM_COLS or any(b.feature_name()[:len(M2_COLS)] != M2_COLS for b in b2 + b3):
+        if any(m.feature_name() != M2_COLS for m in win) or growth.feature_name() != GBM_COLS or any(b.feature_name()[:len(M2_COLS)] != M2_COLS for b in b2 + b3):
             raise RuntimeError("モデルの列が features.py の M2_COLS・GBM_COLS と違う")
-        rows, skipped = predict(from_export(x), man, model, growth, b2, b3)
+        rows, skipped = predict(from_export(x), man, win, growth, b2, b3)
     out = dict(race_date=x["race_date"], model_version=man["model_version"], m2_cols=M2_COLS, races=rows, skipped=skipped, gate=gate_day)
     json.dump(out, open(os.path.join(a.dir, "predictions.json"), "w"), ensure_ascii=False, allow_nan=False)  # NaN は JSON.parse も jsonb も通らない（x は x_rows で null にする）
     print(f"関門 {gate_day}｜書く {len(rows)}R・外す {len(skipped)}R" + "".join(f"\n  {s['race_id']}: {s['reason']}" for s in skipped))
