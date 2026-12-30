@@ -10,12 +10,12 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4075 |
-| 読み書きのあるファイル | 390 |
-| 表の読み手（箇所） | 1131 |
+| 読んだファイル | 4087 |
+| 読み書きのあるファイル | 391 |
+| 表の読み手（箇所） | 1135 |
 | 表の書き手（箇所） | 226 |
 | RPC の呼び手（箇所） | 73 |
-| 名前の文字列だけの箇所（呼ぶ経路は式） | 358 |
+| 名前の文字列だけの箇所（呼ぶ経路は式） | 363 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
@@ -84,7 +84,7 @@
 | [racer_news](#t-racer_news) | table | anon 可 | 3 | 2 |  |  | racer_news |  |
 | [racer_news_pending](#t-racer_news_pending) | table | service だけ | 2 | 2 |  |  | racer_news |  |
 | [racer_period_stats](#t-racer_period_stats) | table | anon 可 | 11 | 0 | data_health_racer_period_stats, data_health_table_rows |  |  |  |
-| [racer_profiles](#t-racer_profiles) | table | anon 可 | 19 | 3 | data_health_table_rows |  | racer_profiles |  |
+| [racer_profiles](#t-racer_profiles) | table | anon 可 | 20 | 3 | data_health_table_rows |  | racer_profiles |  |
 | [racer_series_points](#t-racer_series_points) | table | anon 可 | 5 | 1 | data_health_nightly_freshness, data_health_table_rows |  | point_rank |  |
 | [races](#t-races) | table | anon 可 | 172 | 18 | claim_scrape_slots, claim_scrape_slots_by_offset, compute_nige_second_by_course ほか24 |  | exhibition, kfile_sync, race_info ほか4 |  |
 | [raw_snapshots](#t-raw_snapshots) | table | service だけ | 0 | 1 |  |  | fan_period |  |
@@ -134,7 +134,7 @@
 | [venue_motor_stats](#t-venue_motor_stats) | table | anon 可 | 6 | 1 | data_health_table_rows |  | venue_motor_stats |  |
 | [venue_rules](#t-venue_rules) | table | service だけ | 0 | 0 |  |  |  |  |
 | [venue_technique_period_stats](#t-venue_technique_period_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
-| [venues](#t-venues) | table | anon 可 | 28 | 3 | data_health_nightly_freshness | update_venue_stats |  |  |
+| [venues](#t-venues) | table | anon 可 | 31 | 3 | data_health_nightly_freshness | update_venue_stats |  |  |
 | [watson_predictions](#t-watson_predictions) | table | anon 可 | 1 | 1 |  |  |  |  |
 | [winning_technique_stats](#t-winning_technique_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
 
@@ -175,12 +175,12 @@
 | get_latest_racer_grades | service だけ |  | scripts/daily/update-racer-grade-cache.js:17 |  | race_entries |  |  |
 | get_predictions_by_date | anon 可 |  | api/predictions/[date].js:65, src/services/predictionQueries2.js:220 / 名前の文字列: api/predictions/[date].js:58, scripts/maintenance/check-anon-access.js:109 |  | exhibition_data, prediction_odds, predictions, race_conditions, race_entries, race_payouts, race_results, races |  |  |
 | get_predictions_by_date_light | anon 可 |  | api/predictions/[date].js:65, scripts/maintenance/verify-predictions-response.js:156, src/services/predictionQueries2.js:220 / 名前の文字列: api/predictions/[date].js:58, scripts/maintenance/check-anon-access.js:110, scripts/maintenance/check-anon-access.js:191 |  | exhibition_data, prediction_odds, predictions, race_conditions, race_entries, race_payouts, race_results, races |  |  |
-| get_race_exhibition_trend | anon 可 |  | scripts/lib/raceIndicatorData.js:47, src/services/raceQueries2.js:126 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:333, scripts/maintenance/check-anon-access.js:111 |  | exhibition_data, race_entries |  |  |
+| get_race_exhibition_trend | anon 可 |  | scripts/lib/raceIndicatorData.js:47, src/services/raceQueries2.js:126 / 名前の文字列: api/_lib/raceBundleContext.js:14, scripts/analysis/verify-race-analysis-rpc.js:333, scripts/maintenance/check-anon-access.js:111 |  | exhibition_data, race_entries |  |  |
 | get_race_history_summary | service だけ |  | なし |  | predictions, races |  |  |
-| get_race_return_rate | anon 可 |  | scripts/lib/raceIndicatorData.js:37, src/services/raceQueries3.js:222 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:358, scripts/maintenance/check-anon-access.js:112 |  | race_entries, race_results |  |  |
-| get_race_st_predictability | anon 可 |  | scripts/lib/raceIndicatorData.js:32, src/services/raceQueries.js:345 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:324, scripts/maintenance/check-anon-access.js:113 |  | exhibition_data, race_entries, race_start_timings |  |  |
-| get_race_technique_profile | anon 可 |  | scripts/lib/raceIndicatorData.js:42, src/services/raceQueries3.js:301 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:342, scripts/maintenance/check-anon-access.js:114 |  | race_entries, race_results |  |  |
-| get_racer_accident_records | anon 可 |  | src/services/racerQueries4.js:137 / 名前の文字列: scripts/maintenance/check-anon-access.js:118, scripts/maintenance/verifyData/full-picture-scene2-b-3.js:129, sns-video-studio/remotion/scripts/full-picture/fetch-materials.mjs:683 |  | race_conditions, race_entries, race_start_timings |  |  |
+| get_race_return_rate | anon 可 |  | scripts/lib/raceIndicatorData.js:37, src/services/raceQueries3.js:222 / 名前の文字列: api/_lib/raceBundleContext.js:15, scripts/analysis/verify-race-analysis-rpc.js:358, scripts/maintenance/check-anon-access.js:112 |  | race_entries, race_results |  |  |
+| get_race_st_predictability | anon 可 |  | scripts/lib/raceIndicatorData.js:32, src/services/raceQueries.js:345 / 名前の文字列: api/_lib/raceBundleContext.js:16, scripts/analysis/verify-race-analysis-rpc.js:324, scripts/maintenance/check-anon-access.js:113 |  | exhibition_data, race_entries, race_start_timings |  |  |
+| get_race_technique_profile | anon 可 |  | scripts/lib/raceIndicatorData.js:42, src/services/raceQueries3.js:301 / 名前の文字列: api/_lib/raceBundleContext.js:17, scripts/analysis/verify-race-analysis-rpc.js:342, scripts/maintenance/check-anon-access.js:114 |  | race_entries, race_results |  |  |
+| get_racer_accident_records | anon 可 |  | src/services/racerQueries4.js:139 / 名前の文字列: api/_lib/raceBundleContext.js:18, scripts/maintenance/check-anon-access.js:118, scripts/maintenance/verifyData/full-picture-scene2-b-3.js:129 ほか1 |  | race_conditions, race_entries, race_start_timings |  |  |
 | get_today_races | anon 可 |  | api/_lib/pageHeadApi.js:166, api/races/today.js:30, scripts/maintenance/verify-display-coverage.js:175, scripts/maintenance/verify-page-head-venue-rpc.js:50 ほか4 / 名前の文字列: scripts/maintenance/check-anon-access.js:122, scripts/maintenance/check-anon-access.js:190 |  | predictions, race_conditions, race_entries, race_results, races |  |  |
 | guard_sns_diff_approval | service だけ |  | トリガー: sns_drafts | sns_diff_content | sns_x_send_jobs |  |  |
 | guard_sns_preview_bundle_draft | service だけ |  | トリガー: sns_drafts | sns_bundle_send_allowed | sns_bundle_imports, sns_drafts, sns_x_send_jobs |  |  |
@@ -830,7 +830,7 @@
   - `src/services/meetQueries2.js:107` select [is_final_day, race_id, race_stage, race_title, series_day]
   - `src/services/meetQueries3.js:43` select [is_final_day, race_id, race_stage, race_title, series_day]
   - `src/services/motorQueries.js:207` select [is_final_day, race_id, series_day]
-  - `src/services/motorQueries3.js:323` select [race_id, race_stage]
+  - `src/services/motorQueries3.js:324` select [race_id, race_stage]
   - `src/services/motorQueries8.js:108` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:107` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:316` select(helper:fetchAllByIn)
@@ -981,8 +981,8 @@
   - `src/services/motorQueries.js:279` select [boat_number, motor_2rate, motor_3rate, motor_number, race_id]
   - `src/services/motorQueries2.js:123` select [boat_number, global_2rate, motor_number, race_id]
   - `src/services/motorQueries2.js:354` select [boat_number, grade, motor_number, player_name, race_id, racer_id]
-  - `src/services/motorQueries3.js:275` select [boat_number, grade, motor_2rate, motor_3rate, motor_number, player_name, race_id, racer_id]
-  - `src/services/motorQueries3.js:341` select [boat_number, motor_number, player_name, race_id, racer_id]
+  - `src/services/motorQueries3.js:276` select [boat_number, grade, motor_2rate, motor_3rate, motor_number, player_name, race_id, racer_id]
+  - `src/services/motorQueries3.js:342` select [boat_number, motor_number, player_name, race_id, racer_id]
   - `src/services/motorQueries4.js:160` select [motor_2rate, motor_number, player_name, race_id, racer_id]
   - `src/services/motorQueries5.js:38` select [?, motor_number, race_id]
   - `src/services/motorQueries7.js:83` select [motor_number, race_id, racer_id]
@@ -1002,7 +1002,7 @@
   - `src/services/raceQueries2.js:25` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries2.js:56` select [boat_number, player_name, race_id, racer_id]
   - `src/services/raceQueries2.js:163` select [boat_number, race_id, weight_kg]
-  - `src/services/raceQueries2.js:271` select [boat_number, race_id, racer_id]
+  - `src/services/raceQueries2.js:269` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries3.js:84` select [age, boat_number, global_2rate, grade, local_win_rate, motor_2rate, motor_number, player_name, race_id, win_rate]
   - `src/services/raceQueries3.js:138` select [boat_number, player_name, race_id, racer_id]
   - `src/services/raceQueries3.js:165` select [boat_number, race_id, racer_id]
@@ -1091,7 +1091,7 @@
   - `scripts/lib/scrapeJobs/predictionOddsHandlers.js:81` select [captured_at, race_id, trifecta_all, trio_all]
   - `scripts/maintenance/check-odds-shadow.js:201` select [?, race_id, source]
   - `scripts/ml/export-training-data.js:285` select(helper:fetchAll)
-  - `src/services/raceQueries2.js:328` select [?, captured_at, race_id]
+  - `src/services/raceQueries2.js:329` select [?, captured_at, race_id]
   - `src/services/sherlockService.js:99` select(helper:fetchDayRows)
 - 書き手（3）: 
   - `scripts/daily/scrape-odds.js:279` upsert [?]
@@ -1297,7 +1297,7 @@
   - `src/services/meetQueries3.js:55` select [race_id, rank1, rank2, rank3, rank4, rank5, rank6]
   - `src/services/motorQueries2.js:142` select [race_id, rank1, rank2, rank3]
   - `src/services/motorQueries2.js:452` select [actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6, race_id, race_status, rank1, rank2, rank3, rank4, rank5, rank6]
-  - `src/services/motorQueries3.js:350` select [race_id, rank1]
+  - `src/services/motorQueries3.js:351` select [race_id, rank1]
   - `src/services/motorQueries5.js:53` select(helper:fetchAllByIn)
   - `src/services/motorQueries8.js:104` select(helper:fetchAllByIn)
   - `src/services/motorQueries9.js:62` select(helper:fetchAllByIn)
@@ -1364,7 +1364,7 @@
   - `src/services/motorQueries7.js:21` select [end_date, start_date, venue_code]
   - `src/services/motorQueries8.js:69` select [end_date, grade, start_date, title, total_days, venue_code]
   - `src/services/motorQueries9.js:39` select [end_date, venue_code]
-  - `src/services/raceQueries2.js:259` select [end_date, start_date, venue_code]
+  - `src/services/raceQueries2.js:260` select [end_date, start_date, venue_code]
   - `src/services/racerQueries9.js:36` select [end_date, grade, start_date, title, venue_code]
   - `src/services/scheduleQueries.js:71` select [class_code, end_date, kind, start_date, total_days, venue_code]
   - `src/services/scheduleQueries.js:99` select [class_code, end_date, grade, kind, start_date, title, total_days, venue_code]
@@ -1515,7 +1515,7 @@
   - `scripts/maintenance/verify-racer-rank-fetch.js:51` select [*] （検査）
   - `scripts/maintenance/verifyData/full-picture-scene2-b-10.js:128` rest(rest)
   - `scripts/maintenance/verifyData/full-picture-scene2-b-5.js:178` rest(rest)
-  - `src/services/raceQueries2.js:277` select [avg_st, period_no, period_year, racer_id]
+  - `src/services/raceQueries2.js:278` select [avg_st, period_no, period_year, racer_id]
   - `src/services/racerQueries.js:213` select [avg_st, period_no, period_year, racer_id]
   - `src/services/racerQueries.js:252` select [?, period_no, period_year, racer_id]
   - `src/services/racerQueries11.js:28` select [?, period_no, period_year, racer_id]
@@ -1529,7 +1529,8 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 本体で読む RPC: data_health_table_rows
 - 取得のジョブ: racer_profiles
-- 読み手（19）: 
+- 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: slow
+- 読み手（20）: 
   - `api/_lib/pageHeadRacer.js:70` rest(rest) [birth_date, blood_type, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
   - `scripts/analysis/verify-racer-season-stats-accuracy.js:95` select [racer_id]
   - `scripts/lib/raceNoticesRun.js:33` select(helper:fetchAll)
@@ -1541,6 +1542,7 @@
   - `scripts/maintenance/fix-opening-day-entries-from-b.js:312` select [hometown, name, racer_id]
   - `scripts/maintenance/restore-contaminated-race-entries.js:101` select(helper:fetchAll)
   - `scripts/maintenance/restore-entries-branch-hometown.js:62` select(helper:fetchAll)
+  - `scripts/maintenance/verify-race-bundle-context.js:124` rest(rest) [branch, name, racer_id, slow] （検査）
   - `scripts/maintenance/verifyData/sns-x-delete-scenes-1.js:70` rest(rest)
   - `scripts/ml/outer_alert/export.js:117` select(helper:fetchAll)
   - `scripts/sns/delete-x-post.js:129` rest(rest) [name, racer_id]
@@ -1727,7 +1729,7 @@
   - `src/services/meetQueries2.js:129` select(helper:fetchAllByIn)
   - `src/services/meetQueries3.js:50` select [cancellation_status, race_grade, race_id]
   - `src/services/motorQueries.js:112` select [race_date, race_id, venue_code]
-  - `src/services/motorQueries3.js:323` select(embed) [venue_code]
+  - `src/services/motorQueries3.js:324` select(embed) [venue_code]
   - `src/services/mycroftService.js:79` select [race_date, race_id, race_number, start_time, venue_code]
   - `src/services/poirotService.js:49` select [race_date, race_id, race_number, start_time, venue_code]
   - `src/services/predictionQueries5.js:61` select(helper:fetchAllByIn)
@@ -2366,10 +2368,10 @@
 - 読み手（6）: 
   - `scripts/lib/morningDigestFetch.js:120` select [motor_number, race_count, scraped_date, venue_code]
   - `scripts/maintenance/verify-sb-relay.js:144` rest(rest) [race_id] （検査）
-  - `src/services/motorQueries3.js:110` select [scraped_date, venue_code]
-  - `src/services/motorQueries3.js:120` select [*, scraped_date, venue_code]
-  - `src/services/motorQueries3.js:406` select [scraped_date, venue_code]
-  - `src/services/motorQueries3.js:416` select [accident_rate, championship_count, final_count, motor_number, race_count, scraped_date, stats_period_end, top2_rate, top3_rate, venue_code, win_rate]
+  - `src/services/motorQueries3.js:111` select [scraped_date, venue_code]
+  - `src/services/motorQueries3.js:121` select [*, scraped_date, venue_code]
+  - `src/services/motorQueries3.js:407` select [scraped_date, venue_code]
+  - `src/services/motorQueries3.js:417` select [accident_rate, championship_count, final_count, motor_number, race_count, scraped_date, stats_period_end, top2_rate, top3_rate, venue_code, win_rate]
 - 書き手（1）: 
   - `scripts/lib/venueMotorStats/scrape.js:123` upsert [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
@@ -2399,12 +2401,15 @@
 - 本体で書く RPC: update_venue_stats
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: __a
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/gold-best-of-six/load_kb.py:18`, `scripts/analysis/gold-best-of-six/load_kb.py:22`, `scripts/analysis/k-course-st-rest-days/load_kb.py:13`, `scripts/analysis/k-course-st-rest-days/load_kb.py:17`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:10`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:14`, `scripts/analysis/motor-trend-window/analyze.py:72`, `scripts/analysis/motor-trend-window/analyze.py:90`, `scripts/analysis/wall-course23/extract-runs.py:24`, `scripts/analysis/wall-course23/extract-runs.py:28`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:24`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:28`, `scripts/ml/analogy/b1_win_s_vs_f.py:87`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:23`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:40`
-- 読み手（28）: 
+- 読み手（31）: 
   - `scripts/analysis/venue-summary-stats/count-venue-techniques.mjs:68` select [cluster, code]
   - `scripts/lib/predictionRaceFetch.js:8` select [avg_first_win_rate, code]
   - `scripts/maintenance/update-venue-stats.js:81` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
   - `scripts/maintenance/verify-pg-read-client.js:73` select [cluster, code] （検査）
   - `scripts/maintenance/verify-pg-read-client.js:98` select [code] （検査）
+  - `scripts/maintenance/verify-race-bundle-context.js:36` select [code] （検査）
+  - `scripts/maintenance/verify-race-bundle-context.js:55` rest(rest) （検査）
+  - `scripts/maintenance/verify-race-bundle-context.js:57` rest(rest) （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:41` rest(rest) [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:42` rest(rest) [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:45` rest(rest) [code] （検査）
@@ -2425,7 +2430,7 @@
   - `scripts/maintenance/verify-sb-relay-upstream-failure.js:101` rest(rest) （検査）
   - `scripts/maintenance/verify-sb-relay-upstream-timeout.js:87` select(rest) （検査）
   - `scripts/maintenance/verify-sb-relay.js:86` rest(rest) [code, name] （検査）
-  - `src/services/core.js:310` select [avg_first_win_rate, code]
+  - `src/services/core.js:97` select [avg_first_win_rate, code]
   - `src/services/venueQueries.js:57` select [cluster, code, name]
   - `src/services/venueQueries2.js:244` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
 - 書き手（3）: 
@@ -2472,9 +2477,9 @@
 - rpc `get_course_rate_baseline`: `src/services/venueQueries4.js:25`
 - rpc `get_course_win_rate_baseline`: `src/services/venueQueries.js:355`
 - rpc `get_motor_power_sums`: `src/services/motorQueries2.js:175`
-- rpc `get_racer_front_taking_counts`: `src/services/racerQueries4.js:210`
+- rpc `get_racer_front_taking_counts`: `src/services/racerQueries4.js:212`
 - rpc `get_racer_runs`: `src/services/racerQueries13.js:19`
-- rpc `get_racer_scoped_race_rows`: `src/services/racerQueries4.js:181`
+- rpc `get_racer_scoped_race_rows`: `src/services/racerQueries4.js:183`
 - rpc `get_slit_course_board`: `src/services/venueQueries3.js:306`
 - rpc `get_waku_nari_baseline`: `src/services/venueQueries4.js:53`
 - rpc `outer_alert_racer_history`: `scripts/daily/generate-rookie-daily.js:190`, `scripts/ml/outer_alert/export.js:107`
