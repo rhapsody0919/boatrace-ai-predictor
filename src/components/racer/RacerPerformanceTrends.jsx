@@ -1,17 +1,11 @@
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import LazyChart from "../LazyChart";
 import RecentRunsTable from "../race/RecentRunsTable";
 import TermHintButton from "../race/TermHintButton";
 import RacerRunTrend from "./RacerRunTrend";
 import { ST_TREND_ID } from "../../utils/racerPagePath";
-import { NARROW_CHART_RUNS, raceTick } from "./racerPerformanceView";
+import { NARROW_CHART_RUNS } from "./racerPerformanceView";
+
+const loadDailyExhibitionChart = () => import("./DailyExhibitionChart");
 
 // 選手ページの成績・調子（RacerPerformanceStats）の展示タイム・ST の推移とレース一覧（常時表示、ADR-0063）
 
@@ -55,13 +49,22 @@ function VcScope({ vcActive, vcLabel }) {
 }
 
 /** 展示タイムの推移。履歴があれば1走ごと（共通の推移の図）、無ければ日次の集計 */
-export function ExhibitionChart({ view, vcActive, vcLabel }) {
+export function ExhibitionChart({ view, vcActive, vcLabel, historyPending }) {
   const { vcData, hasVcData, exhibitionChartData, isNarrow, chartRuns } = view;
   const runs = hasVcData
     ? vcData.series.filter((d) => d.avg_exhibition_time != null)
     : [];
   const show = hasVcData ? runs.length > 0 : exhibitionChartData.length > 0;
   if (!show) return null;
+  // 履歴が届くまでは日ごとの図を描かない（届けば使わない図のために部品を取りに行かない）
+  if (historyPending)
+    return (
+      <div className="racer-stat-chart">
+        <h3>展示タイムの推移</h3>
+        <p className="racer-stat-note">集計中…</p>
+        <div style={{ height: 200 }} />
+      </div>
+    );
   return (
     <div className="racer-stat-chart">
       <h3>
@@ -89,45 +92,15 @@ export function ExhibitionChart({ view, vcActive, vcLabel }) {
           ]}
         />
       ) : (
-        <DailyExhibitionChart data={exhibitionChartData} view={view} />
+        <LazyChart
+          load={loadDailyExhibitionChart}
+          height={200}
+          message="展示タイムの図を読み込めませんでした"
+          data={exhibitionChartData}
+          view={view}
+        />
       )}
     </div>
-  );
-}
-
-// 履歴が無いときの日次の平均（過去90日）。走ごとでないので吹き出しの飛び先が無く、今までの図のまま
-function DailyExhibitionChart({ data, view }) {
-  return (
-    <ResponsiveContainer width="100%" height={200}>
-      <LineChart data={data} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis
-          dataKey="date"
-          tickFormatter={raceTick}
-          tick={{ fontSize: 11 }}
-        />
-        <YAxis
-          tick={{ fontSize: 11 }}
-          domain={["auto", "auto"]}
-          tickFormatter={(v) => v.toFixed(2)}
-          unit="秒"
-          width={56}
-        />
-        <Tooltip
-          formatter={(value) => [`${value?.toFixed(2)}秒`, "展示タイム"]}
-          labelFormatter={view.raceLabelOf}
-        />
-        {/* 階段線（stepAfter）だと1走ごとの値が縦線に埋もれて傾向が読めなかった（BOA-583） */}
-        <Line
-          type="linear"
-          dataKey="avg_exhibition_time"
-          name="展示タイム"
-          stroke="var(--brand-accent-primary)"
-          strokeWidth={1.5}
-          dot={{ r: 1.5 }}
-        />
-      </LineChart>
-    </ResponsiveContainer>
   );
 }
 
