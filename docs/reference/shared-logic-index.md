@@ -142,6 +142,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/predictionModel.js` | — | makePrediction |
 | `src/pure/pretestRankOf.js` | 前検の順位に「N人中」を添えるときの N を決める（M2 比べる相手と母数、取りまとめ 2026-12-10・12-11）。 | rankedCountByDate, pretestTotalOf, pretestTableTotalOf |
 | `src/pure/raceBundle.js` | レース詳細の読みの束（ADR-0122）の、鍵の形と失敗の判定。画面と束の口の両方が使う。 | bundleKey, isPlainRead, classifyBundleStatus, classifyReadStatus, retryDelayMs ほか1件 |
+| `src/pure/raceBundleSource.js` | 画面の側の束の受け口（ADR-0122 決定1・5）。開いたレースの束を1本取り、その区間の読みに束から答える。 | createRaceBundleSource, BUNDLE_PARTS |
 | `src/pure/raceHintCells.js` | 龍神ヒント（BOA-1814）の静的な値の読み戻し。JSON は「軸の一覧＋数の並び」で詰めてある（作るのは | unpackCells, readRaceHint |
 | `src/pure/raceHintLoss.js` | 龍神ヒント（BOA-1814）の「①が負けた時」の一言。会場×①②の級の組で、①以外が勝ったレースの勝った艇と決まり手を数える。 | zWithin, lossLine, LOSS_LINES, pairBasis |
 | `src/pure/raceHintNames.js` | 龍神ヒント（BOA-1814）の数字の名前と、件数の文。数字には何の割合かを添え、件数は数えた条件まで書く。 | lineName |
@@ -948,4 +949,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 899 ファイル / export 4726 件。
+対象 900 ファイル / export 4728 件。
