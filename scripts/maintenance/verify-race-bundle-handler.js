@@ -40,7 +40,8 @@ assert.equal(builds, 0, "形の違う要求で作った");
 for (const date of ["2019-03-31", "2026-02-30", "2026-03-04", "0000-01-01"]) {
   const r = await get(`${date}-12-11`);
   assert.equal(r.status, 404, date);
-  assert.match(r.cache, /s-maxage=3600/);
+  // 先の日付は後で有効になるので短く、ほかは長く控える
+  assert.match(r.cache, date === "2026-03-04" ? /s-maxage=60$/ : /s-maxage=3600/);
 }
 assert.equal(builds, 0, "あり得ない日で作った");
 
