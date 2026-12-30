@@ -57,3 +57,22 @@ test("圏外で直前情報を押しても画面は残り、再読み込みで�
   await chartCard(page).locator(".inline-fetch-error__retry").click();
   await expect(chartCard(page).locator(".recharts-surface")).toHaveCount(1, { timeout: 30000 });
 });
+
+test("図の部品もページの HTML も届かないときは、再読み込みを押しても画面を読み直さない", async ({ page }) => {
+  let asked = 0;
+  await page.route(CHUNK, (route) => route.fulfill({ status: 404, body: "" }));
+  await page.route(/\/race\/2026-09-29-16-12/, (route) => {
+    if (route.request().resourceType() !== "fetch") return route.fallback();
+    asked++;
+    return route.abort();
+  });
+  await page.goto("/race/2026-09-29-16-12");
+  await tabButton(page).click();
+  await expectFrameOnly(page);
+  await page.evaluate(() => (window.__kept = true));
+  await chartCard(page).locator(".inline-fetch-error__retry").click();
+  await expect.poll(() => asked).toBe(1);
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => window.__kept)).toBe(true);
+  await expectFrameOnly(page);
+});
