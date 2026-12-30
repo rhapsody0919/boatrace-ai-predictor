@@ -10,21 +10,24 @@ const requests = new AsyncLocalStorage();
 let generation = 1;
 let failing = false;
 let outside = [];
+let fixed = null; // 値まで確かめる節で、表ごとの行を差し替える
 
-globalThis.fetch = async (input) => {
+globalThis.fetch = async (input, init) => {
   const url = new URL(String(input?.url ?? input));
   assert.equal(url.origin, ORIGIN, "偽の宛先の外へは読まない");
   const read = `${url.pathname}${url.search}`;
   (requests.getStore()?.reads ?? outside).push(read);
   await new Promise((resolve) => setImmediate(resolve));
   const table = url.pathname.split("/").at(-1);
-  const rows =
-    table === "venue_motor_stats"
+  const rows = fixed && fixed[table]
+    ? fixed[table]
+    : table === "venue_motor_stats"
       ? [{ venue_code: 12, motor_number: 1, scraped_date: "2026-01-01", top2_rate: generation }]
       : [{ racer_id: generation, name: "a", birth_date: "2000-01-01", sex: 1 }];
   const one = url.searchParams.get("limit") === "1";
+  const object = new Headers(input?.headers ?? init?.headers).get("accept")?.includes("vnd.pgrst.object");
   if (failing) return new Response(JSON.stringify({ message: "down" }), { status: 500 });
-  return new Response(JSON.stringify(one ? rows.slice(0, 1) : rows), {
+  return new Response(JSON.stringify(object ? rows[0] : one ? rows.slice(0, 1) : rows), {
     status: 200,
     headers: { "content-type": "application/json" },
   });
@@ -123,6 +126,73 @@ try {
   generation = 2;
   const later = await build(1);
   assert.equal(later.value[1][0].racer_id, 2, "前の要求の値が出た");
+
+  // 束が呼ぶ読みは、要求の控えの中でも画面と同じ値を返し、1件の要求では1回だけ読む
+  const RACE = "2026-02-20-12-01";
+  fixed = {
+    race_entries: [{ grade: "A1", race_id: RACE, boat_number: 1, win_rate: 6.5, local_win_rate: 5, global_2rate: 40, f_count: 1, motor_number: 3 }],
+    race_results: [{ race_id: RACE, rank1: 1, winning_technique: "逃げ" }],
+    racer_aggregated_stats: [{ avg_st: 0.15 }],
+    racer_period_stats: [{ avg_st: 0.16 }],
+    racer_grade_cache: [{ data: [{ racer_id: 1, grade: "B2", win_rate: 3.2 }] }],
+    racer_profiles: [{ racer_id: 1, name: "a", birth_date: "2000-01-01", sex: 1 }],
+    venues: [{ code: 12, avg_first_win_rate: 0.55 }],
+  };
+  generation = 1;
+  mock.timers.enable({ apis: ["Date"], now: new Date("2026-03-01T03:00:00Z") });
+  const screen = () =>
+    Promise.all([
+      racer.getRacerLatestRow(4001),
+      racer.getRacerFormTrend(4001),
+      racer.getRacerFormSummary(4001),
+      racer.getRacerTechniqueProfile(4001),
+      racer.getRacerAggregatedStats(4001),
+      racer.getRacerOfficialAvgSt(4001, "2026-03-01"),
+      racer.getRacerAllPeriodStats(4001),
+      racer.getAllRacersWithGrade(),
+      core.fetchVenueWinRateMap(),
+    ]);
+  const full = await scope(screen);
+  const [latest, trend, summary, profile, stats, official, periods, graded, venueRates] = full.value;
+  assert.equal(latest.win_rate, 6.5);
+  assert.deepEqual(trend, { racer_id: 4001, trend: [{ date: "2026-02-20", win_rate: 6.5, local_win_rate: 5 }] });
+  assert.deepEqual(summary, { racer_id: 4001, current_win_rate: 6.5, current_local_win_rate: 5, past_win_rate: 6.5, delta: 0 });
+  assert.deepEqual(profile, { racer_id: 4001, win_count: 1, techniques: [{ technique: "逃げ", count: 1, percentage: 100 }] });
+  assert.equal(stats.avg_st, 0.15);
+  assert.equal(official.avgSt, 0.16);
+  assert.deepEqual(periods, [{ avg_st: 0.16 }]);
+  assert.deepEqual([graded[0].grade, graded[0].winRate], ["B2", 3.2]);
+  assert.deepEqual(venueRates, { 12: 0.55 });
+  assert.ok(full.reads.some((r) => r.includes("race_id=gte.2025-12-01")), "90日前からの窓が違う");
+  assert.ok(full.reads.some((r) => r.includes("race_id=lte.2025-12-01") ), "90日前の時点が違う");
+  assert.deepEqual((await scope(screen)).reads, full.reads, "画面の読みの束が、2件目の要求で欠けた");
+
+  const chunked = await scope(() => core.fetchAllByIn("race_entries", "boat_number", "race_id", [RACE]));
+  assert.match(chunked.reads[0], /order=race_id\.asc%2Cboat_number\.asc|order=race_id\.asc,boat_number\.asc/);
+  await assert.rejects(() => core.fetchAllByIn("venues", "code", "code", [1]), /並び/);
+  assert.deepEqual(core.chunkArray([1, 2, 3], 2), [[1, 2], [3]]);
+  assert.equal(core.isPastRace("2026-02-28-12-01"), true);
+  assert.equal(core.isPastRace("2026-03-01-12-01"), false);
+  assert.equal(core.isPermissionDeniedError({ code: "42501" }), true);
+  assert.equal(core.isPermissionDeniedError({ message: "permission denied for table x" }), true);
+  assert.equal(core.isPermissionDeniedError({ message: "timeout" }), false);
+  assert.equal(core.isPermissionDeniedError(null), false);
+  const crossed = core.aggregateRacerCrossStats(
+    [
+      { venueCode: 12, boatNumber: 2, finish: 1, rank: 1 },
+      { venueCode: 12, boatNumber: 1, finish: 4, rank: 4 },
+      { venueCode: 1, boatNumber: 1, finish: 1, rank: 1 },
+    ],
+    { venueCode: 12 },
+    "boat",
+  );
+  assert.deepEqual(crossed.map((r) => [r.key, r.n]), [[1, 1], [2, 1]]);
+  failing = true;
+  assert.deepEqual((await scope(() => core.fetchVenueWinRateMap())).value, {});
+  await assert.rejects(() => scope(() => racer.getRacerLatestRow(4002)));
+  failing = false;
+  mock.timers.reset();
+  fixed = null;
 
   // 要求の外（画面）は今までどおり1つの控えで、消すと取り直す
   core.clearCache();
