@@ -11,8 +11,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { CODE, fsIo, relativeSpecs, resolveSpec, stripComments } from "../lib/relativeImportGraph.js";
 
-/** 手元で必ず回す組の CI の秒の合計の上限（目安、根拠なし） */
-export const BUDGET_SEC = 300;
+/** 手元で必ず回す組の CI の秒の合計の上限（目安、根拠なし）。同じ組がランナーの速さで 190〜339秒に揺れる（2026-12-30、15 run）ので、その上に置く */
+export const BUDGET_SEC = 400;
 
 const PGLITE = /(?:\bfrom|\bimport\s*\(?|\brequire\s*\()\s*["']@electric-sql\/pglite["']/;
 const ENUMERATES = /\breaddir(?:Sync)?\s*\(|\bopendir(?:Sync)?\s*\(|\bglob(?:Sync)?\s*\(|import\.meta\.glob|ls-files|ls-tree|\bcodeFiles\s*\(/;
