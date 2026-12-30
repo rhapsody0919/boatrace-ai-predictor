@@ -51,10 +51,14 @@ const DIRECT_STATUS = new Set([403, 404, 500]);
 /**
  * 束の口の結果の分け方（ADR-0122 決定5）。status が無いのは、届かない・画面の時間切れ
  * @param {number|null} status
- * @returns {"use"|"direct"|"retry"} direct は直に読む。retry は束を1回だけ取り直し、だめなら失敗の表示
+ * @param {string} [code] 束の口が本文に付ける code
+ * @returns {"use"|"direct"|"busy"|"retry"} direct は直に読み、そのタブでは束を取らない。busy はそのレースだけ直に読む。
+ *   retry は束を1回だけ取り直し、だめなら失敗の表示
  */
-export function classifyBundleStatus(status) {
+export function classifyBundleStatus(status, code) {
   if (status === 200) return "use";
+  // 口が混んでいるだけ（DB は平気）。ほかの 503 は DB が弱っているかもしれないので取り直しの側
+  if (status === 503 && code === "BUSY") return "busy";
   return DIRECT_STATUS.has(status) ? "direct" : "retry";
 }
 

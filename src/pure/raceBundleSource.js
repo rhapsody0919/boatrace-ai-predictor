@@ -16,7 +16,7 @@ const isRead = (method, url) =>
 export const BUNDLE_PARTS = ["first", "rest"];
 
 /**
- * @param {{ request: (raceId: string, part: string) => Promise<{status: number|null, entries?: object}>,
+ * @param {{ request: (raceId: string, part: string) => Promise<{status: number|null, code?: string, entries?: object}>,
  *   now: () => number, sleep: (ms: number) => Promise<void>, random: () => number }} deps
  */
 export function createRaceBundleSource({ request, now, sleep, random }) {
@@ -25,11 +25,11 @@ export function createRaceBundleSource({ request, now, sleep, random }) {
 
   async function load(raceId, part) {
     let result = await request(raceId, part);
-    if (classifyBundleStatus(result.status) === "retry") {
+    if (classifyBundleStatus(result.status, result.code) === "retry") {
       await sleep(retryDelayMs(random()));
       result = await request(raceId, part);
     }
-    const kind = classifyBundleStatus(result.status);
+    const kind = classifyBundleStatus(result.status, result.code);
     if (kind === "direct") disabled = true;
     return {
       kind: kind === "retry" ? "failed" : kind,
