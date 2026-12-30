@@ -16,8 +16,8 @@ test("履歴がある選手は日ごとの図の部品を読まない", async ({
 });
 
 test("履歴が取れず図の部品も取れないときは図の枠だけが失敗する", async ({ page }) => {
-  // 履歴の読みの1つ（展示タイム）を落とし、日ごとの図に落とす
-  await page.route("**/rest/v1/exhibition_data*", (route) => route.abort());
+  // 履歴の読みの1つ（本番ST）を落とし、日ごとの図に落とす
+  await page.route("**/rest/v1/race_start_timings*", (route) => route.abort());
   await page.route(CHUNK, (route) => route.fulfill({ status: 404, body: "" }));
   await page.goto("/racer/3941");
   await expect(page.locator(".racer-stat-chart .inline-fetch-error")).toContainText("展示タイムの図を読み込めませんでした", { timeout: 60000 });
