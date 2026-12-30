@@ -76,8 +76,11 @@ const halves = (entries) => (part) => ({
 });
 
 test("束ありは束なしと字が同じで、開いた時の直読みが0", async ({ page }) => {
+  const whileOff = [];
+  page.on("request", (r) => r.url().includes("/api/race-bundle") && whileOff.push(r.url()));
   const direct = await recordDirect(page);
   expect(Object.keys(direct.entries).length).toBeGreaterThan(20);
+  expect(whileOff).toEqual([]); // 旗が切で端末の印も無ければ、束を取りにいかない
   const requested = await useBundle(page, halves(direct.entries));
   const reads = supabaseReads(page);
   const text = await open(page);
