@@ -192,6 +192,8 @@ const sectionClass = (failed) => `racer-meet-standing${failed ? " racer-meet-sta
 function NoStanding({ load, retry, retryFinishes }) {
   const s = load.data;
   const failed = load.failed || s?.standingFailed;
+  // 着順の取り直しが0件で成功したら、出す物が無いので段を消す（高さを取った空の箱を残さない）
+  if (!failed && !s?.finishes) return null;
   return (
     <section className={sectionClass(failed || finishesMissing(s?.finishes))} aria-label="今節">
       {failed && <InlineFetchError message="今節の順位を読み込めませんでした。" onRetry={retry} />}
@@ -210,7 +212,14 @@ export default function RacerMeetStanding({ racerId, latestRaceDate }) {
   const { load, retry, retryFinishes } = useStanding(racerId, latestRaceDate);
   const [activeFor, setActiveFor] = useState(null);
   if (!load) return null;
-  if (load.pending) return <section className="racer-meet-standing" aria-label="今節" aria-busy="true" />;
+  if (load.pending) {
+    return (
+      <section className="racer-meet-standing" aria-label="今節" aria-busy="true">
+        <h2 className="racer-meet-standing__title">今節</h2>
+        <p className="racer-meet-standing__legend">今節の順位と着順を読み込み中…</p>
+      </section>
+    );
+  }
   const s = load.data;
   if (load.failed || s?.standingFailed || (s && !s.hasStanding)) return <NoStanding load={load} retry={retry} retryFinishes={retryFinishes} />;
   if (!s) return null;

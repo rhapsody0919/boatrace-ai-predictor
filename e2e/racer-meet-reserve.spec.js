@@ -23,5 +23,29 @@ for (const [name, date, count] of [
     await page.goto("/racer/3941", { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("racer-summary")).toBeVisible();
     await expect(page.locator('section[aria-label="今節"]')).toHaveCount(count);
+    if (count) await expect(page.locator('section[aria-label="今節"]')).toContainText("今節の順位と着順を読み込み中…");
   });
 }
+
+test("着順の取り直しが0件で成功し、順位も無いときは、段を置かない", async ({ page }) => {
+  const next = `${e2eTodayJST()}-12-09`;
+  let historyFails = true;
+  await page.route("**/rest/v1/**", (route) => {
+    const url = decodeURIComponent(route.request().url());
+    if (/\/racer_profiles\?|\/racer_period_stats\?/.test(url)) return route.fallback();
+    if (/\/race_entries\?.*race_id=like\./.test(url)) return route.fulfill({ json: [{ race_id: next, boat_number: 4 }] });
+    // 走の履歴（着順の材料）は押すまで失敗し、取り直しは0件。ほかの読みも0件（節の得点は空）
+    if (historyFails && /\/race_entries\?select=race_id,boat_number&racer_id=eq\./.test(url)) {
+      return route.fulfill({ status: 500, json: { message: "stub" } });
+    }
+    return route.fulfill({ json: [] });
+  });
+
+  await page.goto("/racer/3941", { waitUntil: "domcontentloaded" });
+  const meet = page.locator('section[aria-label="今節"]');
+  const retry = meet.getByTestId("racer-meet-finishes").getByRole("button", { name: "再読み込み" });
+  await expect(retry).toBeVisible();
+  historyFails = false;
+  await retry.click();
+  await expect(meet).toHaveCount(0);
+});
