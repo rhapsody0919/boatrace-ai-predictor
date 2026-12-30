@@ -892,6 +892,9 @@
     "noPrevRace": "이전 경주가 없습니다",
     "noNextRace": "다음 경주가 없습니다"
   },
+  "flyingRowsReload": "F·L 다시 불러오기",
+  "flyingRowsReloadAria": "F·L 다시 불러오기 (횟수를 불러오지 못했습니다)",
+  "flyingRowsLoading": "불러오는 중…",
   "raceSummary": {
     "title": "출주 6정",
     "helpLabel": "인야 태그",

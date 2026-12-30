@@ -3020,6 +3020,9 @@
     "noPrevRace": "前のレースなし",
     "noNextRace": "次のレースなし"
   },
+  "flyingRowsReload": "F・L を再読み込み",
+  "flyingRowsReloadAria": "F・L を再読み込み（本数を読み込めませんでした）",
+  "flyingRowsLoading": "読み込み中…",
   "raceSummary": {
     "title": "出走6艇",
     "helpLabel": "イン屋の札",

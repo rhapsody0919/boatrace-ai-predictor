@@ -898,6 +898,9 @@
     "noPrevRace": "No previous race",
     "noNextRace": "No next race"
   },
+  "flyingRowsReload": "Reload F/L",
+  "flyingRowsReloadAria": "Reload F/L (the counts could not be loaded)",
+  "flyingRowsLoading": "Loading…",
   "raceSummary": {
     "title": "Six entrants",
     "helpLabel": "Front-taker tag",
