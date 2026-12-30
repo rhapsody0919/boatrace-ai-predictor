@@ -51,6 +51,7 @@ import Header from "./components/Header";
 import SiteFeedback from "./components/siteFeedback/SiteFeedback";
 import HreflangTags from "./components/HreflangTags";
 import { withLocale } from "./components/withLocale";
+import LocaleLoadError from "./components/LocaleLoadError";
 import ChunkBoundary from "./components/ChunkBoundary";
 import {
   WinningTechniqueAnalysis,
@@ -445,6 +446,7 @@ export default function AppRouter() {
       <HashRedirect />
       <CookieConsent />
       <SiteFeedback />
+      <LocaleLoadError />
       <InitialLanguageRedirect />
       {/* 失敗の画面の間も残す（中に置くと作り直しになり、失敗の画面から移った先が前の位置のまま始まる） */}
       <ScrollToTop />

@@ -11,7 +11,7 @@ import {
 } from "./config/languages";
 import ja from "./locales/ja/common.json";
 import { loadChunk } from "./components/lazyPage.js";
-import { setLocaleLoader } from "./components/withLocale.js";
+import { setLocaleError, setLocaleLoader } from "./components/withLocale.js";
 import { racerAllPeriodLabel } from "./pure/racerHistoryWindow.js";
 import { RACE_PAGE_FROM } from "./utils/analogySimilarDisplay.js";
 
@@ -82,8 +82,12 @@ trackLanguage(i18n.resolvedLanguage || DEFAULT_LANGUAGE);
 const hasLocale = (lng) => i18n.hasResourceBundle(lng, "common");
 
 // 訳が揃ってから run（言語の切り替え）を呼ぶ。i18next に任せると、取得に失敗しても lang だけ切り替わる。
-// 揃っていれば同期で呼ぶ。失敗したら呼ばず、言語を変えない（塊の読み直しは loadChunk）
+// 揃っていれば同期で呼ぶ。失敗したら呼ばず、言語を変えない（塊の読み直しは loadChunk）。
+// 失敗の一言は、最後に頼んだ言語の時だけ出す（選び直した後に前の失敗を出さない）
+let lastRequested = null;
 const loadThen = (lng, run) => {
+  lastRequested = lng;
+  setLocaleError(null);
   if (hasLocale(lng)) return run();
   const load = localeLoaders[localePath(lng)];
   if (!load) return console.error(`翻訳ファイルがありません: ${lng}`);
@@ -92,7 +96,10 @@ const loadThen = (lng, run) => {
       i18n.addResourceBundle(lng, "common", messages);
       return run();
     })
-    .catch((error) => console.error(`訳の読み込みに失敗しました: ${lng}`, error));
+    .catch((error) => {
+      console.error(`訳の読み込みに失敗しました: ${lng}`, error);
+      if (lastRequested === lng) setLocaleError(lng);
+    });
 };
 setLocaleLoader(loadThen);
 

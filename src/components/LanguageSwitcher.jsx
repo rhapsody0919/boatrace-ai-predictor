@@ -13,6 +13,9 @@ import { trackLanguageSwitch } from "../utils/analytics";
 import { withLocale } from "./withLocale";
 import "./LanguageSwitcher.css";
 
+// 続けて選んだ時は最後の選びだけを効かせる（訳が届く順に依らない）
+let latestChoice = 0;
+
 function LanguageSwitcher() {
   const { i18n, t } = useTranslation();
   const { pathname, search } = useLocation();
@@ -44,10 +47,12 @@ function LanguageSwitcher() {
   // 言語切替時は URL も言語プレフィックスに同期させる（SEO: 言語別 URL）
   const handleChange = (code) => {
     setIsOpen(false);
-    if (code === currentLang) return;
+    const choice = ++latestChoice;
 
-    // 訳が取れてから切り替える。取る間に別の画面へ移った人は連れ戻さない
+    // 訳が取れてから切り替える。取る間に別の画面へ移った人は連れ戻さない。
+    // 今の言語を選び直した時も通す（待っている別の言語の選びを取り消す）
     withLocale(code, () => {
+      if (choice !== latestChoice || code === currentLang) return;
       if (window.location.pathname === pathname) applyLanguage(code);
     });
   };
