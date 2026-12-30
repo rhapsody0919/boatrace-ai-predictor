@@ -1,7 +1,7 @@
 // src/services/supabaseDataService.js から scripts/maintenance/split-data-layer.mjs で字のまま移した（領域: race）。
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { stDeviation } from "../utils/stDeviation.js";
 import { winnerEntryCourseOf } from "../utils/raceOutcome.js";
 import { chunkArray, fetchAllByIn, withCache } from "./core.js";
