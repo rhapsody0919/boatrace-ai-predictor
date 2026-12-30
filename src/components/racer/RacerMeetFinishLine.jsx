@@ -6,6 +6,7 @@
  * 取得と差し込みは「今節」の段と1回にまとめる（別の段で遅れて差し込むと PC の並びの E2E が揺れた。#3843）。
  * 前の日までの走は今日の出走のカードの「今節の着順」と同じ meetFinishRuns で選ぶ（RacerMeetStanding の loadStanding）
  */
+import RacerMeetRefetching from "./RacerMeetRefetching";
 import InlineFetchError from "../InlineFetchError";
 import { useBoxWidth } from "../../hooks/useBoxWidth.js";
 
@@ -86,12 +87,8 @@ export default function RacerMeetFinishLine({ finishes, venueName, onRetry }) {
     <div data-testid="racer-meet-finishes">
       <h3 style={S.title}>今節の着順{venueName ? `（${venueName}、結果の出た走まで）` : ""}</h3>
       {finishes === "loading" ? (
-        // 失敗の表示を見えないまま置いて、同じ高さを保つ（押すたびに下が動かない）
-        <div style={{ position: "relative" }} aria-busy="true" data-testid="racer-meet-finishes-loading">
-          <div style={{ visibility: "hidden" }}>
-            <InlineFetchError message="今節の着順を読み込めませんでした。" onRetry={onRetry} />
-          </div>
-          <p style={{ ...S.note, position: "absolute", top: 0, left: 0 }}>今節の着順を読み込み中…</p>
+        <div data-testid="racer-meet-finishes-loading">
+          <RacerMeetRefetching what="着順" onRetry={onRetry} />
         </div>
       ) : finishes === "failed" ? (
         <InlineFetchError message="今節の着順を読み込めませんでした。" onRetry={onRetry} />

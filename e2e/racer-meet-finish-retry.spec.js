@@ -54,3 +54,32 @@ test("着順の取り直しの間も順位と棒は残り、着順の欄だけ�
   await expect(finishes).toContainText("今節の着順を読み込めませんでした。");
   await expect(meet.locator(".racer-meet-standing__rank")).toBeVisible();
 });
+
+test("順位の取り直しは順位の欄だけ。着順は残り、高さは変わらず、取れたら順位が出る", async ({ page }) => {
+  let fails = true;
+  let held = null;
+  let release = () => {};
+  await page.route(/\/rest\/v1\/motor_pretest_stats\?/, async (route) => {
+    if (held) await held;
+    if (fails) return route.fulfill({ status: 500, json: { message: "stub" } });
+    return route.fallback();
+  });
+  await page.goto("/racer/4444", { waitUntil: "domcontentloaded" });
+
+  const meet = page.locator('section[aria-label="今節"]');
+  await expect(meet).toContainText("今節の順位を読み込めませんでした。");
+  await expect(meet.getByTestId("racer-meet-finishes")).toBeVisible();
+  const before = (await meet.boundingBox()).height;
+
+  held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await meet.getByRole("button", { name: "再読み込み" }).click();
+  await expect(meet).toContainText("今節の順位を読み込み中…");
+  await expect(meet.getByTestId("racer-meet-finishes")).toBeVisible();
+  expect((await meet.boundingBox()).height).toBeCloseTo(before, 0);
+
+  fails = false;
+  release();
+  await expect(meet.locator(".racer-meet-standing__rank")).toBeVisible();
+});

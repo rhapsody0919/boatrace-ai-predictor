@@ -27,7 +27,7 @@ for (const [name, date, count] of [
   });
 }
 
-test("着順の取り直しが0件で成功し、順位も無いときは、段を置かない", async ({ page }) => {
+test("着順の取り直しが0件で成功し、順位も無いときは、短い段にその事を出す", async ({ page }) => {
   const next = `${e2eTodayJST()}-12-09`;
   let historyFails = true;
   await page.route("**/rest/v1/**", (route) => {
@@ -47,5 +47,16 @@ test("着順の取り直しが0件で成功し、順位も無いときは、段�
   await expect(retry).toBeVisible();
   historyFails = false;
   await retry.click();
-  await expect(meet).toHaveCount(0);
+  await expect(meet).toContainText("結果の出た走はまだありません");
+  await expect(meet).toHaveCSS("min-height", "0px");
+});
+
+test("順位の対象に無い選手は、着順だけの短い段に「順位の対象外」を添える", async ({ page }) => {
+  // 節の得点の読み（出走表の窓）を0件にして、着順は録画のまま
+  await page.route(/\/rest\/v1\/race_entries\?select=race_id(%2C|,)boat_number(%2C|,)racer_id/, (route) => route.fulfill({ json: [] }));
+  await page.goto("/racer/4444", { waitUntil: "domcontentloaded" });
+  const meet = page.locator('section[aria-label="今節"]');
+  await expect(meet.getByTestId("racer-meet-finishes")).toBeVisible();
+  await expect(meet).toContainText("順位の対象外");
+  await expect(meet).toHaveCSS("min-height", "0px");
 });
