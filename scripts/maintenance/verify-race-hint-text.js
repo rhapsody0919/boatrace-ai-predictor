@@ -107,11 +107,11 @@ const lines = (who, over = {}, cells = data.cells.cells, extra = {}) =>
   );
 const [wind, one] = lines(self(142, 110, 21, 17));
 assert.equal(wind.scope, "浜名湖");
-assert.equal(wind.text, "風が強い浜名湖は、①が負けやすい");
-assert.equal(one.text, "でも①松田は、強い風でも勝っている");
+assert.equal(wind.text, "風5m以上の浜名湖では、①の1着が少なかった");
+assert.equal(one.text, "ただ、①松田は強い風でもよく勝っている");
 assert.equal(one.n, 21);
 assert.deepEqual(one.period, data.cells.meta.terms);
-assert.equal(wind.refLabel, "全部の風");
+assert.equal(wind.refLabel, "全風速");
 // 母数の呼び方は、数えた級で書く
 assert.equal(wind.basis, "①がA1・②がA1のレース");
 assert.equal(one.basis, null);
@@ -120,7 +120,7 @@ assert.equal(one.basis, null);
 const few = lines(self(40, 22)).find((l) => l.family === "person1");
 assert.equal(
   few.text,
-  "①松田の1コースの1着は、A1の平均より少なめ",
+  "①松田は1コースの1着がA1の平均より少なめ",
   "40走でも z が 3 に届かない",
 );
 assert.equal(few.condition, null);
@@ -141,7 +141,7 @@ const flyingSelf = (n) => {
 assert.equal(flyingSelf(10).condition, "flying");
 assert.equal(
   flyingSelf(10).countText,
-  "本人がF持ちで1コースに入った10走で8勝（2025年12月〜2026年12月）",
+  "本人 / 1コース / F持ち / 10走8勝（2025年12月〜2026年12月）",
   "F持ちの走は出走履歴の期間（公式の期の終わりではない）",
 );
 assert.equal(flyingSelf(9).condition, null);
@@ -152,7 +152,7 @@ const low = lines(
   { windSpeed: 2 },
   { "venue|A1・A1|06": [1000, 450], "pair|A1・A1": [50000, 17000] },
 );
-assert.equal(low[0].text, "浜名湖の①は、全国より1着が多かった");
+assert.equal(low[0].text, "浜名湖は、①の1着が全国より多かった");
 
 // 半分に届かない割合を「よく勝っている」と書かない
 const lane = (n, x) =>
@@ -166,7 +166,7 @@ assert.equal(
 assert.equal(lane(100, 47), "①松田は1コースで苦戦");
 assert.equal(
   lane(20, 9),
-  "①松田の1コースの1着は、A1の平均より少なめ",
+  "①松田は1コースの1着がA1の平均より少なめ",
   "30走未満は苦戦と書かない",
 );
 
@@ -205,7 +205,7 @@ const flying = (yes, no) => {
 };
 assert.equal(
   flying([3000, 1200], [30000, 9500]),
-  "全国では、②がF持ちだと外の艇の1着が多かった",
+  "全国では、②がF持ちだと③〜⑥の1着が多かった",
 );
 
 // 前付け: 選ぶ点数は全国、見せる値は会場。文は見せる値の向きで書く
@@ -228,11 +228,11 @@ const front = (venueWith, venueWithout) => {
   ).find((l) => l.family === "front");
 };
 const flat = front([300, 171], [1700, 963]);
-assert.equal(flat.text, "浜名湖はイン屋がいても、①の1着はほぼ同じだった");
+assert.equal(flat.text, "浜名湖でイン屋がいる時は、①の1着はほぼ同じだった");
 assert.equal(flat.rate, 0.57);
 assert.equal(
   front([300, 210], [1700, 900]).text,
-  "イン屋がいる浜名湖は、①が勝ちやすい",
+  "浜名湖でイン屋がいる時は、①が勝ちやすい",
   "全国と逆の会場は、会場の向きで書く",
 );
 assert.equal(
@@ -242,7 +242,7 @@ assert.equal(
 );
 assert.equal(
   front([20, 2], [1700, 1100]).text,
-  "全国では、イン屋がいると①が負けやすい",
+  "全国では、イン屋がいる時は①が負けやすい",
   "会場が30走未満なら全国の値と文",
 );
 
@@ -265,18 +265,18 @@ for (const [n, x, word] of [
 ])
   assert.equal(
     front([n, x], [30000, 18000]).text,
-    `浜名湖でイン屋がいると、①の1着は${word}`,
+    `浜名湖でイン屋がいる時は、①の1着が${word}`,
   );
 
 // 差がちょうど5ポイントの組も「やすい」と書く（60% 対 55% は引くと 0.0499…）
 assert.equal(
   front([3000, 1650], [30000, 18000]).text,
-  "イン屋がいる浜名湖は、①が負けやすい",
+  "浜名湖でイン屋がいる時は、①の1着が少なかった",
 );
 // 差を言えない比べは過去形
 assert.equal(
   front([300, 174], [1700, 918]).text,
-  "浜名湖でイン屋がいると、①の1着は多かった",
+  "浜名湖でイン屋がいる時は、①の1着が多かった",
 );
 
 // モーターの文と件数の文。①と外の艇
@@ -298,16 +298,16 @@ const motor = (boat, key, baseKey) => {
   )[0];
 };
 const inside = motor(1, "m1|A1・A1|高", "mall|A1・A1");
-assert.equal(inside.text, "モーター2連率が高い①は、1着が多かった");
+assert.equal(inside.text, "全国では、2連率が高い①は1着が多かった");
 assert.equal(
   inside.countText,
-  "今日と同じ級（①A1・②A1）で、①のモーター2連率が高い全国の1,000レース",
+  "全国 / 同じ級（①A1・②A1） / ①のモーター2連率が他の5艇の平均より10ポイント以上高い / 1,000レース",
 );
 const outer = motor(4, "mk|A1|4", "mkall|A1|4");
 assert.equal(outer.label, "④の1着率");
 assert.equal(
   outer.countText,
-  "④がA1で、④のモーター2連率が高い全国の1,000レース",
+  "全国 / 同じ級（④A1） / ④のモーター2連率が他の5艇の平均より10ポイント以上高い / 1,000レース",
 );
 
 // F持ちの外の艇の名前は、F持ちより外の艇番
@@ -373,18 +373,15 @@ assert.equal(only[0].family, "venue");
 
 // 数字には名前を、件数には数えた条件を添える。30走未満は回数で言う
 assert.equal(wind.label, "①の1着率");
-assert.equal(
-  wind.countText,
-  "今日と同じ級（①A1・②A1）で、風5m以上の浜名湖の372レース",
-);
+assert.equal(wind.countText, "浜名湖 / 同じ級（①A1・②A1） / 風5m以上 / 372レース");
 assert.equal(one.label, "松田の1着率");
-assert.equal(one.refLabel, "強い風のA1平均");
+assert.equal(one.refLabel, "風5m以上のA1平均");
 assert.equal(
   one.countText,
-  "本人が風5m以上で1コースに入った21走で17勝（2025年5月〜2026年10月）",
+  "本人 / 1コース / 風5m以上 / 21走17勝（2025年5月〜2026年10月）",
 );
 
-// 下の向き: 会場と全国の比べは50%以上、ほかは60%以上なら「負けやすい」と書かない
+// 下の向き: 50%以上なら「負けやすい」と書かない
 const venue = (n, x) =>
   lines(
     self(0, 0),
@@ -394,10 +391,10 @@ const venue = (n, x) =>
       "pair|A1・A1": [50000, 37000],
     },
   )[0].text;
-assert.equal(venue(1000, 652), "浜名湖は、①が全国ほど勝てていない");
+assert.equal(venue(1000, 652), "浜名湖は、①の1着が全国より少ない");
 assert.equal(venue(1000, 450), "浜名湖は、①が負けやすい");
 assert.equal(
   front([300, 190], [1700, 1300]).text,
-  "浜名湖でイン屋がいると、①の1着は少なかった",
-  "6割ある割合は「負けやすい」と書かない",
+  "浜名湖でイン屋がいる時は、①の1着が少なかった",
+  "半分以上の割合は「負けやすい」と書かない",
 );

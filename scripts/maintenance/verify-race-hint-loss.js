@@ -36,10 +36,7 @@ assert.equal(clear.text, "浜名湖で①が負けた時は、③のまくりが
 assert.deepEqual(clear.boats, [3]);
 assert.equal(clear.shown.length, 1);
 assert.equal(clear.basis, "①がA1・②がA2のレース");
-assert.equal(
-  clear.countText,
-  "今日と同じ級（①A1・②A2）で、①が負けた浜名湖の100レース",
-);
+assert.equal(clear.countText, "浜名湖 / 同じ級（①A1・②A2） / ①負け / 100レース");
 
 // 届かない時は2つ並べる。回数が多い③を先に書かず、艇番の順
 const near = lineOf("06", {
@@ -56,10 +53,7 @@ assert.equal(
   lineOf("06", { "2|逃げ": 80, "3|まくり": 30 }).text,
   "浜名湖で①が負けた時は、1コースを取った②の逃げが多かった",
 );
-assert.equal(
-  near.text,
-  "浜名湖で①が負けた時は、②の差しと③のまくり差しが多かった",
-);
+assert.equal(near.text, "浜名湖で①が負けた時は、②の差しと③のまくり差しが多かった");
 assert.equal(
   lineOf("06", { "4|まくり": 45, "3|まくり": 40, "2|差し": 15 }).text,
   "浜名湖で①が負けた時は、③と④のまくりが多かった",
@@ -71,6 +65,12 @@ assert.deepEqual(
     ["②の差し", 0.4],
     ["③のまくり差し", 0.45],
   ],
+);
+
+// 同じ艇の2つは、艇番を1回だけ言う
+assert.equal(
+  lineOf("06", { "3|まくり": 45, "3|まくり差し": 40, "2|差し": 15 }).text,
+  "浜名湖で①が負けた時は、③のまくりとまくり差しが多かった",
 );
 
 // 内訳は全部の行を、艇番と決まり手の決まった順で
@@ -89,7 +89,7 @@ assert.deepEqual(
 assert.equal(lineOf("06", { "2|差し": 30, "3|まくり": 20 }), null);
 assert.equal(
   lineOf("全国", { "2|差し": 500, "3|まくり": 100 }).text,
-  "全国で①が負けた時は、②の差しが多かった",
+  "全国では、①が負けた時は②の差しが多かった",
 );
 
 console.log(
