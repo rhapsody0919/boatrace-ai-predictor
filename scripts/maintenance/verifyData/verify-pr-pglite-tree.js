@@ -10,7 +10,7 @@ const M = "scripts/maintenance/";
 
 export const TREE = {
   // 静的な import の先の部品が PGlite を使う
-  [`${M}verify-pg.js`]: imp("../lib/db.js") + 'const sql = read("212_race_facts.sql");\nconst json = join(ROOT, "config", "limits.json");\n',
+  [`${M}verify-pg.js`]: imp("../lib/db.js") + 'const sql = read("212_race_facts.sql");\nconst json = join(ROOT, "config", "limits.json");\nlog("tools/other.js は読まない");\n',
   "scripts/lib/db.js": imp(PG) + imp("../../src/pure/rate.js"),
   "src/pure/rate.js": "export default 1;\n",
   // 動的な import
@@ -20,7 +20,7 @@ export const TREE = {
   "src/pages/Home.jsx": imp("../pure/label.js"),
   "src/pure/label.js": "export default 1;\n",
   // ディレクトリを列挙する
-  [`${M}verify-pg-dir.js`]: imp(PG) + 'const DIR = new URL("../../docs/db-migration/", import.meta.url);\nreaddirSync(DIR);\nreaddirSync(join(ROOT, "src", "locales"));\n',
+  [`${M}verify-pg-dir.js`]: imp(PG) + 'const DIR = new URL("../../docs/db-migration/", import.meta.url);\nreaddirSync(DIR);\nreaddirSync(join(ROOT, "src", "locales"));\nconst tag = "racer";\n',
   // 消した import 先
   [`${M}verify-pg-gone.js`]: imp(PG) + imp("../lib/removed.js"),
   [`${M}verify-plain.js`]: imp("../../src/pure/rate.js"),
@@ -47,6 +47,9 @@ export const CASES = [
   ["fs で読む JSON", ["config/limits.json"], ["verify-pg.js"]],
   ["消した import 先", ["scripts/lib/removed.js"], ["verify-pg-gone.js"]],
   ["次の段を足す \"src\" は src の列挙でない", ["src/styles/a.css"], []],
+  ["列挙する段は親と続けて書けば数える", ["src/locales/ja.json"], ["verify-pg-dir.js"]],
+  ["ディレクトリでない同じ字（racer）は数えない", ["src/components/racer/a.jsx"], []],
+  ["コードの名が本文に出るだけでは回さない", ["tools/other.js"], []],
   ["依存の版", ["package-lock.json"], ["verify-listed.js", "verify-pg-dir.js", "verify-pg-dynamic.js", "verify-pg-gone.js", "verify-pg.js"]],
 ];
 

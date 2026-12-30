@@ -3,7 +3,7 @@
  * 飛ばす候補は2つ: PGlite を使う verify（到達する import で判定。手の一覧にしない）と、PGlite 以外で CI が遅い物（verify-pr-skip.json）。
  * 候補でも次のどれかなら回す。判定できない物は回す側に倒す（差分が取れない・依存の版の変更）。
  *   1. 差分のファイルが到達するファイル（verify 自身・相対 import・new URL・本文のコードのファイル名の字。消した import 先を含む）
- *   2. 差分のファイル名（.sql は拡張子なしでも）が到達するコードの本文に出る
+ *   2. 差分のコードでないファイルと verify の名（.sql は拡張子なしでも）が到達するコードの本文に出る
  *   3. 差分のファイルの上のディレクトリを、到達するコードが列挙する（readdir・glob 等）
  * CI の verify:ci は全件のまま。飛ばさない組の CI の秒の合計には上限を置く（run-verify-registry.js が CI で見る）。
  */
@@ -90,15 +90,16 @@ const mentions = (text, name) => new RegExp(`(?<![\\w.-])${escapeRe(name)}(?![\\
 
 /**
  * 差分のファイルの上のディレクトリを、列挙して読むか（名前を知って読む物は名の一致で拾う）。
- * 根の直下（src・docs 等）はどこにでも出る語なので、列挙するファイルの本文だけを見る。短い名（lib・ja 等）は親と続けて書かれたときだけ。
+ * 根の直下（src・docs 等）はどこにでも出る語なので、列挙するファイルの本文だけを見る。深い段は親と続けて書かれたときだけ
+ * （racer・blog 等はディレクトリでない字にも出る）。区切りや大文字を含む名（db-migration・verifyData）は名だけでも数える。
  * 続けて次の段を足す形（"src", "x"）は数えない
  */
 function readsDirectoryOf(file, { text, scanText }) {
   if (!scanText) return undefined;
   const parts = file.split("/").slice(0, -1);
   return parts.find((name, i) => {
-    const short = i > 0 && name.length <= 4;
-    const before = short ? `${escapeRe(parts[i - 1])}["'\`]?\\s*[/,]\\s*["'\`]?` : `["'\`/]`;
+    const plain = i > 0 && !/[-_A-Z]/.test(name);
+    const before = plain ? `${escapeRe(parts[i - 1])}["'\`]?\\s*[/,]\\s*["'\`]?` : `["'\`/]`;
     const slash = i > 0 ? "/?" : ""; // 根の直下の "src/" は前置きの照合で、列挙の行き先ではない
     return new RegExp(`${before}${escapeRe(name)}(?:/\\*|${slash}["'\`](?!\\s*,\\s*["'\`]))`).test(i > 0 ? text : scanText);
   });
@@ -119,7 +120,8 @@ function reasonToRun(closure, changed, root) {
   if (reached) return reached;
   for (const file of changed) {
     const base = path.basename(file);
-    const names = base.endsWith(".sql") ? [base, base.slice(0, -4)] : [base];
+    // コードは import と本文の字から閉包に入る。名の一致まで数えると同じ名の別のファイル（supabaseClient.js 等）で回りすぎる
+    const names = base.endsWith(".sql") ? [base, base.slice(0, -4)] : CODE.test(base) && !base.startsWith("verify-") ? [] : [base];
     if (names.some((n) => mentions(text, n))) return `${base}（名が本文に出る）`;
     const dir = readsDirectoryOf(file, { text, scanText });
     if (dir) return `${file}（${dir} を読む）`;
