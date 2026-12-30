@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * 組んだ束の形: CSS が1本で名が main-*.css のままであること、選手の写し（mainAssetsOf・adaptCopiedRacerHtml）が通ることを照らす。
+ * 組んだ束の形: 入口の JS に分けた画面と ja 以外の訳が無いこと、CSS が1本で名が main-*.css のままであること、選手の写し（mainAssetsOf・adaptCopiedRacerHtml）が通ることを照らす。
  *
- * CSS が塊に分かれると同じ詳細度の勝敗が画面の来た順で変わる。名が main-* でなくなると写し先が取れず、
+ * 分けた画面をどこかが直に import すると、黙って入口の束に戻り全員の表示が遅くなる。CSS が塊に分かれると同じ詳細度の勝敗が画面の来た順で変わる。名が main-* でなくなると写し先が取れず、
  * 毎回の配備で選手の全員を描き直す（ADR-0032 の追記は1日1回）。どちらも build は成功するので気づけない。
  *
  *   node scripts/maintenance/verify-bundle-split.js
@@ -15,6 +15,32 @@ import { adaptCopiedRacerHtml, mainAssetsOf } from "../lib/racerSnapshotPlan.js"
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const { output } = await build({ root, logLevel: "silent", build: { write: false } });
+
+// 入口の JS は1本（段を増やさない）で、分けた画面と ja 以外の訳を含まない
+const entry = output.find((o) => o.type === "chunk" && o.isEntry);
+assert.deepEqual(entry.imports, [], "入口が別の塊を静的に読む");
+const SPLIT = [
+  "pages/WinningTechniqueAnalysis",
+  "pages/ThinkingAssistPage",
+  "pages/MyDashboard",
+  "pages/Holmes",
+  "pages/Poirot",
+  "pages/admin/",
+  "pages/EnglishVenueGuide",
+  "pages/ZhTwVenueGuide",
+  "pages/KoVenueGuide",
+  "locales/en/",
+  "locales/zh-TW/",
+  "locales/ko/",
+];
+// CSS は1本にするので入口に残る。見るのは JS と訳
+const inEntry = Object.keys(entry.modules).filter((id) => !id.endsWith(".css") && SPLIT.some((part) => id.includes(`/${part}`)));
+assert.deepEqual(inEntry, [], "分けたはずの物が入口の束にある");
+for (const part of SPLIT)
+  assert.ok(
+    output.some((o) => o.type === "chunk" && Object.keys(o.modules).some((id) => id.includes(`/${part}`))),
+    `塊が見つからない: ${part}`,
+  );
 
 const css = output.filter((o) => o.fileName.endsWith(".css")).map((o) => o.fileName);
 assert.equal(css.length, 1, `CSS は1本: ${css.join(", ")}`);
@@ -40,4 +66,4 @@ const copied = adaptCopiedRacerHtml(previous, { mainAssets, distHas: (p) => buil
 assert.ok(copied.ok, copied.reason);
 assert.ok(!copied.html.includes("main-OLD"), "前のビルドの名が残る");
 
-console.log("verify-bundle-split: ok");
+console.log(`verify-bundle-split: ok（入口の JS ${Math.round(entry.code.length / 10000)}万字・塊 ${output.filter((o) => o.type === "chunk").length - 1}本）`);
