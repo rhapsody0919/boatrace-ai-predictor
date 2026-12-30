@@ -1,7 +1,7 @@
 // src/services/supabaseDataService.js から scripts/maintenance/split-data-layer.mjs で字のまま移した（領域: prediction）。
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { isUpstreamFailure } from "../pure/relayFetch.js";
 import { toWakuRacerStats } from "../utils/racerStats.js";
 import { EDGE_API_BASE, fetchVenueWinRateMap, withCache } from "./core.js";
