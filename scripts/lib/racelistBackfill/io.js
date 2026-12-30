@@ -2,7 +2,7 @@
  * 出走表の取り直し（段4）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/weather-racelist-backfill.md §5・§6。
  * 読み取りの失敗は throw（「対象なし」「0件」にしない。ADR-0069）。既存の行が読めなければ書く行を作らない（job.js）。
  */
-import { FILL_COLUMNS, RACELIST_BACKFILL_SOURCE as SOURCE } from "./plan.js";
+import { FILL_COLUMNS, RACELIST_BACKFILL_POLICY, RACELIST_BACKFILL_SOURCE as SOURCE, writeColumns } from "./plan.js";
 
 export { setModeOff, upsertProgress } from "../boatcast/oritenBackfillIo.js";
 
@@ -11,7 +11,8 @@ const must = (label, { data, error, count }) => {
   return count ?? data ?? [];
 };
 const PAGE = 1000;
-const NULL_FILTER = FILL_COLUMNS.map((c) => `${c}.is.null`).join(",");
+// 書かない列だけが欠けたレースは取りに行かない
+const NULL_FILTER = writeColumns(RACELIST_BACKFILL_POLICY).map((c) => `${c}.is.null`).join(",");
 
 /** 台帳（backfill_progress）の夜の読み取り。source ごとに作る（段2a の raceresultBackfill/io.js も使う） */
 export function progressReads(source) {
@@ -76,7 +77,7 @@ export async function listStoredRaceIds(client, date) {
   return rows.map((r) => r.race_id);
 }
 
-/** V0: 1レースの本体の行（書く4列と参考の勝率・モーター番号） */
+/** V0: 1レースの本体の行（取り直しの4列と参考の勝率・モーター番号） */
 export async function listStoredRows(client, raceId) {
   return must("race_entries の読み取りに失敗しました",
     await client.from("race_entries").select(["boat_number", ...FILL_COLUMNS, "win_rate", "motor_number"].join(", ")).eq("race_id", raceId));

@@ -1,0 +1,84 @@
+// 出走表の取り直し（段4）が、V0 で落ちた列（体重）を書かず・探さず、落ちた列を書く設定のまま live で動かないことを守る
+// - 既定の policy の行に weight_kg の列が無く、upsert の要求（columns と本体）にも無い（既存の体重を null で上書きしない）
+// - 体重だけの欠けは対象にしない（DB の絞り込み・済みの判定）
+// - live の始めに cursor.v0 の数で落ちた列が書く列にあれば、1件も取らず書かずに off と alert。合否の無い列は報告して進む
+// 外部接続なし（supabase-js は本物で、送る先の fetch を差し替える）
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { createClient } from "@supabase/supabase-js";
+import { runRacelistBackfill } from "../lib/racelistBackfill/job.js";
+import { listGapRaceIds, writeFill } from "../lib/racelistBackfill/io.js";
+import { parseRaceListPage } from "../lib/raceListParser.js";
+import * as plan from "../lib/racelistBackfill/plan.js";
+
+const FULL = fs.readFileSync(new URL("../lib/__fixtures__/raceInfo/racelist-2026-06-19-02-04-l1.html", import.meta.url), "utf8");
+const ENTRIES = parseRaceListPage(FULL).entries;
+const RID = "2026-09-30-02-04";
+const rowsOf = (over) => ENTRIES.map((e) => ({ race_id: RID, boat_number: e.boat_number, weight_kg: null, branch: null, f_count: null, l_count: null, ...over }));
+
+function recordingClient() {
+  const sent = [];
+  const fetch = async (url, init) => {
+    sent.push({ url: new URL(url), body: init?.body ? JSON.parse(init.body) : null });
+    return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+  };
+  return { sent, client: createClient("http://db.invalid", "test-key", { global: { fetch } }) };
+}
+
+test("upsert の要求に weight_kg の列が無い（既存の体重は書き換わらない）", async () => {
+  const { sent, client } = recordingClient();
+  const { rows } = plan.buildFixedFillRows(rowsOf({ weight_kg: 52 }), ENTRIES);
+  assert.equal(await writeFill(client, rows), 6);
+  const columns = sent[0].url.searchParams.get("columns").replaceAll('"', "").split(",").sort();
+  assert.deepEqual(columns, ["boat_number", "branch", "f_count", "l_count", "race_id"]);
+  assert.ok(sent[0].body.every((r) => !("weight_kg" in r)));
+});
+
+test("体重だけの欠けは対象にしない（絞り込み・済みの判定）", async () => {
+  const { sent, client } = recordingClient();
+  await listGapRaceIds(client, "2026-09-30");
+  assert.equal(sent[0].url.searchParams.get("or"), "(branch.is.null,f_count.is.null,l_count.is.null)");
+  const out = plan.buildFixedFillRows(rowsOf({ branch: "三重", f_count: 0, l_count: 0 }), ENTRIES);
+  assert.deepEqual([out.needed, out.rows.length, plan.fillDecision(out)], [0, 0, "done"]);
+});
+
+const counted = (match, mismatch) => ({ match, mismatch, filled: 0, lost: 0, bothNull: 0, skip: 0 });
+const PASSED = { weight_kg: counted(1775, 25), branch: counted(1800, 0), f_count: counted(1830, 0), l_count: counted(1830, 0) };
+
+async function live(cols) {
+  const calls = { fetch: 0, fill: 0, off: [] };
+  const io = {
+    countTriedSince: async () => 0,
+    listRetries: async () => [],
+    listTargets: async (_c, date) => ({ targets: date === "2026-09-30" ? [{ raceId: RID, prev: null }] : [] }),
+    listExisting: async () => rowsOf({}),
+    writeFill: async (_c, rows) => ((calls.fill += 1), rows.length),
+    upsertProgress: async () => {},
+    setModeOff: async (_c, _job, reason) => calls.off.push(reason),
+  };
+  const politeFetch = async () => ((calls.fetch += 1), { status: 200, text: async () => FULL });
+  const cursor = { date: "2026-09-30", ...(cols ? { v0: { phase: "done", a: { cols } } } : {}) };
+  const ctx = { mode: "live", now: () => new Date("2026-12-09T16:00:00Z"), politeFetch, client: {}, state: { cursor }, shouldStop: () => calls.fetch > 0 };
+  return { res: await runRacelistBackfill(ctx, { io, pacer: { wait: async () => {} } }), calls };
+}
+
+test("落ちた体重を書かない設定なら live は進み、保留は無い", async () => {
+  const { res, calls } = await live(PASSED);
+  assert.deepEqual([calls.fetch, calls.fill, calls.off.length, res.report.v0Pending], [1, 1, 0, undefined]);
+});
+
+test("書く列が V0 で落ちていたら、取らず書かずに off と alert", async () => {
+  const { res, calls } = await live({ ...PASSED, branch: counted(290, 10) });
+  assert.deepEqual([calls.fetch, calls.fill, calls.off.length], [0, 0, 1]);
+  assert.match(calls.off[0], /落ちた列（branch）/);
+  assert.equal(res.report.alerts[0].key, "self_stopped");
+  assert.equal(res.cursor.v0.a.cols.branch.mismatch, 10, "V0 の数は残す");
+});
+
+test("件数不足・V0 の数が無い列は止めずに報告する", async () => {
+  const few = await live({ ...PASSED, l_count: counted(200, 0) });
+  assert.deepEqual([few.calls.fill, few.calls.off.length, few.res.report.v0Pending], [1, 0, ["l_count"]]);
+  const none = await live(null);
+  assert.deepEqual([none.calls.fill, none.res.report.v0Pending], [1, ["branch", "f_count", "l_count"]]);
+});

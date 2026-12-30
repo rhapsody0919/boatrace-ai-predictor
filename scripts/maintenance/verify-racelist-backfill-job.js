@@ -79,8 +79,8 @@ test("200 は欠けた列だけを同じ列の行で書き done、欠けが無�
   ], "2025-12-03 より前は取らない");
   assert.deepEqual(h.calls.progress.map((r) => [r.source, r.unit_id, r.status]), [["racelist", "2025-12-04-02-04", "done"], ["racelist", "2025-12-03-02-04", "done"]]);
   assert.equal(h.calls.fill.length, 1, "欠けの無いレースは書かない");
-  assert.ok(h.calls.fill[0].every((r) => Object.keys(r).sort().join(",") === "boat_number,branch,f_count,l_count,race_id,weight_kg"));
-  assert.deepEqual(h.calls.fill[0][0], { race_id: "2025-12-04-02-04", boat_number: 1, weight_kg: 50.1, branch: "三重", f_count: 1, l_count: 0 });
+  assert.ok(h.calls.fill[0].every((r) => Object.keys(r).sort().join(",") === "boat_number,branch,f_count,l_count,race_id"));
+  assert.deepEqual(h.calls.fill[0][0], { race_id: "2025-12-04-02-04", boat_number: 1, branch: "三重", f_count: 1, l_count: 0 });
   assert.equal(res.rowsWritten, 6);
 });
 

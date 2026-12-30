@@ -5,6 +5,7 @@
  * live: 本体の期（2025-12-03〜2026-09-30）を新しい日から、欠けのあるレースの出走表を2秒おきに取り、race_entries の欠けた列だけを埋め、
  *   台帳 backfill_progress（source=racelist）を進める。窓は JST 01:00〜03:00、1夜 1,000 → 3,000。
  * shadow: V0（設計 §5）。どのデータの表にも書かない。
+ * live の始めに V0 の合否と書く列を突き合わせ、落ちた列を書く設定なら1件も取らず off。合否の無い列は report.v0Pending。
  * 止め方（自分で off にするときも outcome ok で返し cursor を残す。共通ラッパは error のとき cursor を保存しない）:
  *   403（パスのブレーカー）・取り直し（retry）が続けて retryStreakToStop 件・取得の異常の起動が3回続く → ジョブ自身を off（再開はオーナー）。
  *   429・503・ホストのブレーカー → 今夜を止める。
@@ -46,7 +47,7 @@ function result(env, run, extra = {}) {
   if (extra.selfStopped) alerts.push({ key: "self_stopped", text: `出走表の取り直しが自分を off にしました（再開はオーナー）: ${extra.selfStopped}`, until });
   if (cursor.stoppedNight && cursor.stoppedNight === win.nightId) alerts.push({ key: "stopped_night", text: `出走表の取り直しを ${cursor.stoppedNight} の夜は止めました（${cursor.stopReason ?? "429・503・ブレーカー"}）`, until });
   const ramp = cursor.ramp ? { ...cursor.ramp, cap: base.nightlyCapOf(cursor.ramp, P) } : null;
-  return { rowsWritten: run?.rowsWritten ?? 0, rowsParsed: run?.done ?? 0, report: { ...(run ?? {}), date: cursor.date, ramp, ...extra, alerts }, cursor };
+  return { rowsWritten: run?.rowsWritten ?? 0, rowsParsed: run?.done ?? 0, report: { ...(run ?? {}), date: cursor.date, ramp, ...(env.v0Pending?.length ? { v0Pending: env.v0Pending } : {}), ...extra, alerts }, cursor };
 }
 
 function markStopped(env, night, reason = null) {
@@ -98,6 +99,9 @@ async function preflight(env) {
   if (!win.inWindow) return result(env, null, { skipped: "outside_window" });
   if (cursor.stoppedNight === win.nightId) return result(env, null, { skipped: "stopped_tonight" });
   if (ctx.mode !== "live") return cursor.v0?.phase === "done" ? result(env, null, { skipped: "v0_done" }) : null;
+  const v0 = plan.v0Gate(cursor.v0?.a?.cols);
+  if (v0.failed.length) return selfOff(env, null, `V0 で落ちた列（${v0.failed.join("・")}）が書く列に入っています。plan.js の nullColumns を直す`);
+  env.v0Pending = v0.pending;
   await openRamp(env);
   return env.budget === 0 ? result(env, null, { skipped: "nightly_cap" }) : null;
 }
