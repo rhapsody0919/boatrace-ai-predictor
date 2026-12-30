@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4087,
-    "filesWithAccess": 391,
-    "tableReaders": 1135,
+    "sourceFiles": 4092,
+    "filesWithAccess": 392,
+    "tableReaders": 1140,
     "tableWriters": 226,
     "rpcCallers": 73,
     "nameMentions": 363,
@@ -16086,6 +16086,17 @@
           "test": true
         },
         {
+          "ref": "scripts/maintenance/verify-race-bundle-limits.js:86",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "branch",
+            "name",
+            "racer_id"
+          ],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verifyData/sns-x-delete-scenes-1.js:70",
           "op": "rest",
           "via": "rest",
@@ -16221,6 +16232,7 @@
             "scripts/maintenance/fan-backfill-load.js:259",
             "scripts/maintenance/fix-opening-day-entries-from-b.js:312",
             "scripts/maintenance/verify-race-bundle-context.js:124",
+            "scripts/maintenance/verify-race-bundle-limits.js:86",
             "scripts/sns/delete-x-post.js:129",
             "src/services/motorQueries4.js:176",
             "src/services/motorQueries9.js:31",
@@ -16239,6 +16251,7 @@
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "scripts/maintenance/fix-opening-day-entries-from-b.js:312",
             "scripts/maintenance/verify-race-bundle-context.js:124",
+            "scripts/maintenance/verify-race-bundle-limits.js:86",
             "scripts/sns/delete-x-post.js:129",
             "src/services/motorQueries4.js:176",
             "src/services/racerQueries.js:297",
@@ -16309,6 +16322,7 @@
             "api/_lib/pageHeadRacer.js:70",
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "scripts/maintenance/verify-race-bundle-context.js:124",
+            "scripts/maintenance/verify-race-bundle-limits.js:86",
             "src/services/racerQueries.js:297",
             "src/services/racerQueries14.js:55",
             "src/services/racerQueries5.js:35"
@@ -27695,6 +27709,42 @@
           "test": true
         },
         {
+          "ref": "scripts/maintenance/verify-race-bundle-limits.js:95",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-race-bundle-limits.js:96",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-race-bundle-limits.js:98",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-race-bundle-limits.js:100",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verify-sb-relay-fetch.js:41",
           "op": "rest",
           "via": "rest",
@@ -27938,6 +27988,10 @@
             "scripts/maintenance/verify-pg-read-client.js:73",
             "scripts/maintenance/verify-pg-read-client.js:98",
             "scripts/maintenance/verify-race-bundle-context.js:36",
+            "scripts/maintenance/verify-race-bundle-limits.js:100",
+            "scripts/maintenance/verify-race-bundle-limits.js:95",
+            "scripts/maintenance/verify-race-bundle-limits.js:96",
+            "scripts/maintenance/verify-race-bundle-limits.js:98",
             "scripts/maintenance/verify-sb-relay-fetch.js:129",
             "scripts/maintenance/verify-sb-relay-fetch.js:130",
             "scripts/maintenance/verify-sb-relay-fetch.js:131",

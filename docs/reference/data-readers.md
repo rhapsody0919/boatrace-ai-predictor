@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4087 |
-| 読み書きのあるファイル | 391 |
-| 表の読み手（箇所） | 1135 |
+| 読んだファイル | 4092 |
+| 読み書きのあるファイル | 392 |
+| 表の読み手（箇所） | 1140 |
 | 表の書き手（箇所） | 226 |
 | RPC の呼び手（箇所） | 73 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 363 |
@@ -84,7 +84,7 @@
 | [racer_news](#t-racer_news) | table | anon 可 | 3 | 2 |  |  | racer_news |  |
 | [racer_news_pending](#t-racer_news_pending) | table | service だけ | 2 | 2 |  |  | racer_news |  |
 | [racer_period_stats](#t-racer_period_stats) | table | anon 可 | 11 | 0 | data_health_racer_period_stats, data_health_table_rows |  |  |  |
-| [racer_profiles](#t-racer_profiles) | table | anon 可 | 20 | 3 | data_health_table_rows |  | racer_profiles |  |
+| [racer_profiles](#t-racer_profiles) | table | anon 可 | 21 | 3 | data_health_table_rows |  | racer_profiles |  |
 | [racer_series_points](#t-racer_series_points) | table | anon 可 | 5 | 1 | data_health_nightly_freshness, data_health_table_rows |  | point_rank |  |
 | [races](#t-races) | table | anon 可 | 172 | 18 | claim_scrape_slots, claim_scrape_slots_by_offset, compute_nige_second_by_course ほか24 |  | exhibition, kfile_sync, race_info ほか4 |  |
 | [raw_snapshots](#t-raw_snapshots) | table | service だけ | 0 | 1 |  |  | fan_period |  |
@@ -134,7 +134,7 @@
 | [venue_motor_stats](#t-venue_motor_stats) | table | anon 可 | 6 | 1 | data_health_table_rows |  | venue_motor_stats |  |
 | [venue_rules](#t-venue_rules) | table | service だけ | 0 | 0 |  |  |  |  |
 | [venue_technique_period_stats](#t-venue_technique_period_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
-| [venues](#t-venues) | table | anon 可 | 31 | 3 | data_health_nightly_freshness | update_venue_stats |  |  |
+| [venues](#t-venues) | table | anon 可 | 35 | 3 | data_health_nightly_freshness | update_venue_stats |  |  |
 | [watson_predictions](#t-watson_predictions) | table | anon 可 | 1 | 1 |  |  |  |  |
 | [winning_technique_stats](#t-winning_technique_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
 
@@ -1530,7 +1530,7 @@
 - 本体で読む RPC: data_health_table_rows
 - 取得のジョブ: racer_profiles
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: slow
-- 読み手（20）: 
+- 読み手（21）: 
   - `api/_lib/pageHeadRacer.js:70` rest(rest) [birth_date, blood_type, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
   - `scripts/analysis/verify-racer-season-stats-accuracy.js:95` select [racer_id]
   - `scripts/lib/raceNoticesRun.js:33` select(helper:fetchAll)
@@ -1543,6 +1543,7 @@
   - `scripts/maintenance/restore-contaminated-race-entries.js:101` select(helper:fetchAll)
   - `scripts/maintenance/restore-entries-branch-hometown.js:62` select(helper:fetchAll)
   - `scripts/maintenance/verify-race-bundle-context.js:124` rest(rest) [branch, name, racer_id, slow] （検査）
+  - `scripts/maintenance/verify-race-bundle-limits.js:86` select [branch, name, racer_id] （検査）
   - `scripts/maintenance/verifyData/sns-x-delete-scenes-1.js:70` rest(rest)
   - `scripts/ml/outer_alert/export.js:117` select(helper:fetchAll)
   - `scripts/sns/delete-x-post.js:129` rest(rest) [name, racer_id]
@@ -2401,7 +2402,7 @@
 - 本体で書く RPC: update_venue_stats
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: __a
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/gold-best-of-six/load_kb.py:18`, `scripts/analysis/gold-best-of-six/load_kb.py:22`, `scripts/analysis/k-course-st-rest-days/load_kb.py:13`, `scripts/analysis/k-course-st-rest-days/load_kb.py:17`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:10`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:14`, `scripts/analysis/motor-trend-window/analyze.py:72`, `scripts/analysis/motor-trend-window/analyze.py:90`, `scripts/analysis/wall-course23/extract-runs.py:24`, `scripts/analysis/wall-course23/extract-runs.py:28`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:24`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:28`, `scripts/ml/analogy/b1_win_s_vs_f.py:87`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:23`, `scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:40`
-- 読み手（31）: 
+- 読み手（35）: 
   - `scripts/analysis/venue-summary-stats/count-venue-techniques.mjs:68` select [cluster, code]
   - `scripts/lib/predictionRaceFetch.js:8` select [avg_first_win_rate, code]
   - `scripts/maintenance/update-venue-stats.js:81` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
@@ -2410,6 +2411,10 @@
   - `scripts/maintenance/verify-race-bundle-context.js:36` select [code] （検査）
   - `scripts/maintenance/verify-race-bundle-context.js:55` rest(rest) （検査）
   - `scripts/maintenance/verify-race-bundle-context.js:57` rest(rest) （検査）
+  - `scripts/maintenance/verify-race-bundle-limits.js:95` select [code] （検査）
+  - `scripts/maintenance/verify-race-bundle-limits.js:96` select [code] （検査）
+  - `scripts/maintenance/verify-race-bundle-limits.js:98` select [code] （検査）
+  - `scripts/maintenance/verify-race-bundle-limits.js:100` select [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:41` rest(rest) [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:42` rest(rest) [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:45` rest(rest) [code] （検査）
