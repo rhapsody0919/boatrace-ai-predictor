@@ -11,6 +11,8 @@ import {
   MORNING_DIGEST_SECTION_BY_KEY,
   glossaryBodyToText,
 } from "../../../src/data/morningDigestCopy.js";
+import { featuredRowOf, showsFeaturedReason } from "../../../src/pure/featuredRacePick.js";
+import { IN_CAUTION_PUBLIC } from "../../../src/config/inCautionPublic.js";
 
 // 人の DigestSection の既定の0件の文言
 const DEFAULT_EMPTY_MESSAGE = "本日、条件に該当するレースはありません";
@@ -84,13 +86,27 @@ const todayGlossary = (day) =>
         : ""),
   }));
 
+// 注目レースは人の画面と同じ選び方（featuredRowOf、2026-12-19 から「1号艇が崩れやすいレース」）。朝の保存の行と理由の文を
+// そのまま出すと、人の画面に無い物を検索ボットにだけ出す。まくりの地力（同率の並べ替え）は選手の値を取らないので使わない
+function featuredOf(day, bySection, { date, nowHHMM }) {
+  const row = featuredRowOf(
+    {
+      day: { digest_date: date, notes: day.notes },
+      sections: { makuri: bySection.makuri },
+      featured: bySection.featured?.[0] ?? null,
+    },
+    { enabled: IN_CAUTION_PUBLIC, nowHHMM, zOf: () => null },
+  );
+  return row;
+}
+
 /**
  * /today のモデル（人の画面の部分集合）
  *
  * @param {{day: object|null, rows: object[]}} digest
- * @param {{date: string, t: (key: string) => string}} options
+ * @param {{date: string, t: (key: string) => string, nowHHMM?: string|null}} options nowHHMM は注目レースを選ぶ時刻（JST）
  */
-export function buildTodayModel(digest, { date, t }) {
+export function buildTodayModel(digest, { date, t, nowHHMM = null }) {
   const { day, rows } = digest;
   const generated = Boolean(day?.generated_at);
   const bySection = groupTodayRows(rows);
@@ -124,7 +140,7 @@ export function buildTodayModel(digest, { date, t }) {
       races: [],
     };
   };
-  const featuredRow = bySection.featured?.[0] ?? null;
+  const featured = generated ? featuredOf(day, bySection, { date, nowHHMM }) : null;
 
   return {
     meta: {
@@ -137,10 +153,11 @@ export function buildTodayModel(digest, { date, t }) {
     window: todayWindow(day),
     generated,
     notGeneratedText: generated ? null : NOT_GENERATED_TEXT,
-    featured:
-      generated && featuredRow
-        ? { ...race(featuredRow), reason: featuredRow.reason || null }
-        : null,
+    // 理由の文は朝の保存の行（注意度の無い日）にだけある。人のカードが隠す文はボットにも出さない
+    featured: featured && {
+      ...race(featured),
+      reason: showsFeaturedReason(featured.reason, IN_CAUTION_PUBLIC) ? featured.reason : null,
+    },
     sections: generated
       ? [
           raceSection(

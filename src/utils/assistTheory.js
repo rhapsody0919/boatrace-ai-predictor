@@ -12,6 +12,7 @@ import {
   ENTRY_THEORY,
   FORM_THEORY,
   TEXT_THEORY,
+  flyingNotCounted,
 } from "../data/theoryCatalog.js";
 import { ASSIST_COPY as C } from "../data/thinkingAssistCopy.js";
 import { guideStepsWith } from "../pure/predictionAssistGuide.js";
@@ -328,8 +329,12 @@ function windRelToday(id, ctx) {
 
 /** 文だけのセオリーの「今日」。id ごとに、材料の足りないときは null */
 const TEXT_TODAY = {
-  "TC-T4": (ctx, boat, r) =>
-    r?.fCount > 0 ? hit(C.theoryTodayBoat(boat, `F${r.fCount}`)) : null,
+  // 数えたのは 1〜3号艇の F 持ちだけ。4〜6号艇の F 札から開いたときは「当てはまる」と言わない
+  "TC-T4": (ctx, boat, r) => {
+    if (!(r?.fCount > 0)) return null;
+    const mark = C.theoryTodayBoat(boat, `F${r.fCount}`);
+    return boat <= 3 ? hit(mark) : pending(flyingNotCounted(mark));
+  },
   "TC-T5": (ctx, boat, r) =>
     r?.tilt != null && ctx.post
       ? hit(C.theoryTodayBoat(boat, C.tiltMark(r.tilt)))
@@ -368,7 +373,7 @@ function sujiRelated(ctx) {
   );
 }
 
-/** 文だけのセオリー（成立率は準備中）。TC-X1 は固定の値の注記を持つ */
+/** 文のセオリー。固定の値の注記（fixedNote）が無いカードは「準備中」 */
 function textCard(id, ctx) {
   const t = TEXT_THEORY[id];
   if (!t) return null;
@@ -380,7 +385,9 @@ function textCard(id, ctx) {
     cond: t.cond,
     likely: t.likely,
     today: TEXT_TODAY[id]?.(ctx, boat, r) ?? null,
-    meas: t.fixedNote ? { scope: null, bars: [], notes: [t.fixedNote] } : null,
+    meas: t.fixedNote
+      ? { scope: null, bars: [], notes: [t.fixedNote].flat() }
+      : null,
     prepNote: t.prepNote ?? null,
     related: id === "TC-T7" ? sujiRelated(ctx) : null,
   };

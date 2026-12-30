@@ -1,5 +1,5 @@
 // 6艇ぶんの「展示と本番の合い方」の材料の取得（直前情報の表・選手別推移の札。docs/design/racer-exhibition-reliability/）。領域: racer
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { fetchAllByIn, withCache } from "./core.js";
 import { runRowsOf } from "../pure/racerRunRows.js";
 import { exhibitionRanksOfRace } from "../pure/exhibitionReliability.js";

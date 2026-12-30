@@ -47,6 +47,30 @@ export function classifyLog(text) {
   return "other";
 }
 
+const LOG_TAIL = 200_000;
+
+/**
+ * 失敗した job のログ（末尾）を読んで分類する。時間切れの job は cancelled になる（BOA-1162）ので、時間切れと分かった run だけ
+ * cancelled の job のログも読む。ログが残っていない job（fetchLog が null）は logMissing にして、知らせる側に残す
+ * @param {{ id: number, conclusion: string | null }[]} jobs
+ * @param {{ timedOut: boolean, fetchLog: (jobId: number) => Promise<string | null> }} opts
+ */
+export async function classifyFailedJobs(jobs, { timedOut, fetchLog }) {
+  const texts = [];
+  let logMissing = false;
+  for (const j of jobs.filter(
+    (x) =>
+      x.conclusion === "failure" ||
+      x.conclusion === "timed_out" ||
+      (timedOut && x.conclusion === "cancelled"),
+  )) {
+    const text = await fetchLog(j.id);
+    if (text === null) logMissing = true;
+    else texts.push(text.slice(-LOG_TAIL));
+  }
+  return { category: classifyLog(texts.join("\n")), logMissing };
+}
+
 /** GitHub の job の既定の上限（timeout-minutes を書かないとき） */
 const DEFAULT_TIMEOUT_MINUTES = 360;
 
@@ -307,7 +331,8 @@ export const jstDate = (iso) =>
  * 1本の失敗した run をどう扱うかを決める
  *
  * @param {{ id: number, path: string, attempt: number, createdAt: string, category: string,
- *           newerRun: boolean, outsideCanary?: string[] }} run newerRun は、同じ workflow の後の run が成功済みか動いているか。
+ *           newerRun: boolean, outsideCanary?: string[], logMissing?: boolean }} run newerRun は、同じ workflow の後の run が成功済みか動いているか。
+ *   logMissing は、失敗した job のログに読めない物がある（rerun しない）。
  *   outsideCanary は、その workflow が使う鍵のうちカナリアが見ない物（secretsOutsideCanary）
  * @param {{ rerunAllowed: Set<string>, now: Date, canaryOkAfter?: boolean }} ctx
  *   canaryOkAfter は、この run より後にカナリアが成功しているか（鍵は正しい）
@@ -330,6 +355,8 @@ export function decideRun(run, { rerunAllowed, now, canaryOkAfter = false }) {
     return { action: "key-issue", reason: "鍵・設定の誤り" };
   }
   const why = rerunBlockers(run, { rerunAllowed, now });
+  // 読めなかったログに、rerun してはいけない失敗（外部の 403・429 等）があるかもしれない
+  if (run.logMissing) why.push("ログが読めない job がある");
   if (run.category === "transient" && why.length === 0) {
     return { action: "rerun", reason: "一時的な失敗（1回だけ rerun）" };
   }

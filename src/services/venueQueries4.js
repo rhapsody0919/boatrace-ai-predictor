@@ -1,6 +1,6 @@
 // 枠別情報タブの全選手の比べる相手（マイグレーション 233 の読み手。docs/design/waku-national-window/db-draft.md §11）。
 // venueQueries.js が 400 行の線に近いので分けた
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { withCache } from "./core.js";
 
 /**

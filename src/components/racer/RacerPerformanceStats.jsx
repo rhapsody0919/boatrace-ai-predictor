@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import RacerConditionStats from "./RacerConditionStats";
+import InlineFetchError from "../InlineFetchError";
 import RacerStartSpeedCard from "./RacerStartSpeedCard";
 import TermHintButton from "../race/TermHintButton";
 import { racerAllPeriodLabel } from "../../pure/racerHistoryWindow.js";
@@ -201,7 +202,10 @@ function useStTrendScroll(showStTrend) {
   }, [hash, showStTrend]);
 }
 
+// 失敗がある・調子を待っている間は節を消さない
 const hasAnyDataOf = (stats, view) =>
+  stats?.failed?.length > 0 ||
+  stats?.formPending ||
   stats?.formSummary != null ||
   view.chartData.length > 0 ||
   view.hasTechniques ||
@@ -273,13 +277,23 @@ function techniqueBlocks(vc, view) {
   return { technique, pairedTechnique: paired ? technique : null };
 }
 
+// 会場別・枠番別の表の場所。会場別の取得が落ちたら、表の代わりに失敗の表示
+function overviewOrError(t, vc, view, stats, technique) {
+  const blocks = overviewBlocks(t, vc, view, stats?.venueStats, technique);
+  if (!stats?.failed?.includes("venueStats")) return blocks;
+  return [
+    <InlineFetchError key="venueFailed" message="会場別の成績を読み込めませんでした。" onRetry={stats.retry} />,
+    ...blocks,
+  ];
+}
+
 /** 成績ブロック（会場・枠番の固定状況で4分岐、ADR-0063）。並びは元の4つの枠のまま */
-function breakdownBlocks(t, vc, view, venueStats, technique) {
+function breakdownBlocks(t, vc, view, stats, technique) {
   const { vcVenueFixed, vcBoatFixed, vcHistoryLoading, vcHistoryError } = vc;
   const settled = !vcHistoryLoading && !vcHistoryError;
   return [
     ...(!vcVenueFixed && !vcBoatFixed
-      ? overviewBlocks(t, vc, view, venueStats, technique)
+      ? overviewOrError(t, vc, view, stats, technique)
       : []),
     vcVenueFixed && !vcBoatFixed && settled && (
       <CrossBoatBreakdown key="crossBoat" vc={vc} vcLabel={view.vcLabel} />
@@ -371,7 +385,8 @@ export default function RacerPerformanceStats({
   };
   const { vcData, vcLabel } = view;
   const { snapshotHistoryState, vcActive } = vc;
-  const { formSummary, aggregatedStats, venueStats } = stats ?? {};
+  // 失敗の表示が入った画面は AI 向けのスナップショットに残さない（racerSnapshotPlan が history の "error" を弾く）
+  const historyMark = stats?.failed?.length ? "error" : snapshotHistoryState;
 
   const heading = headingOf(racerName);
 
@@ -397,15 +412,11 @@ export default function RacerPerformanceStats({
     <div
       id="racer-stats"
       className={racerStatsClassName(winSteps.chartData, vc.vcHistoryAll)}
-      data-snapshot-history={snapshotHistoryState}
+      data-snapshot-history={historyMark}
     >
       <h2>{heading}</h2>
       {/* ここから枠の前までは絞り込みに連動しない（全会場・全条件、または出走表・公式の値） */}
-      <SummaryCards
-        formSummary={formSummary}
-        officialAvgSt={stats?.officialAvgSt}
-        aggregatedStats={aggregatedStats}
-      />
+      <SummaryCards stats={stats} />
       {/* スタートの速さ（直近30走、オーナー承認 2026-12-10）。絞り込みに連動しない */}
       <RacerStartSpeedCard history={vc.vcHistoryAll} />
       <WinRateChart steps={winSteps} racerId={racerId} />
@@ -424,7 +435,7 @@ export default function RacerPerformanceStats({
         <VcHistoryError vc={vc} />
         {/* 逃し率（進入コース別、オーナー 2026-11-25）。絞り込みが効く履歴から数える */}
         <RacerNigashiCourses history={vc.vcHistory} />
-        {breakdownBlocks(t, vc, view, venueStats, pairedTechnique)}
+        {breakdownBlocks(t, vc, view, stats, pairedTechnique)}
         <BothFixedNoRuns vc={vc} vcData={vcData} vcLabel={vcLabel} />
         <VcCards vc={vc} vcData={vcData} />
         {!pairedTechnique && technique}

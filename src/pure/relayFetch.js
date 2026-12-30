@@ -8,6 +8,7 @@
  * - 鍵の header（apikey・Authorization）は中継へ送らない（中継の関数が匿名キーを付け直す）
  * - 中継が 5xx・403（/api の関門）・414・431・自分で拒んだ印（x-sb-relay-reject）を返すか、届かないときは、
  *   1回だけ直で取り直して onFallback で知らせる（ADR-0116 決定4）。PostgREST 自身の 4xx はそのまま返す
+ * - ただし Supabase の 5xx の印（x-sb-relay-upstream）が付いた失敗は取り直さない（弱った DB に同じ読みを重ねない）
  * pure の根なので URL・Headers・fetch のグローバルを使わない（fetch は引数で受ける）。
  */
 
@@ -83,8 +84,17 @@ export function toRelayRequest(input, init = {}, relayBase) {
   };
 }
 
+/** Supabase が 5xx を返した失敗の印（値は上流の status。中継の時間切れは 504）。中継と /api/predictions が付ける */
+export const UPSTREAM_FAILURE_HEADER = "x-sb-relay-upstream";
+
+/** @param {{ headers: { has: (name: string) => boolean } }} response */
+export function isUpstreamFailure(response) {
+  return response.headers.has(UPSTREAM_FAILURE_HEADER);
+}
+
 /** 中継の応答のうち、直で取り直す物 */
 export function needsDirectRetry(response) {
+  if (isUpstreamFailure(response)) return false;
   return (
     response.status >= 500 ||
     RETRY_STATUS.has(response.status) ||

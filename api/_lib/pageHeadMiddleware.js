@@ -8,6 +8,9 @@
  *
  * 入切は環境変数 PAGE_HEAD_KINDS（差し込む種類をカンマ区切り。未設定・空は差し込まない）。kind ごとに出し・戻しができる。
  *
+ * 選手ページは、head と同じ JSON の本文と画面の初期値の材料も差し込める（入切は PAGE_HTML_ENABLED と PAGE_HTML_KINDS の
+ * racer・racer:N。src/pure/racerBodyInject.js）。入らないときは head だけを返し、ログの body に理由を書く
+ *
  * 1要求1行の JSON のログ（上限の時間を本番の分布で決め直すため）:
  *   {page_head, outcome, ms, head_ms, shell_ms, cache, ua, country, deploy, limit}
  *   時間切れの後に裏の材料の取得が終わったら、もう1行 {outcome: "bg_done", ms, cache, ...}（打ち切られなかった本当の時間）
@@ -27,6 +30,7 @@ import {
   pastVenuePageHead,
   racesIndexPageHead,
 } from "../../src/pure/pageHead.js";
+import { injectRacerBody, racerBodySwitch } from "../../src/pure/racerBodyInject.js";
 import { isOwnShell } from "../../src/pure/shellVersion.js";
 import { internalApiHeaders } from "./internalApiHeaders.js";
 
@@ -151,14 +155,20 @@ function targetOf(request, env) {
 // 終わった時にもう1行（bg_done）出す。どちらの結果にも、取得にかかった ms を付ける
 async function fetchBoth({ origin, pure, api }, { fetchImpl, timeoutMs, env, keepAlive, now, logBg }) {
   const t0 = now();
-  const timed = (promise) => promise.then((value) => ({ ...value, ms: now() - t0 }));
+  const spent = {}; // 時間切れの行に、間に合った側の時間を残す
+  const timed = (key, promise) =>
+    promise.then((value) => {
+      spent[key] = now() - t0;
+      return { ...value, ms: spent[key] };
+    });
   const headP = timed(
+    "head_ms",
     pure
       ? Promise.resolve({ head: headOf(pure), outcome: "no_head", extra: {} })
       : fetchApiHead(origin, api, fetchImpl, env),
   );
   // 外枠は必ず /index.html を取る（/ は matcher に入り middleware がもう一度動く。/index.html は matcher の外）
-  const shellP = timed(fetchShell(origin, fetchImpl, timeoutMs));
+  const shellP = timed("shell_ms", fetchShell(origin, fetchImpl, timeoutMs));
   // 片方が先に落ちても、もう片方の失敗を「捕まえていない」にしない
   headP.catch(() => undefined);
   shellP.catch(() => undefined);
@@ -173,8 +183,20 @@ async function fetchBoth({ origin, pure, api }, { fetchImpl, timeoutMs, env, kee
         ),
       );
     }
-    throw error;
+    throw Object.assign(error, { spent: { ...spent } });
   }
+}
+
+// 選手ページの本文と種を足す。切なら何も足さず、ログも変えない
+function withRacerBody(html, { kind, apiPath }, material, env) {
+  if (kind !== "racer") return { html, log: {} };
+  const racerId = apiPath.split("/").pop();
+  const state = racerBodySwitch(racerId, env);
+  if (state !== "on") return { html, log: state === "off" ? {} : { body: state } };
+  const injected = injectRacerBody(html, racerId, material);
+  return injected === null
+    ? { html, log: { body: material.bodyHtml ? "not_injectable" : "no_body" } }
+    : { html: injected, log: { body: "injected" } };
 }
 
 /**
@@ -215,10 +237,11 @@ export async function respondWithPageHead(request, deps = {}) {
     if (!head.head) return done(head.outcome, timing);
     if (shell.html === null) return done("shell_status", { status: shell.status, ...timing });
     if (!isOwnShell(shell.html, env)) return done("shell_version", timing); // 前の版の外枠は返さず、静的な index.html へ素通り
-    const html = injectPageHead(shell.html, head.head);
-    if (html === null) return done("not_injectable", timing);
+    const headHtml = injectPageHead(shell.html, head.head);
+    if (headHtml === null) return done("not_injectable", timing);
+    const { html, log: bodyLog } = withRacerBody(headHtml, target.route, head.head, env);
     const ms = now() - started;
-    done("injected", timing);
+    done("injected", { ...timing, ...bodyLog });
     return new Response(html, {
       status: 200,
       headers: { ...RESPONSE_HEADERS, "server-timing": `page-head;dur=${ms}` },
@@ -235,5 +258,5 @@ const definedOf = (obj) =>
 // 例外の理由（時間切れか、それ以外か）と短い文
 function failureOf(error) {
   const outcome = error?.name === "TimeoutError" ? "timeout" : "error";
-  return [outcome, { message: String(error?.message ?? error).slice(0, 200) }];
+  return [outcome, { message: String(error?.message ?? error).slice(0, 200), ...error?.spent }];
 }

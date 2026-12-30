@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { getMorningDigest } from "../services/scheduleQueries.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { buildCourseWinSheet } from "../utils/todayCourseWin";
+import logoUrl from "../assets/logo-light-small.webp";
 import "./TodaySheet.css";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -125,7 +126,14 @@ function SheetFoot({ sheet }) {
       </div>
       <div className="today-sheet__brand">
         <span className="today-sheet__brand-name">
-          <img src="/logo-light.png" alt="" aria-hidden="true" />
+          <img
+            src={logoUrl}
+            width="124"
+            height="132"
+            style={{ width: "auto" }}
+            alt=""
+            aria-hidden="true"
+          />
           龍神レーダー
         </span>
         <span>全レースの一覧 boat-ai.jp/today</span>

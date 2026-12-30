@@ -138,8 +138,9 @@ function HowGradeIsDecided() {
   );
 }
 
-// 最新の出走表の行（#3258 の #2）。失敗はページを失敗にせず、この1行だけ出さない（今日の出走 BOA-1691 と同じ扱い）
-function useLatestEntry(racerId) {
+// 最新の出走表の行（#3258 の #2）。失敗はページを失敗にせず、この1行だけ出さない（今日の出走 BOA-1691 と同じ扱い）。
+// ページの基本の取得と同じ1走の読み（withCache）。そちらが取り直して開催日が届いたら読み直し、「再読み込み」1回で注も戻す
+function useLatestEntry(racerId, latestRaceDate) {
   const [load, setLoad] = useState(null);
   useEffect(() => {
     let cancelled = false;
@@ -155,7 +156,7 @@ function useLatestEntry(racerId) {
     return () => {
       cancelled = true;
     };
-  }, [racerId]);
+  }, [racerId, latestRaceDate]);
   return load?.racerId === racerId ? load.line : null;
 }
 
@@ -179,8 +180,8 @@ function ScopeNote({ line }) {
   );
 }
 
-export default function RacerSummaryBlock({ racerId, name, grade, summary, periodRows, front }) {
-  const latest = useLatestEntry(racerId);
+export default function RacerSummaryBlock({ racerId, name, grade, summary, periodRows, front, latestRaceDate }) {
+  const latest = useLatestEntry(racerId, latestRaceDate);
   if (summary === undefined) {
     // 読み込み中も、読み終わりと同じ題・同じ枠（今の級・級の決まり方・注）を値だけ空で置く。高さは中身で決まる
     return (

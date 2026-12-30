@@ -155,7 +155,34 @@ test("新しい規則の境目: フォルダ名の前方一致で当てない・
   assert.equal(violates(nd, "xmiddleware.js", "src/services/zzaQueries.js"), false);
 });
 
-test("dependency-rules.cjs が読めて規則の名前が14個", () => {
+test("race-bundle-to-src: 束の読み一覧だけが読みの Queries・core・utils を読め、書き込みと管理は読めない（ADR-0122 決定2）", () => {
+  const load = "api/_lib/raceBundleLoad.js";
+  const r = ruleOf("race-bundle-to-src");
+  for (const ok of ["src/services/zzaQueries.js", "src/services/zzaQueries5.js", "src/services/core.js", "src/utils/x.js", "src/pure/x.js"]) {
+    assert.equal(violates(r, load, ok), false, ok);
+  }
+  for (const ng of [
+    "src/services/analogyFeedback.js",
+    "src/services/adminRulePerformance.js",
+    "src/services/snsHubService.js",
+    "src/services/supabaseClient.js",
+    "src/hooks/useX.js",
+    "src/components/A.jsx",
+    "src/pages/P.jsx",
+  ]) {
+    assert.equal(violates(r, load, ng), true, ng);
+  }
+  // 例外は名指しの1ファイルだけ。ほかの api は今までどおり読めない
+  for (const from of ["api/_lib/raceBundleContext.js", "api/race-bundle.js", "api/_lib/raceBundleLoadX.js", "api/_lib/sub/raceBundleLoad.js"]) {
+    assert.equal(violates(r, from, "src/services/analogyFeedback.js"), false, "この規則は読み一覧だけを見る");
+    assert.equal(violates(ruleOf("node-to-src"), from, "src/services/zzaQueries.js"), true, from);
+    assert.equal(violates(ruleOf("api-no-ui-data"), from, "src/services/zzaQueries.js"), true, from);
+  }
+  assert.equal(violates(ruleOf("node-to-src"), load, "src/services/zzaQueries.js"), false);
+  assert.equal(violates(ruleOf("api-no-ui-data"), load, "src/services/zzaQueries.js"), false);
+});
+
+test("dependency-rules.cjs が読めて規則の名前が15個", () => {
   const { forbidden, DEPENDENCY_CRUISER } = require("./dependency-rules.cjs");
   assert.match(DEPENDENCY_CRUISER, /^dependency-cruiser@\d+\.\d+\.\d+$/);
   assert.deepEqual(
@@ -173,6 +200,7 @@ test("dependency-rules.cjs が読めて規則の名前が14個", () => {
       "pure-no-up",
       "constants-no-up",
       "node-to-src",
+      "race-bundle-to-src",
       "no-circular",
     ],
   );

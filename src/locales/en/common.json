@@ -677,6 +677,7 @@
     "dataType": "Race data",
     "loadingTitle": "Loading race data...",
     "loadingDesc": "Fetching today's race information",
+    "resumeFailed": "Some data could not be updated. Showing the values retrieved earlier.",
     "fetchErrorTitle": "Data fetch error",
     "fetchErrorDesc": "Failed to fetch data. Check your network connection and try again later.",
     "reload": "🔄 Reload",

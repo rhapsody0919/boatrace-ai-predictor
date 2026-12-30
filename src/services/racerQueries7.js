@@ -1,6 +1,6 @@
 // 領域: racer。選手の推移の線の下の段（節ごとのモーターの号機と会場内順位。レーン B の after B）の読み
 
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { chunkArray, withCache } from "./core.js";
 import { meetMotorBand, racerMeetsOf } from "../pure/racerMeetMotors.js";
 

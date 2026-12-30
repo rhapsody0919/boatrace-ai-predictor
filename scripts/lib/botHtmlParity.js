@@ -197,7 +197,8 @@ export function findMissing(
 
 function missingTexts(bot, human, stampToleranceMin) {
   const missing = [];
-  const humanText = normalizeText(human.text);
+  // 人の /today の件数の札は、結果が出ると間に「（うち確定N件）」が入る（DigestSection）。ボットは出さないので除いて比べる
+  const humanText = normalizeText(human.text).replace(/（うち確定\d+件）/g, "");
   for (const t of bot.texts) {
     if (
       !humanText.includes(normalizeText(t)) &&
@@ -268,14 +269,18 @@ function missingJsonLd(bot, human) {
  *
  * - "spa": <div id="root"> があり、<main> も h1・h2 も無い
  * - "bot": <main> の中に h1 か h2 がある（api/_lib/botPage.js の形）
- * - "unknown": どちらでもない（エラーページ等）
+ * - "page-html": #root の直下に data-raw-body があり、<main> が無い（api/_lib/pageHtml.js の本文入りの HTML）
+ * - "unknown": どれでもない（エラーページ等）
  *
  * @param {string} html
- * @returns {"spa"|"bot"|"unknown"}
+ * @returns {"spa"|"bot"|"page-html"|"unknown"}
  */
 export function classifyHtml(html) {
   const $ = cheerio.load(String(html ?? ""));
   if ($("main h1, main h2").length > 0) return "bot";
+  if ($("#root > [data-raw-body]").length > 0 && $("main").length === 0) {
+    return "page-html";
+  }
   if ($("#root").length > 0 && $("main, h1, h2").length === 0) return "spa";
   return "unknown";
 }

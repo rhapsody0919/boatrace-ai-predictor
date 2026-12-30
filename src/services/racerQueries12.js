@@ -1,5 +1,5 @@
 // 決まり手別の1着率ランキングの元の行の取得（docs/design/racer-technique-ranking/db-draft.md）。領域: racer
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { withCache } from "./core.js";
 import { fetchAllPages } from "./fetchAllPages.js";
 

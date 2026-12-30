@@ -3,7 +3,7 @@
  * 表 outer_alert_predictions・outer_alert_daily は朝の生成が書き（形は #4579 の db-draft）、締切の後は書き換えない。組み立ては src/pure/outerAlert.js。
  * 読み取りの失敗は投げる（「0件」と取り違えない）。新しい表は ADR-0116 の中継に無いので Supabase を直に読む。
  */
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { fetchAllByIn, withCache } from "./core.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { normalizeRacerName } from "../utils/digestMetrics.js";

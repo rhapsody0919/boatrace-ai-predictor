@@ -7,6 +7,8 @@
  * - 正常: 200 の JSON（s-maxage=21600）。読みの失敗・形の違い: 503・no-store（「プロフィール無し」の head にしない）。
  *   選手が無い: 404・no-store。形の外: 404。GET・HEAD の外: 405
  * - 鍵は anon キーだけ（VITE_SUPABASE_ANON_KEY か SUPABASE_ANON_KEY）
+ * - 生の HTML の本文（bodyHtml）と画面の初期値の材料（seed）も返す（ADR-0114 の 2026-12-29 追記）。作れないときは
+ *   どちらも null にして head は 200 で返す
  */
 import { PAGE_HEAD_VERSION } from "./pageHeadApi.js";
 import { getDaysAgoJST } from "../../src/pure/jstDate.js";
@@ -14,6 +16,8 @@ import { makeRacer } from "../../src/pure/racerModel.js";
 import { buildRacerSummary } from "../../src/pure/racerOfficialPeriodStats.js";
 import { racerPageMeta } from "../../src/pure/racerPageHead.js";
 import { racerStructuredData } from "../../src/pure/racerStructuredData.js";
+import { buildRacerSeed, RACER_SEED_PERIOD_COLUMNS } from "../../src/pure/racerSeed.js";
+import { racerRawBodyHtml } from "../../src/pure/racerRawBody.js";
 
 export const RACER_HEAD_HEADERS = Object.freeze({
   "Content-Type": "application/json; charset=utf-8",
@@ -35,12 +39,11 @@ export class RacerHeadFetchError extends Error {
 
 const PROFILE_COLUMNS =
   "racer_id,name,name_kana,birth_date,height_cm,weight_kg,blood_type,branch,hometown,registration_period";
-const PERIOD_COLUMNS = "period_year,period_no,calc_to,win_rate,top2_rate,starts,finals,wins";
 
 /**
  * 選手の材料を読む関数を作る
  * @param {{fetchImpl?: typeof fetch, env?: Record<string, string|undefined>}} [options]
- * @returns {(racerId: string) => Promise<{profile: object|null, grade: string|null, periodRows: object[]}>}
+ * @returns {(racerId: string) => Promise<{profile: object|null, grade: string|null, latestRaceId: string|null, periodRows: object[]}>}
  */
 export function createRacerSource({ fetchImpl = (...args) => fetch(...args), env = process.env } = {}) {
   async function rest(path) {
@@ -66,7 +69,7 @@ export function createRacerSource({ fetchImpl = (...args) => fetch(...args), env
     const [profiles, entries, periodRows] = await Promise.all([
       rest(`racer_profiles?racer_id=eq.${id}&select=${PROFILE_COLUMNS}&limit=1`),
       rest(`race_entries?racer_id=eq.${id}&select=grade,race_id&order=race_id.desc&limit=1`),
-      rest(`racer_period_stats?racer_id=eq.${id}&select=${PERIOD_COLUMNS}&order=period_year.desc,period_no.desc`),
+      rest(`racer_period_stats?racer_id=eq.${id}&select=${RACER_SEED_PERIOD_COLUMNS}&order=period_year.desc,period_no.desc`),
     ]);
     let profile = null;
     try {
@@ -74,7 +77,7 @@ export function createRacerSource({ fetchImpl = (...args) => fetch(...args), env
     } catch (e) {
       throw new RacerHeadFetchError(`racer_profiles の行が壊れている: ${e?.message ?? e}`);
     }
-    return { profile, grade: entries[0]?.grade ?? null, periodRows };
+    return { profile, grade: entries[0]?.grade ?? null, latestRaceId: entries[0]?.race_id ?? null, periodRows };
   };
 }
 
@@ -97,12 +100,22 @@ export function racerHeadOf({ profile, grade, periodRows }, racerId, today = nul
 
 const plain = (status, headers, body) => ({ status, headers, body });
 
+// 本文と種の失敗で head（title 等）まで失わないように、ここだけ別に受ける
+function racerBodyOf(renderBody, material, racerId, today) {
+  try {
+    return { seed: buildRacerSeed(material, racerId), bodyHtml: renderBody(material, racerId, today) };
+  } catch (e) {
+    console.error(`[page-head] racer ${racerId}: 本文を作れない ${e?.name}: ${e?.message}`);
+    return { seed: null, bodyHtml: null };
+  }
+}
+
 /**
  * @param {{method?: string, url?: string}} req
- * @param {{getRacer: (racerId: string) => Promise<{profile: object|null, grade: string|null, periodRows: object[]}>, today?: () => string|null}} deps
+ * @param {{getRacer: (racerId: string) => Promise<{profile: object|null, grade: string|null, periodRows: object[]}>, today?: () => string|null, renderBody?: typeof racerRawBodyHtml}} deps
  *   today は JST の今日を返す関数（本番は createRacerHeadHandler が渡す。無ければ最新の期の旧来の動き）
  */
-export async function respondRacerHead({ method, url }, { getRacer, today = () => null }) {
+export async function respondRacerHead({ method, url }, { getRacer, today = () => null, renderBody = racerRawBodyHtml }) {
   if (method !== "GET" && method !== "HEAD") {
     return plain(405, { ...NO_STORE, Allow: "GET, HEAD" }, "405 Method Not Allowed\n");
   }
@@ -118,7 +131,9 @@ export async function respondRacerHead({ method, url }, { getRacer, today = () =
     const material = await getRacer(m[1]);
     // 選手が無い（人の画面は「該当する選手なし」で noindex）。CDN に残さない
     if (!material.profile) return plain(404, NO_STORE, "404 Not Found\n");
-    const body = JSON.stringify({ v: PAGE_HEAD_VERSION, kind: "racer", ...racerHeadOf(material, m[1], today()) });
+    const date = today();
+    const head = racerHeadOf(material, m[1], date);
+    const body = JSON.stringify({ v: PAGE_HEAD_VERSION, kind: "racer", ...head, ...racerBodyOf(renderBody, material, m[1], date) });
     return plain(200, RACER_HEAD_HEADERS, body);
   } catch (e) {
     console.error(`[page-head] racer ${m[1]}: 503 ${e?.name}: ${e?.message}`);

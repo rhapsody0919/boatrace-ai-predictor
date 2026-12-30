@@ -1,6 +1,7 @@
 import { formatPercent, slashDate } from "../../utils/formatters";
 import { formatSigned } from "../../pure/dataFormat.js";
 import TermHintButton from "../race/TermHintButton";
+import InlineFetchError from "../InlineFetchError";
 import { useEffect, useState } from "react";
 import RacerOfficialStatsChart from "./RacerOfficialStatsChart";
 import { TREND_METRICS, metricOf, trendAxis } from "./RacerOfficialStatsLogic";
@@ -79,19 +80,41 @@ function AvgStCard({ officialAvgSt, aggregatedStats }) {
   );
 }
 
+// 調子の場所: 最新の1走の到着待ちは同じ高さの枠、落ちたら失敗の表示
+function FormSlot({ stats }) {
+  if (stats?.failed?.includes("formSummary")) {
+    return <InlineFetchError message="全国勝率を読み込めませんでした。" onRetry={stats.retry} />;
+  }
+  if (stats?.formPending) {
+    return (
+      <div className="racer-stat-card" aria-busy="true">
+        <h3>全国勝率（約90日前との差）</h3>
+        <div className="racer-stat-value-row">
+          <span className="racer-stat-value">…</span>
+        </div>
+        <p className="racer-stat-note">読み込み中...</p>
+      </div>
+    );
+  }
+  return stats?.formSummary ? <FormCard formSummary={stats.formSummary} /> : null;
+}
+
+// 平均ST の場所: 2つの取得の片方でも落ちたら、値の欠けたカードでなく失敗の表示にする（「—」はデータなしに読める）
+function AvgStSlot({ stats }) {
+  const { officialAvgSt, aggregatedStats, failed, retry } = stats ?? {};
+  if (failed?.includes("officialAvgSt") || failed?.includes("aggregatedStats")) {
+    return <InlineFetchError message="平均STを読み込めませんでした。" onRetry={retry} />;
+  }
+  if (officialAvgSt?.avgSt == null && aggregatedStats?.avg_st_last_30 == null) return null;
+  return <AvgStCard officialAvgSt={officialAvgSt} aggregatedStats={aggregatedStats} />;
+}
+
 /** 選手調子と平均ST（公式）のカード */
-export function SummaryCards({ formSummary, officialAvgSt, aggregatedStats }) {
+export function SummaryCards({ stats }) {
   return (
     <div className="racer-stat-cards-grid">
-      {formSummary && <FormCard formSummary={formSummary} />}
-
-      {(officialAvgSt?.avgSt != null ||
-        aggregatedStats?.avg_st_last_30 != null) && (
-        <AvgStCard
-          officialAvgSt={officialAvgSt}
-          aggregatedStats={aggregatedStats}
-        />
-      )}
+      <FormSlot stats={stats} />
+      <AvgStSlot stats={stats} />
     </div>
   );
 }

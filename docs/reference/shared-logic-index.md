@@ -36,6 +36,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/blogChartChecks.js` | ブログの図の契約の検査の部品（src/utils/blogChartContract.js の validateBlogChart が使う）。 | localize, createChecker, isObj, show |
 | `src/pure/blogChartSections.js` | ブログの図の契約の検査のうち、軸・行・切り替え・出典・中身（view・札・系列）の節。 | checkAxes, checkRows, checkSwitch, checkSource, checkViews |
 | `src/pure/blogListFilter.js` | ブログ一覧の絞り込み（分類と、記事を探す欄の語）。画面に依らない純関数。 | filterBlogPosts, countCategories |
+| `src/pure/cacheTtl.js` | — | cacheTtlMs, CACHE_TTL, TODAY_CACHE_TTL, PAST_RACE_CACHE_TTL |
 | `src/pure/chunkReload.js` | 画面の塊が取れなかった時（配備で古い塊が消えた等）に、ページを読み直すかを決める純関数。 | CHUNK_RELOAD_KEY, CHUNK_RELOAD_GUARD_MS, shouldReloadForChunk |
 | `src/pure/clientKey.js` | ブラウザごとの匿名の識別番号（乱数の uuid v4）。個人と結びつけず、匿名の声の重複除外と連投の制限だけに使う | newUuidV4, readOrCreateClientKey |
 | `src/pure/compareBaseline.js` | 数字に「基準との比べ」「6艇の中の比べ」を付けるための判定（意味づけ、2026-11-26 オーナー承認）。 | judgeRateVsBaseline, judgeMeanVsBaseline, toneOf, rankTiers, Z_LINE ほか1件 |
@@ -46,13 +47,13 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/dayEntrantStats.js` | 今日出走する選手の勝率の分布（基本情報タブの勝率バーに「今日の真ん中」の線を引く、意味づけ 2026-11-28）。 | collectDayEntrantValues, dayDistribution, withDayScale, DAY_MIN_RACERS |
 | `src/pure/digestResultJudge.js` | /today の紹介の行に、確定した結果を足すための判定（docs/design/today-results/design.md §2〜§4）。 | resultOf, judgeDigestRow, tallyJudged, NIGE_TECHNIQUE, MAKURI_TECHNIQUE |
 | `src/pure/endLabelLayout.js` | 推移の図の右端の札（系列の名と最後の値）を縦に並べる。図の種類によらず共通（推移の図の共通の凡例、2026-12-01）。 | endLabelLayout |
-| `src/pure/exhibitionCourse.js` | 展示進入（スタート展示で入ったコース）から、艇ごとの「今日のコース」を決める。純関数。 | todayCourseOf, movedBoatsOf |
+| `src/pure/exhibitionCourse.js` | 展示進入（スタート展示で入ったコース）から、艇ごとの「今日のコース」を決める。純関数。 | todayCourseOf, movedBoatsOf, withoutAbsentExhibitionSt |
 | `src/pure/exhibitionGapToFastest.js` | 展示の行（展示タイム・一周・半周ラップ・まわり足）の各艇の「一番速い艇との差」。 | exhibitionGapToFastest, formatGapToFastest |
 | `src/pure/exhibitionMeetPoints.js` | モーターの展示タイムの推移を節ごとの平均の点にまとめる（R-141・T-13、オーナー 2026-12-07「節の平均」）。 | exhibitionMeetPoints |
 | `src/pure/exhibitionReliability.js` | 「展示と本番の合い方」の集計（オーナー 2026-12-16、docs/design/racer-exhibition-reliability/）。 | exhibitionRanksOfRace, tierRatesOf, stGapOf, reliabilityViewOf, MIN_RUNS_TOTAL ほか1件 |
 | `src/pure/favoriteRuns.js` | お気に入り選手の出走と、出走が無いときの会場表示（GS04-5）。 | venuesFromPredictions, venuesFromTodayRaces, buildFavoriteRuns, statLineOf, buildFavoritesFallback ほか6件 |
 | `src/pure/favorites.js` | キャッシュの全削除で消さない端末内のユーザー保存。 | parseFavorites, serializeFavorites, toggleRacer, toggleVenue, FAVORITES_KEY ほか1件 |
-| `src/pure/featuredRacePick.js` | /today「今日の注目レース」の選び方（オーナー承認 2026-12-19: 1号艇がいちばん崩れやすいレース）。 | pickStormRace, stormFeaturedRow, featuredRowOf |
+| `src/pure/featuredRacePick.js` | /today「今日の注目レース」の選び方（オーナー承認 2026-12-19: 1号艇がいちばん崩れやすいレース）。 | pickStormRace, stormFeaturedRow, showsFeaturedReason, featuredRowOf |
 | `src/pure/fetchOnEnter.js` | 部品の「画面に入ったら取る」の判定（React・ブラウザに依らない純関数。見張り本体は src/hooks/useFetchOnEnter.js）。 | hasEntered, ENTER_ROOT_MARGIN |
 | `src/pure/finishPosition.js` | レース内順位の判定（純関数）。 | finishPositionOf |
 | `src/pure/grandPrixPeriodTrend.js` | グランプリの特集（/grandprix）の、出場18人の公式の期ごとの成績の推移（オーナー 2026-12-01「特集に足す」）。 | grandPrixPeriodTrend, countUpDown, stackLabels, GP_TREND_METRICS |
@@ -140,6 +141,13 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/predictionAssistState.js` | 思考アシストのページの状態（useReducer の初期値と操作）と、画面の部品に依らない取り出し。 | createAssistReducer, deepRunsOf, placeAxisOf, courseByBoatOf, buildBetSummary ほか3件 |
 | `src/pure/predictionModel.js` | — | makePrediction |
 | `src/pure/pretestRankOf.js` | 前検の順位に「N人中」を添えるときの N を決める（M2 比べる相手と母数、取りまとめ 2026-12-10・12-11）。 | rankedCountByDate, pretestTotalOf, pretestTableTotalOf |
+| `src/pure/raceBundle.js` | レース詳細の読みの束（ADR-0122）の、鍵の形と失敗の判定。画面と束の口の両方が使う。 | bundleKey, isPlainRead, classifyBundleStatus, classifyReadStatus, retryDelayMs ほか1件 |
+| `src/pure/raceBundleSource.js` | 画面の側の束の受け口（ADR-0122 決定1・5）。開いたレースの束を1本取り、その区間の読みに束から答える。 | createRaceBundleSource, BUNDLE_PARTS |
+| `src/pure/raceHintCells.js` | 龍神ヒント（BOA-1814）の静的な値の読み戻し。JSON は「軸の一覧＋数の並び」で詰めてある（作るのは | unpackCells, readRaceHint |
+| `src/pure/raceHintLoss.js` | 龍神ヒント（BOA-1814）の「①が負けた時」の一言。会場×①②の級の組で、①以外が勝ったレースの勝った艇と決まり手を数える。 | zWithin, lossLine, LOSS_LINES, pairBasis |
+| `src/pure/raceHintNames.js` | 龍神ヒント（BOA-1814）の数字の名前と、件数の文。数字には何の割合かを添え、件数は数えた条件まで書く。 | lineName |
+| `src/pure/raceHintPick.js` | 龍神ヒント（BOA-1814）の、レースに当てはまる過去の数字の候補と、出す順の選び方。 | flyingRuns, motorDiffs, raceHintCandidates, pickRaceHints, PICK_LINES ほか2件 |
+| `src/pure/raceHintText.js` | 龍神ヒント（BOA-1814）の一言。候補（raceHintPick.js）を、ファンの言葉の1文と根拠の値にする。 | cellVerdict, personVerdict, raceHintLines, SAY_LINES |
 | `src/pure/raceId.js` | selectedRace からDBの race_id（YYYY-MM-DD-VV-RR）を導出する | getRaceId, parseRaceId, raceWindowStart |
 | `src/pure/raceIndicatorText.js` | レース分析指標の字の小さな部品（決まり手・部品名の訳、数値化、オリジナル展示の行の素、展示進入・想定コース1着率の字）。画面の部品 | originalExhibitionKindLabels, buildOriginalExhibitionRowBases, isExhibitionCourseOutOfRange, expectedCourseWinRateText, TECHNIQUE_KEY_BY_NAME ほか7件 |
 | `src/pure/raceModel.js` | — | makeRaceEntry, makeRace |
@@ -150,6 +158,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racecardRateWindow.js` | 公式の出走表の勝率・2連率・3連率の集計の窓（公式「本サイトについて」の「出走表 勝率 2連率 3連率 算出期間」）。 | racecardRateWindowOf |
 | `src/pure/racerAge.js` | 選手の満年齢（選手ページの PC の見出し、pc-zero 4/5）。生年月日と今日（どちらも "YYYY-MM-DD"、今日は JST）から数える。 | racerAgeOn |
 | `src/pure/racerBoatReturns.js` | 選手ページの枠番別回収率（表と、枠番ごとの通算の推移）を、絞り込みが効く走ごとの履歴から数える | matchesFilter, boatReturnRows, boatReturnSeries, boatTopWinShares, BIG_WIN_PAYOUT |
+| `src/pure/racerBodyInject.js` | 選手ページの HTML に、本文と画面の初期値の材料（種）を差し込む（middleware の枝）。純関数。 | racerBodySwitch, injectRacerBody |
 | `src/pure/racerCareerStats.js` | — | isCareerFinalStage, isCareerStart, careerFinishPoints, careerWinRate, isCareerFinalAppearance ほか2件 |
 | `src/pure/racerConditionDiff.js` | — | twoGroupZ, isConditionDiffSignificant, COND_RATE_MIN_RUNS, COND_Z_CRITICAL |
 | `src/pure/racerEntryCourseFilter.js` | 選手ページの成績の絞り込み「進入コース」（オーナー 2026-11-25）。 | filterByEntryCourse, entryCourseCounts, firstEntryCourseDate, ENTRY_COURSES |
@@ -165,10 +174,12 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerPageHead.js` | 選手ページ（/racer/:id）の head の値（title・description・canonical）。人の画面（src/pages/RacerProf… | periodSentence, racerPageMeta |
 | `src/pure/racerRank.js` | 選手ページの「全選手の中の順位」の計算（純関数。オーナー承認 2026-12-16、案A。docs/design/racer-rank-view/）。 | entryFromPeriodRow, listedEntries, rankOf, rankInterval, WIN_SD_PER_RUN ほか2件 |
 | `src/pure/racerRankView.js` | 選手ページの「全選手の中の順位」の画面用の組み立て（純関数。承認 2026-12-16 の案A）。 | axisPos, buildRankView, DIST_BINS |
+| `src/pure/racerRawBody.js` | 選手ページの生の HTML の本文。取得の間に合わない読み手に、名前・級・公式成績を残すための短い形で、 | racerRawBodyHtml |
 | `src/pure/racerRecentForm.js` | 「直近30走の2連対率」の順位表の計算（純関数）。元の行は表 racer_recent_form（1選手1行、件数だけ。docs/design/racer-re… | isListedRecentRow, buildRecentFormRanking, RECENT_WINDOW, PREV_DAYS, RECENT_MAX_DAYS ほか3件 |
 | `src/pure/racerRunRows.js` | 1選手の走ごとの行（推移の図の1走1点と、押したときの枠の中身）を、出走の行・結果・本番ST の行から作る。 | finishRankOf, runRowsOf |
 | `src/pure/racerRunsTables.js` | RPC get_racer_runs（マイグレーション 212・213、ADR-0113）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerRuns, officialGradeOf |
 | `src/pure/racerScopedRunTables.js` | RPC get_racer_scoped_race_rows（マイグレーション 203）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerScopedRuns |
+| `src/pure/racerSeed.js` | 選手ページの「種」: サーバーが生の HTML に埋め、React が最初の描画の初期値にする材料（ADR-0114 の 2026-12-29 追記）。 | buildRacerSeed, parseRacerSeed, RACER_SEED_VERSION, RACER_SEED_ELEMENT_ID, RACER_SEED_PERIOD_COLUMNS ほか1件 |
 | `src/pure/racerStBaseline.js` | 選手ページの ST の推移に引く「今の級×同じ進入コースの全国平均」（オーナー 2026-11-27、ファン4人の議論の推奨）。 | stCourseGradeAvg |
 | `src/pure/racerStRanking.js` | 選手どうしの ST の順位表「スタートの速さランキング」の計算（純関数。オーナー承認 2026-12-11 のモック v2）。 | isListedRow, rankingMetricsOf, buildStRanking, RANKING_WINDOW, RANKING_MAX_DAYS ほか2件 |
 | `src/pure/racerStRankingView.js` | — | axisPercent, bandSpan, fieldAverage, formatMetric, formatTick ほか3件 |
@@ -186,7 +197,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/rawBodyRaces.js` | 朝の AI予想が出る前の生の HTML の本文（/today・/venue/N）に、人の画面がその時間に出している物を足す。IO・時計なし。 | withDayRaces |
 | `src/pure/rawBodyTop.js` | トップの生の HTML の本文に、人の画面が時刻に依らず出している物を足す（docs/design/raw-html-body/design.md §12.1）… | withTopScreen |
 | `src/pure/rawBodyVenue.js` | 開催の無い日の会場ページ（/venue/N）の生の本文に足す部分（docs/design/raw-html-body/design.md §3・§4.4）。IO… | withClosedVenue |
-| `src/pure/relayFetch.js` | 画面の読み取りを中継（/api/sb、ADR-0116）へ振り分ける fetch（段2、設計 docs/design/data-cdn-cache/design… | toRelayRequest, needsDirectRetry, createRelayFetch, RELAY_TABLES |
+| `src/pure/relayFetch.js` | 画面の読み取りを中継（/api/sb、ADR-0116）へ振り分ける fetch（段2、設計 docs/design/data-cdn-cache/design… | toRelayRequest, isUpstreamFailure, needsDirectRetry, createRelayFetch, RELAY_TABLES ほか1件 |
 | `src/pure/retryOnStatementTimeout.js` | — | isStatementTimeout, retryOnStatementTimeout, STATEMENT_TIMEOUT_CODE |
 | `src/pure/returnReason.js` | 初回の訪問者に次に来る理由を渡す案内「今節の続き」の純関数（docs/design/return-reason/spec.md）。 | firstDayToWrite, parseReturnCard, newReturnCard, returnCardBlocker, finalDayInfo ほか10件 |
 | `src/pure/rookieYear.js` | 選手ページの新人の札: 公式の登録期から「1年目・2年目」を決める（オーナー 2026-12-17「登録期で判定して『1年目・2年目』と出す」）。 | parseRegistrationPeriod, latestRegistrationPeriod, rookieYearOf |
@@ -292,6 +303,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/boatcast/probe.js` | BOATCASTへ、Vercel（実際の本番のリージョン）から到達できるかの確認（probe）。 | createBoatcastProbeHandler |
 | `scripts/lib/boatcast/publicMap.js` | BOATCASTのオリジナル展示（bc_oriten）の「公開マップ」（会場 × 項目）。事前に凍結した静的な設定。 | venueEntry, publicVenueCodes, isPublicVenue, venueOfRaceId, expectedValueRows ほか4件 |
 | `scripts/lib/botHtmlParity.js` | ボット向け HTML（ADR 0089）と人の画面の照合に使う純粋な関数。 | extractBotItems, canonicalJson, normalizeHref, findMissing, classifyHtml ほか5件 |
+| `scripts/lib/botHtmlParityResponse.js` | 日中の照合（scripts/maintenance/verify-bot-html-parity.js）の、応答1つ分の判定（純粋な関数）。 | pageHtmlKindOf, humanResponseProblem, generatedAtMs, isDirectRun, HOME_DISCLAIMER |
 | `scripts/lib/cancellationStatus.js` | レース中止・順延検出の状態遷移ロジック（BOA-254） | isCancellationConfirmed, computeCancellationTransition, CONFIRM_STREAK_THRESHOLD, CANCELLATION_CONFIRMED, CANCELLATION_TENTATIVE |
 | `scripts/lib/commentRankInput.js` | コメント順位（AI）の入力の組み立て・記号の振り方・出力の検め（評価の台本と毎日の実行で同じ推定量にするための共通） | shuffled, buildRaceInput, orderSchemaOf, validOrder, boatRanksOf ほか2件 |
 | `scripts/lib/commentRankRaw.js` | コメント順位（AI）の原文の表（comment_rank_raw_comments）へ書く行を、場の出走表のページの解析結果から作る純関数と、 | buildRawRows, planRawWrites, COMMENT_RANK_VENUES, MAX_COMMENT_CHARS, sha256Hex |
@@ -404,7 +416,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/indexNow.js` | IndexNow（Bing など、IndexNow を読む検索エンジンへ「更新した URL」を知らせる。仕様: https://www.indexnow.org… | parseSitemap, pickChangedUrls, createIndexNowRun, INDEXNOW_ENDPOINT, SITE_HOST ほか5件 |
 | `scripts/lib/isDirectRun.js` | そのモジュールが `node <path>` で直接実行されたかを判定する。 | isDirectRun |
 | `scripts/lib/isotonic-regression.js` | — | IsotonicCalibrator |
-| `scripts/lib/jobWatch.js` | 定期の job の見張り（.github/workflows/job-watch.yml、ADR-0097 の追記「定期の job の見張り」）の純粋関数。 | classifyLog, jobTimeouts, cancelledByTimeout, secretsOutsideCanary, keyScope ほか13件 |
+| `scripts/lib/jobWatch.js` | 定期の job の見張り（.github/workflows/job-watch.yml、ADR-0097 の追記「定期の job の見張り」）の純粋関数。 | classifyLog, classifyFailedJobs, jobTimeouts, cancelledByTimeout, secretsOutsideCanary ほか14件 |
 | `scripts/lib/kbArchiveBoundary.js` | K/B の長期アーカイブ（kb_archive_*）と本体テーブル（races ほか）の境目の日。 | MAIN_TABLES_START, KB_LAST_DATE, KB_FIRST_DATE |
 | `scripts/lib/kbArchiveRows.js` | K/B中間形式（kb-day/v1）→ アーカイブ表（kb_archive_*）の行への変換 | raceTimeToSeconds, classifyStage, buildArchiveRows, KB_ARCHIVE_TABLES |
 | `scripts/lib/kbBackfillPlan.js` | kb（公式の成績・番組のアーカイブ）の取得の計画の純粋関数（日付の列・取得の窓・応答の分類・計画と見積り）。 | jstToday, parseWindow, inWindow, windowDayKey, classifyResponse ほか3件 |
@@ -873,7 +885,8 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/adminRuleService.js` | 管理者向けルール分析サービス | getRuleApplicationHistory |
 | `src/services/analogyFeedback.js` | 龍神ソナー（BOA-271）の「画面の中の声」を analogy_feedback に送る（docs/db-migration/143_analogy_feed… | sendAnalogyFeedback, sendSiteFeedback |
 | `src/services/analogyService.js` | アナロジー・ファインダー（BOA-271）のデータ取得。 | getAnalogyContribution, getRaceSt30, getAnalogyFacts, getAnalogyLayer, getAnalogySimilar ほか2件 |
-| `src/services/core.js` | — | withCache, clearCache, chunkArray, fetchAllByIn, isPastRace ほか8件 |
+| `src/services/cacheQueries.js` | — | withCache, clearCache, setRequestScope, inflightFor, cachedAt |
+| `src/services/core.js` | — | chunkArray, fetchAllByIn, isPastRace, fetchVenueWinRateMap, isPermissionDeniedError ほか3件 |
 | `src/services/currentMeetEntries.js` | 選手の今節の走（同じ会場・同じモーター）を特定する取得（BOA-861）。 | fetchCurrentMeetRaceEntries |
 | `src/services/fetchAllPages.js` | .range() のページを、短いページが返るまで読み続けて全件を返す（BOA-1051）。 | fetchAllPages, fetchAllInChunks |
 | `src/services/liveOddsService.js` | オッズのライブ取得（BOA-487）。/api/odds/live を呼ぶ。 | fetchLiveOdds, LIVE_PAGE_OF_BET_TYPE, LiveOddsError |
@@ -936,4 +949,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 887 ファイル / export 4682 件。
+対象 900 ファイル / export 4731 件。

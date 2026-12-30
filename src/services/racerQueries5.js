@@ -7,7 +7,7 @@
  * 級別は racer_profiles.grade_at_scrape ではなく race_entries の最新出走時点の値を使う
  * （docs/adr/0023-racer-grade-freshness.md）。
  */
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import {
   getAllRacersLite,
   getRacerAggregatedStats,
@@ -23,11 +23,11 @@ import {
   getExhibitionTimeTrend,
   getRacerBoatReturnRate,
 } from "./racerQueries3.js";
-import { parseRaceId } from "../utils/raceId";
+import { parseRaceId } from "../utils/raceId.js";
 import { errorMessageOf } from "../utils/errorMessage.js";
 import { makeRacer } from "../pure/racerModel.js";
 import { latestRegistrationPeriod, parseRegistrationPeriod, rookieYearOf } from "../pure/rookieYear.js";
-import { getTodayJST } from "../utils/dateUtils";
+import { getTodayJST } from "../utils/dateUtils.js";
 
 async function getRacerProfile(racerId) {
   if (!supabase) return null;
@@ -81,12 +81,16 @@ async function settle(label, load, partial) {
  * 成績・調子セクション（getRacerStats）は表示をブロックしないよう別経路で取得する
  * プロフィールの失敗は常に投げる。最新の出走・ニュースの失敗は、partial のときだけ latestFailed・newsFailed にして返す
  * @param {number|string} racerId
- * @param {{ partial?: boolean }} [options]
+ * onProfile は、プロフィールが届いた時点で1回呼ぶ（最新の出走・ニュースを待たずに名前と成績を出すため）。選手がいないときは呼ばない
+ * @param {{ partial?: boolean, onProfile?: (profile: object) => void }} [options]
  * @returns {Promise<{ profile: object|null, grade: string|null, latestRaceDate: string|null, news: object[], latestFailed: boolean, newsFailed: boolean }>}
  */
-export async function getRacerPageData(racerId, { partial = false } = {}) {
+export async function getRacerPageData(racerId, { partial = false, onProfile } = {}) {
   const [profile, latest, news] = await Promise.all([
-    getRacerProfile(racerId),
+    getRacerProfile(racerId).then((row) => {
+      if (row) onProfile?.(row);
+      return row;
+    }),
     settle("最新の出走", () => getLatestEntry(racerId), partial),
     settle("ニュース", () => getRacerNews(racerId), partial),
   ]);
@@ -101,11 +105,6 @@ export async function getRacerPageData(racerId, { partial = false } = {}) {
 }
 
 /**
- * 選手個別ページの成績・調子セクション用データを取得する
- * @param {number|string} racerId
- * @returns {Promise<{ formSummary: object|null, formTrend: object|null, techniqueProfile: object|null, aggregatedStats: object|null, exhibitionTimeTrend: object|null, boatReturnRate: object[], venueStats: object[], officialAvgSt: {period: object|null, avgSt: number|null} }>}
- */
-/**
  * 選手ページの公式の期別成績（racer_period_stats の全期）。成績・調子とは別に取り、表示をブロックしない
  * @param {number|string} racerId
  */
@@ -113,37 +112,35 @@ export function getRacerAllPeriodStats(racerId) {
   return fetchRacerAllPeriodStats(racerId);
 }
 
-export async function getRacerStats(racerId) {
-  const [
-    formSummary,
-    formTrend,
-    techniqueProfile,
-    aggregatedStats,
-    exhibitionTimeTrend,
-    boatReturnRate,
-    venueStats,
-    officialAvgSt,
-  ] = await Promise.all([
-    getRacerFormSummary(racerId),
-    getRacerFormTrend(racerId),
-    getRacerTechniqueProfile(racerId),
-    getRacerAggregatedStats(racerId),
-    getExhibitionTimeTrend(racerId),
-    getRacerBoatReturnRate(racerId),
-    getRacerVenueStats(racerId),
+/**
+ * 選手個別ページの成績・調子セクション用データを取得する。投げない: 落ちた取得は1回取り直し、それでもだめなら
+ * 値を null にしてキーを failed に入れる（「データなし」にしない）。onOthers は調子以外がそろった時点で1回呼ぶ
+ * @param {number|string} racerId
+ * @param {{ onOthers?: (stats: object) => void }} [options]
+ * @returns {Promise<{ formSummary: object|null, formTrend: object|null, techniqueProfile: object|null, aggregatedStats: object|null, exhibitionTimeTrend: object|null, boatReturnRate: object[]|null, venueStats: object[]|null, officialAvgSt: {period: object|null, avgSt: number|null}|null, failed: string[], formPending?: boolean }>}
+ */
+export async function getRacerStats(racerId, { onOthers } = {}) {
+  const loaders = {
+    formTrend: () => getRacerFormTrend(racerId),
+    techniqueProfile: () => getRacerTechniqueProfile(racerId),
+    aggregatedStats: () => getRacerAggregatedStats(racerId),
+    exhibitionTimeTrend: () => getExhibitionTimeTrend(racerId),
+    boatReturnRate: () => getRacerBoatReturnRate(racerId),
+    venueStats: () => getRacerVenueStats(racerId),
     // 平均ST（公式）: 今日の公式の出走表と同じ期の値（BOA-815）
-    getRacerOfficialAvgSt(racerId, getTodayJST()),
-  ]);
-  return {
-    formSummary,
-    formTrend,
-    techniqueProfile,
-    aggregatedStats,
-    exhibitionTimeTrend,
-    boatReturnRate,
-    venueStats,
-    officialAvgSt,
+    officialAvgSt: () => getRacerOfficialAvgSt(racerId, getTodayJST()),
   };
+  const toStats = (parts) => ({
+    ...Object.fromEntries(parts.map(([key, part]) => [key, part.value])),
+    failed: parts.filter(([, part]) => part.failed).map(([key]) => key),
+  });
+  // 調子は最新の1走の読みに依るので別に待つ。遅くても失敗しても、ほかの節を引きずらない
+  const form = settle("調子", () => getRacerFormSummary(racerId), true);
+  const others = await Promise.all(
+    Object.entries(loaders).map(async ([key, load]) => [key, await settle(`成績（${key}）`, load, true)]),
+  );
+  onOthers?.({ ...toStats(others), formSummary: null, formPending: true });
+  return toStats([...others, ["formSummary", await form]]);
 }
 
 /**

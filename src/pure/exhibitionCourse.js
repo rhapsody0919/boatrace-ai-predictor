@@ -29,3 +29,23 @@ export function movedBoatsOf(maintenanceRows) {
     return !assumed && course !== boat;
   });
 }
+
+/**
+ * 欠場の艇の展示ST（と F・L の印）を消した stPredictability の行。展示の後に欠場になった艇の値が残り、
+ * 進入の行・スタート展示の図（欠場）と食い違わないように。過去走の ST の項目は残す。消す物が無ければ同じ配列を返す
+ * @param {object[]|null|undefined} stRows
+ * @param {Array<{boat_number: number|string, is_absent?: boolean|null}>|null|undefined} maintenanceRows
+ */
+export function withoutAbsentExhibitionSt(stRows, maintenanceRows) {
+  const absent = new Set(
+    (maintenanceRows ?? [])
+      .filter((r) => r.is_absent === true)
+      .map((r) => Number(r.boat_number)),
+  );
+  if (!stRows?.some((r) => absent.has(Number(r.boat_number)))) return stRows;
+  return stRows.map((r) =>
+    absent.has(Number(r.boat_number))
+      ? { ...r, exhibition_st: null, exhibition_start_flag: null }
+      : r,
+  );
+}

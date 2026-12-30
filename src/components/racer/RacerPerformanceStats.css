@@ -147,6 +147,17 @@ tr.racer-vc-row-highlight td:first-child {
   margin-bottom: var(--spacing-4);
 }
 
+/* カードの並びの中の失敗の表示: 待ちの枠と同じ高さ（見出し・値・注の3行と、札の余白と枠線）にして下を動かさない */
+.racer-stat-cards-grid > .inline-fetch-error {
+  box-sizing: border-box;
+  align-content: center;
+  margin: 0;
+  min-height: calc(
+    (var(--font-size-base) + var(--font-size-2xl) + var(--font-size-sm)) * var(--line-height-normal) +
+      2 * var(--spacing-4) + 2 * var(--spacing-2) + 2px
+  );
+}
+
 .racer-stat-card {
   background: var(--surface-card);
   border: 1px solid var(--border-hairline);

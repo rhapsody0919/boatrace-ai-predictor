@@ -54,6 +54,9 @@ const job = (id, conclusion, minutes) => ({
   completed_at: iso(200 - minutes),
 });
 
+/** Issue も毎晩の表も無い場面の欄 */
+const emptyIssues = () => ({ closed: {}, comments: {}, workflows: [] });
+
 /** 場面: 時間切れの cancelled・置き換えの cancelled・push の失敗・PR の失敗・閉じた Issue に印のある失敗・毎晩の表が古い */
 function scene() {
   return {
@@ -122,7 +125,11 @@ function fakeGithub(s, requests) {
     m = /^\/actions\/runs\/(\d+)\/jobs$/.exec(p);
     if (m) return respond(200, { jobs: s.jobs[m[1]] ?? [] });
     m = /^\/actions\/jobs\/(\d+)\/logs$/.exec(p);
-    if (m) return respond(200, s.logs?.[m[1]] ?? "Error: something broke");
+    if (m)
+      return respond(
+        s.logStatus?.[m[1]] ?? 200,
+        s.logs?.[m[1]] ?? "Error: something broke",
+      );
     if (p.startsWith("/contents/"))
       return respond(200, s.contents?.[p.slice("/contents/".length)] ?? YAML);
     if (p === "/actions/workflows")
@@ -229,9 +236,7 @@ function keyIssueScene({ secret, later = null, rerun = false }) {
       [allowed]: wf("SUPABASE_URL"),
       [canary]: "env:\n  S: ${{ secrets.SUPABASE_URL }}\n",
     },
-    closed: {},
-    comments: {},
-    workflows: [],
+    ...emptyIssues(),
   };
 }
 
@@ -294,6 +299,71 @@ async function checkKeyIssueRerun({ check }) {
       !pass.posts.includes(MARK(7, "recovered")),
     pass.error ?? pass.posts,
   );
+}
+
+/**
+ * 場面: 時間切れの cancelled の run 1 は job のログが status を返し、別の run 3 は普通に失敗。
+ * run 10 は許可の一覧の workflow で、job 101 のログは一時的な失敗、job 102 のログは status を返す
+ */
+function missingLogScene(status) {
+  const allowed = CONFIG.rerunAllowed[0];
+  return {
+    ...emptyIssues(),
+    runs: [
+      run(1, "cancelled"),
+      run(3, "failure"),
+      run(10, "failure", { path: allowed }),
+    ],
+    jobs: {
+      1: [job(11, "cancelled", 60.3)],
+      3: [job(31, "failure", 4)],
+      10: [job(101, "failure", 4), job(102, "failure", 4)],
+    },
+    logs: { 101: "Error: read ECONNRESET" },
+    logStatus: { 11: status, 102: status },
+  };
+}
+
+async function checkMissingLog({ check }) {
+  const r = await runScan(missingLogScene(404));
+  const itemOf = (id) =>
+    r.posts.split("\n").find((l) => l.includes(`/runs/${id})`)) ?? "";
+  check(
+    "job のログが 404 でも scan は止まらず、時間切れの run を「ログは読めなかった」と書き、ほかの失敗も書く（ログを読めた run の行には書かない）",
+    r.error === null &&
+      r.posts.includes(MARK(1, "failure")) &&
+      itemOf(1).includes("時間切れ") &&
+      itemOf(1).includes("ログは読めなかった") &&
+      r.posts.includes(MARK(3, "failure")) &&
+      !itemOf(3).includes("ログは読めなかった"),
+    r.error ?? r.posts,
+  );
+  check(
+    "一部の job のログが 404 の run は、読めたログが一時的な失敗でも rerun にしない",
+    r.error === null &&
+      r.posts.includes(MARK(10, "failure")) &&
+      !r.posts.includes(MARK(10, "rerun")) &&
+      itemOf(10).includes("ログは読めなかった"),
+    r.error ?? r.posts,
+  );
+}
+
+/** 404 の場面の対照（ログが読めれば今どおり）と、404 以外の失敗 */
+async function checkLogReadStatus({ check }) {
+  const readable = await runScan(missingLogScene(200));
+  check(
+    "同じ場面でログが全部読めれば、許可の一覧の一時的な失敗は rerun にする",
+    readable.error === null && readable.posts.includes(MARK(10, "rerun")),
+    readable.error ?? readable.posts,
+  );
+  for (const status of [401, 403, 500]) {
+    const bad = await runScan(missingLogScene(status));
+    check(
+      `job のログが ${status} なら今どおり scan は失敗し、何も書かない`,
+      Boolean(bad.error?.includes(`が ${status} を返した`)) && bad.posts === "",
+      bad.error ?? bad.posts,
+    );
+  }
 }
 
 export async function checkJobWatchScan({ check }) {
@@ -366,4 +436,6 @@ export async function checkJobWatchScan({ check }) {
   );
   await checkKeyIssueClose({ check });
   await checkKeyIssueRerun({ check });
+  await checkMissingLog({ check });
+  await checkLogReadStatus({ check });
 }

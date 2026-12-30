@@ -13,7 +13,9 @@
  * サービス層が例外を投げるようになっても消費側で無害化されて画面に何も出なかった。
  * 失敗があった場合は消費側で InlineFetchError を出し、`reload()` で取り直す。
  */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { withoutAbsentExhibitionSt } from "../pure/exhibitionCourse.js";
+import { reportResumeFailure, useResumeTick } from "./useResumeRefresh.js";
 import { getRaceMeetPrevRuns } from "../services/meetQueries.js";
 import { getRaceMotorBreakdown } from "../services/motorQueries3.js";
 import { getRaceMotorMaintenanceBreakdown } from "../services/motorQueries6.js";
@@ -37,31 +39,31 @@ const SOURCES = {
   // サービス層は { rows, fetchFailed? } を返す（会場公式のモーター成績の取得失敗をキャッシュさせないため、
   // BOA-740）。失敗した行は venue_stats_failed を持つ。画面は行だけを使う
   motor: (raceId, venueCode) =>
-    getRaceMotorBreakdown(raceId, venueCode ?? null)
-      .then((result) => result.rows),
+    getRaceMotorBreakdown(raceId, venueCode ?? null).then(
+      (result) => result.rows,
+    ),
   racerForm: (raceId) => getRaceRacerFormBreakdown(raceId),
-  stPredictability: (raceId) =>
-    getRaceStPredictabilityBreakdown(raceId),
-  exhibitionTime: (raceId) =>
-    getRaceExhibitionTimeBreakdown(raceId),
+  stPredictability: (raceId) => getRaceStPredictabilityBreakdown(raceId),
+  exhibitionTime: (raceId) => getRaceExhibitionTimeBreakdown(raceId),
   // サービス層は { state, rows } を返す（state は展示前の結果をキャッシュさせないための
   // 区別、BOA-497）。画面は行だけを使うので、ここで配列に戻す
   motorMaintenance: (raceId) =>
-    getRaceMotorMaintenanceBreakdown(raceId)
-      .then((result) => result.rows),
-  techniqueProfile: (raceId) =>
-    getRaceTechniqueProfileBreakdown(raceId),
-  returnRate: (raceId) =>
-    getRaceRacerBoatReturnRate(raceId),
+    getRaceMotorMaintenanceBreakdown(raceId).then((result) => result.rows),
+  techniqueProfile: (raceId) => getRaceTechniqueProfileBreakdown(raceId),
+  returnRate: (raceId) => getRaceRacerBoatReturnRate(raceId),
   racerStats: (raceId) => getRaceRacerStats(raceId),
   // 平均ST の2行（BOA-815）: 公式の出走表と同じ期の値と、v16 の直近30走
   officialAvgSt: (raceId) => getRaceOfficialAvgSt(raceId),
   st30: (raceId) => getRaceSt30(raceId),
   // 今節の前走（BOA-610）。サービス層は { rows } を返す（結果待ちをキャッシュさせないため）
   meetPrevRun: (raceId) =>
-    getRaceMeetPrevRuns(raceId)
-      .then((result) => result.rows),
+    getRaceMeetPrevRuns(raceId).then((result) => result.rows),
 };
+
+// 別のアプリから戻った時に取り直す物（進入・欠場・部品と展示）。過去走の集計は読み直さない
+const RESUME_SOURCES = ["motorMaintenance", "exhibitionTime"];
+// 戻った時に展示ST を読み足す回数の上限（目安、根拠なし）
+const MAX_ST_READS = 3;
 
 const EMPTY = Object.fromEntries(
   [...Object.keys(SOURCES), "resultSummary"].map((name) => [name, null]),
@@ -83,6 +85,81 @@ export function prefetchRaceAnalysisData(raceId, venueCode = null) {
   Object.values(SOURCES).forEach((fn) => {
     fn(raceId, venueCode).catch(() => {});
   });
+}
+
+// 戻った時の取り直し（上の RESUME_SOURCES だけ）。表示は消さず、届いた項目だけを差し替える。
+// 展示ST は重い集計なので戻るたびには読まず、展示タイムが出ていて手元の展示ST が空の時だけ読む（届くまで次の戻りで
+// 読み直す。レースごとの上限 MAX_ST_READS 回）
+function useResumeReload(raceId, includeResult, venueCode, loaded, setLoaded) {
+  const resumeTick = useResumeTick();
+  const mountedTick = useRef(resumeTick);
+  const stRows = useRef(null);
+  const stReads = useRef({ key: null, count: 0 });
+  useEffect(() => {
+    stRows.current = loaded.data.stPredictability;
+  }, [loaded]);
+  useEffect(() => {
+    if (!raceId || resumeTick === mountedTick.current) return undefined;
+    const currentKey = `${raceId}:${includeResult}:${venueCode}`;
+    let cancelled = false;
+    const reread = (name) =>
+      SOURCES[name](raceId, venueCode).then((value) => {
+        if (cancelled) return null;
+        setLoaded((prev) =>
+          prev.key === currentKey
+            ? {
+                ...prev,
+                data: { ...prev.data, [name]: value },
+                done: { ...prev.done, [name]: true },
+                failed: { ...prev.failed, [name]: false },
+              }
+            : prev,
+        );
+        return value;
+      });
+    const failed = (name) => (error) => {
+      console.error(`分析データの取り直しエラー(${name}):`, error);
+      if (!cancelled) reportResumeFailure();
+    };
+    const readMissingSt = (times) => {
+      if (stReads.current.key !== currentKey)
+        stReads.current = { key: currentKey, count: 0 };
+      if (
+        stReads.current.count >= MAX_ST_READS ||
+        !times?.some((r) => r.exhibition_time != null) ||
+        stRows.current?.some((r) => r.exhibition_st != null)
+      )
+        return;
+      stReads.current.count += 1;
+      reread("stPredictability").catch(failed("stPredictability"));
+    };
+    RESUME_SOURCES.forEach((name) => {
+      reread(name)
+        .then((value) => {
+          if (name === "exhibitionTime") readMissingSt(value);
+        })
+        .catch(failed(name));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // 戻った時だけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeTick]);
+}
+
+// 欠場の艇の展示ST を消した形で画面へ渡す（表・図・/my・AI用コピーで揃える）
+function useWithoutAbsentSt(data) {
+  return useMemo(
+    () => ({
+      ...data,
+      stPredictability: withoutAbsentExhibitionSt(
+        data.stPredictability,
+        data.motorMaintenance,
+      ),
+    }),
+    [data],
+  );
 }
 
 export function useRaceAnalysisData(
@@ -149,13 +226,15 @@ export function useRaceAnalysisData(
     };
   }, [raceId, includeResult, venueCode, reloadKey]);
 
+  useResumeReload(raceId, includeResult, venueCode, loaded, setLoaded);
+
   const reload = useCallback(() => {
     setLoaded({ key: null, data: EMPTY, done: {}, failed: {} });
     setReloadKey((n) => n + 1);
   }, []);
 
   const isCurrent = key !== null && loaded.key === key;
-  const data = isCurrent ? loaded.data : EMPTY;
+  const shown = useWithoutAbsentSt(isCurrent ? loaded.data : EMPTY);
   const done = isCurrent ? loaded.done : {};
   const failed = isCurrent ? loaded.failed : {};
   const pending = Object.fromEntries(
@@ -170,6 +249,5 @@ export function useRaceAnalysisData(
   const loading =
     key !== null && Object.keys(SOURCES).some((name) => !done[name]);
   const hasFailure = Object.values(failed).some(Boolean);
-
-  return { ...data, pending, failed, hasFailure, reload, loading };
+  return { ...shown, pending, failed, hasFailure, reload, loading };
 }

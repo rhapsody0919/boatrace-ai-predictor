@@ -1,7 +1,7 @@
 // src/services/supabaseDataService.js から scripts/maintenance/split-data-layer.mjs で字のまま移した（領域: race）。
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { officialPeriodOf } from "../pure/basicInfoStats.js";
 import { raceWindowStart } from "../pure/raceId.js";
 import { toWakuRacerStats } from "../utils/racerStats.js";
@@ -255,7 +255,8 @@ export function getRaceOfficialAvgSt(raceId) {
       const raceDate = raceId?.slice(0, 10);
       const venueCode = Number(raceId?.slice(11, 13));
       // クエリの失敗は .throwOnError() で例外になる（BOA-507）。useRaceAnalysisData が取得失敗として出す
-      const { data: series } = await supabase
+      // 出走の行は節に依らないので並べて読む（直列だとレース詳細の最初の数字が往復1回ぶん遅れる）
+      const seriesRead = supabase
         .from("race_series")
         .select("start_date")
         .eq("venue_code", venueCode)
@@ -263,14 +264,14 @@ export function getRaceOfficialAvgSt(raceId) {
         .gte("end_date", raceDate)
         .order("start_date", { ascending: false })
         .limit(1);
+      const [{ data: series }, { data: entries }] = await Promise.all([
+        seriesRead,
+        supabase.from("race_entries").select("boat_number, racer_id").eq("race_id", raceId),
+      ]);
       // 節の初日（出走表の勝率・2連率・3連率の窓は節の初日で決まる。src/pure/racecardRateWindow.js）。節が無ければ null
       const meetStart = series?.[0]?.start_date ?? null;
       const period = officialPeriodOf(meetStart ?? raceDate);
       if (!period) return { period: null, meetStart, rows: [] };
-      const { data: entries } = await supabase
-        .from("race_entries")
-        .select("boat_number, racer_id")
-        .eq("race_id", raceId);
       const ids = (entries ?? []).map((e) => e.racer_id).filter(Boolean);
       if (ids.length === 0) return { period, meetStart, rows: [] };
       const { data } = await supabase

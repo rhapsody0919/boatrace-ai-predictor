@@ -15,7 +15,7 @@ import TermHintButton from "../race/TermHintButton";
 const TERM_METRIC_KEYS = ["winRate", "top2Rate"];
 
 const TERM_HINTS = {
-  sub: "当サイトが公式の成績から集計した、今期の途中の値です。公式の級は期の終わりに、全選手の成績で決まります。順位は今期30走以上の選手の中で数えています。",
+  sub: "当サイトが公式の成績から集計した、今期の途中の値です。公式の級は期の終わりに、全選手の成績で決まります。順位は、今期30走以上の選手だけで付けています。",
   table:
     "A1 になるのは、期の終わりに出走90走以上・2連対率30%以上・3連対率40%以上・事故率0.70以下を満たし、勝率が全選手の上位20%に入る選手です。表は今期の途中の値で、線も値も期の終わりまで変わります。過去2期では、期の初めから50日目に勝率が上位20%だった選手の約4人に1人が、期の終わりの級とずれました。事故率は不良航法の2点を含まないので、公式より低いことがあります。",
 };
@@ -103,7 +103,7 @@ function TermConditionTable({ me, line, lineOf, termStart, today }) {
  */
 export default function RacerRankTerm({ racerId, today, bandHint, renderRows }) {
   const [state, retry] = useTermRankViews(racerId, today);
-  if (state.status === "error") return <InlineFetchError onRetry={retry} />;
+  if (state.status === "error") return <InlineFetchError message="今期の順位を読み込めませんでした。" onRetry={retry} />;
   // 届く前も場所を取る（タブを押した瞬間にカードが縮んでから伸びない）
   if (state.status !== "ready") return <p className="racer-rank-sub racer-rank-term-loading">今期の全選手の成績を読み込み中...</p>;
   const { me, views, line, lineOf, termStart } = state;

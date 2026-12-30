@@ -23,11 +23,15 @@ import { useRootClass } from "../hooks/useRootClass";
 import { OPEN_SITE_FEEDBACK_EVENT } from "../components/siteFeedback/openEvent";
 
 function PeriodSection({ periodFailed, periodRows, onRetry, racerName, courseBaseline }) {
-  if (periodFailed) return <InlineFetchError onRetry={onRetry} />;
+  if (periodFailed) return <InlineFetchError message="公式成績（期別・進入コース別）を読み込めませんでした。" onRetry={onRetry} />;
   // 期別の行が届く前は、読み終わりと同じ見出しと表の頭の枠で場所を取る（届いた時に下の節が跳ねない）
   if (!periodRows) return <RacerOfficialStatsLoading racerName={racerName} />;
   return <RacerOfficialStats rows={periodRows} racerName={racerName} courseBaseline={courseBaseline} />;
 }
+
+// 要約に公式の級が出ているときだけ、そちらは見られると添える（新人・長期休みは級が無い）
+const latestFailedMessage = (hasOfficialGrade) =>
+  `直近の出走表の級と勝率を読み込めませんでした。${hasOfficialGrade ? "上の公式の級と成績はそのまま見られます。" : ""}`;
 
 // プロフィールからニュースまでの節（PC とスマホで同じ並び）
 function RacerSections({
@@ -151,6 +155,7 @@ export default function RacerProfileLoaded({
       racerId={racerId}
       name={displayName}
       grade={data.grade}
+      latestRaceDate={data.latestRaceDate}
       periodRows={period.periodRows}
       // 期別の行が届く前は undefined（取得中）、届いて出走が無ければ null
       summary={period.periodRows ? summary : undefined}
@@ -168,10 +173,6 @@ export default function RacerProfileLoaded({
         inyaFacts={front.frontTaking}
         wide={wide}
       />
-      {/* 級は最新の出走から取る。札が無いだけだと「級なし」に見えるので失敗と書く */}
-      {data.latestFailed && (
-        <InlineFetchError message="最新の級を読み込めませんでした。" onRetry={onRetryData} />
-      )}
       {/* 幅が変わっても下の節（絞り込みの状態を持つ）を作り直さないよう、本文の包みと目次・節の位置は PC とスマホで同じにする */}
       <div className={wide ? "racer-pc" : undefined}>
         {wide && (
@@ -188,6 +189,11 @@ export default function RacerProfileLoaded({
               {todayRuns}
               {summaryBlock}
             </div>
+          )}
+          {/* 級の札と注の出走表の勝率は最新の出走から取る。札が無いだけだと「級なし」に見えるので失敗と書く。遅れて出ても名前・要約・
+              PC の左の目次が動かないよう、要約の直後に置く */}
+          {data.latestFailed && (
+            <InlineFetchError message={latestFailedMessage(Boolean(summaryBlock && summary?.grade))} onRetry={onRetryData} />
           )}
           {data.profile && !wide && <RacerPageToc />}
           {body}

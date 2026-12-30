@@ -672,6 +672,7 @@
     "dataType": "比賽資料",
     "loadingTitle": "正在載入比賽資料...",
     "loadingDesc": "正在取得今日的比賽資訊",
+    "resumeFailed": "部分資料無法更新為最新，目前顯示先前擷取的數值。",
     "fetchErrorTitle": "資料取得錯誤",
     "fetchErrorDesc": "資料取得失敗。請確認網路連線後稍後再試。",
     "reload": "🔄 重新載入",

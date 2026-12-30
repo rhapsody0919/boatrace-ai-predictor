@@ -134,6 +134,11 @@ export function runE2eScopeScenes2(env) {
 }
 
 function scene3() {
+  check(
+    "記事の集計（data/analysis/articles）は0件でなく軽い組のまま",
+    scopeOf(["data/analysis/articles/a/result.json"]),
+    "light",
+  );
   // --- docs 以外の0件（CI の分数の削減 段2b、ADR-0100 追記） ---
   for (const files of [
     [".claude/rules/a.md", ".claude/hooks/x.sh"],
@@ -147,6 +152,12 @@ function scene3() {
     [
       "scripts/maintenance/verify-foo.js",
       "scripts/maintenance/verifyData/foo-fixtures.js",
+    ],
+    // 画面に届かない物（ADR-0100 追記 2026-12-30）
+    ["data/analysis/theory-cards/results.json", "AGENTS.md"],
+    [
+      ".github/workflows/scrape-scheduled.yml",
+      "scripts/maintenance/guard_weakening/verify_guard.py",
     ],
   ]) {
     check(`${files.join("・")} だけは0件`, scopeOf(files), "none");
@@ -164,6 +175,11 @@ function scene3() {
     "scripts/daily/scrape-odds.js",
     "scripts/maintenance/verify-e2e-scope.js",
     "api/a.js",
+    // 広げた一覧のすぐ隣（画面の試験の材料・e2e のワークフロー・束に入る物）は全部のまま
+    ".github/workflows/e2e-rerecord.yml",
+    "data/adler/model.json",
+    "public/data/a.json",
+    "vercel.json",
   ]) {
     check(
       `${file} を触る PR は全部（0件の一覧と混ぜても）`,
