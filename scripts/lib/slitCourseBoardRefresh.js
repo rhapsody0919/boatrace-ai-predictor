@@ -50,6 +50,8 @@ export async function refreshSlitCourseBoard({ client, dryRun, now = new Date(),
   const res = await io.upsert(client, SC_CACHE_TABLE, rows, {
     onConflict: "board_class,period",
     keyColumns: ["board_class", "period"],
+    // 既定の race_id はこの表に無い（既存行の読みが落ちる）
+    chunkColumn: "board_class",
     label: SC_CACHE_TABLE,
     ignoreColumns: ["refreshed_at"],
     failOnFetchError: true,
