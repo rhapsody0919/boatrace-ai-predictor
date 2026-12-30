@@ -1,6 +1,14 @@
 // 更新のお知らせの 2026-12 の分の続き（2026-12-26 の朝の作業から。date の新しい順）。形と決まりは src/data/siteUpdates.js の頭の注釈。
 export default [
   {
+    id: "2026-12-31-lighter-first-load",
+    date: "2026-12-31",
+    kind: "improvement",
+    title: "ページを開くときに読み込む量を減らしました",
+    body: "日本語以外の訳と、データ分析ツール・思考アシスト・マイボードなどは、使うときに読み込みます。通信が遅い想定の計測で、マイボードなどを操作できるまでの時間が短くなりました。",
+    prs: [5763, 5681],
+  },
+  {
     id: "2026-12-30-assist-flying-numbers",
     date: "2026-12-30",
     kind: "improvement",
