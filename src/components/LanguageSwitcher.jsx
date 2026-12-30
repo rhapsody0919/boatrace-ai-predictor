@@ -10,6 +10,7 @@ import {
   getAvailableLanguages,
 } from "../config/languages";
 import { trackLanguageSwitch } from "../utils/analytics";
+import { withLocale } from "./withLocale";
 import "./LanguageSwitcher.css";
 
 function LanguageSwitcher() {
@@ -44,6 +45,14 @@ function LanguageSwitcher() {
   const handleChange = (code) => {
     setIsOpen(false);
     if (code === currentLang) return;
+
+    // 訳が取れてから切り替える。取る間に別の画面へ移った人は連れ戻さない
+    withLocale(code, () => {
+      if (window.location.pathname === pathname) applyLanguage(code);
+    });
+  };
+
+  const applyLanguage = (code) => {
     trackLanguageSwitch(currentLang, code);
 
     // changeLanguage は非同期のため、Layout のリダイレクト判定が参照する

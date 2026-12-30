@@ -71,6 +71,7 @@ import Poirot from "./pages/Poirot";
 import CookieConsent from "./components/CookieConsent";
 import SiteFeedback from "./components/siteFeedback/SiteFeedback";
 import HreflangTags from "./components/HreflangTags";
+import { withLocale } from "./components/withLocale";
 
 // 旧ハッシュURLからのリダイレクトを処理するコンポーネント
 function HashRedirect() {
@@ -343,9 +344,13 @@ function LanguageSync({ lng }) {
   const { i18n } = useTranslation();
 
   useEffect(() => {
-    if (i18n.resolvedLanguage !== lng) {
-      i18n.changeLanguage(lng);
-    }
+    // 保存の言語の訳がまだ無いと language と resolvedLanguage がずれるので、両方を見る
+    if (i18n.language === lng && i18n.resolvedLanguage === lng) return;
+    let left = false;
+    withLocale(lng, () => !left && i18n.changeLanguage(lng));
+    return () => {
+      left = true;
+    };
   }, [i18n, lng]);
 
   return null;
