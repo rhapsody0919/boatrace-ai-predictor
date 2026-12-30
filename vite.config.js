@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { buildImageDimensions } from './scripts/lib/blogImageDimensions.js'
 import { e2eCoverageBuildPlugins } from './scripts/lib/e2eCoverageBuild.js'
 import { shellVersionTags } from './src/pure/shellVersion.js'
+import { localeChunks, localePreloadTags } from './src/pure/localePreload.js'
 
 // 開発サーバーにはVercelのEdge Function(api/)が無く、/api/*がindex.htmlを返してJSON解析に
 // 失敗し、フロントが本番では使われないフォールバック(Supabase直接クエリ)へ落ちていた。
@@ -37,12 +38,19 @@ const shellVersionPlugin = {
   transformIndexHtml: () => shellVersionTags(process.env),
 }
 
+// /en/ 等を直に開いた時は、訳の塊を本体と同時に取り始める（src/pure/localePreload.js）。dev は束が無いので何も入らない
+const localePreloadPlugin = {
+  name: 'locale-preload',
+  transformIndexHtml: (_html, { bundle }) => localePreloadTags(localeChunks(bundle)),
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // 網羅のビルド（E2E_SOURCEMAP=1 の build:e2e）だけ、訳のキーと CSS の境の印を記録する（docs/design/e2e-selected-scope/design.md 8章）
   plugins: [
     react(),
     shellVersionPlugin,
+    localePreloadPlugin,
     blogImageDimensionsPlugin(),
     ...(process.env.E2E_SOURCEMAP === '1' ? e2eCoverageBuildPlugins() : []),
   ],

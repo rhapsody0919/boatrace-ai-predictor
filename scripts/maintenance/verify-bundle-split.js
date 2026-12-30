@@ -10,6 +10,7 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 import { build } from "vite";
 import { adaptCopiedRacerHtml, mainAssetsOf } from "../lib/racerSnapshotPlan.js";
 
@@ -49,6 +50,24 @@ const indexHtml = String(output.find((o) => o.fileName === "index.html").source)
 const mainAssets = mainAssetsOf(indexHtml);
 assert.ok(mainAssets, "index.html から main の js・css が取れない");
 assert.equal(mainAssets.css, `/${css[0]}`);
+
+// index.html の head の script: /en/ 等では訳の塊を本体と同時に取り始め、ja では何も足さない
+const preloadScript = indexHtml.match(/<script>(\(function\(\)\{var p=.*?)<\/script>/)?.[1];
+assert.ok(preloadScript, "訳の先読みの script が index.html に無い");
+const preloaded = (pathname) => {
+  const links = [];
+  runInNewContext(preloadScript, {
+    location: { pathname },
+    document: { createElement: () => ({}), head: { appendChild: (link) => links.push(link) } },
+  });
+  return links.map((link) => link.href);
+};
+for (const lng of ["en", "zh-TW", "ko"]) {
+  const chunk = output.find((o) => o.type === "chunk" && o.facadeModuleId?.endsWith(`/locales/${lng}/common.json`));
+  assert.deepEqual(preloaded(`/${lng}/venues`), [`/${chunk.fileName}`], `${lng} の訳の塊を先読みしない`);
+}
+assert.deepEqual(preloaded("/"), []);
+assert.deepEqual(preloaded("/racer/4320"), []);
 
 // 前のビルドで描いた選手ページ（main の hash だけが違う）を、このビルドに写せる
 const previous = indexHtml
