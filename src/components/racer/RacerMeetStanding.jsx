@@ -60,7 +60,7 @@ async function loadStanding(racerId, onRuns) {
   };
 }
 
-function useStanding(racerId) {
+function useStanding(racerId, latestRaceDate) {
   const [load, setLoad] = useState({ key: null });
   const [reloadKey, setReloadKey] = useState(0);
   const key = `${racerId}:${reloadKey}`;
@@ -83,7 +83,9 @@ function useStanding(racerId) {
     put("loading");
     loadFinishes(racerId, load.data.runs).then(put);
   };
-  return { load: load.key === key ? load : null, retry: () => setReloadKey((k) => k + 1), retryFinishes };
+  // 走の読みが返る前でも、最新の出走の日が今日なら走っているので枠を置く。古い種・節の次の日は今日と合わず、空きは作らない
+  const waiting = latestRaceDate === getTodayJST() ? { pending: true } : null;
+  return { load: load.key === key ? load : waiting, retry: () => setReloadKey((k) => k + 1), retryFinishes };
 }
 
 const fmt = (v) => v.toFixed(2);
@@ -201,15 +203,14 @@ function NoStanding({ load, retry, retryFinishes }) {
 /**
  * @param {{racerId: string, latestRaceDate?: string|null}} props
  * latestRaceDate は最新の出走の日（種かページの基本の取得。問い合わせは増やさない）。今日なら走っているので、今日の走の読みを
- * 待たずに段の高さを取る。古い種・節の次の日は今日と合わないので、空きは作らない
+ * 待たずに段の高さを取る（useStanding）
  */
 export default function RacerMeetStanding({ racerId, latestRaceDate }) {
   const localize = useLocalizedPath();
-  const { load, retry, retryFinishes } = useStanding(racerId);
+  const { load, retry, retryFinishes } = useStanding(racerId, latestRaceDate);
   const [activeFor, setActiveFor] = useState(null);
-  const expected = latestRaceDate === getTodayJST();
-  if (load ? load.pending : expected) return <section className="racer-meet-standing" aria-label="今節" aria-busy="true" />;
   if (!load) return null;
+  if (load.pending) return <section className="racer-meet-standing" aria-label="今節" aria-busy="true" />;
   const s = load.data;
   if (load.failed || s?.standingFailed || (s && !s.hasStanding)) return <NoStanding load={load} retry={retry} retryFinishes={retryFinishes} />;
   if (!s) return null;
