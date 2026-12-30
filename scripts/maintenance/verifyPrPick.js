@@ -16,7 +16,7 @@ export const BUDGET_SEC = 300;
 
 const PGLITE = /(?:\bfrom|\bimport\s*\(?|\brequire\s*\()\s*["']@electric-sql\/pglite["']/;
 const ENUMERATES = /\breaddir(?:Sync)?\s*\(|\bopendir(?:Sync)?\s*\(|\bglob(?:Sync)?\s*\(|import\.meta\.glob|ls-files|ls-tree|\bcodeFiles\s*\(/;
-const CODE_LITERAL = /["'`]([\w@.\/-]+\.(?:m?js|jsx|cjs))["'`]/g;
+const CODE_LITERAL = /["'`]([\w@./-]+\.(?:m?js|jsx|cjs))["'`]/g;
 const SPECIFIER = /(\bfrom\s*|\bimport\s*\(?\s*)["'][^"'\n]*["']/g;
 // 版が変わると PGlite や node の振る舞いが変わる。どの verify に効くかは辿れない
 const DEPENDENCIES = new Set(["package-lock.json", ".nvmrc"]);
