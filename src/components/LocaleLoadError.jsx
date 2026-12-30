@@ -12,7 +12,8 @@ const TEXT = {
 const box = {
   position: "fixed",
   left: "12px",
-  right: "12px",
+  // 右の端の「ご意見」の札に重ねない
+  right: "40px",
   bottom: "16px",
   maxWidth: "480px",
   margin: "0 auto",
