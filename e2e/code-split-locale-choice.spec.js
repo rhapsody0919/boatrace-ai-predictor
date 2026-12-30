@@ -42,12 +42,10 @@ test("訳が取れない時は選んだ言語の一言を出し、再試行で�
   await page.goto("/");
   await expect(page.locator("#root h1").first()).toBeVisible();
   await choose(page, "English");
-  // 1回目の失敗は自動の読み直し。その後にもう一度選ぶと一言が出る
+  // 1回目の失敗は自動の読み直し。読み直しの後に一言が出る
   await expect.poll(() => loads).toBe(2);
-  await expect(page.locator("#root h1").first()).toBeVisible();
-  await choose(page, "English");
   const notice = page.locator(".locale-load-error");
-  await expect(notice).toContainText("Couldn't load English.");
+  await expect(notice).toContainText("Couldn't load the English version.");
   blocked = false;
   await notice.getByRole("button", { name: "Retry" }).click();
   await expect(page).toHaveURL(/\/en\/$/);
@@ -58,5 +56,29 @@ test("訳が取れない時は選んだ言語の一言を出し、再試行で�
 test("/en/ を直に開いて訳が取れない時も一言を出す", async ({ page }) => {
   await page.route(BUNDLE, (route) => route.abort());
   await page.goto("/en/");
-  await expect(page.locator(".locale-load-error")).toContainText("Couldn't load English.", { timeout: 20000 });
+  await expect(page.locator(".locale-load-error")).toContainText("Couldn't load the English version.", { timeout: 20000 });
 });
+
+// 下のナビと Cookie の帯の裏に隠れると、押せず読めない
+for (const [width, height] of [[375, 700], [1440, 900]]) {
+  test(`${width}px: 一言は Cookie の帯があっても一番手前に出て、別の画面へ移ると消える`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => localStorage.removeItem("boatai:cookie-consent"));
+    await page.route(BUNDLE, (route) => route.abort());
+    await page.goto("/en/race/2026-09-29-16-12");
+    const notice = page.locator(".locale-load-error");
+    await expect(notice).toBeVisible({ timeout: 20000 });
+    for (const button of await notice.getByRole("button").all()) {
+      const onTop = await button.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      });
+      expect(onTop).toBe(true);
+    }
+    await page.evaluate(() => {
+      history.pushState({}, "", "/faq");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await expect(notice).toHaveCount(0);
+  });
+}

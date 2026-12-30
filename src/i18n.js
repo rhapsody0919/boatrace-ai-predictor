@@ -12,6 +12,7 @@ import {
 import ja from "./locales/ja/common.json";
 import { loadChunk } from "./components/lazyPage.js";
 import { setLocaleError, setLocaleLoader } from "./components/withLocale.js";
+import { CHUNK_RELOAD_KEY } from "./pure/chunkReload.js";
 import { racerAllPeriodLabel } from "./pure/racerHistoryWindow.js";
 import { RACE_PAGE_FROM } from "./utils/analogySimilarDisplay.js";
 
@@ -85,23 +86,53 @@ const hasLocale = (lng) => i18n.hasResourceBundle(lng, "common");
 // 揃っていれば同期で呼ぶ。失敗したら呼ばず、言語を変えない（塊の読み直しは loadChunk）。
 // 失敗の一言は、最後に頼んだ言語の時だけ出す（選び直した後に前の失敗を出さない）
 let lastRequested = null;
+
+// 取る途中で画面が読み直されると catch に来ないので、頼んだ言語を1回分だけ残し、読み直しの後に一言を出す。
+// sessionStorage が使えない端末では一言を出せないだけなので、例外は捨てる
+const PENDING_KEY = "boatai-locale-pending";
+const rememberPending = (lng) => {
+  try {
+    if (lng) window.sessionStorage.setItem(PENDING_KEY, JSON.stringify({ lng, at: Date.now() }));
+    else window.sessionStorage.removeItem(PENDING_KEY);
+  } catch {
+    // 上の注釈のとおり
+  }
+};
+const takeFailedByReload = () => {
+  try {
+    const pending = JSON.parse(window.sessionStorage.getItem(PENDING_KEY));
+    window.sessionStorage.removeItem(PENDING_KEY);
+    const reloadedAt = Number(window.sessionStorage.getItem(CHUNK_RELOAD_KEY));
+    return pending && reloadedAt >= pending.at ? pending.lng : null;
+  } catch {
+    return null;
+  }
+};
 const loadThen = (lng, run) => {
   lastRequested = lng;
   setLocaleError(null);
   if (hasLocale(lng)) return run();
   const load = localeLoaders[localePath(lng)];
   if (!load) return console.error(`翻訳ファイルがありません: ${lng}`);
+  rememberPending(lng);
   return loadChunk(load)
     .then((messages) => {
+      rememberPending(null);
       i18n.addResourceBundle(lng, "common", messages);
       return run();
     })
     .catch((error) => {
       console.error(`訳の読み込みに失敗しました: ${lng}`, error);
+      rememberPending(null);
       if (lastRequested === lng) setLocaleError(lng);
     });
 };
 setLocaleLoader(loadThen);
+// 直に開いた言語は起動でもう一度取るので、ここでは別の言語を選んでいた時だけ
+const failedByReload =
+  typeof window === "undefined" ? null : takeFailedByReload();
+if (failedByReload && failedByReload !== parseLangFromPath(window.location.pathname).lng)
+  setLocaleError(failedByReload);
 
 // 起動の時に待つのは URL の接頭辞の言語だけ。ja なら null（待たずに描く）。
 // 訳が返らなくても画面を出すための上限（目安・根拠なし）

@@ -1,10 +1,11 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useLocation } from "react-router-dom";
 import { localizePath, parseLangFromPath } from "../config/languages";
 import { getLocaleError, setLocaleError, subscribeLocaleError } from "./withLocale";
 
 // 訳が取れない時の一言。訳そのものが無いので、文は選んだ言語のものをここに持つ（ja は束の中にあり失敗しない）
 const TEXT = {
-  en: { message: "Couldn't load English.", retry: "Retry", close: "Close" },
+  en: { message: "Couldn't load the English version.", retry: "Retry", close: "Close" },
   "zh-TW": { message: "無法載入中文。", retry: "重試", close: "關閉" },
   ko: { message: "한국어를 불러오지 못했습니다.", retry: "다시 시도", close: "닫기" },
 };
@@ -12,12 +13,14 @@ const TEXT = {
 const box = {
   position: "fixed",
   left: "12px",
-  // 右の端の「ご意見」の札に重ねない
-  right: "40px",
-  bottom: "16px",
+  right: "12px",
+  // 下は画面ごとのナビと Cookie の帯（z-index 9999）が占めるので上に出す
+  top: "calc(8px + env(safe-area-inset-top, 0px))",
   maxWidth: "480px",
   margin: "0 auto",
-  zIndex: 1003,
+  zIndex: 10000,
+  // 韓国語を語の途中で折らない
+  wordBreak: "keep-all",
   display: "flex",
   alignItems: "center",
   gap: "8px",
@@ -49,6 +52,16 @@ const retry = (lng) => {
 export default function LocaleLoadError() {
   const lng = useSyncExternalStore(subscribeLocaleError, getLocaleError);
   const text = TEXT[lng];
+
+  // 別の画面へ移ったら消す
+  const { pathname } = useLocation();
+  const shownAt = useRef(null);
+  useEffect(() => {
+    if (!lng) shownAt.current = null;
+    else if (shownAt.current === null) shownAt.current = pathname;
+    else if (shownAt.current !== pathname) setLocaleError(null);
+  }, [lng, pathname]);
+
   if (!text) return null;
   return (
     <div className="locale-load-error" role="alert" lang={lng} style={box}>
