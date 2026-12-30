@@ -15,13 +15,14 @@ let running = 0;
 let peak = 0;
 globalThis.fetch = async (input, init = {}) => {
   const url = String(input);
-  seen.push({ url, headers: new Headers(init.headers) });
+  seen.push({ url, headers: new Headers(init.headers), redirect: init.redirect });
   running += 1;
   peak = Math.max(peak, running);
   await new Promise((resolve) => setImmediate(resolve));
   running -= 1;
   if (url.includes("unreachable")) throw new Error("network");
-  if (url.includes("slow")) await new Promise((resolve) => setTimeout(resolve, 50));
+  const slow = url.match(/slow(?:=(\d+))?/);
+  if (slow) await new Promise((resolve) => setTimeout(resolve, Number(slow[1] ?? 50)));
   init.signal?.throwIfAborted();
   if (globalThis.emptyDay && url.includes("/api/predictions/")) return new Response('{"races":[]}');
   return new Response("[]", { status: url.includes("broken") ? 500 : 200 });
@@ -52,15 +53,22 @@ const mixed = await run(async () => {
     [`${rest}/rpc/get_predictions_by_date`, { method: "POST", body: "{}" }],
     [`${rest}/rpc/write_something`, { method: "POST", body: "{}" }],
     ["http://other.invalid/rest/v1/venues", {}],
+    // 正しい host と同じ長さの別 host（パスの切り出しがずれず、host の確かめだけが止める）
+    ["http://evilbase.invalid/rest/v1/venues", {}],
+    // 解くと別の口になる URL は、前方一致が通っても読まない
+    [`${rest}/venues/../../../auth/v1/users`, {}],
+    [`${rest}/venues/%2e%2e/%2e%2e/%2e%2e/auth/v1/users`, {}],
+    ["/api/predictions/../analogy/facts/x", {}],
     ["/api/analogy/facts/x", { headers: internalApiHeaders("verify") }],
   ])
     await assert.rejects(() => fetch(url, init), /束では読まない/, url);
 });
 assert.equal(mixed.reads.size, 2);
-assert.equal(mixed.refused.length, 6);
+assert.equal(mixed.refused.length, 10);
 const api = seen.find((s) => s.url === "http://site.invalid/api/predictions/2026-01-01");
 assert.equal(api?.headers.get("x-ryujin-caller"), "race-bundle");
 assert.equal(api.headers.get("x-ryujin-internal-key"), "internal-dummy");
+assert.equal(api.redirect, "error", "合言葉つきの呼び出しが転送を追う");
 
 // 失敗は fetch の層で数える
 const statusOf = (result, path) => result.reads.get(bundleKey("GET", `${rest}/${path}`))?.status;
@@ -103,6 +111,28 @@ assert.equal(count("racer_profiles"), 1, "一覧を束ごとに読んだ");
 const brokenList = `${rest}/racer_profiles?select=racer_id%2Cname&unreachable=1`;
 const both = await Promise.all([1, 2].map(() => run(() => fetch(brokenList).catch(() => null))));
 for (const result of both) assert.equal(result.reads.get(bundleKey("GET", brokenList))?.status, 502);
+
+// 使い回す読みは、最初の要求の打ち切りを持たない（切れる直前に出した読みでも、相乗りした束には届く）
+const slowList = `${rest}/racer_profiles?select=racer_id%2Cname%2Cbranch&slow=250`;
+const [, waiter] = await Promise.all([
+  run(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await fetch(slowList).catch(() => null);
+  }, { deadlineMs: 400 }),
+  new Promise((resolve) => setTimeout(resolve, 350)).then(() => run(() => fetch(slowList))),
+]);
+assert.equal(statusOf(waiter, "racer_profiles?select=racer_id%2Cname%2Cbranch&slow=250"), 200, "最初の要求の打ち切りが相乗りに及んだ");
+assert.equal(count("slow=250"), 1);
+
+// single()・件数の読みは応答の形が違うので、束に入れず、1回にまとめない
+const shaped = await run(async () => {
+  for (const headers of [{ accept: "application/vnd.pgrst.object+json" }, { prefer: "count=exact" }]) {
+    await fetch(`${rest}/shaped`, { headers });
+    await fetch(`${rest}/shaped`, { headers });
+  }
+});
+assert.equal(shaped.reads.size, 0, "形の違う読みを束に入れた");
+assert.equal(count("/shaped"), 4);
 
 // 予想が0件の日は「レースが無い」（取得の失敗にしない）
 globalThis.emptyDay = true;
