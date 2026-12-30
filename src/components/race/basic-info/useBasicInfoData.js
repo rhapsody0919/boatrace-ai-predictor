@@ -10,27 +10,39 @@ import { computeAccidentStats } from "../../../utils/accidentRate";
 
 export function useOfficialRates(raceId) {
   const [officialRates, setOfficialRates] = useState(null);
+  // 失敗は「値が無い（—）」と分けて持つ
+  const [officialRatesFailed, setOfficialRatesFailed] = useState(false);
+  const [officialRatesRetry, setOfficialRatesRetry] = useState(0);
 
   useEffect(() => {
     if (!raceId) return undefined;
     let cancelled = false;
     getRaceEntryOfficialRatesBreakdown(raceId)
       .then((data) => {
-        if (!cancelled) setOfficialRates(data);
+        if (cancelled) return;
+        setOfficialRates(data);
+        setOfficialRatesFailed(false);
       })
       .catch((err) => {
         // catchしないとofficialRatesがnullのまま残り、loading判定
         // （officialRates === null）が永久にtrueになって勝率・連対率のセルが
         // スケルトンのまま固まる。下のensureScopedStatsと同じ扱いに揃える
         console.error("公式勝率取得エラー:", err?.message ?? String(err));
-        if (!cancelled) setOfficialRates([]);
+        if (cancelled) return;
+        setOfficialRates([]);
+        setOfficialRatesFailed(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [raceId]);
+  }, [raceId, officialRatesRetry]);
 
-  return officialRates;
+  const retryOfficialRates = () => {
+    setOfficialRates(null);
+    setOfficialRatesFailed(false);
+    setOfficialRatesRetry((n) => n + 1);
+  };
+  return { officialRates, officialRatesFailed, retryOfficialRates };
 }
 
 // 平均ST（公式）。undefined=取得中、null=取得失敗、{period, rows}=取得済み

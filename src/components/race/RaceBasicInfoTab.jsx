@@ -165,7 +165,7 @@ function useBasicInfoSources({
   const racerIdsKey = sortedPlayers.map((p) => p.racerId ?? "").join(",");
   const raceDate = parseRaceId(raceId)?.date ?? null;
 
-  const officialRates = useOfficialRates(raceId);
+  const official = useOfficialRates(raceId);
   const { officialAvgSt, retryOfficialAvgSt } = useOfficialAvgSt(raceId);
   const { periodStats, periodFailed, retryPeriod } = useRacerPeriodStats(
     racerIdsKey,
@@ -221,7 +221,7 @@ function useBasicInfoSources({
   );
 
   return {
-    officialRates,
+    ...official,
     officialAvgSt,
     retryOfficialAvgSt,
     periodStats,
@@ -316,7 +316,7 @@ function BasicInfoBarBlock({ row, shared }) {
 function NowBars({ values, shared, scale, src }) {
   return (
     <>
-      <BarScaleNotes scale={scale} />
+      <BarScaleNotes scale={scale} rates={src} />
       {/* PC（1200px 以上）は棒を左、凡例を右の2段（BOA-881）。1199px 以下は囲みが無いのと同じ */}
       <div className="race-split">
         <div className="race-split__main">
