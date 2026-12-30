@@ -1,5 +1,5 @@
 // 領域: racer。1選手の走の一覧と、その race_id の races・race_results を、同じ画面の関数が1回の読みで使う
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { fetchAllPages } from "./fetchAllPages.js";
 import { FETCH_ALL_BY_IN_ORDER, fetchAllByIn, withCache } from "./core.js";
 import { racerHistoryCutoff } from "../utils/racerVenueBoatStats.js";
