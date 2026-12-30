@@ -7,6 +7,7 @@ import './index.css'
 import './styles/indicators.css'
 import { prepareUrlLocale } from './i18n'
 import AppRouter from './AppRouter.jsx'
+import { installOnePendingPush } from './components/onePendingPush.js'
 import { initTrackingIfConsented, recordFirstDay, recordMyArm, recordPerfTiming } from './utils/analytics'
 import { pageViewPath } from './utils/raceUrlState'
 
@@ -33,6 +34,8 @@ if (snsCapture) {
   recordMyArm();
   // 同意済みの場合のみGA+AdSenseを初期化
   initTrackingIfConsented();
+
+  installOnePendingPush();
 
   const render = () =>
     createRoot(document.getElementById('root')).render(
