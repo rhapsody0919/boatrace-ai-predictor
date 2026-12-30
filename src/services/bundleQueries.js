@@ -7,16 +7,21 @@ import { RACE_BUNDLE_FLAG } from "../config/raceBundleFlag.js";
 
 const BUNDLE_TIMEOUT_MS = 12_000; // サーバーの打ち切り（8秒）より長く待つ。目安、根拠なし
 
+/** 混んでいるだけの 503（code BUSY）は受け口が直読みへ分ける */
+async function failureCode(response) {
+  try {
+    return (await response.json())?.code;
+  } catch {
+    return undefined; // 理由: 本文が JSON でない（Vercel の 503 等）なら code が無いだけで、失敗の扱いは status で決まる
+  }
+}
+
 async function requestBundle(raceId, part) {
   try {
     const response = await globalThis.fetch(`/api/race-bundle?race_id=${raceId}&part=${part}`, {
       signal: AbortSignal.timeout(BUNDLE_TIMEOUT_MS),
     });
-    if (!response.ok) {
-      // 混んでいるだけの 503（code BUSY）は受け口が直読みへ分ける。本文が JSON でない 503（Vercel の物）は code なし
-      const code = (await response.json().catch(() => null))?.code;
-      return { status: response.status, code };
-    }
+    if (!response.ok) return { status: response.status, code: await failureCode(response) };
     return { status: 200, entries: (await response.json()).entries };
   } catch (error) {
     console.warn("[race-bundle] 束が届かない", error?.message);
