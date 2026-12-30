@@ -42,8 +42,15 @@
 import { createClient } from "@supabase/supabase-js";
 import { createRelayFetch } from "../pure/relayFetch.js";
 
-const supabaseUrl = import.meta.env?.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY;
+// 素の Node（束の口、ADR-0122）では import.meta.env が無いので process.env から読む。匿名キーだけで、サービスキーは読まない。
+// 画面の build では process は無い
+const nodeEnv = globalThis.process?.env;
+const supabaseUrl =
+  import.meta.env?.VITE_SUPABASE_URL ?? nodeEnv?.VITE_SUPABASE_URL ?? nodeEnv?.SUPABASE_URL;
+const supabaseAnonKey =
+  import.meta.env?.VITE_SUPABASE_ANON_KEY ??
+  nodeEnv?.VITE_SUPABASE_ANON_KEY ??
+  nodeEnv?.SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   console.warn(
