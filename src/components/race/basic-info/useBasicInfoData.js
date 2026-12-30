@@ -6,13 +6,17 @@ import {
   getRacerAccidentRecords,
   getRacerPeriodStats,
 } from "../../../services/racerQueries4.js";
+import {
+  retryFlyingRows,
+  useFlyingRowsRetryCount,
+} from "../../../hooks/flyingRowsStore.js";
 import { computeAccidentStats } from "../../../utils/accidentRate";
 
 export function useOfficialRates(raceId) {
   const [officialRates, setOfficialRates] = useState(null);
   // 失敗は「値が無い（—）」と分けて持つ
   const [officialRatesFailed, setOfficialRatesFailed] = useState(false);
-  const [officialRatesRetry, setOfficialRatesRetry] = useState(0);
+  const officialRatesRetry = useFlyingRowsRetryCount();
 
   useEffect(() => {
     if (!raceId) return undefined;
@@ -40,7 +44,7 @@ export function useOfficialRates(raceId) {
   const retryOfficialRates = () => {
     setOfficialRates(null);
     setOfficialRatesFailed(false);
-    setOfficialRatesRetry((n) => n + 1);
+    retryFlyingRows();
   };
   return { officialRates, officialRatesFailed, retryOfficialRates };
 }
