@@ -109,3 +109,12 @@ ADR-0077（録画の再生と時計の固定）は変えない。軽い組も同
 ## 追記（2026-12-25）: 組の数と中身は e2e/shards.json が正
 
 決定4の「5組」と表は 2026-10-23 の分け方。2026-12-16 から8組で、中身も所要の実測で分け直している（直近は #5548）。今の数と中身はこの文書に書き写さず、`e2e/shards.json` を読む。
+
+## 追記（2026-12-30）: none の一覧に画面に届かない4つを足す
+
+オーナー 2026-12-30「検査とCIの直しは進めて良い」。2026-11-08 の段5（閉包の外を全部 none）は作らず、手の一覧（`e2eSkipPathPatterns`）に次を足す。
+
+- `data/analysis/`（`articles/` を除く）・`AGENTS.md`・`e2e-` で始まらない `.github/workflows/*.yml`・`scripts/maintenance/guard_weakening/`
+- 守り: `verify-e2e-scope.js` が、e2e・src・playwright と vite の設定・PR の E2E が呼ぶ scripts から辿れる物が一覧に当たらないことを CI で確かめる（今までと同じ閉包）。ワークフローは quality-gates の actionlint、guard_weakening は自身の試験が見る
+- 効き目: 直近のマージ済み PR 200本（12/23〜12/30）で、流さない PR が 22本（11%）→34本（17%）
+- 入れなかった物: `api/`・`scripts/lib/`（束と e2e が一部を読み、前置きの一覧では分けられない）・`scripts/daily/`（既存の検査が全部流すと固定。直近200本に単独の変更なし）
