@@ -329,20 +329,6 @@ if (results.length !== ciEntries.length) {
 
 const failed = results.filter((r) => !r.ok);
 
-/** 手元の verify:pr が差分に関わらず回す組の秒が上限を越えたか。秒は CI の実測だけを使う（手元は負荷で揺れる） */
-async function overLocalBudget() {
-  if (process.env.GITHUB_ACTIONS !== "true") return false;
-  const skip = JSON.parse(await fs.readFile(path.join(HERE, "verify-pr-skip.json"), "utf8"));
-  const handheld = pickForPr(ciEntries.map((e) => e.script), skip.entries.map((e) => e.script), [], { root: ROOT }).run;
-  const budget = budgetOf(results.map((r) => ({ script: r.entry.script, ms: r.ms })), handheld);
-  console.log(`\n手元の verify:pr が必ず回す組: ${budget.count}本・CI の秒の合計 ${budget.sec}（上限 ${BUDGET_SEC}）`);
-  if (!budget.over) return false;
-  console.error("NG: 手元で回す組が上限を越えた。遅い物を速くするか verify-pr-skip.json に足す。遅い順:");
-  for (const t of budget.slowest) console.error(`  ${t.script} ${(t.ms / 1000).toFixed(1)}秒`);
-  return true;
-}
-const overBudget = await overLocalBudget();
-
 if (failed.length > 0) {
   console.error(
     `\n=== 失敗 ${failed.length}/${results.length}（実時間 ${totalSec}秒）===\n`,
@@ -392,4 +378,21 @@ console.log(
 console.log(
   `最も遅い3本: ${slowest.map((r) => `${r.entry.script} ${(r.ms / 1000).toFixed(1)}s`).join(" / ")}`,
 );
-if (overBudget) process.exit(1);
+
+/**
+ * 手元の verify:pr が差分に関わらず回す組の CI の秒を出し、目安を越えたら警告する。赤にはしない
+ * （同じ組でもランナーの速さで秒が倍に揺れ、赤は定時の配備を止めて後の緑でも解けない）。秒は CI の実測だけを使う
+ */
+async function reportLocalBudget() {
+  if (process.env.GITHUB_ACTIONS !== "true") return;
+  try {
+    const skip = JSON.parse(await fs.readFile(path.join(HERE, "verify-pr-skip.json"), "utf8"));
+    const handheld = pickForPr(ciEntries.map((e) => e.script), skip.entries.map((e) => e.script), [], { root: ROOT }).run;
+    const budget = budgetOf(results.map((r) => ({ script: r.entry.script, ms: r.ms })), handheld);
+    console.log(`\n手元の verify:pr が必ず回す組: ${budget.count}本・CI の秒の合計 ${budget.sec}（目安 ${BUDGET_SEC}）`);
+    if (budget.over) console.log(`::warning::手元の verify:pr が必ず回す組が目安を越えた（${budget.count}本・${budget.sec}秒 > ${BUDGET_SEC}秒）`);
+  } catch (err) {
+    console.log(`::warning::手元の verify:pr の秒を数えられない: ${err.message}`);
+  }
+}
+await reportLocalBudget();

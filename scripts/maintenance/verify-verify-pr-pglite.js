@@ -1,5 +1,5 @@
 /**
- * verify-verify-pr-pglite.js - 手元の verify:pr が PGlite の verify を差分が触れるときだけ回す（到達する import・読むファイル・ディレクトリで判定し、手の一覧にしない）ことと、手元の組の秒の上限。
+ * verify-verify-pr-pglite.js - 手元の verify:pr が PGlite の verify を差分が触れるときだけ回す（到達する import・読むファイル・ディレクトリで判定し、手の一覧にしない）ことと、手元の組の秒の目安。
  * 例の木と期待は verifyData/verify-pr-pglite-tree.js。最後の2つは実物の verify と台帳で確かめる。
  */
 import { test } from "node:test";
@@ -36,7 +36,7 @@ test("飛ばす理由は PGlite か一覧", () => {
   assert.equal(kinds["verify-listed.js"], "一覧");
 });
 
-test("CI の秒の合計が上限を越えたら over（手元で回る組だけを数える）", () => {
+test("CI の秒の合計が目安を越えたら over（手元で回る組だけを数える）", () => {
   const timings = [
     { script: "a", ms: (BUDGET_SEC - 1) * 1000 },
     { script: "b", ms: 2000 },
