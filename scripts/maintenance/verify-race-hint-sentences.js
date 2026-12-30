@@ -148,11 +148,14 @@ for (const [key, line] of sentences) {
   if (NATIONAL.includes(line.family)) assert.match(text, /^全国では、/, key);
   if (line.family === "front" && line.scope === "全国")
     assert.match(text, /^全国では、/, key);
+  if (line.family === "venue") assert.ok(line.n >= SAY_LINES.venueMin, key);
+  if (text.includes("平均くらい")) assert.ok(line.boats[0] === 1, key);
+  assert.ok(!/(少ない|多い|少なめ|多め|くらい)$/.test(text), key);
   if (/得意|よく勝っている/.test(text))
     assert.ok(line.rate >= SAY_LINES.often, key);
   if (text.includes("負けやすい")) assert.ok(line.rate < SAY_LINES.lost, key);
   if (line.family === "venue" && line.n < SAY_LINES.races)
-    assert.match(text, /の①、1着率[0-9.]+%$/, key);
+    assert.match(text, /の①、[0-9]+レースで1着率[0-9.]+%$/, key);
 }
 const families = new Set([...sentences.values()].map((l) => l.family));
 assert.deepEqual(
@@ -188,7 +191,28 @@ const flat = raceHintLines(
   },
 ).map((l) => l.text);
 assert.deepEqual(flat, [
-  "②松田は強い風でも、A1の平均くらい",
+  "②松田は強い風の2コースで20走2勝",
   "①松田は1コースが得意",
 ]);
+// 10レース未満の会場の値は行にしない
+for (const [n, shown] of [
+  [9, 0],
+  [12, 1],
+]) {
+  const sub = {
+    "venue|A1・A1|01": [n, 0],
+    "pair|A1・A1": [50000, 30000],
+    "vwind|A1・A1|01|5m以上": [10, 5],
+  };
+  const out = raceHintLines(
+    race(0, ["A1", "A1"], undefined, { windSpeed: 6 }),
+    {
+      ...data,
+      cells: { meta, cells: sub },
+      top: {},
+      wind: {},
+    },
+  );
+  assert.equal(out.length, shown);
+}
 console.log(`OK: 龍神ヒントの一言 ${sentences.size}通り（言い方の崩れなし）`);

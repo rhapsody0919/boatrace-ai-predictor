@@ -28,6 +28,8 @@ export const SAY_LINES = Object.freeze({
   // 半分。「得意」「勝ちやすい」はこれを超える（得意はちょうども）、「負けやすい」はこれに届かない割合だけ
   often: 0.5,
   lost: 0.5,
+  // 会場の値は、これ未満のレース数では行を出さない（目安・根拠なし）
+  venueMin: 10,
 });
 
 const MARK = ["", "①", "②", "③", "④", "⑤", "⑥"];
@@ -96,7 +98,7 @@ function flyingLine(c) {
     clearly(v, c.cell, c.base) &&
     rateOf(c.cell) > SAY_LINES.often
   )
-    text = `${head}だと、${outer}が勝ちやすい`;
+    text = `${head}だと、${outer}の誰かが勝つ方が多かった`;
   return { text, refLabel: "Fなし", scope: "全国" };
 }
 
@@ -110,7 +112,7 @@ function conditionOne(c, where) {
 function windLine(c, input) {
   const name = input.venueName;
   const text = conditionOne(c, `風5m以上の${name}では、`);
-  return { text, refLabel: "全風速", scope: name };
+  return { text, refLabel: "風すべて", scope: name };
 }
 
 function frontLine(c, input) {
@@ -123,16 +125,15 @@ function frontLine(c, input) {
   return { text, refLabel: "いない時", scope };
 }
 
-// 件数が少ない会場の値は、並みとも多い少ないとも言わず、値だけ（件数は件数の文が言う）
+// 件数が少ない会場の値は、並みとも多い少ないとも言わず、レース数と値だけ
 function venueText(c, name) {
   if (c.cell[0] < SAY_LINES.races)
-    return `${name}の①、1着率${(100 * rateOf(c.cell)).toFixed(1)}%`;
+    return `${name}の①、${c.cell[0]}レースで1着率${(100 * rateOf(c.cell)).toFixed(1)}%`;
   const v = cellVerdict(c.cell, c.base);
   const word = easy(c);
   if (word) return `${name}は、${word}`;
   if (v === "flat") return `${name}は、①の1着が全国とほぼ同じだった`;
   const than = `${name}は、①の1着が全国より`;
-  if (v === "down" && clearly(v, c.cell, c.base)) return `${than}少ない`;
   return `${than}${past(v)}`;
 }
 
@@ -142,7 +143,7 @@ function venueLine(c, input) {
 }
 
 function motorText(c, v) {
-  const head = `全国では、2連率が${c.high ? "高い" : "低い"}${MARK[c.shown ?? c.boats[0]]}`;
+  const head = `全国では、モーター2連率が${c.high ? "高い" : "低い"}${MARK[c.shown ?? c.boats[0]]}`;
   return v === "flat"
     ? `${head}の1着は、ほぼ同じだった`
     : `${head}は1着が${past(v)}`;
@@ -153,7 +154,7 @@ function motorLine(c) {
   const v = cellVerdict(c.cell, c.base);
   return {
     text: motorText(c, v),
-    refLabel: "全モーター",
+    refLabel: "モーターすべて",
     scope: "全国",
     shownBoat: c.shown ?? c.boats[0],
   };
@@ -177,6 +178,7 @@ function condition(c, input, data, lead) {
       base: `gcourseF|${b.grade}|${boat}`,
       when: "F持ちだと",
       even: "F持ちでも",
+      of: "F持ちの",
       ref: "F持ちの",
     };
   const wind = windRuns(data, b.id, boat);
@@ -187,6 +189,7 @@ function condition(c, input, data, lead) {
       base: `gcourseW|${b.grade}|${boat}`,
       when: "強い風だと",
       even: "強い風でも",
+      of: "強い風の",
       ref: "風5m以上の",
     };
   return null;
@@ -210,26 +213,35 @@ function against(c, cond, rate, p0, lead) {
   );
 }
 
-// 本人の一言。線に届かない段は、級の平均と比べて多め・少なめと言う。「得意」は半分以上の時だけ
-function laneText(name, course, grade, verdict, rate) {
+// 本人の一言。線に届かない段は、級の平均と比べて多め・少なめと言う。「得意」は半分以上の時だけ。
+// 「平均くらい」は1コースだけで言い、2〜6コースは言い切らずに走数と勝った数を書く
+const counted = ([n, x]) => `${n}走${x}勝`;
+
+function laneText(name, course, grade, verdict, cell) {
+  const rate = rateOf(cell);
   if (verdict === "even")
-    return `${name}の${course}コースは、${grade}の平均くらい`;
+    return course === 1
+      ? `${name}の1コースは、${grade}の平均くらいだった`
+      : `${name}は${course}コースで${counted(cell)}`;
   if (verdict === "weak") return `${name}は${course}コースで苦戦`;
   const often = rate >= SAY_LINES.often;
   if (verdict === "strong" && often) return `${name}は${course}コースが得意`;
   if (verdict === "above" && often)
     return `${name}は${course}コースでよく勝っている`;
   const than = `${name}は${course}コースの1着が${grade}の平均より`;
-  if (verdict === "strong") return `${than}多い`;
-  return `${than}${verdict === "below" ? "少なめ" : "多め"}`;
+  if (verdict === "strong") return `${than}多かった`;
+  return `${than}${verdict === "below" ? "少なめ" : "多め"}だった`;
 }
 
-function conditionText(name, cond, grade, verdict, rate) {
-  if (verdict === "even") return `${name}は${cond.even}、${grade}の平均くらい`;
+function conditionText(name, course, cond, grade, verdict, cell) {
+  if (verdict === "even")
+    return course === 1
+      ? `${name}は${cond.even}、${grade}の平均くらいだった`
+      : `${name}は${cond.of}${course}コースで${counted(cell)}`;
   const than = `${name}は${cond.when}、1着が${grade}の平均より`;
-  if (verdict === "weak" || verdict === "below") return `${than}少なめ`;
-  return rate < SAY_LINES.often
-    ? `${than}多め`
+  if (verdict === "weak" || verdict === "below") return `${than}少なめだった`;
+  return rateOf(cell) < SAY_LINES.often
+    ? `${than}多めだった`
     : `${name}は${cond.even}よく勝っている`;
 }
 
@@ -247,8 +259,8 @@ function personLine(c, input, data, lead, before) {
   // 走が少なすぎる時は多い・少ないを言わない
   const short = !use && cell[0] < SAY_LINES.cond;
   let text = use
-    ? conditionText(name, cond, b.grade, verdict, rate)
-    : laneText(name, boat, b.grade, verdict, rate);
+    ? conditionText(name, boat, cond, b.grade, verdict, cell)
+    : laneText(name, boat, b.grade, verdict, cell);
   if (short) text = `${name}の${boat}コースは、まだ${cell[0]}走`;
   const but = !short && against(c, cond, rate, p0, before);
   return {
@@ -301,6 +313,9 @@ function factOf(c, input, data) {
   };
 }
 
+// レース数が少なすぎる会場の値は出さない
+const shown = (c) => c.family !== "venue" || c.cell[0] >= SAY_LINES.venueMin;
+
 const isPersonHint = (c) => c.family === "person" || c.family === "person1";
 
 // 候補と一言から、欄の1行にする
@@ -330,7 +345,7 @@ function rowOf(c, line, input, data) {
  * 戻り値の rate・n が根拠の値、refRate が比べる相手（棒の縦線）
  */
 export function raceHintLines(input, data) {
-  const picked = pickRaceHints(input, data);
+  const picked = pickRaceHints(input, data).filter(shown);
   const lead = picked[0]?.fallback ? null : picked[0];
   const lines = [];
   for (const [i, c] of picked.entries()) {
@@ -345,7 +360,7 @@ export function raceHintLines(input, data) {
   const loss = lines.length <= 1 ? lossLine(input, data) : null;
   const all = loss ? [...lines, loss] : lines;
   const extras = thinHints(input, data)
-    .filter((c) => !picked.some((p) => p.family === c.family))
+    .filter((c) => shown(c) && !picked.some((p) => p.family === c.family))
     .map((c) => factOf(c, input, data));
   // 1枚目を開いた中に残す
   return extras.length && all.length

@@ -111,7 +111,7 @@ assert.equal(wind.text, "風5m以上の浜名湖では、①の1着が少なか�
 assert.equal(one.text, "ただ、①松田は強い風でもよく勝っている");
 assert.equal(one.n, 21);
 assert.deepEqual(one.period, data.cells.meta.terms);
-assert.equal(wind.refLabel, "全風速");
+assert.equal(wind.refLabel, "風すべて");
 // 母数の呼び方は、数えた級で書く
 assert.equal(wind.basis, "①がA1・②がA1のレース");
 assert.equal(one.basis, null);
@@ -120,7 +120,7 @@ assert.equal(one.basis, null);
 const few = lines(self(40, 22)).find((l) => l.family === "person1");
 assert.equal(
   few.text,
-  "①松田は1コースの1着がA1の平均より少なめ",
+  "①松田は1コースの1着がA1の平均より少なめだった",
   "40走でも z が 3 に届かない",
 );
 assert.equal(few.condition, null);
@@ -166,7 +166,7 @@ assert.equal(
 assert.equal(lane(100, 47), "①松田は1コースで苦戦");
 assert.equal(
   lane(20, 9),
-  "①松田は1コースの1着がA1の平均より少なめ",
+  "①松田は1コースの1着がA1の平均より少なめだった",
   "30走未満は苦戦と書かない",
 );
 
@@ -298,7 +298,7 @@ const motor = (boat, key, baseKey) => {
   )[0];
 };
 const inside = motor(1, "m1|A1・A1|高", "mall|A1・A1");
-assert.equal(inside.text, "全国では、2連率が高い①は1着が多かった");
+assert.equal(inside.text, "全国では、モーター2連率が高い①は1着が多かった");
 assert.equal(
   inside.countText,
   "全国 / 同じ級（①A1・②A1） / ①のモーター2連率が他の5艇の平均より10ポイント以上高い / 1,000レース",
@@ -373,7 +373,10 @@ assert.equal(only[0].family, "venue");
 
 // 数字には名前を、件数には数えた条件を添える。30走未満は回数で言う
 assert.equal(wind.label, "①の1着率");
-assert.equal(wind.countText, "浜名湖 / 同じ級（①A1・②A1） / 風5m以上 / 372レース");
+assert.equal(
+  wind.countText,
+  "浜名湖 / 同じ級（①A1・②A1） / 風5m以上 / 372レース",
+);
 assert.equal(one.label, "松田の1着率");
 assert.equal(one.refLabel, "風5m以上のA1平均");
 assert.equal(
@@ -391,7 +394,7 @@ const venue = (n, x) =>
       "pair|A1・A1": [50000, 37000],
     },
   )[0].text;
-assert.equal(venue(1000, 652), "浜名湖は、①の1着が全国より少ない");
+assert.equal(venue(1000, 652), "浜名湖は、①の1着が全国より少なかった");
 assert.equal(venue(1000, 450), "浜名湖は、①が負けやすい");
 assert.equal(
   front([300, 190], [1700, 1300]).text,
