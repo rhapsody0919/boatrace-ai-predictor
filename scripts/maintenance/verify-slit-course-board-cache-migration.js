@@ -4,11 +4,13 @@
 //   - 答えの表が空なら get は 226 の「まだ数えていない」の形（forms []）を返し、日ごとの表にデータがあっても集計しない
 //   - anon・authenticated は get を呼べ、答えの表を読めるが、compute は permission denied、答えの表への INSERT・UPDATE も permission denied
 //   - p_class・p_days の不正は get でも例外
+//   - 書き手（refreshSlitCourseBoard を差し替えなし）が 244 の表へ12行を書き切り、2回目は0行、データが動けば書き直す（無い列を読むと落ちる）
 // 外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { inspectMigration } from "../lib/dbApplySql.js";
+import { refreshSlitCourseBoard } from "../lib/slitCourseBoardRefresh.js";
 import { SLIT_COURSE_DAILY_MIGRATION_SQL as SQL_226 } from "./verifyData/slit-course-daily-migration-file.js";
 import { SLIT_BOARD_CACHE_MIGRATION_SQL as SQL_CACHE } from "./verifyData/slit-course-board-cache-migration-file.js";
 
@@ -137,4 +139,47 @@ test("get の不正な引数は例外", async () => {
   const db = await boot();
   assert.match(await outcome(call(db, "get_slit_course_board", "B1", 90)), /p_class/);
   assert.match(await outcome(call(db, "get_slit_course_board", "all", 30)), /p_days/);
+});
+
+/** PGlite に繋ぐ supabase-js の代わり（書き手が使う形だけ）。無い列は本番と同じく error を返し、値は PostgREST と同じ JSON の形 */
+const pgClient = (db) => {
+  const reply = (p) => p.then((data) => ({ data, error: null }), (e) => ({ data: null, error: { message: e.message, code: e.code } }));
+  return {
+    rpc: (fn, { p_class, p_days }) => reply(call(db, fn, p_class, p_days)),
+    from: (table) => ({
+      select: (cols) => ({
+        in: (col, ids) =>
+          reply(
+            db
+              .query(`SELECT to_jsonb(x) AS r FROM (SELECT ${cols} FROM public.${table} WHERE ${col} = ANY($1)) x`, [ids])
+              .then((res) => res.rows.map((row) => row.r)),
+          ),
+      }),
+      upsert: (rows, { onConflict }) => {
+        const cols = Object.keys(rows[0]);
+        return reply(
+          db.query(
+            `INSERT INTO public.${table}(${cols}) SELECT ${cols} FROM jsonb_populate_recordset(NULL::public.${table}, $1::jsonb)
+             ON CONFLICT (${onConflict}) DO UPDATE SET ${cols.map((c) => `${c} = excluded.${c}`)}`,
+            [JSON.stringify(rows)],
+          ),
+        );
+      },
+    }),
+  };
+};
+
+test("書き手が 244 の表へ書き切る（差し替えなし）。変わらなければ0行、日ごとの表が動けば書き直す", async () => {
+  const db = await boot({ data: true });
+  await db.exec("TRUNCATE slit_course_board_cache; SET ROLE service_role");
+  const run = () => refreshSlitCourseBoard({ client: pgClient(db), dryRun: false });
+  const first = await run();
+  assert.deepEqual([first.written, first.sourceTo], [12, "2026-12-01"]);
+  assert.equal((await run()).written, 0, "refreshed_at だけの違いは書かない");
+  await putDay(db, "2026-12-02", 1, 1);
+  await putDaily(db, "2026-12-02", "A1", "all", 1, [1, 0, 0, 0, 0, 0]);
+  assert.equal((await run()).written, 12);
+  const got = await call(db, "get_slit_course_board", "all", null);
+  assert.equal(got.window_to, "2026-12-02");
+  assert.equal(got.forms.find((f) => f.form === "all").races, 10);
 });
