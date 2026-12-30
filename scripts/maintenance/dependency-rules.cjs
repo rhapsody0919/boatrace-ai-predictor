@@ -51,7 +51,8 @@ const forbidden = [
   {
     name: "api-no-ui-data",
     severity: "error",
-    from: { path: "^(api/|middleware\\.js$)" },
+    // api/_lib/raceBundleLoad.js だけは下の race-bundle-to-src が見る
+    from: { path: "^(api/|middleware\\.js$)", pathNot: "^api/_lib/raceBundleLoad\\.js$" },
     to: { path: `^src/(${UI_DIRS}|services)/` },
   },
   {
@@ -92,9 +93,19 @@ const forbidden = [
     severity: "error",
     from: {
       path: "^(scripts|api)/|^middleware\\.js$",
-      pathNot: "^scripts/maintenance/(verify-[^/]+|verifyData/.+)$",
+      pathNot: "^scripts/maintenance/(verify-[^/]+|verifyData/.+)$|^api/_lib/raceBundleLoad\\.js$",
     },
     to: { path: "^src/", pathNot: `^src/(pure|${CONST_DIRS}|locales)/` },
+  },
+  {
+    // 束の読み一覧（ADR-0122 決定2）だけは、読みの Queries・core・utils も読む。書き込み・管理のサービスは読まない
+    name: "race-bundle-to-src",
+    severity: "error",
+    from: { path: "^api/_lib/raceBundleLoad\\.js$" },
+    to: {
+      path: "^src/",
+      pathNot: `^src/(pure|utils|${CONST_DIRS}|locales)/|^src/services/([a-z]+Queries[0-9]*|core)\\.js$`,
+    },
   },
   {
     name: "no-circular",
