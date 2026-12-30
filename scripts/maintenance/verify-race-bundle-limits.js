@@ -19,6 +19,7 @@ const built = [];
 let next = {};
 let gate = null;
 const handle = createRaceBundleHandler({
+  maxQueue: 0, // 順番待ちは verify-race-bundle-queue.js が見る
   today: () => "2026-03-02",
   build: async (raceId) => {
     built.push(raceId);
@@ -33,7 +34,7 @@ const race = (n) => `2026-02-01-12-${String(n).padStart(2, "0")}`;
 let open;
 gate = new Promise((resolve) => (open = resolve));
 const running = Array.from({ length: MAX_BUILDS }, (_, i) => get(race(i + 1)));
-assert.deepEqual(await get(race(MAX_BUILDS + 1)), { status: 503, cache: "no-store" });
+assert.deepEqual(await get(race(MAX_BUILDS + 1)), { status: 503, cache: "no-store", body: '{"code":"BUSY"}' });
 running.push(get(race(1)));
 assert.equal(built.length, MAX_BUILDS);
 open();
