@@ -68,19 +68,21 @@ export function getRacerPeriodStats(racerIds, raceDate) {
         }
         try {
           // 5期は最大4つの period_year にまたがる。年で絞って取り、範囲外の期は落とす（6人×最大8行）
-          const { data } = await supabase
+          const statsRead = supabase
             .from("racer_period_stats")
             .select(PERIOD_STATS_COLUMNS.join(", "))
             .in("period_year", years)
             .in("racer_id", ids);
           // 前期を「期として」取り込んだか。選手ごとの欠け（長期休場で fan に載らない等）では判定しない。
           // 公式の fan は期の終わりから15〜60日遅れて公開されるため、11/1・5/1 からしばらくは0行になる
-          const { data: latestRows } = await supabase
+          const latestRead = supabase
             .from("racer_period_stats")
             .select("racer_id")
             .eq("period_year", latest.periodYear)
             .eq("period_no", latest.periodNo)
             .limit(1);
+          // 2本は互いに依らないので並べる（直列だとレース詳細の最初の数字が往復1回ぶん遅れる）
+          const [{ data }, { data: latestRows }] = await Promise.all([statsRead, latestRead]);
           const rows = (data ?? []).filter((r) =>
             periods.some(
               (p) =>
