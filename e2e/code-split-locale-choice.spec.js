@@ -35,7 +35,8 @@ for (const [second, url, lang] of [["한국어", /\/ko\/$/, "ko"], ["日本語",
 }
 
 test("訳が取れない時は選んだ言語の一言を出し、再試行でその言語になる", async ({ page }) => {
-  await page.route(BUNDLE, (route) => route.abort());
+  let blocked = true;
+  await page.route(BUNDLE, (route) => (blocked ? route.abort() : route.fallback()));
   let loads = 0;
   page.on("load", () => loads++);
   await page.goto("/");
@@ -47,7 +48,7 @@ test("訳が取れない時は選んだ言語の一言を出し、再試行で�
   await choose(page, "English");
   const notice = page.locator(".locale-load-error");
   await expect(notice).toContainText("Couldn't load English.");
-  await page.unroute(BUNDLE);
+  blocked = false;
   await notice.getByRole("button", { name: "Retry" }).click();
   await expect(page).toHaveURL(/\/en\/$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
