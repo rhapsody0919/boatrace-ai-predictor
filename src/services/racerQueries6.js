@@ -1,6 +1,6 @@
 // 領域: racer。レースの頁の「イン屋」の札（前付けの割合）の読み
 
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { withCache, fetchAllByIn } from "./core.js";
 import { getRacerLatestRow } from "./racerQueries.js";
 import { getRacerScopedRaceStats } from "./racerQueries2.js";
