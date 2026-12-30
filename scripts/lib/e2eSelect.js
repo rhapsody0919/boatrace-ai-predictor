@@ -232,7 +232,7 @@ function mapProblem(map, now) {
  * @returns {{ specs: Iterable<string>, note?: string } | { full: string } | null} null は数えないパス
  */
 function specsForPath(path, ctx) {
-  const { bySrc, importers, sinceMap, specFiles } = ctx;
+  const { bySrc, specFiles } = ctx;
   if (IGNORED.some((r) => r.test(path))) return null;
   if (DOCS.test(path))
     return bySrc.has(path) ? { specs: bySrc.get(path) } : null;
@@ -240,12 +240,18 @@ function specsForPath(path, ctx) {
   // 消した spec は流す物が無い（今の一覧を渡されたときだけ分かる）
   if (spec)
     return specFiles && !specFiles.has(spec[1]) ? null : { specs: [spec[1]] };
+  return specsForSrc(path, ctx);
+}
+
+/** src と、それ以外で規則に当たらないファイル */
+function specsForSrc(path, ctx) {
   const global = FULL_SRC.some((r) => r.test(path));
   if (!global && CSS.test(path)) return specsForCss(path, ctx);
   if (!global && LOCALE.test(path)) return specsForLocale(path, ctx);
   if (!SRC_CODE.test(path) || global) {
     return { full: `規則に当たらない・全体に効くファイル: ${path}` };
   }
+  const { bySrc, importers, sinceMap } = ctx;
   const own = bySrc.get(path);
   if (!own && ctx.added.has(path)) {
     const via = specsViaImporters(path, ctx);
