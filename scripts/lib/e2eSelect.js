@@ -243,6 +243,14 @@ function specsForPath(path, ctx) {
   return specsForSrc(path, ctx);
 }
 
+/** 表に無い src。この PR で足したファイルだけ、読む側の spec を使う */
+function specsForUnmapped(path, ctx) {
+  const via = ctx.added.has(path) ? specsViaImporters(path, ctx) : null;
+  return via
+    ? { specs: via, note: `新しい ${path} → ${via.size} spec` }
+    : { full: `表に無い src: ${path}` };
+}
+
 /** src と、それ以外で規則に当たらないファイル */
 function specsForSrc(path, ctx) {
   const global = FULL_SRC.some((r) => r.test(path));
@@ -253,11 +261,7 @@ function specsForSrc(path, ctx) {
   }
   const { bySrc, importers, sinceMap } = ctx;
   const own = bySrc.get(path);
-  if (!own && ctx.added.has(path)) {
-    const via = specsViaImporters(path, ctx);
-    if (via) return { specs: via, note: `新しい ${path} → ${via.size} spec` };
-  }
-  if (!own) return { full: `表に無い src: ${path}` };
+  if (!own) return specsForUnmapped(path, ctx);
   const users = importers[path] ?? [];
   const fresh = users.find((u) => sinceMap.has(u));
   if (fresh) return { full: `表の後に ${fresh} が ${path} を読むようになった` };
