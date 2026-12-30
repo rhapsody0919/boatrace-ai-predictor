@@ -132,5 +132,15 @@ const gap = [
 ];
 assert.deepEqual(held(gap), { n: 5, x: 3 });
 assert.deepEqual(held([...gap].reverse()), { n: 5, x: 3 }, "並びに依らない");
+// 走の記録より前に始まった期（2025-11〜）は、値のある走が出るまで F の本数が分からないので数えない
+assert.deepEqual(
+  held([
+    run(null, 2, 2, "2025-12-10", { isFlying: true }),
+    run(null, 2, 2, "2025-12-11"),
+    run(1, 2, 2, "2025-12-20"),
+    run(null, 2, 1, "2026-03-01"),
+  ]),
+  { n: 2, x: 1 },
+);
 
 console.log("OK: 龍神ヒントの候補の選び方（見出しの順・①の1行・モーター・風）");
