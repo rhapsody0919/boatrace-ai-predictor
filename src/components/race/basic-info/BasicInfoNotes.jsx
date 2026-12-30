@@ -53,13 +53,20 @@ export default function BasicInfoLegends({
 }
 
 // 棒の長さの決め方の注記（6艇の中の最小〜最大か、今日出走する選手の最小〜最大か）
-export function BarScaleNotes({ scale, rates }) {
+export function BarScaleNotes({ scale, rates, shared }) {
   const { t } = useTranslation();
   return (
     <>
-      {/* 公式の勝率の取得の失敗。棒の「—」（値が無い）と区別する */}
+      {/* 公式の率と F・L の本数は1本の読み。欠けた物を言う（率を使わない表示でも F・L は欠ける） */}
       {rates.officialRatesFailed && (
-        <InlineFetchError onRetry={rates.retryOfficialRates} />
+        <InlineFetchError
+          message={t(
+            shared.needsOwnAggregation || shared.filters.metric === "avgSt"
+              ? "basicInfo.flyingCountsError"
+              : "basicInfo.officialRatesError",
+          )}
+          onRetry={rates.retryOfficialRates}
+        />
       )}
       {/* 勝率（公式の点数）・平均STの棒は、6艇の中の最小〜最大で長さを決める。
           平均STは差が0.03秒でも棒の長さが10%と100%に開くので、長さだけで差の大きさを

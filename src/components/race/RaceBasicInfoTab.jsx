@@ -316,7 +316,7 @@ function BasicInfoBarBlock({ row, shared }) {
 function NowBars({ values, shared, scale, src }) {
   return (
     <>
-      <BarScaleNotes scale={scale} rates={src} />
+      <BarScaleNotes scale={scale} rates={src} shared={shared} />
       {/* PC（1200px 以上）は棒を左、凡例を右の2段（BOA-881）。1199px 以下は囲みが無いのと同じ */}
       <div className="race-split">
         <div className="race-split__main">
