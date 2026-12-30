@@ -56,19 +56,21 @@ function readKind(path, method) {
   return method === "GET";
 }
 
+/** 相対 URL の予想は自サイトへの内部の呼び出しにする。合言葉つきなので転送は追わない */
+async function readPredictions(store, url) {
+  const headers = internalApiHeaders("race-bundle");
+  const response = await store.realFetch(`${store.origin}${url}`, { headers, signal: store.signal, redirect: "error" });
+  if (response.ok) {
+    const body = await response.clone().json().catch(() => null);
+    if (Array.isArray(body?.races) && body.races.length === 0) store.emptyDay = true;
+  }
+  return response;
+}
+
 async function read(store, input, init) {
   const url = String(input);
   const method = String(init.method ?? "GET").toUpperCase();
-  if (url.startsWith("/api/predictions/")) {
-    const headers = internalApiHeaders("race-bundle");
-    // 合言葉つきなので転送は追わない
-    const response = await store.realFetch(`${store.origin}${url}`, { headers, signal: store.signal, redirect: "error" });
-    if (response.ok) {
-      const body = await response.clone().json().catch(() => null);
-      if (Array.isArray(body?.races) && body.races.length === 0) store.emptyDay = true;
-    }
-    return response;
-  }
+  if (url.startsWith("/api/predictions/")) return readPredictions(store, url);
   if (!url.startsWith(`${store.supabaseOrigin}/`) || !readKind(url.slice(store.supabaseOrigin.length), method)) {
     store.refused.push(`${method} ${url.slice(0, 200)}`);
     throw new Error(`束では読まない要求: ${method} ${url.split("?")[0]}`);
