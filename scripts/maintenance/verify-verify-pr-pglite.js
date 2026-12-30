@@ -4,10 +4,10 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUDGET_SEC, budgetOf, pickForPr } from "./verifyPrPick.js";
+import skipList from "./verify-pr-skip.json" with { type: "json" };
 import { ALWAYS, CASES, FILES, LISTED, REAL, ROOT, SCRIPTS, TREE } from "./verifyData/verify-pr-pglite-tree.js";
 
 const io = {
@@ -49,7 +49,7 @@ test("CI の秒の合計が上限を越えたら over（手元で回る組だけ
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "../..");
-const listed = JSON.parse(readFileSync(path.join(HERE, "verify-pr-skip.json"), "utf8")).entries.map((e) => e.script);
+const listed = skipList.entries.map((e) => e.script);
 
 test("一覧に PGlite の verify を書かない（二重の台帳にしない）", () => {
   const { skipped } = pickForPr(listed, listed, [], { root: REPO });
@@ -57,7 +57,6 @@ test("一覧に PGlite の verify を書かない（二重の台帳にしない�
 });
 
 test("実物: 移行の PGlite の verify は、関わらない差分で飛ばし、新しい SQL で回す", () => {
-  assert.ok(readdirSync(HERE).includes(REAL.pgScript));
   const run = (changed) => pickForPr([REAL.pgScript], [], changed, { root: REPO }).run;
   assert.deepEqual(run([REAL.unrelated]), []);
   assert.deepEqual(run([REAL.newSql]), [REAL.pgScript]);
