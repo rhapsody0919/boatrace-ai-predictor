@@ -14,8 +14,15 @@ export const localeChunks = (bundle) =>
     }),
   );
 
+/** URL の接頭辞から、先に取る訳の塊の URL（ja・知らない接頭辞は undefined）。
+ *  head の script にこの関数の文のまま入れるので、外の物を読まない */
+export function preloadHref(chunks, pathname) {
+  const lng = pathname.split("/")[1];
+  return Object.prototype.hasOwnProperty.call(chunks, lng) ? chunks[lng] : undefined;
+}
+
 export const localePreloadTags = (chunks) => {
   if (Object.keys(chunks).length === 0) return [];
-  const script = `(function(){var p=${JSON.stringify(chunks)}[location.pathname.split("/")[1]];if(!p)return;var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=p;document.head.appendChild(l)})()`;
+  const script = `(function(){var p=(${preloadHref})(${JSON.stringify(chunks)},location.pathname);if(!p)return;var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=p;document.head.appendChild(l)})()`;
   return [{ tag: "script", children: script, injectTo: "head" }];
 };

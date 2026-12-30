@@ -10,8 +10,8 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { runInNewContext } from "node:vm";
 import { build } from "vite";
+import { localeChunks, preloadHref } from "../../src/pure/localePreload.js";
 import { adaptCopiedRacerHtml, mainAssetsOf } from "../lib/racerSnapshotPlan.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -51,23 +51,14 @@ const mainAssets = mainAssetsOf(indexHtml);
 assert.ok(mainAssets, "index.html から main の js・css が取れない");
 assert.equal(mainAssets.css, `/${css[0]}`);
 
-// index.html の head の script: /en/ 等では訳の塊を本体と同時に取り始め、ja では何も足さない
-const preloadScript = indexHtml.match(/<script>(\(function\(\)\{var p=.*?)<\/script>/)?.[1];
-assert.ok(preloadScript, "訳の先読みの script が index.html に無い");
-const preloaded = (pathname) => {
-  const links = [];
-  runInNewContext(preloadScript, {
-    location: { pathname },
-    document: { createElement: () => ({}), head: { appendChild: (link) => links.push(link) } },
-  });
-  return links.map((link) => link.href);
-};
+// /en/ 等で先に取る訳の塊: このビルドの束から拾い、head の script に入っている。実際に head で効くかは e2e/code-split-locales
+const chunks = localeChunks(Object.fromEntries(output.map((o) => [o.fileName, o])));
 for (const lng of ["en", "zh-TW", "ko"]) {
   const chunk = output.find((o) => o.type === "chunk" && o.facadeModuleId?.endsWith(`/locales/${lng}/common.json`));
-  assert.deepEqual(preloaded(`/${lng}/venues`), [`/${chunk.fileName}`], `${lng} の訳の塊を先読みしない`);
+  assert.equal(preloadHref(chunks, `/${lng}/venues`), `/${chunk.fileName}`, `${lng} の訳の塊を先読みしない`);
+  assert.ok(indexHtml.includes(`/${chunk.fileName}`), `${lng} の訳の塊が index.html の script に無い`);
 }
-assert.deepEqual(preloaded("/"), []);
-assert.deepEqual(preloaded("/racer/4320"), []);
+for (const path of ["/", "/racer/4320", "/fr/venues", "/constructor/x"]) assert.equal(preloadHref(chunks, path), undefined, path);
 
 // 前のビルドで描いた選手ページ（main の hash だけが違う）を、このビルドに写せる
 const previous = indexHtml
