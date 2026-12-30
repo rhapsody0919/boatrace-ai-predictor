@@ -1,14 +1,14 @@
 // src/services/supabaseDataService.js から scripts/maintenance/split-data-layer.mjs で字のまま移した（領域: motor）。
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
-import { supabase } from "./supabaseClient";
+import { supabase } from "./supabaseClient.js";
 import { isWithinFreshMotorWindow } from "../utils/motorFreshRate.js";
 import { isUsableRaceResult } from "../utils/raceResultUsable.js";
 import {
   PRETEST_LOOKBACK_DAYS,
   pickLatestPretestByRacer,
   shiftDate,
-} from "../utils/pretestRows";
+} from "../utils/pretestRows.js";
 import { computeMotorPowerIndex } from "../utils/motorPowerIndex.js";
 import { chunkArray, isPermissionDeniedError, withCache } from "./core.js";
 import { makeMotorPretest } from "../pure/motorModel.js";
