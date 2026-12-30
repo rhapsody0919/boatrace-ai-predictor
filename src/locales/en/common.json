@@ -3044,6 +3044,8 @@
     "periodSummary": "▸ Filter by period",
     "winRateSwitchCaveat": "* With a grade or period filter, this shows the 1st-place rate (% of races won under those conditions), not the official win-rate points",
     "relativeBarNote": "Bar length = compared within these 6 boats",
+    "officialRatesError": "Couldn't load the official win, top-2 and top-3 rates or the F and L counts",
+    "flyingCountsError": "Couldn't load the F and L counts",
     "flyingLegendLabel": "What the F (false start) and L (late start) counts mean",
     "accidentLegendLabel": "What the accident-rate marks mean",
     "dayMedianNote": "Line = middle of today’s racers ({{n}} racers)",

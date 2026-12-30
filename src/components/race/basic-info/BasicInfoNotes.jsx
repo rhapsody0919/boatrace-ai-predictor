@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import TermHintButton from "../TermHintButton";
+import InlineFetchError from "../../InlineFetchError";
 import { ACCIDENT_BADGE_MIN_STARTS } from "../../../utils/accidentRate";
 
 // 事故率の今期の日付（AccidentSummary と同じ書き方）。日付が無ければ出さない
@@ -52,10 +53,21 @@ export default function BasicInfoLegends({
 }
 
 // 棒の長さの決め方の注記（6艇の中の最小〜最大か、今日出走する選手の最小〜最大か）
-export function BarScaleNotes({ scale }) {
+export function BarScaleNotes({ scale, rates, shared }) {
   const { t } = useTranslation();
   return (
     <>
+      {/* 公式の率と F・L の本数は1本の読み。欠けた物を言う（率を使わない表示でも F・L は欠ける） */}
+      {rates.officialRatesFailed && (
+        <InlineFetchError
+          message={t(
+            shared.needsOwnAggregation || shared.filters.metric === "avgSt"
+              ? "basicInfo.flyingCountsError"
+              : "basicInfo.officialRatesError",
+          )}
+          onRetry={rates.retryOfficialRates}
+        />
+      )}
       {/* 勝率（公式の点数）・平均STの棒は、6艇の中の最小〜最大で長さを決める。
           平均STは差が0.03秒でも棒の長さが10%と100%に開くので、長さだけで差の大きさを
           読ませないよう書き添える（#1064 ファン評価2周目）。画面には何と比べたかだけを短く、

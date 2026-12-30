@@ -2328,6 +2328,8 @@
     "periodSummary": "▸ 期間で絞り込む",
     "winRateSwitchCaveat": "※グレード・期間で絞り込むと、公式の勝率（点数）ではなく、その条件で1着になった割合（1着率、%）を出します",
     "relativeBarNote": "棒の長さ＝この6艇の中の比べ",
+    "officialRatesError": "公式の勝率・連対率と F・L の本数を読み込めませんでした",
+    "flyingCountsError": "F・L の本数を読み込めませんでした",
     "flyingLegendLabel": "F（フライング）・L（出遅れ）の本数の意味",
     "accidentLegendLabel": "事故率の目印の意味",
     "dayMedianNote": "縦の線＝今日出走する選手（{{n}}人）の真ん中",
