@@ -28,6 +28,7 @@ import { useLocalizedPath } from "../hooks/useLocalizedPath";
 import { useNowHHMM } from "../hooks/useNowHHMM";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { useSocialMeta } from "../hooks/useSocialMeta";
+import { openRaceBundle } from "../services/bundleQueries.js";
 import { parseRaceId } from "../utils/raceId";
 import { getTodayJST } from "../utils/dateUtils";
 import { getRaceStatus } from "../utils/raceStatus";
@@ -184,6 +185,11 @@ function useRaceDetailData(raceId) {
   const parsed = parseRaceId(raceId);
   const date = parsed?.date;
   const isToday = date === getTodayJST();
+
+  // 子の読みより先に束を取り始める（旗が切なら何もしない。ADR-0122）
+  useMemo(() => {
+    if (date) openRaceBundle(raceId, date < getTodayJST());
+  }, [raceId, date]);
 
   const { races: allRaces, loading, error } = useDatePredictions(date);
   const nowHHMM = useNowHHMM(isToday);

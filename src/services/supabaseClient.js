@@ -41,6 +41,8 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { createRelayFetch } from "../pure/relayFetch.js";
+import { onClearCache } from "./cacheQueries.js";
+import { bundleFetch, closeRaceBundle } from "./bundleQueries.js";
 
 // 素の Node（束の口、ADR-0122）では import.meta.env が無いので process.env から読む。匿名キーだけで、サービスキーは読まない。
 // 画面の build では process は無い
@@ -92,12 +94,17 @@ function relayFetchForThisPage() {
   );
 }
 
+// 更新の操作の後は束を使わない
+onClearCache(closeRaceBundle);
+
 function createThrowingClient(url, key) {
   const relayFetch = relayFetchForThisPage();
+  // Node（束の口）では包まない
+  const clientFetch = typeof window === "undefined" ? relayFetch : bundleFetch(relayFetch);
   const client = createClient(
     url,
     key,
-    relayFetch ? { global: { fetch: relayFetch } } : undefined,
+    clientFetch ? { global: { fetch: clientFetch } } : undefined,
   );
 
   const rawFrom = client.from.bind(client);

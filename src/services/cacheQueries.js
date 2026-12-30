@@ -240,6 +240,11 @@ export function withCache(
 export const cachedAt = (key) => cache.memory.get(key)?.timestamp ?? readCacheEntry(CACHE_PREFIX + key)?.timestamp ?? null;
 
 // キャッシュクリア（手動更新時に使用）
+// 更新の操作を知りたい側（まとめ読みの束）が登録する。ここから supabaseClient.js は読まない（試験が差し替えるため）
+const clearListeners = new Set();
+export const onClearCache = (listener) => clearListeners.add(listener);
+
 export function clearCache(key = null) {
+  for (const listener of clearListeners) listener();
   cache.clear(key);
 }
