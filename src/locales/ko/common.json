@@ -147,6 +147,7 @@
     "metaSummaryPlain": "{{venue}}의 1코스 1착률은 {{to}}까지 1년({{races}}레이스) {{rate}}%로 전국 {{national}}%와의 차이는 분명하지 않다. ",
     "backToVenues": "← 경정장 목록으로",
     "jumpToNextRace": "{{race}}R로",
+    "officialLabelsTiming": "'진입 고정', '안정판 사용' 표시는 마감 약 60분 전부터 나옵니다.",
     "nextDeadlineMarker": "{{venue}} 다음 마감 {{race}}R {{time}}",
     "allClosedMarker": "{{venue}} 오늘 레이스는 모두 마감",
     "courseSectionLink": "{{venue}}의 진입 코스별 성적과 특징 (최근 1년) 보기 ↓",

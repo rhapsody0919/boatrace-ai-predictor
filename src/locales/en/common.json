@@ -148,6 +148,7 @@
     "metaSummaryPlain": "{{venue}}: Course 1 win rate {{rate}}% over the year to {{to}} ({{races}} races); the gap from the national {{national}}% is unclear. ",
     "backToVenues": "← Back to venues",
     "jumpToNextRace": "Go to R{{race}}",
+    "officialLabelsTiming": "The \"Fixed courses\" and \"Stabilizers on\" labels appear from about 60 minutes before each betting deadline.",
     "nextDeadlineMarker": "{{venue}}: next deadline R{{race}} {{time}}",
     "allClosedMarker": "{{venue}}: all races today have closed",
     "courseSectionLink": "See {{venue}}'s results by starting course (last 12 months) ↓",
