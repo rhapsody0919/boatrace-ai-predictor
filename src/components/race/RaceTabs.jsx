@@ -31,6 +31,7 @@ import { useTranslation } from "react-i18next";
 import { trackEvent } from "../../utils/analytics";
 import { useResumeWatcher } from "../../hooks/useResumeRefresh.js";
 import InlineFetchError from "../InlineFetchError";
+import { useIdlePrefetch } from "./partPrefetch";
 import "./RaceTabs.css";
 
 // 選択中のタブIDの状態と、その初回計測・defaultTabId 変化時のリセット
@@ -123,6 +124,8 @@ function TabBar({ tabs, activeTab, barRef, onSelect }) {
           aria-selected={tab.id === activeTab?.id}
           className={`race-tabs-btn${tab.id === activeTab?.id ? " is-active" : ""}`}
           onClick={() => onSelect(tab.id)}
+          onPointerDown={tab.prefetch}
+          onFocus={tab.prefetch}
         >
           <TabName tab={tab} />
         </button>
@@ -175,6 +178,7 @@ function RaceTabs({
   }, [activeTab?.id]);
 
   const barRef = useRef(null);
+  useIdlePrefetch(tabs);
 
   const handleSelect = (id, forceScroll = false) => {
     // どのタブが実際に押されているかを残す（BOA-454）。並び順を決めた根拠は
