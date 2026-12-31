@@ -4,7 +4,12 @@
 import { supabase } from "./supabaseClient.js";
 import { stDeviation } from "../utils/stDeviation.js";
 import { winnerEntryCourseOf } from "../utils/raceOutcome.js";
-import { chunkArray, fetchAllByIn, withCache } from "./core.js";
+import {
+  abandonRequest,
+  chunkArray,
+  fetchAllByIn,
+  withCache,
+} from "./core.js";
 import { makeRaceEntry } from "../pure/raceModel.js";
 import { raceWindowStart } from "../pure/raceId.js";
 
@@ -130,12 +135,19 @@ export async function getRaceWinnerCourses(raceIds) {
  * 「今期」かつグレード条件無し（=全レース）の場合はこの値をそのまま使う。
  * グレード・期間で絞り込む場合は別途getRacerScopedRaceStatsで自社集計する
  */
+// v2: F数バッジ（phase a T5-3）のために f_count / l_count を足したので版を上げる。
+// **v2 は raceId より前に置く**。後ろに付けると inferTtlFromKey の
+// 「末尾がYYYY-MM-DD-VV-RR」パターンにマッチしなくなり、過去レースの
+// 7日TTLが30分に落ちる
+const officialRatesKey = (raceId) => `race-entry-official-rates-v2-${raceId}`;
+
+// 返事が来ないまま諦めた読みを外し、次の呼び出しで取り直す
+export function abandonRaceEntryOfficialRatesBreakdown(raceId) {
+  abandonRequest(officialRatesKey(raceId));
+}
+
 export function getRaceEntryOfficialRatesBreakdown(raceId) {
-    // v2: F数バッジ（phase a T5-3）のために f_count / l_count を足したので版を上げる。
-    // **v2 は raceId より前に置く**。後ろに付けると inferTtlFromKey の
-    // 「末尾がYYYY-MM-DD-VV-RR」パターンにマッチしなくなり、過去レースの
-    // 7日TTLが30分に落ちる
-    return withCache(`race-entry-official-rates-v2-${raceId}`, async () => {
+    return withCache(officialRatesKey(raceId), async () => {
       if (!supabase) {
         console.error("Supabase client not initialized");
         return [];
