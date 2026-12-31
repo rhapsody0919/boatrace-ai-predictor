@@ -45,10 +45,12 @@ export function thirdGiven(p, i, j) {
     .sort((x, y) => (y.p ?? 0) - (x.p ?? 0) || x.boat - y.boat);
 }
 
-/** 120通りを見込みの高い順に（同じ値は辞書順） */
-export function rankedTrifecta(p) {
+/** 120通りを見込みの高い順に（同じ値は辞書順）。欠場の艇を含む組は外す */
+export function rankedTrifecta(p, absent = new Set()) {
   assertTrifecta(p);
-  return TRIFECTA_ORDER.map((combo, n) => ({ combo, p: p[n] })).sort((x, y) => y.p - x.p);
+  return TRIFECTA_ORDER.map((combo, n) => ({ combo, p: p[n] }))
+    .filter(({ combo }) => !combo.some((b) => absent.has(b)))
+    .sort((x, y) => y.p - x.p);
 }
 
 /**
@@ -62,10 +64,11 @@ export function argmaxBoat(values) {
 }
 
 /** 1着・2着の見込みが最大の1組 [1着, 2着]。同じ値は辞書順で先の組（画面の初期選択と日ごとの集計で共通） */
-export function topExacta(p) {
+export function topExacta(p, absent = new Set()) {
   const m = firstSecondMatrix(p);
-  return TRIFECTA_ORDER.reduce(
+  const pairs = TRIFECTA_ORDER.filter(([i, j]) => !absent.has(i) && !absent.has(j));
+  return pairs.reduce(
     (best, [i, j]) => (m[i - 1][j - 1] > m[best[0] - 1][best[1] - 1] ? [i, j] : best),
-    [1, 2],
+    [pairs[0][0], pairs[0][1]],
   );
 }
