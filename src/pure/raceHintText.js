@@ -196,7 +196,8 @@ function against(c, rate, p0, lead) {
   return Boolean(lead.toOne) && toOne !== lead.toOne;
 }
 
-// 本人の一言。線に届かない段は、級の平均と比べて多め・少なめと言う。「得意」は半分以上の時だけ。
+// 本人の一言。「得意」は半分以上の時だけ。級の平均との高低は、差を言える段だけ「高い」、ほかは過去の事実で
+// 「高かった・低かった」。30走未満は「2倍以上・半分以下」も言わない（平均が5%未満のコースは10走1勝でも2倍になる）
 // 「平均くらい」は1コースだけで言い、2〜6コースは言い切らずに走数と勝った数を書く
 const counted = ([n, x]) => `${n}走${x}勝`;
 
@@ -212,9 +213,13 @@ function laneText(name, course, grade, verdict, cell, p0) {
   if (verdict === "above" && often)
     return `${name}は${course}コースでよく勝っている`;
   const than = `${name}の${course}コース1着率は、${grade}平均`;
-  if (verdict === "below")
-    return `${than}${gap(rate, p0 / 2) <= 0 ? "の半分以下" : "より低い"}`;
-  return `${than}${gap(rate, 2 * p0) >= 0 ? "の2倍以上" : "より高い"}`;
+  const up = verdict !== "below";
+  const tense = verdict === "strong" ? "" : "だった";
+  const far = up ? gap(rate, 2 * p0) >= 0 : gap(rate, p0 / 2) <= 0;
+  if (far && cell[0] >= SAY_LINES.runs)
+    return `${than}の${up ? "2倍以上" : "半分以下"}${tense}`;
+  if (verdict === "strong") return `${than}より高い`;
+  return `${than}より${up ? "高かった" : "低かった"}`;
 }
 
 // before は2枚目の時の1枚目の向き（逆なら「ただ、」を付ける）

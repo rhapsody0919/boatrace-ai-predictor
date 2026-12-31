@@ -122,7 +122,7 @@ assert.equal(one.basis, null);
 const few = lines(self(40, 22)).find((l) => l.family === "person1");
 assert.equal(
   few.text,
-  "①松田の1コース1着率は、A1平均より低い",
+  "①松田の1コース1着率は、A1平均より低かった",
   "40走でも z が 3 に届かない",
 );
 assert.deepEqual(few.conds, []);
@@ -161,7 +161,7 @@ assert.equal(
 assert.equal(lane(100, 47), "①松田は1コースで苦戦");
 assert.equal(
   lane(20, 9),
-  "①松田の1コース1着率は、A1平均より低い",
+  "①松田の1コース1着率は、A1平均より低かった",
   "30走未満は苦戦と書かない",
 );
 
@@ -183,35 +183,15 @@ assert.deepEqual(
   ["loss"],
 );
 
-// 本人の級の平均との言い分け: 2倍ちょうど・半分ちょうどが境目。③の F持ちは、線を超える物が1つある形にする土台
-const vsGrade = (x, n = 100) =>
+// 差を言えない会場の過去形は、全国より上なら「多かった」
+assert.equal(
   lines(
-    {
-      input: {
-        ...input,
-        windSpeed: 2,
-        boats: input.boats.map((b) => ({
-          ...b,
-          grade: "B1",
-          flying: b.id === 3,
-          course:
-            b.id === 2 ? { n, x, from: "2025-05-01", to: "2026-10-31" } : null,
-          fRuns: null,
-        })),
-      },
-      wind: {},
-    },
-    {},
-    {
-      "gcourse|B1|2": [10000, 1200],
-      "F|B1・B1|3|1": [3000, 1800],
-      "F|B1・B1|3|0": [30000, 13500],
-    },
-  ).find((l) => l.family === "person")?.text;
-assert.match(vsGrade(24), /②乙の2コース1着率は、B1平均の2倍以上$/);
-assert.match(vsGrade(23), /②乙の2コース1着率は、B1平均より高い$/);
-assert.match(vsGrade(6), /②乙の2コース1着率は、B1平均の半分以下$/);
-assert.match(vsGrade(14, 200), /②乙の2コース1着率は、B1平均より低い$/);
+    self(0, 0),
+    { windSpeed: 2 },
+    { "venue|A1・A1|06": [200, 88], "pair|A1・A1": [50000, 17000] },
+  )[0]?.text,
+  "浜名湖は、①の1着が全国より多かった",
+);
 
 console.log(
   "OK: 龍神ヒントの一言（言い切る線・平均くらい・でも・今日の条件の走）",

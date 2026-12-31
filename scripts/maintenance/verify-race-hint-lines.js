@@ -65,8 +65,8 @@ const person = (race, boat, cells, wind) =>
 // 全体が強くて風が弱い例と、その逆。どちらも一言と値は全体で、風の成績は事実で持つ（①は行を出すための土台）
 const lead = [200, 150];
 for (const [all, windy, text] of [
-  [[40, 9], [10, 1], "②松田の2コース1着率は、B1平均より高い"],
-  [[100, 5], [10, 8], "②松田の2コース1着率は、B1平均の半分以下"],
+  [[40, 9], [10, 1], "②松田の2コース1着率は、B1平均より高かった"],
+  [[100, 5], [10, 8], "②松田の2コース1着率は、B1平均の半分以下だった"],
 ]) {
   const race = input({ 1: lead, 2: all });
   const line = person(race, 2, {}, { 2: [2, ...windy] });
@@ -79,7 +79,7 @@ for (const [all, windy, text] of [
 }
 // 1コースの本人の向き。弱い値を「多め」と書かない
 const one = (all) => person(input({ 1: all }), 1).text;
-assert.equal(one([100, 36]), "①松田の1コース1着率は、B1平均より低い");
+assert.equal(one([100, 36]), "①松田の1コース1着率は、B1平均より低かった");
 assert.equal(one([20, 12]), "①松田は1コースでよく勝っている");
 // 差を言えて半分に届かない時は「多かった」
 assert.equal(
@@ -166,5 +166,24 @@ assert.deepEqual(
   count([run("2026-05-02"), run("2026-06-01"), run("2026-07-01")]),
   { n: 0, x: 0 },
 );
+
+// 級の平均との言い分け: 2倍ちょうど・半分ちょうどと、30走の境目。③の F持ちは、線を超える物が1つある形にする土台
+const vsGrade = (x, n = 100) => {
+  const race = input({ 2: [n, x] }, { windSpeed: 2 });
+  race.boats[2].flying = true;
+  return lines(race, {
+    "F|B1・B1|3|1": [3000, 1800],
+    "F|B1・B1|3|0": [30000, 13500],
+  }).find((l) => l.family === "person")?.text;
+};
+assert.match(vsGrade(24), /②松田の2コース1着率は、B1平均の2倍以上$/);
+assert.match(vsGrade(23), /②松田の2コース1着率は、B1平均より高い$/);
+assert.match(vsGrade(6), /②松田の2コース1着率は、B1平均の半分以下だった$/);
+assert.match(vsGrade(14, 200), /②松田の2コース1着率は、B1平均より低かった$/);
+assert.match(vsGrade(8, 30), /B1平均の2倍以上だった$/);
+assert.match(vsGrade(8, 29), /B1平均より高かった$/);
+// ①は級の平均が高いので、半分以下の境目はここで見る
+assert.equal(one([30, 6]), "①松田の1コース1着率は、B1平均の半分以下だった");
+assert.equal(one([29, 6]), "①松田の1コース1着率は、B1平均より低かった");
 
 console.log("OK: 龍神ヒントの本人の一言の値と言い分けの境目");
