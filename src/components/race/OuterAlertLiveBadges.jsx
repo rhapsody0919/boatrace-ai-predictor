@@ -8,15 +8,15 @@ import TermHintButton from "./TermHintButton";
 import OuterAlertMarks from "./OuterAlertMarks";
 import DatedText from "./DatedText";
 import { liveRecordRows } from "../../pure/exhibitionStory.js";
-import { LIVE_ALERT_BASE, LIVE_ALERT_RECORD } from "../../pure/outerAlertLiveView.js";
+import { LIVE_ALERT_BASE, liveRecordOf } from "../../pure/outerAlertLiveView.js";
 import { say } from "../../pure/exhibitionStoryJa.js";
 
 const word = (key, params) => say({ key, params });
 // 展示の前の札（OuterAlertBadgeCard.jsx）と同じ断り
 const DISC = () => `買い目ではありません。${word("disclaimerShort")}${word("adult")}`;
 
-function Record({ boat }) {
-  return liveRecordRows(LIVE_ALERT_RECORD, LIVE_ALERT_BASE, boat).map((r) => (
+function Record({ record, boat }) {
+  return liveRecordRows(record, LIVE_ALERT_BASE, boat).map((r) => (
     <p className="oaba-kv" key={say(r.label)}>
       <span>{say(r.label)}</span>
       <span>
@@ -27,7 +27,7 @@ function Record({ boat }) {
   ));
 }
 
-function LiveBoat({ boat, past, liveOn, player }) {
+function LiveBoat({ boat, past, liveOn, player, record }) {
   return (
     <div className="oaba-row" data-testid={`oaba-${boat}`}>
       <p className="oaba-who">
@@ -37,7 +37,7 @@ function LiveBoat({ boat, past, liveOn, player }) {
         <small>{player?.grade}</small>
       </p>
       <OuterAlertMarks morningOn={Boolean(past)} liveOn={liveOn} />
-      {liveOn && <Record boat={boat} />}
+      {liveOn && record && <Record record={record} boat={boat} />}
     </div>
   );
 }
@@ -53,9 +53,10 @@ function NoAlert() {
   );
 }
 
-/** boats は [{boat, past|null, liveOn}]（past があるのは朝に付いた艇） */
-export default function OuterAlertLiveBadges({ boats, players }) {
+/** boats は [{boat, past|null, liveOn}]（past があるのは朝に付いた艇）。version は展示後の行の版 */
+export default function OuterAlertLiveBadges({ boats, players, version }) {
   if (boats.length === 0) return <NoAlert />;
+  const record = liveRecordOf(version);
   return (
     <section className={`oapc-card oaba oaba--live${boats.length === 1 ? " oaba--one" : ""}`} data-testid="oaba">
       <h3>
@@ -64,9 +65,9 @@ export default function OuterAlertLiveBadges({ boats, players }) {
       </h3>
       <p className="oaba-lead">{word("raceAlertSub")}</p>
       {boats.map((b) => (
-        <LiveBoat key={b.boat} {...b} player={players.find((p) => p.number === b.boat)} />
+        <LiveBoat key={b.boat} {...b} record={record} player={players.find((p) => p.number === b.boat)} />
       ))}
-      {boats.some((b) => b.liveOn) && (
+      {record && boats.some((b) => b.liveOn) && (
         <p className="oaba-note oaba-source">
           <DatedText text={word("liveSource")} />
         </p>

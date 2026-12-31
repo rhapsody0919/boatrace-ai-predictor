@@ -89,7 +89,7 @@ export default function OuterAlertBadgeCard({ row, players = [], live = null, ab
   const boats = alertBoatsOf(row).filter((a) => !absent?.has(a.boat));
   const liveBoats = liveBoatsOf(row, live, boats);
   const state = useRecent(boats.length > 0 && !liveBoats);
-  if (liveBoats) return <OuterAlertLiveBadges boats={liveBoats} players={players} />;
+  if (liveBoats) return <OuterAlertLiveBadges boats={liveBoats} players={players} version={live.live_model_version} />;
   if (boats.length === 0) return null;
   const parts =
     state.status === "ok"
