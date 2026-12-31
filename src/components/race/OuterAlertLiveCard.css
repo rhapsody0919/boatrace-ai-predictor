@@ -4,7 +4,7 @@
 /* 値は 375px と 1440px の実測（e2e/outer-alert-live-wait.spec.js） */
 .oalv-wait-table--pre { min-height: 2.5rem; }
 .oalv-wait-table--wait, .oalv-wait-table--after { min-height: 33rem; }
-.oalv-wait-rest--pre { min-height: 11rem; }
+.oalv-wait-rest--pre { min-height: 6.5rem; }
 .oalv-wait-rest--wait { min-height: 24.5rem; }
 .oalv-wait-rest--after { min-height: 45rem; }
 .oalv-axis, .oalv-row { display: grid; grid-template-columns: 9.4em minmax(0, 1fr) 3em; column-gap: 10px; align-items: center; }
@@ -61,7 +61,14 @@
 .oalv-win--main { font-size: var(--font-size-xl); font-weight: 700; }
 .oalv summary { display: list-item; min-height: 44px; line-height: 44px; font-size: var(--font-size-sm); color: var(--text-secondary); cursor: pointer; }
 /* カードの中のアラート: 枠を重ねず、上の線で区切る */
-.oalv .oapc-card.oaba { display: block; margin: 16px 0 0; padding: 0; border: 0; border-top: 2px solid var(--border-hairline); border-radius: 0; box-shadow: none; background: none; }
+/* 区切りの線はダークでも見える色（--border-hairline はダークで見えない）。1199px 以下は終わりにも引く */
+.oalv .oapc-card.oaba { display: block; margin: 16px 0 0; padding: 0; border: 0; border-top: 2px solid color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); border-radius: 0; box-shadow: none; background: none; }
+@media (max-width: 1199px) { .oalv .oapc-card.oaba { padding-bottom: 12px; border-bottom: 2px solid color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); } }
+/* 上の表の最後の行の下線と重ねない */
+.oalv .oalv-kv:has(+ .oaba) > div:last-child { border-bottom: 0; }
+/* アラートなしの1行は、線から離す */
+.oalv .oaba > .oaba-kv:only-child { margin-top: 12px; border-bottom: 0; }
+.oalv .oaba-disc, .oalv .oaba-side:not(:has(.oaba-note, .inline-fetch-error)) { display: none; }
 .oalv .oaba h3 { margin-top: 12px; font-size: var(--font-size-md); }
 .oalv-win--morning { gap: 10px; font-size: var(--font-size-sm); color: var(--text-secondary); }
 

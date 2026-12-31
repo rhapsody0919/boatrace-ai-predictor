@@ -54,3 +54,22 @@ test("1440px: 率の表が無いレースは1列（幅720px まで）", async ({
   expect(forecast.y).toBeGreaterThan(alert.y + alert.height - 1);
   expect(forecast.width).toBeLessThanOrEqual(720);
 });
+
+test("断りはカードのいちばん下に1回（読み込み中の後も見える）", async ({ page }) => {
+  await serve(page, {});
+  await open(page);
+  await expect(page.getByTestId("oalv-forecast")).toBeVisible({ timeout: 40000 });
+  for (const text of ["買い目ではありません。", "結果を保証するものではありません", "20歳以上"]) {
+    await expect(card(page).getByText(text, { exact: false }).filter({ visible: true })).toHaveCount(1);
+  }
+  await expect(card(page).locator(":scope > :last-child")).toContainText("20歳以上");
+});
+
+test("旗が切の画面のアラートの断りは残る", async ({ page }) => {
+  await serve(page, {});
+  await page.goto(`/race/${RACE_ID}?tab=aiPrediction`);
+  const disc = page.getByTestId("oaba").locator(".oaba-disc");
+  await expect(disc).toBeVisible({ timeout: 40000 });
+  await expect(disc).toContainText("買い目ではありません。結果を保証するものではありません。");
+  await expect(disc).toContainText("20歳以上");
+});

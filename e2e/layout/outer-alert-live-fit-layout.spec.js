@@ -48,5 +48,5 @@ for (const width of [375, 320])
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     const card = page.getByTestId("oalv");
     expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth), "カードの中のはみ出し").toBeLessThanOrEqual(0);
-    await expect(page.getByTestId("oaba").locator(".oaba-disc")).toContainText("買い目ではありません。");
+    await expect(page.getByTestId("oalv").locator(".oalv-disc")).toContainText("買い目ではありません。");
   });

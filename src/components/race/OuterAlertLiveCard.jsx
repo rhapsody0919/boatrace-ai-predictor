@@ -203,9 +203,10 @@ function Card({ raceId, status, closed, morning, live, players, weather, stage, 
         <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} alert={alert}>
           <Forecast status={status} morning={morning} live={live} absent={absent} />
           {after && <KeyValues rows={[{ label: { key: "hitRate" }, value: { key: "hitRateNone" } }]} />}
-          <p className="oalv-disc">{word("disclaimerShort")}</p>
-        </Exhibition>
+          </Exhibition>
       )}
+      {/* 断りはカードのいちばん下に1回（中のアラートの断りは CSS で出さない） */}
+      <p className="oalv-disc">{`買い目ではありません。${word("disclaimerShort")}${word("adult")}`}</p>
     </section>
   );
 }
