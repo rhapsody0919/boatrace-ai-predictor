@@ -15,9 +15,11 @@ const chips = (page) => page.locator(".race-detail-kicker [data-testid^='race-la
 async function open(page, answer, { width = 375, lang = "" } = {}) {
   await page.setViewportSize({ width, height: 812 });
   await page.route(LABELS_URL, answer);
+  const asked = page.waitForRequest(LABELS_URL);
   await page.goto(`${lang}/race/${RACE}`);
   await expect(page.locator(".page-header h1 .race-detail-stage")).toBeVisible({ timeout: 25000 });
   await expect(page.getByTestId("race-number-strip")).toBeVisible();
+  await asked;
 }
 const rows = (json) => (route) => route.fulfill({ status: 200, json });
 
@@ -49,6 +51,7 @@ for (const [label, answer] of [
 ]) {
   test(`${label}: 札も「札なし」の文も出さず、見出しと出走表は出る`, async ({ page }) => {
     await open(page, answer);
+    await page.waitForTimeout(500); // 応答が画面に届いた後も出ないこと
     await expect(chips(page)).toHaveCount(0);
     await expect(page.locator(".race-detail-kicker")).toHaveText(/^G1\?第13回ヤングダービー/);
   });
