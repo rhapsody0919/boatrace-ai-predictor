@@ -4716,8 +4716,8 @@
   "termHintReadingLabel": "How to read",
   "termHintVerifiedLabel": "What we checked",
   "termHints": {
-    "raceLabelFixedEntry": "Boats must take the course that matches their boat number: boat 1 starts from course 1, boat 2 from course 2, and so on.",
-    "raceLabelStabilizer": "On days with strong wind or waves, a plate that steadies the boat is fitted to each motor.",
+    "raceLabelFixedEntry": "In this race, every boat takes the course that matches its number (boat 1 in course 1, boat 6 in course 6). No boat moves to an inside course. This label appears about 60 minutes before the betting deadline.",
+    "raceLabelStabilizer": "In this race, a plate that steadies the boat is fitted to each motor because of strong wind or waves. This label appears about 60 minutes before the betting deadline, or later if the wind or waves pick up.",
     "myEntryTable": "The values are the same as the race card on the race page. Color marks the top 3 of the six boats in each row by shades of gold, darker being higher (for average ST and ST stability, smaller is better). Equal values share a rank, compared at the displayed digits. Values from fewer than 30 races (win return rate) are not ranked. Faint text in the table marks values from few races, for reference only. Expected-course win rate, nige/nigashi rates, today's weight and the previous race are not colored because they cannot be ranked across the six boats. The gold frame marks the best value only on rows where we verified, on our past data, that it beats the win rate expected from the boat number. Colors and frames show past values and do not guarantee results.",
     "betBudget": "The total amount to spend on this bet slip, in units of 100 yen. If it is less than the number of combinations x 100 yen, no allocation is shown.",
     "betModeEqualPayout": "An allocation that buys more of the lower-odds combinations so the payout is about the same whichever one hits. Each combination gets at least 100 yen, so a small budget leaves differences. A hit can still pay less than the budget.",

@@ -37,10 +37,10 @@ test("札があれば節タイトルの行に出て、「?」で説明が開く"
   await expect(fixed).toContainText("進入固定");
   await expect(page.getByTestId("race-label-stabilizer")).toContainText("安定板使用");
   await fixed.getByRole("button").click();
-  await expect(page.locator(".term-hint__popover")).toContainText("枠番のとおりのコース");
+  await expect(page.locator(".term-hint__popover")).toContainText(/枠番のとおりのコース.*前付けは無い.*締切の約60分前/);
   await page.keyboard.press("Escape");
   await page.getByTestId("race-label-stabilizer").getByRole("button").click();
-  await expect(page.locator(".term-hint__popover")).toContainText("艇を安定させる板");
+  await expect(page.locator(".term-hint__popover")).toContainText(/艇を安定させる板.*締切の約60分前/);
 });
 
 for (const [label, answer] of [
