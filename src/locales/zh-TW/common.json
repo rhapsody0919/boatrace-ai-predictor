@@ -147,6 +147,7 @@
     "metaSummaryPlain": "{{venue}}的1道1著率在至{{to}}的1年（{{races}}場）為{{rate}}%，與全國{{national}}%的差距不明顯。",
     "backToVenues": "← 返回賽場一覽",
     "jumpToNextRace": "前往{{race}}R",
+    "officialLabelsTiming": "「進場固定」「使用穩定板」的標示，約在截止前60分鐘開始顯示。",
     "nextDeadlineMarker": "{{venue}}　下一場截止 {{race}}R {{time}}",
     "allClosedMarker": "{{venue}}　今日比賽皆已截止",
     "courseSectionLink": "查看{{venue}}各進場道次成績與特徵（近1年）↓",

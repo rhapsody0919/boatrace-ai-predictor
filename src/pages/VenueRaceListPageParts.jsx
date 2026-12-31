@@ -1,6 +1,7 @@
 /**
  * VenueRaceListPage の表示の部品（見出し・会場カード・一覧・出走表の後のコース別の節）。
  */
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import TermHintButton from "../components/race/TermHintButton";
 import { Link } from "react-router-dom";
@@ -20,6 +21,8 @@ import {
 import DataFetchError from "../components/DataFetchError";
 import { FETCH_FAILED_ERROR } from "../hooks/useDatePredictions";
 import { formatDate } from "../utils/formatters";
+import { isRaceCancelled } from "../utils/raceCancellation";
+import { getDeadlineDate } from "../utils/raceDeadlineStatus";
 import { holdScrollPosition } from "./VenueRaceListPageScroll";
 
 // 次のレースの直上（または最上部）に置く会場カード。この日の水面傾向だけ（会場ページ用の4段、オーナー承認 2026-12-05。
@@ -237,6 +240,25 @@ function RaceGrid({
   );
 }
 
+// 公式の札は、締切の60分前のレース情報の取得で入る。それより先のレースが残る間は、札が無くてもまだ出ていないだけ。
+// 締切の時刻で決めるので、先の日の一覧でも出し、過去の日・その日の終わりでは出さない
+const LABELS_LEAD_MS = 60 * 60 * 1000;
+const isLabelsPending = (race, now) =>
+  !isRaceCancelled(race.rawData) &&
+  getDeadlineDate(race.id, race.startTime)?.getTime() - now > LABELS_LEAD_MS;
+
+// 開いた時点で決めて固定する。読んでいる途中で消すと、下の一覧が上へ動く
+function OfficialLabelsTiming({ venueRaces }) {
+  const { t } = useTranslation();
+  const [show] = useState(() => venueRaces.some((race) => isLabelsPending(race, Date.now())));
+  if (!show) return null;
+  return (
+    <p className="venue-race-list__labels-timing" data-testid="venue-labels-timing">
+      {t("venueRaceList.officialLabelsTiming")}
+    </p>
+  );
+}
+
 // 読み込み中・取得失敗・開催なし・一覧の出し分け
 export function RaceListBody({
   loading,
@@ -276,6 +298,7 @@ export function RaceListBody({
         {t("inCaution.listNoteShort")}
         <TermHintButton termKey="inCautionListNote" />
       </p>
+      <OfficialLabelsTiming key={gridProps.venueRaces[0].id} venueRaces={gridProps.venueRaces} />
       <RaceGrid {...gridProps} t={t} />
     </section>
   );

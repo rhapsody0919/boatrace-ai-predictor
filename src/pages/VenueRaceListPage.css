@@ -122,7 +122,8 @@
 }
 
 /* BOA-822: イン崩れ注意度の札の割合の定義（機能フラグの側） */
-.venue-race-list__in-caution-note {
+.venue-race-list__in-caution-note,
+.venue-race-list__labels-timing {
   margin: 0 0 var(--spacing-3);
   font-size: var(--font-size-sm);
   line-height: 1.6;
