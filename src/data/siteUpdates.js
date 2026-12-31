@@ -2,8 +2,13 @@
 // 書き手は毎朝の定期の作業（docs/design/site-updates/spec.md の「書き手」）。候補は scripts/maintenance/site-updates-candidates.js が出す。
 // 形と禁止語は scripts/maintenance/verify-site-updates.js が見る。
 //
+// 【新しい月・新しいファイルを足す所は siteUpdatesRecent.js。このファイルには足さない】
+// 例: 2027-01.js を作ったら、siteUpdatesRecent.js に次の2行（並びは新しい物を前に）
+//   import m202701 from "./siteUpdates/2027-01.js";
+//   export const SITE_UPDATES_RECENT = [...m202701, ...m202612i, /* 以下そのまま */];
+//
 // 中身は月ごとのファイル（src/data/siteUpdates/YYYY-MM.js）に書く。1ファイルが大きさの線（実質400行）に近づいたら、
-// その月を YYYY-MM-2.js のように分け、siteUpdatesRecent.js の import と並びに足す（新しい月も同じ）。ここは月をつなぐだけ。
+// その月を YYYY-MM-2.js のように分けて、同じく siteUpdatesRecent.js に足す。
 // ここは /updates と機械だけが読む全件。ヘッダーの NEW と帯は siteUpdatesRecent.js（本体の JS に入る分）だけを読むので、
 // 最新の日付から14日より古くなったファイルは、recent からここへ移す（移し忘れは本体が重いままになるだけで、表示は変わらない）
 //
