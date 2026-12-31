@@ -350,6 +350,9 @@ function AllTrifecta({ ranked, res, resRank, rankText, lowFrom, absent }) {
   );
 }
 
+/** 展示後の予想を出さない時（旗が切れている時）だけ、今の位置に出す */
+const WhenOff = ({ status, children }) => (status === "off" ? children : null);
+
 // 確定後の結論の1行。結果が無い・組が見つからないときは出さない
 function ResultLine({ res, hit, rankText, total }) {
   if (!res || !hit) return null;
@@ -380,14 +383,16 @@ export default function OuterAlertPredictionCards({ raceId, raceStartTime = null
   const rankText = lowFrom > 0 && resRank >= lowFrom ? `${lowFrom}位以下` : `${resRank}位`;
   const w1 = row.p_win[0];
   const { after, liveBoats } = liveMarks(status, applied, state.row, live);
+  // 展示後の予想を出す時は、アラートを展示の表のすぐ下（カードの中）に置く
+  const badge = <OuterAlertBadgeCard row={row} players={players} live={applied ? live : null} absent={absent} />;
   return (
     <>
-      <OuterAlertLiveCard {...{ raceId, status, closed, live, players, weather, stage, retry }} morning={state.row} />
+      <OuterAlertLiveCard {...{ raceId, status, closed, live, players, weather, stage, retry }} morning={state.row} alert={badge} />
       {/* PC の一番上: 1号艇の1着の AI の見込みと過去の類似レースの割合（B1、1200px 未満は出さない） */}
       <OuterAlertOneWin raceId={raceId} ai={edge(w1)} aiWidth={Math.round(w1 * 100)} inCaution={inCaution} live={applied} />
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}
       <ResultLine res={res} hit={ranked[resAt]} rankText={rankText} total={ranked.length} />
-      <OuterAlertBadgeCard row={row} players={players} live={applied ? live : null} absent={absent} />
+      <WhenOff status={status}>{badge}</WhenOff>
       <div className="oapc" id="ai-prediction-finish">
       <FinishRows raceId={raceId} row={row} players={players} after={after} liveBoats={liveBoats} absent={absent} />
       {/* key: 値が朝から展示後に替わったら、選んでいたマスを選び直す */}

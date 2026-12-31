@@ -48,8 +48,10 @@ test("展示後の行があれば項目名と値のカードと、朝と展示�
   await expect(forecast(page)).toContainText("1着の見込み（AI）展示後");
   await expect(card(page)).toContainText("1着の見込みの的中率集計前");
   for (const word of ["上がった", "下がった", "→"]) await expect(card(page)).not.toContainText(word);
-  await forecast(page).locator("summary").click();
-  await expect(forecast(page).locator("details")).toContainText("60%");
+  // 朝の予想は畳まず、展示後の値のすぐ下に1行
+  await expect(forecast(page).locator("summary")).toHaveCount(0);
+  await expect(forecast(page).locator(".oalv-win--morning")).toContainText("60%");
+  await expect(forecast(page).locator(".oalv-win--morning")).toContainText("朝の予想");
   await expect(win1(page)).toHaveText("45%");
   await expect(tag(page)).toHaveText("展示後");
   // 成績は展示後にありの艇の欄の中だけ。なしの艇には出さず、朝の実績も出さない
@@ -79,7 +81,7 @@ test("直前情報にこのレースの風があればそれを出し、計算�
   await openTab(page);
   await expect(card(page)).toContainText("展示タイム順位", { timeout: 30000 });
   await expect(card(page)).not.toContainText("4Rの風");
-  await card(page).locator("h3 button").click();
+  await card(page).locator("h3 button").first().click(); // 1つ目はカードの題の「?」（2つ目は中のアラートの「?」）
   await expect(page.getByText("展示後の予想の風は4Rの時の値", { exact: false })).toBeVisible();
 });
 
@@ -146,4 +148,27 @@ test("読み取りの失敗は失敗を出し、値は朝の予想", async ({ pa
   await expect(page.getByText("展示後の予想を読み込めませんでした")).toBeVisible({ timeout: 30000 });
   await expect(card(page)).toContainText("朝の予想");
   await expect(win1(page)).toHaveText("60%");
+});
+
+const after = (page, a, b) =>
+  page.evaluate(([x, y]) => Boolean(document.querySelector(x).compareDocumentPosition(document.querySelector(y)) & Node.DOCUMENT_POSITION_FOLLOWING), [a, b]);
+const at = (id) => `[data-testid="${id}"]`;
+
+test("並びは展示の表 → このレースのアラート → 率の小さい表 → 1着の見込み", async ({ page }) => {
+  await serve(page);
+  await openTab(page);
+  await expect(card(page).getByTestId("oaba")).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("oalv-table-fastestTurn")).toBeVisible();
+  expect(await after(page, at("oalv-boat-6"), at("oaba"))).toBe(true);
+  expect(await after(page, at("oaba"), at("oalv-table-tailWindSashi"))).toBe(true);
+  expect(await after(page, at("oalv-table-tailWindSashi"), at("oalv-forecast"))).toBe(true);
+});
+
+test("旗が切れていれば、アラートはカードの中に移らず、着順の見込みのすぐ前のまま", async ({ page }) => {
+  await serve(page);
+  await openTab(page, RACE_ID, "");
+  await expect(page.getByTestId("oaba")).toBeVisible({ timeout: 30000 });
+  await expect(card(page)).toHaveCount(0);
+  expect(await after(page, at("oaba"), at("oapc-finish"))).toBe(true);
+  expect(await page.getByTestId("oaba").evaluate((el) => el.nextElementSibling?.id)).toBe("ai-prediction-finish");
 });
