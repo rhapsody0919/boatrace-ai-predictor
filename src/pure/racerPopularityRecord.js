@@ -17,7 +17,7 @@ const TRIFECTA_KEYS = BOATS.flatMap((a) =>
  * 1レースの艇ごとの数。数えないレースは skip に理由を返す。
  * @param {object} race
  * @param {Object<string, number>|null} race.trifecta 3連単120通りのオッズ（race_odds_final.trifecta_all）
- * @param {{rank1: number|null, rank2: number|null, rank3: number|null, is_cancelled?: boolean, race_status?: string|null}|null} race.result
+ * @param {{rank1: number|null, rank2: number|null, rank3: number|null, race_status?: string|null}|null} race.result
  * @param {number[]} [race.excludedBoats] 返還（F・L・欠場）の艇（race_results.refund_boats）。走に数えず、確率は残りの艇で合わせ直す。
  *   2・3着の欄に残っていてもレースは数え、1着の欄にあるレースは数えない（BOA-1108 と同じ）
  * @param {number[]} [race.unplacedBoats] 走には数えるが着に数えない艇（完走が3艇未満で rank を埋めた非完走の艇）
@@ -25,7 +25,7 @@ const TRIFECTA_KEYS = BOATS.flatMap((a) =>
  */
 export function racePopularityRecord({ trifecta, result, excludedBoats = [], unplacedBoats = [] }) {
   if (!result || !result.rank1) return { skip: "no_result" };
-  if (result.is_cancelled || result.race_status === "no_race") return { skip: "no_race" };
+  if (result.race_status === "no_race") return { skip: "no_race" };
   if (!trifecta || TRIFECTA_KEYS.some((k) => !(k in trifecta))) return { skip: "no_odds" };
   const excluded = new Set(excludedBoats);
   const ranks = [result.rank1, result.rank2, result.rank3];

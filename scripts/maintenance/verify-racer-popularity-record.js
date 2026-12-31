@@ -71,7 +71,6 @@ test("数えないレース: 結果なし・中止・不成立・120通りそろ
   delete missing["6-5-4"];
   assert.equal(skip({ result: null }), "no_result");
   assert.equal(skip({ result: { ...result, rank1: null } }), "no_result");
-  assert.equal(skip({ result: { ...result, is_cancelled: true } }), "no_race");
   assert.equal(skip({ result: { ...result, race_status: "no_race" } }), "no_race");
   assert.equal(skip({ trifecta: null }), "no_odds");
   assert.equal(skip({ trifecta: missing }), "no_odds");
