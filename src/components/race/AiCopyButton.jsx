@@ -45,7 +45,7 @@ export default function AiCopyButton({
   onCopy,
 }) {
   const { t } = useTranslation();
-  const { buildTextWithResearch, isReady } = useAiCopyText({
+  const { buildTextWithResearch, isReady, copyPending } = useAiCopyText({
     raceId,
     prediction,
     race,
@@ -57,7 +57,7 @@ export default function AiCopyButton({
   if (!isReady) return null;
 
   const handleCopy = async () => {
-    if (copying) return;
+    if (copying || copyPending) return;
     setCopying(true);
     try {
       await writeClipboard(buildTextWithResearch(promptType, { question }));
@@ -84,12 +84,12 @@ export default function AiCopyButton({
       type="button"
       className={`ai-copy-btn ai-copy-btn-${variant}`}
       onClick={handleCopy}
-      disabled={copying}
+      disabled={copying || copyPending}
       aria-busy={copying}
       // chip は帯の側の CSS（.ai-copy-btn-chip）で見た目を決める
       style={variant === "chip" ? undefined : { ...style, ...(copying && { opacity: 0.7, cursor: "progress" }) }}
     >
-      {copying ? t("aiCopy.copying") : (label ?? t("aiCopy.bannerLabel"))}
+      {copying ? t("aiCopy.copying") : copyPending ? t("aiCopy.cardPreparing") : (label ?? t("aiCopy.bannerLabel"))}
     </button>
   );
 
@@ -122,10 +122,10 @@ const RESULT_WAIT_MS = 20000;
 // 取れたら結果つきの全文を組み、押した操作の中で渡してある Promise に返す
 function ResultTextRunner({ raceId, prediction, race, venueCode, job }) {
   const { t } = useTranslation();
-  const { buildTextWithResearch, isReady } = useAiCopyText({ raceId, prediction, race, venueCode });
+  const { buildTextWithResearch, isReady, copyPending } = useAiCopyText({ raceId, prediction, race, venueCode });
   const started = useRef(false);
   useEffect(() => {
-    if (!isReady || started.current) return;
+    if (!isReady || copyPending || started.current) return;
     started.current = true;
     const resultParts = buildResultParts(t, { result: prediction?.result, players: prediction?.allPlayers ?? [] });
     buildTextWithResearch(AI_COPY_PROMPT_TYPES.DATA_ONLY, { resultParts }).then(job.resolve, job.reject);

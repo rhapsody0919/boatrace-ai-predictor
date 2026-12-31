@@ -128,7 +128,7 @@ function GridHead({ columns }) {
 }
 
 /** 級別（＋Fバッジ）。どのベースラインと比べているかを読めるようにする */
-function GradeRow({ columns, flyingRowByBoat, currentMeetFlyingBoats }) {
+function GradeRow({ columns, flyingRowByBoat, currentMeetFlyingBoats, aside }) {
   const { t } = useTranslation();
   return (
     <tr>
@@ -137,6 +137,7 @@ function GradeRow({ columns, flyingRowByBoat, currentMeetFlyingBoats }) {
         {/* Fバッジはこの行にしか出ない。6セルに「?」を並べると
             うるさいので行ラベル側に1つだけ置く */}
         <TermHintButton termKey="flyingCount" />
+        {aside}
       </th>
       {columns.map(({ player, grade }) => (
         <td key={player.number} className="rsc-cell rsc-cell-meta">
@@ -364,6 +365,8 @@ function RaceStConsiderationCard({
   entryCourseOf,
   flyingRowByBoat,
   currentMeetFlyingBoats,
+  titleAside, // 見出しの横に置く物（F・L の読みの失敗の印）
+  gradeAside, // 級別の行の見出しに添える物（F・L が読めていない時の字）
 }) {
   const { t } = useTranslation();
   // 折りたたみ（ST分布・ST履歴）。どちらも1艇ずつしか描けないため、
@@ -398,10 +401,13 @@ function RaceStConsiderationCard({
 
   return (
     <div className="rsc-card">
-      <h3 className="rsc-title">
-        {t("stConsideration.title")}
-        <TermHintButton termKey="stConsideration" period={period} />
-      </h3>
+      <div className="rsc-head">
+        <h3 className="rsc-title">
+          {t("stConsideration.title")}
+          <TermHintButton termKey="stConsideration" period={period} />
+        </h3>
+        {titleAside}
+      </div>
       <p className="rsc-sub">{t("stConsideration.subtitleDiff")}</p>
 
       {loading ? (
@@ -415,6 +421,7 @@ function RaceStConsiderationCard({
                 columns={columns}
                 flyingRowByBoat={flyingRowByBoat}
                 currentMeetFlyingBoats={currentMeetFlyingBoats}
+                aside={gradeAside}
               />
               <RunsRow columns={columns} />
               <StableRow columns={columns} />

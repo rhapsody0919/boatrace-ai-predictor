@@ -147,6 +147,7 @@
     "metaSummaryPlain": "{{venue}}的1道1著率在至{{to}}的1年（{{races}}場）為{{rate}}%，與全國{{national}}%的差距不明顯。",
     "backToVenues": "← 返回賽場一覽",
     "jumpToNextRace": "前往{{race}}R",
+    "officialLabelsTiming": "「進場固定」「使用穩定板」的標示，約在截止前60分鐘開始顯示。",
     "nextDeadlineMarker": "{{venue}}　下一場截止 {{race}}R {{time}}",
     "allClosedMarker": "{{venue}}　今日比賽皆已截止",
     "courseSectionLink": "查看{{venue}}各進場道次成績與特徵（近1年）↓",
@@ -2586,7 +2587,8 @@
     }
   },
   "beforeInfo": {
-    "subtitle": "隨著發走時間接近才會更新的當日限定資訊。部分項目要到發走前30/15/10分鐘才會確定",
+    "subtitle": "當日資訊。部分項目要到截止前不久才會確定。",
+    "subtitleWithLabels": "當日資訊。部分項目要到截止前不久才會確定。「進場固定」「使用穩定板」的標示，約在截止前60分鐘開始顯示於頁面上方。",
     "weatherTitle": "本日水面狀況",
     "weatherObservedAt": "截至 {{time}} JST",
     "weatherLabel": "天氣",
@@ -3272,6 +3274,8 @@
     "nameJoin": "、"
   },
   "aiCopy": {
+    "flyingMissingRow": "{{label}}（F、L 次數尚未取得，不代表沒有）",
+    "flyingMissingNotice": "現在複製的話，F、L次數會寫為尚未取得",
     "bannerLabel": "複製給AI使用",
     "bannerCatchphrase": "讓你的AI也能分析！",
     "toastSuccess": "已複製",
@@ -3355,6 +3359,7 @@
     "cardDescData": "貼上後自行提問",
     "cardBetsPoints": "{{n}}組以內",
     "cardCopy": "複製",
+    "cardPreparing": "準備中",
     "bandDisclaimer": "不保證\n結果",
     "chipHeadingCards": "改用這個問題複製",
     "cardDone": "已複製",

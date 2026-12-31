@@ -15,6 +15,7 @@ test.describe("ブログ英語版（部分翻訳、blog-i18n） @blog", () => {
     expect(enCount).toBeGreaterThan(0);
 
     await page.goto("/blog");
+    await expect(page.locator(".blog-card").first()).toBeVisible();
     const jaCount = await page.locator(".blog-card").count();
     // フィルタが機能していれば英語版件数はja版全件より必ず少ない
     // （全件一致は「フィルタが効いていない」回帰を示す）

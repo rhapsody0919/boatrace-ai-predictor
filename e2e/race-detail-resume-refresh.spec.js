@@ -41,6 +41,10 @@ async function setup(page, date = DATE) {
   await page.route("**/rest/v1/rpc/get_predictions_by_date*", (route) =>
     route.fulfill({ status: 500, json: { message: "test" } }),
   );
+  // 返り値が表の形の RPC は、空の配列でなく形どおりの空で返す
+  await page.route("**/rest/v1/rpc/get_course_win_rate_baseline*", (route) =>
+    route.fulfill({ json: { terms: [], national: {}, venue: null } }),
+  );
   await page.route("**/api/analogy/**", (route) =>
     route.fulfill({ json: { status: "not_saved" } }),
   );

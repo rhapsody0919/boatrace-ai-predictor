@@ -158,3 +158,9 @@ export function alertResultLabel(it, finish) {
   const rank = f.get(it.boat);
   return { text: `${rank}着`, hit: rank <= 3 };
 }
+
+// 行の割合の呼び名。割合は見込みの区分ごとの値で、号艇の全体の率（下の段の38%等）ではない
+export const PAST_LABEL = "過去のアラートの3着以内（見込みが同程度）";
+
+/** 行の割合の字（件数から） */
+export const pct = (hit, n) => `${Math.round((hit / n) * 100)}%`;

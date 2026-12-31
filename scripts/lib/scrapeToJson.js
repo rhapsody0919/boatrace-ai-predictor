@@ -4,6 +4,7 @@
 import * as cheerio from "cheerio";
 import { scrapeRaceStage } from "./raceStageParser.js";
 import { parseRaceListDocument } from "./raceListParser.js";
+import { readRaceFields } from "./racelistBackfill/labels.js";
 import { mapWithConcurrency } from "./scrapeJobs/concurrency.js";
 import { VENUE_NAMES as VENUES } from "./venueNames.js";
 
@@ -184,19 +185,22 @@ function racerRates($stats) {
 // F数・L数（BOA-590）。朝の初期化で書かないと、そのレースのレース情報の窓（発走60分前）まで NULL のままになり、
 // Fバッジ・Lバッジ・「今節」の印が出ない（ナイター会場の後半のレースは夕方まで）。新しい出走表パーサーで同じ
 // ページを読み、艇番で突き合わせる。読めなければ付けない（初期化は止めない。値は窓の取得が埋める）
-function addFlCounts($, racers, placeCd, raceNo) {
+// 戻りは同じページの公式の札（進入固定・安定板使用）。[] は札なし、null は読めなかった
+function addFlCounts($, html, racers, placeCd, raceNo) {
   try {
-    const { entries } = parseRaceListDocument($);
+    const { entries, meta } = parseRaceListDocument($);
     for (const racer of racers) {
       const e = entries.find((x) => x.boat_number === racer.lane);
       if (!e) continue;
       if (Number.isInteger(e.f_count)) racer.fCount = e.f_count;
       if (Number.isInteger(e.l_count)) racer.lCount = e.l_count;
     }
+    return readRaceFields(html, meta).labels;
   } catch (e) {
     console.warn(
       `⚠️ 出走表のF数・L数を読めませんでした（会場${placeCd} ${raceNo}R）: ${e.message}`,
     );
+    return null;
   }
 }
 
@@ -218,10 +222,10 @@ async function getRacelist(date, placeCd, raceNo, io = DEFAULT_IO) {
       if (index >= 6) return; // 最大6艇まで
       racers.push(parseRacer($, tbody, index));
     });
-    addFlCounts($, racers, placeCd, raceNo);
+    const raceLabels = addFlCounts($, html, racers, placeCd, raceNo);
 
     return racers.length > 0
-      ? { racers, raceGrade, raceTitle, raceStage }
+      ? { racers, raceGrade, raceTitle, raceStage, raceLabels }
       : null;
   } catch (error) {
     if (io.strict) {
@@ -283,6 +287,19 @@ export async function getTodayVenues(date, io = DEFAULT_IO) {
 }
 
 /**
+ * 朝のページの札を1会場1行でログに残す（保存しない）。発走前の窓（締切60分前）が書く race_conditions.race_labels と
+ * 数日比べ、朝から札を出せるかを決めるため。labels は札のあるレースだけ、unread は札を読めなかったレース
+ */
+function logMorningLabels(date, placeCd, results) {
+  const read = results.filter((r) => r.racelist);
+  const labels = Object.fromEntries(
+    read.filter((r) => r.racelist.raceLabels?.length > 0).map((r) => [r.raceNo, r.racelist.raceLabels]),
+  );
+  const unread = read.filter((r) => r.racelist.raceLabels === null).map((r) => r.raceNo);
+  console.log(`[morning-race-labels] ${JSON.stringify({ date, placeCd, races: read.length, labels, unread })}`);
+}
+
+/**
  * 1会場の全レース（1R〜12R）の、出走表・発走時刻を取得する（メモリ上のデータを返す。fs は使わない）。
  * 直前情報（beforeinfo）は取らない（上の EMPTY_BEFOREINFO_FIELDS の説明を参照。BOA-1145）。
  *
@@ -339,6 +356,7 @@ export async function scrapeVenue(
   // 非 strict で出走表が1レースも取れなければ、取得できなかった会場として null を返す
   // （従来の「直前情報が1レースも取れなければ null」に当たる）
   if (results.every((r) => !r.racelist)) return null;
+  logMorningLabels(date, placeCd, results);
 
   // 出走表が取れなかったレース（非 strict）も、従来どおり選手が空のレースとして残す
   // （選手の無いレースは generate-predictions.js が races を作らない）

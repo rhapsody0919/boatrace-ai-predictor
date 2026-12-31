@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { getRaceEntryOfficialRatesBreakdown } from "../services/raceQueries.js";
+import {
+  abandonRaceEntryOfficialRatesBreakdown,
+  getRaceEntryOfficialRatesBreakdown,
+} from "../services/raceQueries.js";
 import { setFlyingRowsFailed, useFlyingRowsRetryCount } from "./flyingRowsStore.js";
 
 // 返事がこれだけ来なければ、失敗と同じに扱う（印を出し、AI 用コピーは欠けていると書いて押せるようにする）。
@@ -20,10 +23,11 @@ export function useRaceEntryFlyingRows(raceId) {
   useEffect(() => {
     if (!raceId) return undefined;
     let cancelled = false;
-    const timer = setTimeout(
-      () => setFlyingRowsFailed(raceId, true),
-      FLYING_WAIT_MS,
-    );
+    const timer = setTimeout(() => {
+      // 再読み込みが、この返事待ちを使い回さないようにする
+      abandonRaceEntryOfficialRatesBreakdown(raceId);
+      setFlyingRowsFailed(raceId, true);
+    }, FLYING_WAIT_MS);
     getRaceEntryOfficialRatesBreakdown(raceId)
       .then((rows) => {
         clearTimeout(timer);
