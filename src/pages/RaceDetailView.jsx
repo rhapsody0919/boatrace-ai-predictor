@@ -23,6 +23,7 @@ import { FETCH_FAILED_ERROR, NO_DATA_ERROR } from "../hooks/useDatePredictions";
 import { isRaceCancelled } from "../utils/raceCancellation";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
+import RaceHintBox from "../components/race/hint/RaceHintBox";
 import RacePcNow from "../components/race/RacePcNow";
 import AdSlot from "../components/AdSlot";
 
@@ -76,6 +77,8 @@ function RaceDetailLoaded({
   loading,
   onNavigate,
   onVenueChange,
+  venueName,
+  showViewSwitch,
 }) {
   const isPc = useMinWidth(1440);
   // 1800px 以上はレースだけ右に「レースの今」の面（pc-zero 2/5）
@@ -87,6 +90,9 @@ function RaceDetailLoaded({
       {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
       {...{ venueRaces, venues, isAnalyzing, loading, onNavigate, onVenueChange }}
     />
+  );
+  const hintBox = showEntrants && (
+    <RaceHintBox {...{ raceId, venueName, prediction }} showAssistLink={showViewSwitch} />
   );
   return (
     <>
@@ -113,7 +119,10 @@ function RaceDetailLoaded({
               />
             </aside>
           )}
-          <div className="race-pc__main">{main}</div>
+          <div className="race-pc__main">
+            {hintBox}
+            {main}
+          </div>
           {showEntrants && hasSide && (
             <aside className="race-pc__side">
               <RacePcNow prediction={prediction} racePrediction={racePrediction} />
@@ -128,6 +137,7 @@ function RaceDetailLoaded({
           {showEntrants && (
             <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
           )}
+          {hintBox}
           {main}
         </>
       )}
@@ -304,6 +314,8 @@ export function RaceDetailView({
             raceListLink={raceListLink}
             t={t}
             raceId={raceId}
+            venueName={venueName}
+            showViewSwitch={showViewSwitch}
             parsed={parsed}
             date={date}
             isToday={isToday}

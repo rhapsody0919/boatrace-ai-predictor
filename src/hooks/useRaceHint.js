@@ -1,0 +1,137 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { getRaceEntryOfficialRatesBreakdown } from "../services/raceQueries.js";
+import { getRaceFrontTakingByRacer } from "../services/racerQueries6.js";
+import { getMotorGenerationStart } from "../services/motorQueries.js";
+import { useSixBoatCourseStats } from "./useSixBoatCourseStats.js";
+import { useRacerRunRecords } from "./useRacerRunRecords.js";
+import { readRaceHint } from "../pure/raceHintCells.js";
+import { buildRaceHintInput } from "../pure/raceHintInput.js";
+import { raceHintLines } from "../pure/raceHintText.js";
+
+const NONE = [];
+
+// このレースの値のうち、ほかの部品の hook に無い物。静的な値（約86KB）は束に入れず、ここで読む
+function useHintSources(raceId, venueCode, idsKey, attempt) {
+  const key = `${raceId}|${idsKey}|${attempt}`;
+  const [result, setResult] = useState({ key: null });
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      import("../data/raceHint/cells.json"),
+      getRaceEntryOfficialRatesBreakdown(raceId),
+      getRaceFrontTakingByRacer(idsKey.split(","), raceId),
+      getMotorGenerationStart(venueCode, raceId),
+    ])
+      .then(([cells, entries, front, motorStart]) => {
+        if (!cancelled)
+          setResult({
+            key,
+            cells: cells.default,
+            entries,
+            front,
+            motorStart,
+          });
+      })
+      .catch((error) => {
+        console.error(
+          "龍神ヒントの取得エラー:",
+          error?.message ?? String(error),
+        );
+        if (!cancelled) setResult({ key, error });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [key, raceId, venueCode, idsKey]);
+  return result.key === key ? result : {};
+}
+
+/** 負けた時の内訳（約29KB）は、開いた時に読む */
+function useLossCells(wanted) {
+  const [loss, setLoss] = useState({ data: null, failed: false });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!wanted) return undefined;
+    let cancelled = false;
+    import("../data/raceHint/loss.json")
+      .then((m) => !cancelled && setLoss({ data: m.default, failed: false }))
+      .catch((error) => {
+        console.error("龍神ヒントの内訳の取得エラー:", error?.message);
+        if (!cancelled) setLoss({ data: null, failed: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [wanted, attempt]);
+  return { ...loss, retry: () => setAttempt((n) => n + 1) };
+}
+
+/**
+ * 欄の行。status は loading・error・ready。wantLoss は負けた時の内訳を開いたか
+ */
+export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
+  const venueCode = raceId.slice(11, 13);
+  const players = prediction?.allPlayers ?? NONE;
+  const idsKey = players.map((p) => p.racerId).join(",");
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  const source = useHintSources(raceId, venueCode, idsKey, attempt);
+  const course = useSixBoatCourseStats({
+    raceDate: raceId.slice(0, 10),
+    venueCode,
+    players,
+  });
+  const flyingIds = (source.entries ?? NONE)
+    .filter((e) => e.f_count > 0)
+    .map((e) => players.find((p) => Number(p.number) === e.boat_number))
+    .map((p) => p?.racerId);
+  const records = useRacerRunRecords(flyingIds, raceId);
+  const loss = useLossCells(wantLoss);
+  const waiting = flyingIds.some((id) => id && records[id] === undefined);
+  const failed =
+    source.error ||
+    course.status === "error" ||
+    flyingIds.some((id) => records[id] === null);
+  const view = useMemo(() => {
+    if (!source.cells || course.status !== "ready" || waiting) return null;
+    const data = readRaceHint(source.cells, loss.data);
+    const input = buildRaceHintInput({
+      raceId,
+      venueName,
+      players,
+      entries: source.entries,
+      courseRows: course.rows,
+      front: source.front,
+      records,
+      windSpeed: prediction?.weather?.windSpeed,
+      motorStart: source.motorStart,
+      meta: data.cells.meta,
+    });
+    return {
+      input,
+      meta: data.cells.meta,
+      lines: input ? raceHintLines(input, data) : NONE,
+    };
+  }, [
+    source,
+    course,
+    waiting,
+    loss.data,
+    records,
+    raceId,
+    venueName,
+    players,
+    prediction,
+  ]);
+  const status = failed ? "error" : view ? "ready" : "loading";
+  return {
+    status,
+    ...view,
+    lossFailed: loss.failed,
+    retryLoss: loss.retry,
+    retry: () => {
+      course.reload();
+      retry();
+    },
+  };
+}
