@@ -122,7 +122,7 @@ test("5号艇アラートのレースは頭に札と帯の実績・直近30日�
   expect(await y(card)).toBeLessThan(await y(page.getByTestId("oapc-finish")));
   // 表の5号艇に札と、割合の違いの注
   await expect(page.getByTestId("oapc-finish").locator(".oapc-row").nth(4)).toContainText("アラート");
-  await expect(page.getByTestId("oapc-finish")).toContainText("アラートの割合は、同じくらいの見込みだった過去の実績です");
+  await expect(page.getByTestId("oapc-finish")).not.toContainText("アラートの割合は");
 });
 
 test("アラートで無いレースは札も表の印も出さない", async ({ page }) => {
