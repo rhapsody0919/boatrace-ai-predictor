@@ -6,6 +6,8 @@
 // - 欠けがあるのにページから1つも埋まらない・艇が合わないは retry（黙って done にしない）。台帳は source=racelist、3回で failed
 // - V0: 2026-10〜11 を1日5レース、取り直しの4列だけが合否、F数がページで増えた艇は fUp に分ける
 // - 取り直しが読む出走表の解析（raceListParser.js）の形: fixture の全項目（節の情報・締切12・艇の値・欠場）
+// - 体重を書かない・通っていない列を書かない根拠: ADR-0101 の追記 2026-12-09「V0 に通った列だけ」、設計 §5「落ちた列は書かない」、2026-12-31 の V0（体重 98.6% < 99%）
+// - 保存済みの値（0 を含む）は上書きしない。支部は出身地で埋めない
 // 外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -77,7 +79,7 @@ const RID = "2026-06-19-02-04";
 const existing = (over = {}) => L1.map((e) => ({ race_id: RID, boat_number: e.boat_number, weight_kg: null, branch: null, f_count: null, l_count: null, ...(over[e.boat_number] ?? {}) }));
 
 test("書く行は欠けのある艇だけ・列は固定・既存の値は持ち回る", () => {
-  const ex = existing({ 1: { weight_kg: 49.0, branch: "三重", f_count: 1, l_count: 0 }, 2: { branch: "愛知" } });
+  const ex = existing({ 1: { weight_kg: 49.0, branch: "三重", f_count: 1, l_count: 0 }, 2: { branch: "愛知" }, 6: { f_count: 0, l_count: 2 } });
   const out = plan.buildFixedFillRows(ex, L1);
   assert.equal(out.needed, 5);
   assert.equal(out.rows.length, 5);
@@ -85,8 +87,18 @@ test("書く行は欠けのある艇だけ・列は固定・既存の値は持�
   const b2 = out.rows.find((r) => r.boat_number === 2);
   assert.deepEqual(b2, { race_id: RID, boat_number: 2, branch: "愛知", f_count: 0, l_count: 0 }, "既存の支部はページ（静岡）と違っても持ち回る");
   assert.deepEqual(out.rows.find((r) => r.boat_number === 5), { race_id: RID, boat_number: 5, branch: "埼玉", f_count: 0, l_count: 1 });
-  assert.equal(out.filledCells, 14);
+  assert.deepEqual(out.rows.find((r) => r.boat_number === 6), { race_id: RID, boat_number: 6, branch: "三重", f_count: 0, l_count: 2 }, "保存済みの F数 0・L数 2 はページ（1・0）と違っても残る");
+  // 2号艇は F数・L数の2、3〜5号艇は3列ずつの9、6号艇は F数・L数が保存済みなので支部の1
+  assert.equal(out.filledCells, 12);
   assert.equal(plan.fillDecision(out), "done");
+});
+
+test("支部はページの支部だけで埋め、出身地では埋めない", () => {
+  const moved = L1.map((e) => ({ ...e, hometown: "東京" }));
+  const filled = plan.buildFixedFillRows(existing(), moved);
+  assert.deepEqual(filled.rows.map((r) => r.branch), ["三重", "静岡", "岡山", "山口", "埼玉", "三重"]);
+  const noBranch = plan.buildFixedFillRows(existing(), moved.map((e) => ({ ...e, branch: null })));
+  assert.deepEqual(noBranch.rows.map((r) => r.branch), [null, null, null, null, null, null]);
 });
 
 test("V0 で落ちた列は書かず、列の集合からも外す", () => {

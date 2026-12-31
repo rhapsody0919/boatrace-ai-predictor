@@ -173,7 +173,7 @@ export function v0FillVerdicts(cols, p = V0_POLICY) {
   return Object.fromEntries(Object.entries(all).filter(([col]) => FILL_COLUMNS.includes(col)));
 }
 
-/** live の始めの V0 との突き合わせ（設計 §5）。書く列のうち落ちた物（failed）と、件数が足りず合否の無い物（pending） */
+/** live の始めの V0 との突き合わせ（ADR-0101 の追記 2026-12-09「V0 に通った列だけ」）。書く列のうち落ちた物と件数不足で合否の無い物。どちらかがあれば書かない */
 export function v0Gate(cols, policy = RACELIST_BACKFILL_POLICY) {
   const verdicts = v0FillVerdicts(cols);
   const written = writeColumns(policy);

@@ -1,7 +1,8 @@
 // 出走表の取り直し（段4）が、V0 で落ちた列（体重）を書かず・探さず、落ちた列を書く設定のまま live で動かないことを守る
 // - 既定の policy の行に weight_kg の列が無く、upsert の要求（columns と本体）にも無い（既存の体重を null で上書きしない）
 // - 体重だけの欠けは対象にしない（DB の絞り込み・済みの判定）
-// - live の始めに cursor.v0 の数で落ちた列が書く列にあれば、1件も取らず書かずに off と alert。合否の無い列は報告して進む
+// - live の始めに cursor.v0 の数で、落ちた列か合否の無い列（件数不足・V0 の数なし）が書く列にあれば、1件も取らず書かずに off と alert
+// - 根拠: ADR-0101 の追記 2026-12-09「V0 に通った列だけ」、設計 §5、2026-12-31 の V0（体重 98.6% < 99%）
 // 外部接続なし（supabase-js は本物で、送る先の fetch を差し替える）
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -64,23 +65,25 @@ async function live(cols) {
   return { res: await runRacelistBackfill(ctx, { io, pacer: { wait: async () => {} } }), calls };
 }
 
-test("落ちた体重を書かない設定なら live は進み、保留は無い", async () => {
+test("落ちた体重を書かない設定なら live は進む", async () => {
   const { res, calls } = await live(PASSED);
-  assert.deepEqual([calls.fetch, calls.fill, calls.off.length, res.report.v0Pending], [1, 1, 0, undefined]);
+  assert.deepEqual([calls.fetch, calls.fill, calls.off.length, res.report.alerts], [1, 1, 0, []]);
   assert.deepEqual(calls.rows, BOATS.map(([branch, f_count, l_count], i) => ({ race_id: RID, boat_number: i + 1, branch, f_count, l_count })));
 });
 
 test("書く列が V0 で落ちていたら、取らず書かずに off と alert", async () => {
   const { res, calls } = await live({ ...PASSED, branch: counted(290, 10) });
   assert.deepEqual([calls.fetch, calls.fill, calls.off.length], [0, 0, 1]);
-  assert.match(calls.off[0], /落ちた列（branch）/);
+  assert.match(calls.off[0], /落ちた: branch、合否なし: なし/);
   assert.equal(res.report.alerts[0].key, "self_stopped");
   assert.equal(res.cursor.v0.a.cols.branch.mismatch, 10, "V0 の数は残す");
 });
 
-test("件数不足・V0 の数が無い列は止めずに報告する", async () => {
-  const few = await live({ ...PASSED, l_count: counted(200, 0) });
-  assert.deepEqual([few.calls.fill, few.calls.off.length, few.res.report.v0Pending], [1, 0, ["l_count"]]);
-  const none = await live(null);
-  assert.deepEqual([none.calls.fill, none.res.report.v0Pending], [1, ["branch", "f_count", "l_count"]]);
+test("件数不足・V0 の数が無い列が書く列にあれば、取らず書かずに off と alert", async () => {
+  for (const [cols, want] of [[{ ...PASSED, l_count: counted(200, 0) }, "l_count"], [null, "branch・f_count・l_count"]]) {
+    const { res, calls } = await live(cols);
+    assert.deepEqual([calls.fetch, calls.fill, calls.off.length], [0, 0, 1], want);
+    assert.ok(calls.off[0].includes(`落ちた: なし、合否なし: ${want}`), calls.off[0]);
+    assert.equal(res.report.alerts[0].key, "self_stopped");
+  }
 });
