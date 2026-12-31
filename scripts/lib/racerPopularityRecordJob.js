@@ -110,6 +110,13 @@ async function writeDay({ client, date, day, dryRun, computedAt, io }) {
   return written + (await write("racer_popularity_days", [dayRow], ["race_date"], { ignoreColumns: ["computed_at"] }));
 }
 
+/** 最後に数えた日が2日以上前なら、監視が知らせる alerts を返す（1日も数えていないときは、失敗の知らせに任せる） */
+function staleAlert(countedDates, today) {
+  const latest = [...countedDates].sort().at(-1);
+  if (!latest || latest > addDaysIso(today, -2)) return {};
+  return { alerts: [{ key: "stale", text: `最後に数えた日が ${latest}（2日以上前）。画面の期間の終わりが止まる` }] };
+}
+
 /**
  * @param {{client: object, today: string, dryRun: boolean, now?: Date, shouldStop?: () => boolean,
  *   io?: typeof POPULARITY_DB_IO}} opts
@@ -136,10 +143,7 @@ export async function runRacerPopularityRecordJob({
       if (day.excluded.no_odds) report.noOddsDates.push(date);
     }
     report.ms = Date.now() - startedAt;
-    const latest = [...counted, ...report.days].sort().at(-1);
-    if (!dryRun && latest && latest <= addDaysIso(today, -2)) {
-      report.alerts = [{ key: "stale", text: `最後に数えた日が ${latest}（2日以上前）。画面の期間の終わりが止まる` }];
-    }
+    if (!dryRun) Object.assign(report, staleAlert([...counted, ...report.days], today));
     return { outcome: "ok", incomplete: stopped || left > 0, rowsWritten: report.written, report };
   } catch (e) {
     // 共通ラッパは run の throw を失敗の記録に載せないので、outcome: "error" にして残す
