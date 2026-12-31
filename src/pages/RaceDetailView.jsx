@@ -62,6 +62,11 @@ function EmptyNotice({ message, raceListLink, t }) {
   );
 }
 
+// 龍神ヒントはタブの帯の下に、基本情報のタブの時だけ出す（タブと、ほかのタブの中身を押し下げない）
+function hintSlotFor(showEntrants, props) {
+  return showEntrants ? { tabId: "basic", node: <RaceHintBox {...props} /> } : null;
+}
+
 function RaceDetailLoaded({
   t,
   raceId,
@@ -86,13 +91,8 @@ function RaceDetailLoaded({
   const hasSide = useMinWidth(1800);
   useRootClass("body", "race-pc-header", isPc);
   const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
-  // 龍神ヒントはタブの帯の下に、基本情報のタブの時だけ出す（タブと、ほかのタブの中身を押し下げない）
-  const hintSlot = showEntrants && {
-    tabId: "basic",
-    node: <RaceHintBox {...{ raceId, venueName, prediction }} showAssistLink={showViewSwitch} />,
-  };
   const main = (
-    <UnderTabsSlot.Provider value={hintSlot || null}>
+    <UnderTabsSlot.Provider value={hintSlotFor(showEntrants, { raceId, venueName, prediction, showAssistLink: showViewSwitch })}>
       <RaceDetailMain
         {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
         {...{ venueRaces, venues, isAnalyzing, loading, onNavigate, onVenueChange }}
