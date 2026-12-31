@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import { AlertRow } from "../digest/OuterAlertSection.jsx";
+import { isOuterAlertLiveEnabled } from "../../config/featureFlags.js";
 import { getOuterAlertDay, getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
 import { alertResultLabel as resultLabel, listAlerts, resultsFromDaily, splitByDeadline } from "../../pure/outerAlert.js";
 import { shortAlerts } from "../../pure/aiPredictionAlertShort.js";
@@ -85,7 +86,8 @@ export function TodayAlerts() {
   );
 }
 
-function TodayBody({ day }) {
+function TodayBody({ date, day }) {
+  const morningTag = isOuterAlertLiveEnabled(date);
   const nowHHMM = getNowHHMMJST();
   const split = splitByDeadline(day.items, nowHHMM);
   const phase = alertPhase({ count: day.items.length, openCount: split.open.length, nowHHMM });
@@ -105,6 +107,7 @@ function TodayBody({ day }) {
             it={it}
             entries={day.entries}
             result={closedIds.has(`${it.race_id}-${it.boat}`) ? resultLabel(it, day.finish) : null}
+            morningTag={morningTag}
           />
         ))}
       </ol>
@@ -190,6 +193,7 @@ function YesterdayPicks({ view, date }) {
 }
 
 function YesterdayBody({ date, day }) {
+  const morningTag = isOuterAlertLiveEnabled(date);
   const byBoat = (boat) => {
     const rows = day.rows.filter((r) => r.boat === boat);
     return `${boat}号艇は${rows.length}件中${rows.filter((r) => r.top3).length}件`;
@@ -201,7 +205,7 @@ function YesterdayBody({ date, day }) {
       </p>
       <ol className="outer-alert__list" data-testid="ai-pred-yesterday-list">
         {day.rows.map((it) => (
-          <AlertRow key={`${it.race_id}-${it.boat}`} it={it} entries={day.entries} result={rankLabel(it)} />
+          <AlertRow key={`${it.race_id}-${it.boat}`} it={it} entries={day.entries} result={rankLabel(it)} morningTag={morningTag} />
         ))}
       </ol>
       <Dropped n={day.dropped} reason="欠場・返還・中止などで結果を数えない" />

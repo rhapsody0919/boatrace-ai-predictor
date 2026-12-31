@@ -12,6 +12,8 @@ import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
 import { racerLabelNote } from "../../hooks/useRacerLabelsByRow.js";
 import TermHintButton from "../race/TermHintButton.jsx";
+import { ValueTag } from "../race/OuterAlertMarks.jsx";
+import "../race/OuterAlertMarks.css";
 import { AlertList, AlertRow } from "./OuterAlertRows.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
@@ -19,6 +21,11 @@ import TodayFold from "./TodayFold";
 import MobileFold from "./MobileFold.jsx";
 import { useMobileFold, usePicksDay, useTodayAlerts } from "../../hooks/useAiSectionData.js";
 import { useMinWidth } from "../../hooks/useMinWidth.js";
+import { useLiveDayAlerts } from "../../hooks/useLiveDayAlerts.js";
+import { alertKey } from "../../pure/outerAlertLiveDay.js";
+import { say } from "../../pure/exhibitionStoryJa.js";
+import DatedText from "../race/DatedText.jsx";
+import { isOuterAlertLiveEnabled } from "../../config/featureFlags";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
   judgeAlerts,
@@ -29,7 +36,7 @@ import {
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
 import { ADULT_NOTE, filterPicks, pickLineTail, pickVerdict, PICKS_BEFORE_READY, PICKS_HEADING, PICKS_LEAD, PICKS_NONE, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
-import { getNowHHMMJST, getYesterdayJST } from "../../utils/dateUtils";
+import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import { trackEvent } from "../../utils/analytics.js";
 import { OUTER_ALERT_HELP } from "../../pure/outerAlertBands.js";
 import "./OuterAlertSection.css";
@@ -81,7 +88,7 @@ function YesterdayRecap({ mobile }) {
   );
 }
 
-function ClosedRecap({ closed, done, entries, finish }) {
+function ClosedRecap({ closed, done, entries, finish, live }) {
   return (
     <>
       <p className="outer-alert__count">
@@ -89,7 +96,7 @@ function ClosedRecap({ closed, done, entries, finish }) {
           確定 {done.n}件中{done.hit}件が3着内（締切の遅い{TOP_OPEN}件を下に）
         </span>
       </p>
-      <AlertList items={closed.slice(-TOP_OPEN)} entries={entries} finish={finish} />
+      <AlertList items={closed.slice(-TOP_OPEN)} entries={entries} finish={finish} live={live} />
     </>
   );
 }
@@ -107,15 +114,23 @@ function NotReady({ compact, mobile }) {
   );
 }
 
-/** 畳みの外の「次の1件」に選手名と過去の割合を足す */
-const withName = (it, entries) => it && { ...it, name: entries.get(it.race_id)?.get(it.boat)?.name, note: `${PAST_LABEL} ${pct(it.past.hit, it.past.n)}` };
+/** 畳みの外の「次の1件」に選手名と過去の割合を足す。展示後の判定がある行には朝の実績を出さない */
+const withName = (it, entries, live) =>
+  it && {
+    ...it,
+    name: entries.get(it.race_id)?.get(it.boat)?.name,
+    note: live?.on.has(alertKey(it.race_id, it.boat)) ? "" : `${live ? PAST_LABEL.replace("過去の", "過去の朝の") : PAST_LABEL} ${pct(it.past.hit, it.past.n)}`,
+  };
+
+/** 展示後の判定がある時は、展示後に付いた艇の件数と対になるように「朝のアラート」と書く */
+const countHead = (live) => (live ? "朝のアラート" : "アラート");
 
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
-function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold }) {
+function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold, live }) {
   return (
     <>
       <p className="outer-alert__count">
-        <b>アラート {items.length}件</b>
+        <b>{countHead(live)} {items.length}件</b>
         <span>
           {open.length > 0
             ? `うち締切前 ${open.length}件（5号艇 ${openByBoat[5]}・6号艇 ${openByBoat[6]}）`
@@ -124,14 +139,14 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
       </p>
       {/* 締切の後の成績は、畳んでいても見せる */}
       {!fold.open && phase === "closed" && done.n > 0 && <p className="outer-alert__lead">確定 {done.n}件中{done.hit}件が3着内</p>}
-      <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : `締切の近い${Math.min(TOP_OPEN, open.length)}件を見る`} next={withName(open[0], entries)}>
-        {phase === "upcoming" && <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} />}
-        {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish }} />}
+      <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : `締切の近い${Math.min(TOP_OPEN, open.length)}件を見る`} next={withName(open[0], entries, live)}>
+        {phase === "upcoming" && <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} live={live} />}
+        {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish, live }} />}
       </MobileFold>
       {compact && <TodayLink />}
       {!compact && open.length > FIRST_OPEN && (
         <TodayFold minWidth={1200} className="outer-alert__fold" label={`締切前の残り ${open.length - FIRST_OPEN}件`} ariaLabel="締切前の残りのアラート">
-          <AlertList items={open.slice(FIRST_OPEN)} entries={entries} />
+          <AlertList items={open.slice(FIRST_OPEN)} entries={entries} live={live} />
         </TodayFold>
       )}
       {!compact && closed.length > 0 && (
@@ -143,14 +158,61 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
               {done.hit}件が3着内（全件を開く）
             </span>
           </summary>
-          <AlertList items={closed} entries={entries} finish={finish} />
+          <AlertList items={closed} entries={entries} finish={finish} live={live} />
         </details>
       )}
     </>
   );
 }
 
+/** 展示後の成績の期間と条件。成績を出している行がある時だけ1回 */
+function LiveSource({ live }) {
+  if (![...live.on.values()].includes(true)) return null;
+  return (
+    <p className="outer-alert__live-source">
+      <DatedText text={say({ key: "liveSource" })} />
+    </p>
+  );
+}
+
+/** 朝は付かず展示後に付いた艇。件数と成績は朝のアラートの物なので混ぜない。締切の後は着を出す。トップは入口だけ */
+function LiveOnly({ live, nowHHMM, compact, morningNone }) {
+  if (live?.failed) return <InlineFetchError message="展示後のアラートを読み込めませんでした" />;
+  if (!live || live.liveOnlyCount === 0) return null;
+  if (compact) return morningNone ? <TodayLink /> : null;
+  const { open, closed } = splitByDeadline(live.items, nowHHMM);
+  return (
+    <div data-testid="outer-alert-live-only">
+      <h3 className="outer-alert__live-head">{say({ key: "liveOnlyHead", params: { n: live.liveOnlyCount } })}</h3>
+      {open.length > 0 && <AlertList items={open} entries={live.entries} live={live} />}
+      {closed.length > 0 && <AlertList items={closed} entries={live.entries} finish={live.finish} live={live} />}
+    </div>
+  );
+}
+
+/** 朝の予想の後に、展示後だけの艇と展示後の成績の期間。旗が切れていれば何も出さない */
+function LiveSection({ live, nowHHMM, compact, phase }) {
+  if (live === null || phase === "notReady") return null;
+  return (
+    <>
+      <LiveOnly {...{ live, nowHHMM, compact }} morningNone={phase === "none"} />
+      <LiveSource live={live} />
+    </>
+  );
+}
+
+/** 展示後だけの艇がある日（と読み込みの間）は「ありません」と言わない */
+function NoneMessage({ live }) {
+  if (live?.loading || live?.liveOnlyCount > 0) return null;
+  return (
+    <p className="outer-alert__empty">
+      今日はアラートのレースがありません（全国の全レースを見て、基準を超えた艇がいませんでした）。
+    </p>
+  );
+}
+
 function TodayCard({ items, entries, finish, compact, mobile = false }) {
+  const live = useLiveDayAlerts({ detail: !compact });
   const fold = useMobileFold(mobile);
   const nowHHMM = getNowHHMMJST();
   const split = splitByDeadline(items, nowHHMM);
@@ -162,14 +224,11 @@ function TodayCard({ items, entries, finish, compact, mobile = false }) {
         外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${OUTER_ALERT_HELP}${DETAIL_EXPLANATION}` : OUTER_ALERT_HELP}${racerLabelNote()}`} />
       </h2>
       {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
-      {phase === "none" && (
-        <p className="outer-alert__empty">
-          今日はアラートのレースがありません（全国の全レースを見て、基準を超えた艇がいませんでした）。
-        </p>
-      )}
+      {phase === "none" && <NoneMessage live={live} />}
       {(phase === "upcoming" || phase === "closed") && (
-        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold }} />
+        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} />
       )}
+      <LiveSection {...{ live, nowHHMM, compact, phase }} />
       <p className="outer-alert__notbuy">
         買い目ではありません。全部の5号艇の3着以内 {BASE_TOP3[5]}・<span className="outer-alert__nw">6号艇 {BASE_TOP3[6]}</span>
       </p>
@@ -296,6 +355,7 @@ function TodayAiPicks({ data, compact, mobile }) {
     <section className="outer-alert__card ai-picks" data-testid="ai-picks" id="ai-picks">
       <h2>
         {PICKS_HEADING} <TermHintButton termKey="aiPicksLead" explanation={PICKS_EXPLANATION} />
+        <ValueTag after={isOuterAlertLiveEnabled(getTodayJST()) ? false : null} />
       </h2>
       {data.status === "error" && <InlineFetchError message="今日の AI予想を読み込めませんでした" />}
       {data.status === "loading" && <div aria-busy="true" className="ai-picks__wait" />}
