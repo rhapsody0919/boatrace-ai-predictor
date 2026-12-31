@@ -898,6 +898,11 @@
     "noPrevRace": "No previous race",
     "noNextRace": "No next race"
   },
+  "flyingRowsFailed": "Couldn't load F/L",
+  "flyingRowsStillFailed": "Still couldn't load F/L",
+  "flyingRowsRetry": "Reload",
+  "flyingRowsOfficial": "Official race card",
+  "flyingRowsLoading": "Loading…",
   "raceSummary": {
     "title": "Six entrants",
     "helpLabel": "Front-taker tag",
