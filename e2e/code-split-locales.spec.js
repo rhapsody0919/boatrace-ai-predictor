@@ -74,3 +74,28 @@ test("保存の言語が en で / を開くと、訳を取ってから /en/ へ�
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(h1(page)).not.toHaveText(/[ぁ-んァ-ヶ]/);
 });
+
+test("/en/ を直に開くと、本体が届くより先に訳の塊を1本だけ先読みする（ja では足さない）", async ({ page }) => {
+  expect(process.env.E2E_SERVE, "head の script は build の束にだけ入る（E2E_SERVE=preview で回す）").toBe("preview");
+  let asked;
+  const locale = new Promise((resolve) => (asked = resolve));
+  await page.route(/\/assets\/common-[^/]*\.js/, (route) => {
+    asked();
+    return route.fallback();
+  });
+  // 本体は訳が頼まれるまで渡さない。先読みが無ければ訳は本体が動くまで頼まれず、ここで止まる
+  await page.route(/\/assets\/main-[^/]*\.js/, async (route) => {
+    await locale;
+    await route.fallback();
+  });
+  const preloads = page.locator('head link[rel="modulepreload"][href*="/assets/common-"]');
+  await page.goto("/en/");
+  await expect(h1(page)).toBeVisible();
+  await expect(preloads).toHaveCount(1);
+});
+
+test("ja のページには訳の先読みを足さない", async ({ page }) => {
+  await page.goto("/");
+  await expect(h1(page)).toBeVisible();
+  await expect(page.locator('head link[href*="/assets/common-"]')).toHaveCount(0);
+});
