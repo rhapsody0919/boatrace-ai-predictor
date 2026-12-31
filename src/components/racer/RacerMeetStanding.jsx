@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { getRacerTodayRuns } from "../../services/racerQueries6.js";
 import { getMeetScoreboard } from "../../services/meetQueries2.js";
 import { parseRaceId } from "../../pure/raceId.js";
-import { racerMeetStandingOf, excludedReasonOf, barIndexAt, baseRaceIdOf } from "../../pure/racerMeetStanding.js";
+import { racerMeetStandingOf, excludedReasonKey, excludedReasonOf, barIndexAt, baseRaceIdOf } from "../../pure/racerMeetStanding.js";
 import { todayRunsMeetLabel } from "../../pure/racerTodayRuns.js";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import { getTodayJST } from "../../utils/dateUtils";
@@ -219,10 +219,11 @@ function MeetPageLink({ meetPath }) {
 // 順位を出さない理由の1行。順位の対象から外れた理由が分かる時だけそう書き、ほかはまだ無い物を言う
 function noStandingText(s, t) {
   if (s.excludedReason) {
-    const reason = s.excludedReason === "officialWithdrawn" ? "withdrawn" : s.excludedReason;
-    return `得点率の順位なし：${t(`meetTab.excludedReason_${reason}`)}`;
+    const reason = excludedReasonKey(s.excludedReason);
+    return reason ? `得点率の順位なし：${t(`meetTab.excludedReason_${reason}`)}` : "今節の順位は出ていません";
   }
-  if (s.finishes) return "今節の順位はまだ出ていません";
+  // 予選を走っていない選手は待っても順位が出ないので「まだ」と書かない
+  if (s.finishes) return "今節の順位は出ていません";
   // 今日の走は終わっている（返還・落水の直後など）のに、着順も順位もまだ無い
   if (s.runs.some((r) => r.finish !== null)) return "今日の結果は集計中";
   return "今節の結果はまだありません";

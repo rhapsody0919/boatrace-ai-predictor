@@ -1,4 +1,5 @@
 import { test, expect, e2eTodayJST, fetchRecorded } from "./fixtures.js";
+import { excludedReasonKey } from "../src/pure/racerMeetStanding.js";
 
 /**
  * 選手ページの「今節」の段: 最新の出走が今日の選手は、今日の走の読みを待たずに段の高さを取る。今日でない選手は空きを作らない。
@@ -51,12 +52,19 @@ test("着順の取り直しが0件で成功し、順位も無いときは、短�
   await expect(meet).toHaveCSS("min-height", "0px");
 });
 
-test("出走表の窓が0件で順位が組めないときは、対象外と呼ばず「まだ出ていません」", async ({ page }) => {
+test("順位の対象外の理由は、出遅れを賞典除外に寄せ、知らない理由は訳のキーにしない", () => {
+  expect(excludedReasonKey("lateStart")).toBe("awardExcluded");
+  expect(excludedReasonKey("officialWithdrawn")).toBe("withdrawn");
+  expect(excludedReasonKey("flying")).toBe("flying");
+  expect(excludedReasonKey("somethingNew")).toBeNull();
+});
+
+test("出走表の窓が0件で順位が組めないときは、対象外と呼ばず「順位は出ていません」", async ({ page }) => {
   await page.route(/\/rest\/v1\/race_entries\?select=race_id(%2C|,)boat_number(%2C|,)racer_id/, (route) => route.fulfill({ json: [] }));
   await page.goto("/racer/4444", { waitUntil: "domcontentloaded" });
   const meet = page.locator('section[aria-label="今節"]');
   await expect(meet.getByTestId("racer-meet-finishes")).toBeVisible();
-  await expect(meet).toContainText("今節の順位はまだ出ていません");
+  await expect(meet).toContainText("今節の順位は出ていません");
   await expect(meet).not.toContainText("順位なし");
   await expect(meet).toHaveCSS("min-height", "0px");
 });

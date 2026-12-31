@@ -65,7 +65,7 @@ export function racerMeetStandingOf(rawBoard, racerId, raceId) {
 
 /**
  * 順位の対象から外れた理由（buildMeetRanking の excludedReason）。理由が分からなければ null（走がまだ集計に無い等。対象外と呼ばない）
- * @returns {null|"flying"|"awardExcluded"|"withdrawn"|"officialWithdrawn"}
+ * @returns {null|"flying"|"lateStart"|"awardExcluded"|"withdrawn"|"officialWithdrawn"}
  */
 export function excludedReasonOf(rawBoard, racerId) {
   if (!rawBoard) return null;
@@ -73,6 +73,12 @@ export function excludedReasonOf(rawBoard, racerId) {
   const row = buildMeetRanking(board).find((r) => String(r.racerId) === String(racerId));
   return row?.withdrawn ? (row.excludedReason ?? "withdrawn") : null;
 }
+
+// 選手責任の出遅れは賞典除外に、公式の備考の途中帰郷は途中帰郷に寄せる。知らない理由は null（訳のキーを出さない）
+const REASON_KEYS = { flying: "flying", awardExcluded: "awardExcluded", lateStart: "awardExcluded", withdrawn: "withdrawn", officialWithdrawn: "withdrawn" };
+
+/** excludedReasonOf の理由 → 訳のキー meetTab.excludedReason_* の末尾 */
+export const excludedReasonKey = (reason) => (Object.hasOwn(REASON_KEYS, reason) ? REASON_KEYS[reason] : null);
 
 // 順位の対象の棒（高い順）と本人の位置。同率の中の並びは取り込みの順で選考の順ではないので、本人の棒は同率の塊の先頭に置く
 function barsOf(board, racerId) {
