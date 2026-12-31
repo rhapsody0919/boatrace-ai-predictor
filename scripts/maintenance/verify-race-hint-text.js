@@ -110,6 +110,9 @@ assert.equal(wind.scope, "浜名湖");
 assert.equal(wind.text, "風5m以上の浜名湖では、①の1着が少なかった");
 assert.equal(one.text, "①松田は1コースでよく勝っている");
 assert.equal(one.n, 142, "今日が風5m以上でも、一言と値は全部の走の成績");
+assert.equal(one.wins, 110);
+assert.equal(one.rate, 110 / 142);
+assert.equal(one.refRate, 0.707);
 assert.equal(wind.refLabel, "風を問わず");
 // 母数の呼び方は、数えた級で書く
 assert.equal(wind.basis, "①がA1・②がA1のレース");
@@ -133,6 +136,8 @@ const held = lines(
   { windSpeed: 2 },
 ).find((l) => l.family === "person1");
 assert.equal(held.n, 100);
+assert.equal(held.rate, 0.4);
+assert.equal(held.refLabel, "A1平均");
 assert.deepEqual(held.conds, ["F持ち 9走8勝（2025年12月〜2026年12月）"]);
 
 // 半分に届かない割合が全国より高くても「勝ちやすい」と書かない
