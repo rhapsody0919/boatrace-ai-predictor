@@ -8,7 +8,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 import RacerSearchBox from "./RacerSearchBox";
 import { THEME_SWITCHING_ENABLED } from "../config/theme";
-import { SITE_UPDATES } from "../data/siteUpdates.js";
+import { SITE_UPDATES_RECENT } from "../data/siteUpdatesRecent.js";
 import { hasRecentUpdate } from "../pure/siteUpdates.js";
 // 表示の最大（TodaySheet の 44px）の3倍に縮めた版。public/logo-light.png は外からの参照のために残す
 import logoUrl from "../assets/logo-light-small.webp";
@@ -195,7 +195,7 @@ function Submenu({ activeTab, currentLng, showVenues, onTab, onClose }) {
       {currentLng === "ja" && (
         <SubmenuLink to="/updates" tab="updates" {...link}>
           🔔 更新のお知らせ
-          {hasRecentUpdate(SITE_UPDATES) && (
+          {hasRecentUpdate(SITE_UPDATES_RECENT) && (
             <span className="site-updates-menu-new">NEW</span>
           )}
         </SubmenuLink>
@@ -250,7 +250,7 @@ function HeaderNav({
         aria-expanded={isMenuOpen}
       >
         ☰
-        {currentLng === "ja" && hasRecentUpdate(SITE_UPDATES) && (
+        {currentLng === "ja" && hasRecentUpdate(SITE_UPDATES_RECENT) && (
           <span className="site-updates-menu-dot" aria-hidden="true" />
         )}
       </button>
