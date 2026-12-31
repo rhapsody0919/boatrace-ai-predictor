@@ -5,16 +5,20 @@
  * 行: { key, best?, render(player), cellClass?(player) }。ラベルの列は renderLabel、名前の2段目は renderName。
  */
 import { BOAT_COLORS } from "../../utils/colors";
+import { splitRacerName } from "../../utils/racerName";
 import "../race/DataRaceTable.css";
 
 const selectedClass = (boat, selectedBoat) =>
   boat === selectedBoat ? " drt-selected" : "";
 
-function BoatHeaderCell({ number, selectedBoat, onSelectBoat }) {
+function BoatHeaderCell({ number, name, selectedBoat, onSelectBoat }) {
   const color = BOAT_COLORS[number] || {};
   const selected = number === selectedBoat;
+  // 見出しが貼り付いた間だけ艇番の横に出す姓（CSS の ::after。見出しの字は艇番のまま）
+  const surname = splitRacerName(name ?? "")[0];
   return (
     <th
+      data-surname={surname}
       className={`drt-boat-th${selectedClass(number, selectedBoat)}`}
       style={{ background: color.bg, color: color.text }}
     >
@@ -23,6 +27,7 @@ function BoatHeaderCell({ number, selectedBoat, onSelectBoat }) {
           type="button"
           className="drt-boat-select"
           aria-pressed={selected}
+          data-surname={surname}
           onClick={() => onSelectBoat(selected ? null : number)}
         >
           {number}
@@ -51,6 +56,7 @@ export default function BoatCompareTable({
             <BoatHeaderCell
               key={p.number}
               number={p.number}
+              name={p.name}
               selectedBoat={selectedBoat}
               onSelectBoat={onSelectBoat}
             />

@@ -34,6 +34,7 @@ import BoatCompareTable from "../dataDisplay/BoatCompareTable";
 import { useRaceUrlState } from "./PredictionPanelState";
 import "./DataRaceTable.css";
 import { splitRacerName } from "../../utils/racerName";
+import { stickyTableHead } from "../../hooks/stickyTableHead.js";
 import { localizePath } from "../../pure/localizePath.js";
 
 const nameParts = (name) =>
@@ -149,6 +150,18 @@ function LabelNote({ row }) {
   );
 }
 
+// 「逃げ率・逃がし率」は「・」の後で折る。WebKit は keep-all で「・」の後も折らず、1号艇の値に重なった
+const breakAfterDot = (label) =>
+  String(label)
+    .split("・")
+    .map((part, i) => (
+      <span key={i}>
+        {i > 0 && "・"}
+        {i > 0 && <wbr />}
+        {part}
+      </span>
+    ));
+
 function RowLabel({ row, deepLink }) {
   const hintInNote = Boolean(row.note) && !row.noteNarrowOnly && !row.wrapNote;
   const hint = (
@@ -172,13 +185,13 @@ function RowLabel({ row, deepLink }) {
           }
         >
           <span className="drt-label-full">{row.label}</span>
-          <span className="drt-label-short">{row.shortLabel}</span>
+          <span className="drt-label-short">{breakAfterDot(row.shortLabel)}</span>
           <span className="drt-link-arrow">›</span>
         </Link>
       ) : (
         <>
           <span className="drt-label-full">{row.label}</span>
-          <span className="drt-label-short">{row.shortLabel}</span>
+          <span className="drt-label-short">{breakAfterDot(row.shortLabel)}</span>
         </>
       )}
       {!hintInNote && hint}
@@ -301,7 +314,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
 
       <FetchErrorBands analysis={analysis} courseStats={courseStats} shown={shown} />
 
-      <div className="drt-table-wrapper">
+      <div className="drt-table-wrapper" ref={stickyTableHead}>
         <BoatCompareTable
           players={players}
           rows={shown}

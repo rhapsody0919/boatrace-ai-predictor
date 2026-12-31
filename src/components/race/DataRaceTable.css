@@ -78,6 +78,43 @@
   max-height: 70vh;
 }
 
+/* レース詳細の表（src/hooks/stickyTableHead.js が印を付ける）は中で縦にスクロールさせず、ページと一緒に流す。
+   横に収まる幅（data-page-head）は箱の overflow を外し、艇番の行だけをサイトのヘッダーの下に貼る。
+   名前の段は流す（2段を別々の位置に貼っていて、段の隙間から後ろの字が覗いていた） */
+.drt-table-wrapper[data-page-scroll] {
+  max-height: none;
+}
+
+.drt-table-wrapper[data-page-head] {
+  overflow: visible;
+}
+
+/* 1px はヘッダーの下に潜らせる（小数の高さで隙間が出ないように） */
+.drt-table-wrapper[data-page-head] .drt-table thead tr:first-child th {
+  top: calc(var(--drt-head-top, 0px) - 1px);
+  z-index: 5;
+}
+
+.drt-table-wrapper[data-page-head] .drt-table thead tr:not(:first-child) th {
+  top: auto;
+}
+
+.drt-table-wrapper[data-page-head] .drt-table thead th.drt-name-th {
+  position: static;
+}
+
+.drt-head-stuck .drt-boat-th[data-surname]:not(:has(button))::after,
+.drt-head-stuck .drt-boat-th > button[data-surname]::after {
+  content: attr(data-surname);
+  display: inline-block;
+  max-width: 3em;
+  margin-left: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-size: 11px;
+}
+
 .drt-table {
   width: 100%;
   border-collapse: separate;
