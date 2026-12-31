@@ -12,6 +12,18 @@ const word = (key, params) => say({ key, params });
 /** まわり足・一周の列があるか */
 const cellsClass = (measured) => `oalv-cells${measured ? " oalv-cells--measured" : ""}`;
 
+/** 順位の字。「タイ」は小さくして、隣の列の順位との間を空ける */
+function Rank({ rank, tied }) {
+  const text = rankText({ rank, tied });
+  if (!text.endsWith("タイ")) return text;
+  return (
+    <>
+      {text.slice(0, -2)}
+      <small className="oalv-tie">タイ</small>
+    </>
+  );
+}
+
 function BoatLine({ boat, min, measured, hasMawari }) {
   const x = boat.time == null ? null : (1 - Math.min(boat.time - min, SPAN_SEC) / SPAN_SEC) * 100;
   return (
@@ -27,11 +39,21 @@ function BoatLine({ boat, min, measured, hasMawari }) {
       <span className="oalv-sec">{boat.absent ? word("absent") : (boat.time?.toFixed(2) ?? "－")}</span>
       {!boat.absent && (
         <span className={cellsClass(measured)}>
-          <span>{rankText(boat.prevRanks[0])}</span>
-          <span>{rankText(boat.prevRanks[1])}</span>
-          <b>{rankText({ rank: boat.rank, tied: boat.tied })}</b>
-          {measured && <span>{hasMawari && rankText({ rank: boat.mawariRank, tied: boat.mawariTied })}</span>}
-          {measured && <span>{rankText({ rank: boat.lapRank, tied: boat.lapTied })}</span>}
+          <span>
+            <Rank {...boat.prevRanks[0]} />
+          </span>
+          <span>
+            <Rank {...boat.prevRanks[1]} />
+          </span>
+          <b>
+            <Rank rank={boat.rank} tied={boat.tied} />
+          </b>
+          {measured && <span>{hasMawari && <Rank rank={boat.mawariRank} tied={boat.mawariTied} />}</span>}
+          {measured && (
+            <span>
+              <Rank rank={boat.lapRank} tied={boat.lapTied} />
+            </span>
+          )}
         </span>
       )}
     </li>
@@ -57,9 +79,9 @@ export default function ExhibitionBoatTable({ boats, lapLabel, measured }) {
         {measured && (
           <span className="oalv-cells__group oalv-cells__group--measured">
             {hasMawari && `${word("mawariHead")}・`}
-            {lapLabel}
+            {/* 折るのは「・」の後だけ。「の順位」だけを次の行に落とさない */}
             <wbr />
-            の順位
+            {lapLabel}の順位
           </span>
         )}
         <span>{word("runBefore")}</span>

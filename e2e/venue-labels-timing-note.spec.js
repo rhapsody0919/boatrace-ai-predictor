@@ -38,7 +38,7 @@ async function open(page, at, { path = `/venue/${VENUE}`, day = DATE, width = 37
 const note = (page) => page.getByTestId("venue-labels-timing");
 
 test("60分より先のレースが残る間は、一覧の頭に1つだけ書く", async ({ page }) => {
-  await open(page, "14:59");
+  await open(page, "09:00"); // 昼の置き場は venue-labels-note-by-marker.spec.js
   await expect(note(page)).toHaveText("「進入固定」「安定板使用」の札は、締切の約60分前から出ます。");
   await expect(page.locator(".race-grid").getByText("約60分前")).toHaveCount(0);
 });
@@ -86,8 +86,13 @@ for (const width of [1200, 1440]) {
     await open(page, "09:00", { width, labels: [{ race_id: idOf(12), race_labels: ["進入固定", "安定板使用"] }] });
     const card = page.locator(".race-grid > .race-card").nth(11);
     await expect(card.locator("[data-testid^='race-label-']")).toHaveCount(2);
-    const box = (s) => card.locator(s).boundingBox();
-    const [number, info, labels] = [await box(".race-number"), await box(".race-info"), await box(".venue-race-block__labels")];
+    // 上のカードの読み込みで塊ごと動くので、3つの位置を同じ瞬間に測る
+    const [number, info, labels] = await card.evaluate((c) =>
+      [".race-number", ".race-info", ".venue-race-block__labels"].map((q) => {
+        const { y, height } = c.querySelector(q).getBoundingClientRect();
+        return { y, height };
+      }),
+    );
     expect(info.y).toBeLessThan(number.y + number.height);
     expect(labels.y).toBeGreaterThanOrEqual(number.y + number.height);
   });

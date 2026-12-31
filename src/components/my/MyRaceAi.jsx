@@ -4,10 +4,15 @@ import InlineFetchError from "../InlineFetchError";
 import OuterAlertBadgeCard from "../race/OuterAlertBadgeCard";
 import { FinishRows, FirstSecond } from "../race/OuterAlertPredictionCards";
 import { alertBoatsOf } from "../../pure/outerAlertBands.js";
+import { liveAlertOn } from "../../pure/outerAlertLiveView.js";
+import { ValueTag } from "../race/OuterAlertMarks.jsx";
+import { isOuterAlertLiveEnabled } from "../../config/featureFlags";
+import { useOuterAlertLive } from "../../hooks/useOuterAlertLive.js";
 import { parseRaceId } from "../../pure/raceId.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
 import { getOuterAlertRace } from "../../services/predictionQueries5.js";
 import "../race/OuterAlertPredictionCards.css";
+import "../race/OuterAlertMarks.css";
 import "./MyAi.css";
 
 const DISC =
@@ -76,14 +81,68 @@ function Frame({ raceId, testId, render, disc = true }) {
   );
 }
 
+/** この2つの部品の値は朝のまま。旗が入った時だけ「朝」と添える（部品の中の見出しは隠れるので外に置く） */
+function MorningTag({ raceId, absent }) {
+  return isOuterAlertLiveEnabled(raceId) ? <ValueTag after={false} absent={absent.size > 0} /> : null;
+}
+
+/** 名前の列は狭いので「朝の」の後で折り返せるようにする */
+const MORNING_ALERT = (
+  <>
+    朝の
+    <wbr />
+    アラート
+  </>
+);
+
+/** 表の値は朝のまま。展示後の判定がある時は、艇の札を「朝のアラート」と書く。欠場の艇は値を出さない */
+function FinishPart({ raceId, row, players }) {
+  const { status, absent, loading } = useOuterAlertLive({ raceId, morning: row });
+  if (loading) return <div className="my-part-loading" aria-hidden="true" />;
+  return (
+    <div className="oapc">
+      <MorningTag raceId={raceId} absent={absent} />
+      <FinishRows {...{ raceId, row, players, absent }} alertLabel={status === "after" ? MORNING_ALERT : "アラート"} />
+    </div>
+  );
+}
+
+function FirstSecondPart({ raceId, row }) {
+  const { absent, loading } = useOuterAlertLive({ raceId, morning: row });
+  if (loading) return <div className="my-part-loading" aria-hidden="true" />;
+  return (
+    <div className="oapc">
+      <MorningTag raceId={raceId} absent={absent} />
+      <FirstSecond p={row.p_trifecta} res={null} absent={absent} />
+    </div>
+  );
+}
+
 /** D5: 着順の見込み（6艇の1着・2着以内・3着以内） */
 export function MyRaceAiFinishPart({ raceId }) {
-  return <Frame raceId={raceId} testId="my-race-ai-finish" render={(row, players) => <div className="oapc"><FinishRows raceId={raceId} row={row} players={players} /></div>} />;
+  return <Frame raceId={raceId} testId="my-race-ai-finish" render={(row, players) => <FinishPart {...{ raceId, row, players }} />} />;
 }
 
 /** D6: 1着・2着の見込み（横が1着・縦が2着の6×6） */
 export function MyRaceAiFirstSecondPart({ raceId }) {
-  return <Frame raceId={raceId} testId="my-race-ai-first-second" render={(row) => <div className="oapc"><FirstSecond p={row.p_trifecta} res={null} /></div>} />;
+  return <Frame raceId={raceId} testId="my-race-ai-first-second" render={(row) => <FirstSecondPart {...{ raceId, row }} />} />;
+}
+
+/** 朝にも展示後にも付かないレースは一言。展示後の値は旗が入っている時だけ読む */
+function AlertBody({ raceId, row, players }) {
+  const { live, loading, status, absent } = useOuterAlertLive({ raceId, morning: row });
+  if (loading) return <div className="my-part-loading" aria-hidden="true" />;
+  // 読み取りの失敗を「アラートなし」にしない。朝の札があれば出す
+  if (status === "error")
+    return (
+      <>
+        <InlineFetchError message="展示後のアラートを読み込めませんでした" />
+        {alertBoatsOf(row).length > 0 && <OuterAlertBadgeCard row={row} players={players} />}
+      </>
+    );
+  const liveOn = [5, 6].some((boat) => liveAlertOn(row, live, boat));
+  if (alertBoatsOf(row).length === 0 && !liveOn) return <p className="my-ai__note">このレースに5号艇・6号艇のアラートはありません。</p>;
+  return <OuterAlertBadgeCard row={row} players={players} live={live} absent={absent} />;
 }
 
 /** D8: このレースの5号艇・6号艇アラート（同じくらいの見込みだった過去の n件中m件）。アラートが無いレースは一言 */
@@ -94,7 +153,7 @@ export function MyRaceAiAlertPart({ raceId }) {
       testId="my-race-ai-alert"
       disc={false} /* アラートの札が自分の断り（結果を保証しない・20歳以上）を持つ */
       render={(row, players) =>
-        alertBoatsOf(row).length === 0 ? <p className="my-ai__note">このレースに5号艇・6号艇のアラートはありません。</p> : <OuterAlertBadgeCard row={row} players={players} />
+        <AlertBody raceId={raceId} row={row} players={players} />
       }
     />
   );

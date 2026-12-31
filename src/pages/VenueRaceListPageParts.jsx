@@ -227,6 +227,7 @@ function RaceGrid({
               venueName={venueName}
               t={t}
             />
+            <OfficialLabelsTiming key={venueRaces[0].id} venueRaces={venueRaces} />
           </div>
         ),
         <VenueRaceBlock
@@ -298,7 +299,10 @@ export function RaceListBody({
         {t("inCaution.listNoteShort")}
         <TermHintButton termKey="inCautionListNote" />
       </p>
-      <OfficialLabelsTiming key={gridProps.venueRaces[0].id} venueRaces={gridProps.venueRaces} />
+      {/* 次のレースへ自動で送る間（昼）は、一覧の頭が画面の上に隠れるので、目印のすぐ下に置く（RaceGrid） */}
+      {!gridProps.showCardsInGrid && (
+        <OfficialLabelsTiming key={gridProps.venueRaces[0].id} venueRaces={gridProps.venueRaces} />
+      )}
       <RaceGrid {...gridProps} t={t} />
     </section>
   );

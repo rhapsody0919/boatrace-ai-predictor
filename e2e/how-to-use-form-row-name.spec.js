@@ -5,6 +5,7 @@ import { test, expect } from "./fixtures.js";
 test("使い方ガイドの指標の説明は「勝率の変化」と決まり手型の期間を書く", async ({ page }) => {
   await page.goto("/how-to-use");
   const detail = page.locator(".step-detail", { hasText: "データ出走表に含まれる指標" });
+  await expect(page.locator(".step-nav-btn").first()).toBeVisible();
   for (const btn of await page.locator(".step-nav-btn").all()) {
     if (await detail.isVisible()) break;
     await btn.click();

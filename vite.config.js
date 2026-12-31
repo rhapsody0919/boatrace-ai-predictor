@@ -4,7 +4,7 @@ import { buildImageDimensions } from './scripts/lib/blogImageDimensions.js'
 import { e2eCoverageBuildPlugins } from './scripts/lib/e2eCoverageBuild.js'
 import { shellVersionTags } from './src/pure/shellVersion.js'
 import { localeChunks, localePreloadTags } from './src/pure/localePreload.js'
-import { articleChunks, articlePreloadTags } from './src/pure/articlePreload.js'
+import { articleChunks, articlePreloadTags, pagePreloadTags, pageTable } from './src/pure/articlePreload.js'
 
 // 開発サーバーにはVercelのEdge Function(api/)が無く、/api/*がindex.htmlを返してJSON解析に
 // 失敗し、フロントが本番では使われないフォールバック(Supabase直接クエリ)へ落ちていた。
@@ -45,10 +45,13 @@ const localePreloadPlugin = {
   transformIndexHtml: (_html, { bundle }) => localePreloadTags(localeChunks(bundle)),
 }
 
-// 記事を直に開いた時は、markdown の描画の塊を本体と同時に取り始める（src/pure/articlePreload.js）
+// 記事と分けた画面を直に開いた時は、その塊を本体と同時に取り始める（src/pure/articlePreload.js）
 const articlePreloadPlugin = {
   name: 'article-preload',
-  transformIndexHtml: (_html, { bundle }) => articlePreloadTags(articleChunks(bundle)),
+  transformIndexHtml: (_html, { bundle }) => [
+    ...articlePreloadTags(articleChunks(bundle)),
+    ...pagePreloadTags(pageTable(bundle)),
+  ],
 }
 
 // https://vite.dev/config/
