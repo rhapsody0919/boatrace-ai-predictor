@@ -251,6 +251,10 @@
       "schedule": "0 4,8 * * *"
     },
     {
+      "path": "/api/cron/course-daily-counts",
+      "schedule": "0,30 13 * * *"
+    },
+    {
       "path": "/api/cron/outcome-distribution-update",
       "schedule": "30 22,3 * * *"
     },

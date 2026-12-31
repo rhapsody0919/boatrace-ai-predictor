@@ -8,9 +8,9 @@
  *   shadow              RPC を呼ばない（数えると同時に書く RPC なので、書かずに数える道が無い）。配線の確かめに1回だけ通す
  *   live                数えて書く
  *
- * cron式（vercel.json に人が足す）はUTC。JST換算:
- *   `0 13 * * *`   22:00 JST（Kファイルの同期 07:00・補足 12:00 の進入が入った後。db-draft.md §4）
- *   `30 13 * * *`  22:30 JST（補足。22:00 が失敗した場合のみ処理する）
+ * cron式（vercel.json の1行 `0,30 13 * * *`）はUTC。JST換算:
+ *   13:00 UTC  22:00 JST（Kファイルの同期 07:00・補足 12:00 の進入が入った後。db-draft.md §4）
+ *   13:30 UTC  22:30 JST（補足。22:00 が失敗した場合のみ処理する）
  *
  * maxDuration は、レジストリ（course_daily_counts.maxDurationSec）と同じ値をリテラルで書く。
  */
