@@ -57,6 +57,10 @@
 .oalv-win > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .oalv-win--main { font-size: var(--font-size-xl); font-weight: 700; }
 .oalv summary { display: list-item; min-height: 44px; line-height: 44px; font-size: var(--font-size-sm); color: var(--text-secondary); cursor: pointer; }
+/* カードの中のアラート: 枠を重ねず、上の線で区切る */
+.oalv .oapc-card.oaba { display: block; margin: 16px 0 0; padding: 0; border: 0; border-top: 2px solid var(--border-hairline); border-radius: 0; box-shadow: none; background: none; }
+.oalv .oaba h3 { margin-top: 12px; font-size: var(--font-size-md); }
+.oalv-win--morning { gap: 10px; font-size: var(--font-size-sm); color: var(--text-secondary); }
 
 @media (min-width: 1200px) {
   .oalv--wait-wait { min-height: 36rem; }

@@ -86,13 +86,14 @@ function RateTable({ card }) {
 }
 
 /** 1着の見込みの高い3艇（欠場を除く） */
-function TopWin({ pWin, absent, className = "" }) {
+function TopWin({ pWin, absent, className = "", head = null }) {
   const top = [1, 2, 3, 4, 5, 6]
     .filter((b) => !absent.has(b))
     .sort((a, b) => pWin[b - 1] - pWin[a - 1] || a - b)
     .slice(0, 3);
   return (
     <p className={`oalv-win ${className}`}>
+      {head && <span>{head}</span>}
       {top.map((b) => (
         <span key={b}>
           <BoatBadge n={b} size="sm" />
@@ -114,13 +115,8 @@ function Forecast({ status, morning, live, absent }) {
         <span className="oalv-tag">{word(tag)}</span>
       </h4>
       <TopWin pWin={after ? live.p_win : morning.p_win} absent={absent} className="oalv-win--main" />
+      {after && <TopWin pWin={morning.p_win} absent={absent} className="oalv-win--morning" head={word("morningForecast")} />}
       {calc && <KeyValues rows={[calc]} />}
-      {after && (
-        <details>
-          <summary>{word("morningForecast")}</summary>
-          <TopWin pWin={morning.p_win} absent={absent} />
-        </details>
-      )}
     </div>
   );
 }
@@ -134,10 +130,11 @@ function helpText({ raceId, weather, live, data }) {
 }
 
 /** children（AI予想と断り）は、PC では右の列の下に置く。展示の値が無い時は1列のまま */
-function Exhibition({ raceId, players, weather, live, closed, data, children }) {
+function Exhibition({ raceId, players, weather, live, closed, data, alert, children }) {
   const oneColumn = (body) => (
     <>
       {body}
+      {alert}
       {children}
     </>
   );
@@ -153,6 +150,7 @@ function Exhibition({ raceId, players, weather, live, closed, data, children }) 
         <h4>{word("time")}</h4>
         <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} />
         <KeyValues rows={story.facts} />
+        {alert}
       </div>
       <div>
         {story.cards.map((card) => (
@@ -170,7 +168,7 @@ export default function OuterAlertLiveCard(props) {
   return <Card {...props} />;
 }
 
-function Card({ raceId, status, closed, morning, live, players, weather, stage, retry }) {
+function Card({ raceId, status, closed, morning, live, players, weather, stage, retry, alert }) {
   const after = status === "after";
   const data = useExhibitionCardData(raceId, players, after);
   if (data.status === "loading")
@@ -183,7 +181,7 @@ function Card({ raceId, status, closed, morning, live, players, weather, stage, 
         <TermHintButton termKey="outerAlertLive" explanation={helpText({ raceId, weather, live: after ? live : null, data })} />
       </h3>
       {status === "error" && <InlineFetchError message="展示後の予想を読み込めませんでした" onRetry={retry} />}
-      <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data}>
+      <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} alert={alert}>
         <Forecast status={status} morning={morning} live={live} absent={absent} />
         {after && <KeyValues rows={[{ label: { key: "hitRate" }, value: { key: "hitRateNone" } }]} />}
         <p className="oalv-disc">{word("disclaimerShort")}</p>
