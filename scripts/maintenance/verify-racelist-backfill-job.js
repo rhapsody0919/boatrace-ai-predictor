@@ -6,11 +6,14 @@
 // - 既存の行が読めなければ書かない（throw）
 // - shadow は V0: 本体の行と比べて cursor.v0 に数え、どの表にも書かない
 // - 1起動は始めから240秒を過ぎたら新しい1件を始めない
+// - 台帳が retry のレースは書かない。書き込みの失敗は throw して台帳を進めない。保存済みの L数は読んで残す
+// - live は V0 に通った列だけを書く（ADR-0101 の追記 2026-12-09）ので、live の場面は通った V0 の数を cursor に置く
 // 外部接続なし（取得・DB は差し替え）
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { runRacelistBackfill } from "../lib/racelistBackfill/job.js";
+import { listExisting, writeFill } from "../lib/racelistBackfill/io.js";
 import { BreakerOpenError } from "../lib/scrapeJobs/circuitBreaker.js";
 
 const FULL = fs.readFileSync(new URL("../lib/__fixtures__/raceInfo/racelist-2026-06-19-02-04-l1.html", import.meta.url), "utf8");
@@ -18,7 +21,10 @@ const NIGHT = new Date("2026-12-09T16:00:00Z"); // JST 12/10 01:00
 const PATH_KEY = "host:boatrace.jp/owpc/pc/race/racelist";
 const GAP = (raceId) => Array.from({ length: 6 }, (_, i) => ({ race_id: raceId, boat_number: i + 1, weight_kg: null, branch: null, f_count: null, l_count: null }));
 
-function harness({ targets = {}, tried = 0, page = () => ({ status: 200, body: FULL }), mode = "live", cursor, now = NIGHT, failures = 0, stepMs = 0, existing = GAP } = {}) {
+const ALL_MATCH = { match: 1800, mismatch: 0, filled: 0, lost: 0, bothNull: 0, skip: 0 };
+const PASSED_V0 = { phase: "done", a: { cols: { branch: ALL_MATCH, f_count: ALL_MATCH, l_count: ALL_MATCH } } };
+
+function harness({ targets = {}, tried = 0, page = () => ({ status: 200, body: FULL }), mode = "live", cursor, now = NIGHT, failures = 0, stepMs = 0, existing = GAP, client = {}, ioOver = {} } = {}) {
   const calls = { urls: [], progress: [], fill: [], off: [] };
   const io = {
     countTriedSince: async (_c, _s, until) => (until ? 0 : tried),
@@ -31,6 +37,7 @@ function harness({ targets = {}, tried = 0, page = () => ({ status: 200, body: F
     listStoredRaceIds: async (_c, date) => [1, 2, 3, 4, 5, 6].map((r) => `${date}-02-0${r}`),
     listStoredRows: async () => [{ boat_number: 1, weight_kg: 50.1, branch: "三重", f_count: 1, l_count: 0, win_rate: 2.96, motor_number: 7 }],
   };
+  Object.assign(io, ioOver);
   let t = now.getTime();
   const politeFetch = async (url) => {
     calls.urls.push(url);
@@ -39,7 +46,7 @@ function harness({ targets = {}, tried = 0, page = () => ({ status: 200, body: F
     if (p.throw) throw p.throw;
     return { status: p.status, text: async () => p.body ?? "" };
   };
-  const ctx = { mode, now: () => new Date(t), politeFetch, client: {}, state: { cursor, consecutive_failures: failures }, shouldStop: () => false };
+  const ctx = { mode, now: () => new Date(t), politeFetch, client, state: { cursor: mode === "live" ? { v0: PASSED_V0, ...cursor } : cursor, consecutive_failures: failures }, shouldStop: () => false };
   return { run: () => runRacelistBackfill(ctx, { io, pacer: { wait: async () => {} } }), calls };
 }
 
@@ -79,8 +86,8 @@ test("200 は欠けた列だけを同じ列の行で書き done、欠けが無�
   ], "2025-12-03 より前は取らない");
   assert.deepEqual(h.calls.progress.map((r) => [r.source, r.unit_id, r.status]), [["racelist", "2025-12-04-02-04", "done"], ["racelist", "2025-12-03-02-04", "done"]]);
   assert.equal(h.calls.fill.length, 1, "欠けの無いレースは書かない");
-  assert.ok(h.calls.fill[0].every((r) => Object.keys(r).sort().join(",") === "boat_number,branch,f_count,l_count,race_id,weight_kg"));
-  assert.deepEqual(h.calls.fill[0][0], { race_id: "2025-12-04-02-04", boat_number: 1, weight_kg: 50.1, branch: "三重", f_count: 1, l_count: 0 });
+  assert.ok(h.calls.fill[0].every((r) => Object.keys(r).sort().join(",") === "boat_number,branch,f_count,l_count,race_id"));
+  assert.deepEqual(h.calls.fill[0][0], { race_id: "2025-12-04-02-04", boat_number: 1, branch: "三重", f_count: 1, l_count: 0 });
   assert.equal(res.rowsWritten, 6);
 });
 
@@ -100,6 +107,32 @@ test("既存の行が読めなければ書かない（throw）", async () => {
   const h = harness({ targets: ONE, existing: () => { throw new Error("race_entries の読み取りに失敗しました: x"); } });
   await assert.rejects(h.run(), /race_entries の読み取り/);
   assert.equal(h.calls.fill.length, 0);
+});
+
+test("艇が合わず retry のレースは、合う艇があっても書かない", async () => {
+  const h = harness({ targets: ONE, existing: (raceId) => [...GAP(raceId).slice(0, 5), { ...GAP(raceId)[5], boat_number: 7 }] });
+  await h.run();
+  assert.equal(h.calls.fill.length, 0);
+  assert.deepEqual(h.calls.progress.map((r) => [r.status, r.last_error]), [["retry", "艇が合わない: 7"]]);
+});
+
+test("書き込みの失敗は throw し、台帳を done にしない", async () => {
+  const client = { from: () => ({ upsert: async () => ({ error: { message: "boom" } }) }) };
+  const h = harness({ targets: ONE, client, ioOver: { writeFill } });
+  await assert.rejects(h.run(), /race_entries の書き込みに失敗しました: boom/);
+  assert.equal(h.calls.progress.length, 0);
+});
+
+test("保存済みの L数は、既存の行の読みから落とさず残す", async () => {
+  const stored = GAP("2026-09-30-02-04").map((r) => ({ ...r, l_count: 2 }));
+  // 選んだ列だけを返す（読みに無い列は欠けに見え、ページの値で上書きされる）
+  const select = (cols) => {
+    const rows = stored.map((r) => Object.fromEntries(cols.split(", ").map((c) => [c, r[c]])));
+    return { eq: () => ({ order: async () => ({ data: rows, error: null }) }) };
+  };
+  const h = harness({ targets: ONE, client: { from: () => ({ select }) }, ioOver: { listExisting } });
+  await h.run();
+  assert.deepEqual(h.calls.fill[0].map((r) => r.l_count), [2, 2, 2, 2, 2, 2]);
 });
 
 test("403 は off（台帳は変えない）、ホストのブレーカー・429 は今夜を止める、5xx は3回目に off", async () => {

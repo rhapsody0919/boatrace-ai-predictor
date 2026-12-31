@@ -2,10 +2,12 @@
 // - 窓は JST 01:00〜03:00 だけ（日をまたがない。23:00・00:59・03:00 は外）、1夜は 1,000 → 3,000 で据え置き
 // - 段3（beforeinfo、22:00〜00:55。racer_profiles の朝を含む）と同じ時刻に窓の中にならない（ADR-0101 の追記 2026-12-09、決定4の1分の目安60）
 // - 403（素の 403・パスのブレーカー）は off、429・503・ホストのブレーカーは今夜を止める、5xx・時間切れは error、6艇を読めないページは retry
-// - 書く行は欠けのある艇だけ、全行が同じ列（race_id・boat_number・体重・支部・F数・L数）、既存の値はページと違っても持ち回る、V0 で落ちた列は書かない
+// - 書く行は欠けのある艇だけ、全行が同じ列（race_id・boat_number・支部・F数・L数。体重は V0 で落ちたので列ごと外す）、既存の値はページと違っても持ち回る、V0 で落ちた列は書かない
 // - 欠けがあるのにページから1つも埋まらない・艇が合わないは retry（黙って done にしない）。台帳は source=racelist、3回で failed
-// - V0: 2026-10〜11 を1日5レース、書く4列だけが合否、F数がページで増えた艇は fUp に分ける
+// - V0: 2026-10〜11 を1日5レース、取り直しの4列だけが合否、F数がページで増えた艇は fUp に分ける
 // - 取り直しが読む出走表の解析（raceListParser.js）の形: fixture の全項目（節の情報・締切12・艇の値・欠場）
+// - 体重を書かない・通っていない列を書かない根拠: ADR-0101 の追記 2026-12-09「V0 に通った列だけ」、設計 §5「落ちた列は書かない」、2026-12-31 の V0（体重 98.6% < 99%）
+// - 保存済みの値（0 を含む）は上書きしない。支部は出身地で埋めない
 // 外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -77,16 +79,26 @@ const RID = "2026-06-19-02-04";
 const existing = (over = {}) => L1.map((e) => ({ race_id: RID, boat_number: e.boat_number, weight_kg: null, branch: null, f_count: null, l_count: null, ...(over[e.boat_number] ?? {}) }));
 
 test("書く行は欠けのある艇だけ・列は固定・既存の値は持ち回る", () => {
-  const ex = existing({ 1: { weight_kg: 49.0, branch: "三重", f_count: 1, l_count: 0 }, 2: { branch: "愛知" } });
+  const ex = existing({ 1: { weight_kg: 49.0, branch: "三重", f_count: 1, l_count: 0 }, 2: { branch: "愛知" }, 6: { f_count: 0, l_count: 2 } });
   const out = plan.buildFixedFillRows(ex, L1);
   assert.equal(out.needed, 5);
   assert.equal(out.rows.length, 5);
-  assert.ok(out.rows.every((r) => Object.keys(r).sort().join(",") === "boat_number,branch,f_count,l_count,race_id,weight_kg"));
+  assert.ok(out.rows.every((r) => Object.keys(r).sort().join(",") === "boat_number,branch,f_count,l_count,race_id"));
   const b2 = out.rows.find((r) => r.boat_number === 2);
-  assert.deepEqual(b2, { race_id: RID, boat_number: 2, weight_kg: 49.8, branch: "愛知", f_count: 0, l_count: 0 }, "既存の支部はページ（静岡）と違っても持ち回る");
-  assert.deepEqual(out.rows.find((r) => r.boat_number === 5), { race_id: RID, boat_number: 5, weight_kg: 47.1, branch: "埼玉", f_count: 0, l_count: 1 });
-  assert.equal(out.filledCells, 19);
+  assert.deepEqual(b2, { race_id: RID, boat_number: 2, branch: "愛知", f_count: 0, l_count: 0 }, "既存の支部はページ（静岡）と違っても持ち回る");
+  assert.deepEqual(out.rows.find((r) => r.boat_number === 5), { race_id: RID, boat_number: 5, branch: "埼玉", f_count: 0, l_count: 1 });
+  assert.deepEqual(out.rows.find((r) => r.boat_number === 6), { race_id: RID, boat_number: 6, branch: "三重", f_count: 0, l_count: 2 }, "保存済みの F数 0・L数 2 はページ（1・0）と違っても残る");
+  // 2号艇は F数・L数の2、3〜5号艇は3列ずつの9、6号艇は F数・L数が保存済みなので支部の1
+  assert.equal(out.filledCells, 12);
   assert.equal(plan.fillDecision(out), "done");
+});
+
+test("支部はページの支部だけで埋め、出身地では埋めない", () => {
+  const moved = L1.map((e) => ({ ...e, hometown: "東京" }));
+  const filled = plan.buildFixedFillRows(existing(), moved);
+  assert.deepEqual(filled.rows.map((r) => r.branch), ["三重", "静岡", "岡山", "山口", "埼玉", "三重"]);
+  const noBranch = plan.buildFixedFillRows(existing(), moved.map((e) => ({ ...e, branch: null })));
+  assert.deepEqual(noBranch.rows.map((r) => r.branch), [null, null, null, null, null, null]);
 });
 
 test("V0 で落ちた列は書かず、列の集合からも外す", () => {
@@ -116,7 +128,7 @@ test("台帳は source=racelist、3回目の retry で failed", () => {
   assert.throws(() => plan.nextProgressRow(null, { raceId: RID, decision: "error", httpStatus: 500, nowIso }), /台帳に書かない/);
 });
 
-test("V0: 抜き取りの日、書く4列だけが合否、F数の増えは fUp", () => {
+test("V0: 抜き取りの日、取り直しの4列だけが合否、F数の増えは fUp", () => {
   const days = plan.v0Days();
   assert.deepEqual([days.length, days[0], days.at(-1)], [61, { date: "2026-10-01", k: 5 }, { date: "2026-11-30", k: 5 }]);
   const stored = ABSENT.map((e) => ({ boat_number: e.boat_number, weight_kg: e.weight_kg, branch: e.branch, f_count: e.f_count, l_count: e.l_count, win_rate: e.win_rate, motor_number: e.motor_number }));

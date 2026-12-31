@@ -29,8 +29,8 @@ export const RACELIST_BACKFILL_POLICY = Object.freeze({
   // 本体の期で欠けのある範囲。新しい日から取る
   firstDate: "2025-12-03",
   lastDate: "2026-09-30",
-  // V0 で落ちた列。書かない（列の集合からも外す）
-  nullColumns: [],
+  // V0 で落ちた列。書かない（列の集合からも外す）。体重は 2026-12-31 の照合で 1,800艇中25が不一致（98.6% < 99%）
+  nullColumns: ["weight_kg"],
 });
 
 const JST_MS = 9 * 3600000;
@@ -61,7 +61,7 @@ export function classifyResponse({ status = null, breakerKey = null, timedOut = 
   return entries === 6 ? "parsed" : "retry";
 }
 
-const writeColumns = (policy) => FILL_COLUMNS.filter((c) => !policy.nullColumns.includes(c));
+export const writeColumns = (policy) => FILL_COLUMNS.filter((c) => !policy.nullColumns.includes(c));
 
 /**
  * 1レースの書く行。欠けのある艇だけ、全行が同じ列（race_id・boat_number・書く列）を持ち、既存の値は持ち回る
@@ -127,7 +127,7 @@ export const V0_POLICY = Object.freeze({
   nightlyCap: 1000,
 });
 
-/** 書く4列は合否、勝率・モーター番号は値が固まる時刻を推し量る参考（書かない） */
+/** 取り直しの4列は合否、勝率・モーター番号は値が固まる時刻を推し量る参考（書かない） */
 export const V0_COLUMNS = Object.freeze([
   ...FILL_COLUMNS.map((col) => ({ col, now: (e) => e[col] })),
   { col: "win_rate", now: (e) => e.win_rate, reference: true },
@@ -167,8 +167,15 @@ const fRose = (row, entry) => entry != null && row.f_count != null && entry.f_co
 
 const mismatchOf = (spec, raceId, row, entry) => ({ col: spec.col, raceId, boat: row.boat_number, stored: row[spec.col] ?? null, now: entry ? (spec.now(entry) ?? null) : null });
 
-/** 書く列の合否（参考の列は合否に入れない） */
+/** 取り直しの4列の合否（参考の列は合否に入れない） */
 export function v0FillVerdicts(cols, p = V0_POLICY) {
   const all = v0Verdicts(cols, p);
   return Object.fromEntries(Object.entries(all).filter(([col]) => FILL_COLUMNS.includes(col)));
+}
+
+/** live の始めの V0 との突き合わせ（ADR-0101 の追記 2026-12-09「V0 に通った列だけ」）。書く列のうち落ちた物と件数不足で合否の無い物。どちらかがあれば書かない */
+export function v0Gate(cols, policy = RACELIST_BACKFILL_POLICY) {
+  const verdicts = v0FillVerdicts(cols);
+  const written = writeColumns(policy);
+  return { failed: written.filter((c) => verdicts[c]?.pass === false), pending: written.filter((c) => verdicts[c]?.pass == null) };
 }
