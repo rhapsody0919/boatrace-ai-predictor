@@ -50,6 +50,7 @@ import { parseRaceId } from "../../utils/raceId";
 import { useBeforeInfoFetches } from "./RaceBeforeInfoTabFetch";
 import {
   avgWithRuns,
+  valuePair,
   buildExtraRows,
   hasNoMeetComparison,
   withEquipmentRows,
@@ -121,7 +122,7 @@ function renderMeetOriginalCell({
   return (
     <span className="drt-value">
       <span className={`drt-sub${bestPrev.has(p.number) ? " ind-best" : ""}`}>
-        {t("beforeInfo.prevAbbrev")} {v.prev.toFixed(2)}
+        {valuePair(t("beforeInfo.prevAbbrev"), v.prev.toFixed(2))}
       </span>
       <span className="drt-sub">
         {avgWithRuns(t, v.avg, v.n)}

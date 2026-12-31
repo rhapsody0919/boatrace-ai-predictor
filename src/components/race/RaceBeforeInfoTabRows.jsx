@@ -13,12 +13,33 @@ import { buildMotorRow, buildRowContext } from "./raceIndicatorsRowDefs";
 const smallSampleClass = (n) =>
   n !== null && n > 0 && n < SMALL_SAMPLE_THRESHOLD ? "drt-n-small-sample" : "";
 
+// 表のセルで折ってよい所。WebKit は keep-all で「→」の前後を折らず、keep-all の無い語は「走中」の外でも折るので、塊に分けて渡す。
+// lookbehind は使わない（iOS 16.3 以前は束の読み込みごと落ちる）
+const BREAKS = /走中|場中|番が|展示T(?=上位|下位|前段|後段)|[今本]節(?=まわり|一周|直線|展示|迴)|(?=→)/g;
+export const chunks = (text) =>
+  text
+    .replace(BREAKS, "$&\n")
+    .split("\n")
+    .map((part, i) => (
+      <span key={i} className="rbi-chunk">
+        {part}
+      </span>
+    ));
+
+/** 「前走 6.69」の名前と値の組。480px 以下は全艇とも名前の段・値の段に分ける（CSS。列に入る艇と入らない艇で段がずれないように） */
+export const valuePair = (label, value) => (
+  <span className="rbi-pair">
+    <span className="rbi-part">{label}</span>{" "}
+    <span className="rbi-part">{value}</span>
+  </span>
+);
+
 // 取得中は従来の凡例を保ち、全艇の今節に比較値が無いときだけ説明を省く。
 /** 今節の平均と母数（今節で値のある走の数。plan.md §14「母数は畳まない」、書き方は number-wording.md:9 の「N走」） */
 export function avgWithRuns(t, avg, n) {
   return (
     <>
-      {t("beforeInfo.avgAbbrev")} {avg.toFixed(2)}
+      {valuePair(t("beforeInfo.avgAbbrev"), avg.toFixed(2))}
       {/* 値と母数の間で折れてよい（768px の英語で「6.82 (2 races)」が1塊になり表がはみ出した） */}
       <wbr />
       <span className="rbi-avg-runs">{t("beforeInfo.avgRuns", { n })}</span>
@@ -71,13 +92,13 @@ function renderExhibitionTopRateCell({
       <span
         className={`drt-sub${bestExhibitionTopRate.has(p.number) ? " ind-best" : ""}`}
       >
-        {t("beforeInfo.winRateAbbrev")} {rates.winRate.toFixed(0)}%
+        {valuePair(t("beforeInfo.winRateAbbrev"), `${rates.winRate.toFixed(0)}%`)}
       </span>
       <span className="drt-sub">
-        {t("beforeInfo.top2RateAbbrev")} {rates.top2Rate.toFixed(0)}%
+        {valuePair(t("beforeInfo.top2RateAbbrev"), `${rates.top2Rate.toFixed(0)}%`)}
       </span>
       <span className="drt-sub">
-        {t("beforeInfo.top3RateAbbrev")} {rates.top3Rate.toFixed(0)}%
+        {valuePair(t("beforeInfo.top3RateAbbrev"), `${rates.top3Rate.toFixed(0)}%`)}
       </span>
       <span className={`drt-sub ${smallSampleClass(rates.n)}`}>
         {/* 件数が少ない参考値に⚠（注記の説明と対応させる。PR #1193 ファン評価1周目） */}
@@ -111,7 +132,7 @@ function renderMeetExhibitionCell({
       <span
         className={`drt-sub${bestMeetExhibition.has(p.number) ? " ind-best" : ""}`}
       >
-        {t("beforeInfo.prevAbbrev")} {prev.toFixed(2)}
+        {valuePair(t("beforeInfo.prevAbbrev"), prev.toFixed(2))}
       </span>
       <span className="drt-sub">
         {avgWithRuns(t, avg, trend.length)}
