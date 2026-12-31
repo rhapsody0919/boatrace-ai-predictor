@@ -15,7 +15,8 @@ import { lossLine, pairBasis } from "./raceHintLoss.js";
 /**
  * 言い切る線。z は比べた本数が多いので 3（1.96 より高くする）、レース数 200、差3ポイントはどれも目安（根拠なし）。
  * 選手は走が少ないので 30走（number-wording.md の灰の線）と 5ポイント・z 3（目安）。
- * cond は条件つき（F持ち・風5m以上・1コースを取られた）の値を使う走数の下限（目安）
+ * cond は本人の多い・少ないを言う走数の下限（目安）。本人の一言と値は、並べる順を決めるのに使った全部の走の成績で、
+ * F持ち・風5m以上の時の本人の成績は conds に事実で持つ
  */
 export const SAY_LINES = Object.freeze({
   z: 3,
@@ -90,16 +91,12 @@ function flyingLine(c) {
   const v = cellVerdict(c.cell, c.base);
   const k = c.boats[0];
   const head = `全国では、${MARK[k]}がF持ち`;
-  const outer = `${MARK[k + 1]}〜⑥`;
-  let text = `${head}だと${outer}の1着が${past(v)}`;
-  if (v === "flat") text = `${head}でも${outer}の1着はほぼ同じだった`;
-  if (
-    v === "up" &&
-    clearly(v, c.cell, c.base) &&
-    rateOf(c.cell) > SAY_LINES.often
-  )
-    text = `${head}だと、${outer}の誰かが勝つ方が多かった`;
-  return { text, refLabel: "Fなし", scope: "全国" };
+  const who = `${MARK[k + 1]}〜⑥の誰かが勝つ`;
+  const text =
+    v === "flat"
+      ? `${head}でも、${who}割合はほぼ同じだった`
+      : `${head}だと、${who}事が${past(v)}`;
+  return { text, refLabel: `${MARK[k]}がFなし`, scope: "全国" };
 }
 
 // ①の1着の割合を、条件のある時とない時で比べる一言。where は「風5m以上の浜名湖では、」のような文の前半
@@ -112,7 +109,7 @@ function conditionOne(c, where) {
 function windLine(c, input) {
   const name = input.venueName;
   const text = conditionOne(c, `風5m以上の${name}では、`);
-  return { text, refLabel: "風すべて", scope: name };
+  return { text, refLabel: "風を問わず", scope: name };
 }
 
 function frontLine(c, input) {
@@ -154,7 +151,7 @@ function motorLine(c) {
   const v = cellVerdict(c.cell, c.base);
   return {
     text: motorText(c, v),
-    refLabel: "モーターすべて",
+    refLabel: "モーターを問わず",
     scope: "全国",
     shownBoat: c.shown ?? c.boats[0],
   };
@@ -167,50 +164,31 @@ function windRuns(data, id, course) {
   return i < 0 ? null : [list[i + 1], list[i + 2]];
 }
 
-// 本人の今日の条件。F持ちの時（走が足りる時）、次に風5m以上
-function condition(c, input, data, lead) {
+// 今日の条件（F持ち・風5m以上）の時の本人の成績。一言と値には使わず、開いた中に事実で並べる
+function conditions(c, input, data) {
   const boat = c.boats[0];
   const b = input.boats[boat - 1];
-  if (b.flying && lead !== "wind" && b.fRuns?.n >= SAY_LINES.cond)
-    return {
-      key: "flying",
-      cell: [b.fRuns.n, b.fRuns.x],
-      base: `gcourseF|${b.grade}|${boat}`,
-      when: "F持ちだと",
-      even: "F持ちでも",
-      of: "F持ちの",
-      ref: "F持ちの",
-    };
+  const found = [];
+  if (b.flying && b.fRuns?.n)
+    found.push({ key: "flying", n: b.fRuns.n, x: b.fRuns.x });
   const wind = windRuns(data, b.id, boat);
   if (input.windSpeed >= PICK_LINES.strongWind && wind)
-    return {
-      key: "wind",
-      cell: wind,
-      base: `gcourseW|${b.grade}|${boat}`,
-      when: "強い風だと",
-      even: "強い風でも",
-      of: "強い風の",
-      ref: "風5m以上の",
-    };
-  return null;
+    found.push({ key: "wind", n: wind[0], x: wind[1] });
+  return found;
 }
 
-// 2枚目の頭の「ただ、」は、1枚目と①への向きが逆で、差が5ポイント以上の時だけ。条件つきの1枚目には同じ条件で数えた値に限る
-// 前付けの1枚目の後ろには、同じ条件の本人の値が無いので「ただ、」を付けない
-const SAME_CONDITION = { wind: "wind", flying: "flying", front: null };
-function against(c, cond, rate, p0, lead) {
+// 2枚目の頭の「ただ、」は、1枚目と①への向きが逆で、差が5ポイント以上の時だけ。
+// 本人の値は全部の走の値なので、条件つきの1枚目（F持ち・風・前付け）とモーターの後ろには付けない
+const NO_BUT_AFTER = ["motor", "flying", "wind", "front"];
+function against(c, rate, p0, lead) {
   if (
     !lead ||
-    lead.family === "motor" ||
+    NO_BUT_AFTER.includes(lead.family) ||
     Math.abs(gap(rate, p0)) < SAY_LINES.personDiff
   )
     return false;
   const toOne = (c.boats[0] === 1 ? 1 : -1) * Math.sign(rate - p0);
-  if (!lead.toOne || toOne === lead.toOne) return false;
-  return (
-    !(lead.family in SAME_CONDITION) ||
-    cond?.key === SAME_CONDITION[lead.family]
-  );
+  return Boolean(lead.toOne) && toOne !== lead.toOne;
 }
 
 // 本人の一言。線に届かない段は、級の平均と比べて多め・少なめと言う。「得意」は半分以上の時だけ。
@@ -233,51 +211,33 @@ function laneText(name, course, grade, verdict, cell) {
   return `${than}${verdict === "below" ? "少なめ" : "多め"}だった`;
 }
 
-function conditionText(name, course, cond, grade, verdict, cell) {
-  if (verdict === "even")
-    return course === 1
-      ? `${name}は${cond.even}、${grade}の平均くらいだった`
-      : `${name}は${cond.of}${course}コースで${counted(cell)}`;
-  const than = `${name}は${cond.when}、1着が${grade}の平均より`;
-  if (verdict === "weak" || verdict === "below") return `${than}少なめだった`;
-  return rateOf(cell) < SAY_LINES.often
-    ? `${than}多めだった`
-    : `${name}は${cond.even}よく勝っている`;
-}
-
 // before は2枚目の時の1枚目の向き（逆なら「ただ、」を付ける）
-function personLine(c, input, data, lead, before) {
+function personLine(c, input, data, before) {
   const boat = c.boats[0];
   const b = input.boats[boat - 1];
   const name = `${MARK[boat]}${b.name}`;
-  const cond = condition(c, input, data, lead?.family);
-  const use = Boolean(cond);
-  const cell = use ? cond.cell : c.cell;
-  const p0 = use ? rateOf(data.cells.cells[cond.base]) : c.p0;
+  const { cell, p0 } = c;
   const rate = rateOf(cell);
   const verdict = personVerdict(cell, p0);
   // 走が少なすぎる時は多い・少ないを言わない
-  const short = !use && cell[0] < SAY_LINES.cond;
-  let text = use
-    ? conditionText(name, boat, cond, b.grade, verdict, cell)
+  const short = cell[0] < SAY_LINES.cond;
+  const text = short
+    ? `${name}の${boat}コースは、まだ${cell[0]}走`
     : laneText(name, boat, b.grade, verdict, cell);
-  if (short) text = `${name}の${boat}コースは、まだ${cell[0]}走`;
-  const but = !short && against(c, cond, rate, p0, before);
+  const but = !short && against(c, rate, p0, before);
   return {
     text: but ? `ただ、${text}` : text,
     cell,
     base: null,
     p0,
-    refLabel: `${cond?.ref ?? ""}${b.grade}平均`,
-    condition: use ? cond.key : null,
-    // 風の本人の値は静的な表の期間。ほかは画面が持っている値の期間
-    period: cond?.key === "wind" ? data.cells.meta.terms : null,
+    refLabel: `${b.grade}平均`,
+    conds: conditions(c, input, data),
     even: verdict === "even",
     scope: "本人",
   };
 }
 
-// 1枚目に出した文の、①への向き。本人は出した値（条件つきならその値）で数え、平均くらいの文には向きが無い
+// 1枚目に出した文の、①への向き。本人は出した値で数え、平均くらいの文には向きが無い
 function shownLead(lead, line) {
   if (!lead.family.startsWith("person")) return lead;
   const sign = Math.sign(line.rate - line.refRate);
@@ -333,8 +293,6 @@ function rowOf(c, line, input, data) {
     refLabel: line.refLabel,
     refRate: line.p0 ?? c.p0,
     basis: basisOf(c, input),
-    condition: line.condition ?? null,
-    period: line.period ?? null,
     scope: line.scope,
     shownBoat: line.shownBoat ?? null,
   };
@@ -352,7 +310,7 @@ export function raceHintLines(input, data) {
     // 「ただ、」は、1枚目に出した文と逆の向きの時だけ
     const before = i === 1 && lead ? shownLead(lead, lines[0]) : null;
     const line = isPersonHint(c)
-      ? personLine(c, input, data, i ? lead : null, before)
+      ? personLine(c, input, data, before)
       : LINE_OF[c.family](c, input);
     lines.push(rowOf(c, line, input, data));
   }
