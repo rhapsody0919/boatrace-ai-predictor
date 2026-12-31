@@ -62,7 +62,7 @@ GRANT SELECT ON public.racer_popularity_days TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.racer_popularity_daily TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.racer_popularity_days TO service_role;
 
--- p_before の前日まで（直近 p_days 日、上限365）を選手ごとに足す。選手は渡した全員（上限12）を返し、走が無ければ runs = 0。
+-- p_before の前日まで（直近 p_days 日、上限365）を選手ごとに足す。選手は渡した全員（重複と NULL を除いて上限12）を返し、走が無ければ runs = 0。
 -- 数え終えた日が無い・窓の中の数え終えた日に抜けがあるときは、period_start・period_end は NULL
 CREATE OR REPLACE FUNCTION public.get_racer_popularity_record(p_racer_ids integer[], p_before date, p_days integer DEFAULT 365)
 RETURNS TABLE (racer_id integer, runs integer, wins integer, win_exp numeric, top3 integer, top3_exp numeric,
@@ -73,11 +73,11 @@ AS $$
     SELECT CASE WHEN count(*) = max(d.race_date) - min(d.race_date) + 1 THEN min(d.race_date) END AS s,
            CASE WHEN count(*) = max(d.race_date) - min(d.race_date) + 1 THEN max(d.race_date) END AS e
       FROM racer_popularity_days d
-     WHERE d.race_date < p_before AND d.race_date >= p_before - LEAST(GREATEST(p_days, 1), 365)
+     WHERE d.race_date < p_before AND d.race_date >= p_before - LEAST(GREATEST(COALESCE(p_days, 365), 1), 365)
   )
   SELECT i.id, COALESCE(sum(t.runs), 0)::int, COALESCE(sum(t.wins), 0)::int, COALESCE(sum(t.win_exp), 0),
          COALESCE(sum(t.top3), 0)::int, COALESCE(sum(t.top3_exp), 0), cov.s, cov.e
-    FROM unnest(p_racer_ids[1:12]) AS i(id)
+    FROM (SELECT DISTINCT u.id FROM unnest(p_racer_ids) AS u(id) WHERE u.id IS NOT NULL ORDER BY u.id LIMIT 12) AS i
     CROSS JOIN cov
     LEFT JOIN racer_popularity_daily t ON t.racer_id = i.id AND t.race_date BETWEEN cov.s AND cov.e
    GROUP BY i.id, cov.s, cov.e

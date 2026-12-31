@@ -74,6 +74,25 @@ test("選手は12人まで、日数は1〜365に切る", async () => {
   assert.equal((await read(db, [1], "2026-10-02", 0))[0].e, "2026-10-01", "0 は 1 日");
 });
 
+test("同じ選手を2回渡しても2倍にならず、2次元の配列でも12行まで、NULL の要素は返さない", async () => {
+  const db = await boot();
+  await putDay(db, "2026-10-01");
+  await putRacer(db, 1, "2026-10-01", 2);
+  assert.deepEqual((await read(db, [1, 1], "2026-10-02")).map((r) => [r.racer_id, r.runs]), [[1, 2]]);
+  assert.deepEqual((await read(db, [1, null], "2026-10-02")).map((r) => r.racer_id), [1]);
+  const two = await db.query(
+    "SELECT racer_id FROM get_racer_popularity_record(ARRAY[[1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16]], '2026-10-02')",
+  );
+  assert.equal(two.rows.length, 12);
+});
+
+test("日数の NULL は365日", async () => {
+  const db = await boot();
+  for (const d of ["2026-10-01", "2026-10-02"]) await putDay(db, d);
+  await putRacer(db, 1, "2026-10-01", 2);
+  assert.equal((await read(db, [1], "2026-10-03", null))[0].runs, 2);
+});
+
 test("件数の矛盾は拒み、匿名は SELECT と RPC だけ", async () => {
   const db = await boot();
   await assert.rejects(db.query("INSERT INTO racer_popularity_daily VALUES (1, '2026-10-01', 1, 1, 2, 0, 0)"), /check/);
