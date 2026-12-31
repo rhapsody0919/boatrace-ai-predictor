@@ -22,18 +22,27 @@ test("諦めた後の再読み込みは取り直し、前の返事が後から�
     window.setTimeout = (fn, ms, ...args) => original(fn, ms === 20000 ? 3000 : ms, ...args);
   });
   let count = 0;
+  let lastAt = 0;
+  // 失敗の印が出ると、印を持つ場所（AI 用コピーの帯の知らせ）が新しく現れて自分で読み直す。そこで先に成功すると印が消えて押せないので、押すまでは失敗を返す
+  let healed = false;
   let release;
   const held = new Promise((resolve) => (release = resolve));
   await page.route(/\/rest\/v1\/race_entries\?select=[^&]*win_rate%2Clocal_win_rate%2Cglobal_2rate/, async (route) => {
     count += 1;
+    lastAt = Date.now();
     const first = count === 1;
     if (first) await held;
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rows(first ? 2 : 1)) });
+    const ok = first || healed;
+    await route.fulfill({ status: ok ? 200 : 500, contentType: "application/json", body: JSON.stringify(ok ? rows(first ? 2 : 1) : { message: "x" }) });
   });
   await page.goto(RACE);
   const boat1 = page.getByTestId("race-entrants").locator("li").first();
   const mark = page.locator(".race-entrants__head .flying-rows-missing");
   await expect(mark).toBeVisible({ timeout: 30000 });
+  // 後から出る場所（表・AI 用コピー）の読みが出そろってから押す
+  await expect(page.locator(".data-race-table")).toBeVisible();
+  await expect.poll(() => Date.now() - lastAt, { timeout: 15000 }).toBeGreaterThan(1500);
+  healed = true;
   await mark.click();
   await expect(boat1).toContainText("F1");
 
