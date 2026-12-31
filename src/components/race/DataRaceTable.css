@@ -133,27 +133,27 @@
 /* 768〜1023px（タブレットの縦・横向きのスマホ）は長い行見出しが列を広げ、6号艇が枠の外に出て艇番の行も貼れなかった
    （直前情報 721／686px、WebKit）。767px 以下と同じ短い行見出し・折り返しにする */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .race-detail-page-v2 .drt-table th,
-  .race-detail-page-v2 .drt-table td {
+  .drt-table-wrapper[data-page-scroll] .drt-table th,
+  .drt-table-wrapper[data-page-scroll] .drt-table td {
     padding: 4px 2px;
   }
 
-  .race-detail-page-v2 .drt-label-full {
+  .drt-table-wrapper[data-page-scroll] .drt-label-full {
     display: none;
   }
 
-  .race-detail-page-v2 .drt-label-short {
+  .drt-table-wrapper[data-page-scroll] .drt-label-short {
     display: inline;
   }
 
-  .race-detail-page-v2 .drt-table .drt-label-cell {
+  .drt-table-wrapper[data-page-scroll] .drt-table .drt-label-cell {
     max-width: 140px;
     white-space: normal;
     word-break: keep-all;
   }
 
-  .race-detail-page-v2 .drt-parts-changed .drt-badge,
-  .race-detail-page-v2 .drt-table .drt-nowrap {
+  .drt-table-wrapper[data-page-scroll] .drt-parts-changed .drt-badge,
+  .drt-table-wrapper[data-page-scroll] .drt-table .drt-nowrap {
     white-space: normal;
     word-break: keep-all;
     line-break: strict;
@@ -162,7 +162,7 @@
 
 /* 英語の行見出しは 1024px 以上でも折る（1440px の出走表が 1143／1054px で、艇番の行を貼れなかった） */
 @media (min-width: 1024px) {
-  :lang(en) .race-detail-page-v2 .drt-table .drt-label-cell {
+  :lang(en) .drt-table-wrapper[data-page-scroll] .drt-table .drt-label-cell {
     white-space: normal;
   }
 }

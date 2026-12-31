@@ -11,6 +11,8 @@ export function stickyTableHead(root) {
     : root.querySelector(".drt-table-wrapper");
   const table = wrap?.querySelector("table");
   if (!table) return undefined;
+  // レース詳細の印。行見出しを短くする CSS はこの印で掛ける（測る前に付ける）
+  wrap.dataset.pageScroll = "";
   const header = document.querySelector(".app-header");
   // 名前の段（2段目）が隠れた後は、艇番の横に姓を出す（DataRaceTable.css の drt-head-stuck）
   const markStuck = () => {
