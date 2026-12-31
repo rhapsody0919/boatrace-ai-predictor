@@ -143,11 +143,14 @@ function buildPostUrls(post, id, lang) {
   return { postUrl, postImageUrl };
 }
 
+// この文書を開いた時のパス（このファイルは本体の束なので、起動の時に決まる）。performance の navigation の記録は
+// E2E の時計の差し替えで空になるので使わない
+const OPENED_PATH = globalThis.location?.pathname;
+
 // 画面の中の移動で来た記事は、読み直せば新しい版の塊が取れる。直に開いた記事は読み直さない（読み直しを繰り返さない）
 function reloadIfArrivedByNavigation() {
-  const [entry] = window.performance?.getEntriesByType?.("navigation") ?? [];
-  if (!entry || navigator.onLine === false) return;
-  if (new URL(entry.name).pathname !== window.location.pathname) window.location.reload();
+  if (!OPENED_PATH || navigator.onLine === false) return;
+  if (OPENED_PATH !== window.location.pathname) window.location.reload();
 }
 
 // 本文の描画の塊（ADR-0123 の追記）。取れなければ null にして素の文字で出す
