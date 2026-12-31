@@ -57,6 +57,10 @@ async function loadBoard(racerId, runs) {
 // 節の得点が取れない・空のときも段は出す（着順だけ、または結果の出た走が無いという短い段）
 async function loadStanding(racerId, onRuns) {
   const runs = await getRacerTodayRuns(racerId, getTodayJST());
+  // 節の初日で今日の走の結果がまだ無ければ、この節の結果は無い。順位も着順も取りに行かず、短い段だけにする
+  if (runs.length > 0 && runs.every((r) => r.seriesDay === 1 && r.finish === null)) {
+    return { hasStanding: false, standingFailed: false, finishes: null, runs };
+  }
   onRuns(runs.length > 0);
   if (runs.length === 0) return null;
   const [board, finishes] = await Promise.all([loadBoard(racerId, runs), loadFinishes(racerId, runs)]);
