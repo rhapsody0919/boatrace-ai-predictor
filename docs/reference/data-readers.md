@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4140 |
+| 読んだファイル | 4143 |
 | 読み書きのあるファイル | 394 |
 | 表の読み手（箇所） | 1152 |
 | 表の書き手（箇所） | 228 |
@@ -269,7 +269,7 @@
 | racer_recent_form | api/cron/racer-recent-form.js | 40 | scrape_job_state, scrape_slots |
 | racer_st_ranking | api/cron/racer-st-ranking.js | 39 | scrape_job_state, scrape_slots |
 | raceresult_backfill | api/cron/raceresult-backfill.js | 37 | backfill_progress, kb_archive_extra, race_conditions, race_entries, race_result_weather, scrape_job_state, scrape_slots |
-| races_init | api/cron/races-init.js | 65 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
+| races_init | api/cron/races-init.js | 68 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
 | release_dispatch | api/cron/release-dispatch.js | 28 | scrape_job_state, scrape_slots |
 | release_pre_e2e | api/cron/release-pre-e2e.js | 29 | scrape_job_state, scrape_slots |
 | result | api/cron/result.js | 51 | predictions, race_conditions, race_payouts, race_results, race_start_timings, races, scrape_job_state, scrape_slots |

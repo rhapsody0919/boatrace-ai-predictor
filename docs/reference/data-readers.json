@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4140,
+    "sourceFiles": 4143,
     "filesWithAccess": 394,
     "tableReaders": 1152,
     "tableWriters": 228,
@@ -31754,7 +31754,7 @@
     {
       "job": "races_init",
       "entry": "api/cron/races-init.js",
-      "reachableFiles": 65,
+      "reachableFiles": 68,
       "writes": {
         "exhibition_data": [
           "scripts/lib/predictionWriteRows.js:132"
