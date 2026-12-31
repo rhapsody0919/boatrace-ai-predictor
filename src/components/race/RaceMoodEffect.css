@@ -1,4 +1,4 @@
-/* 波紋の輪。広がりながら消える動きを繰り返す。大きさ・速さ・色は RaceMoodEffect.jsx が輪ごとに渡す。pc: 変えない（アイコンの背後の装飾で、幅に依らない） */
+/* 波紋の輪。広がりながら消える動きを繰り返す。大きさ・速さ・色は RaceMoodEffect.jsx が輪ごとに渡す。 pc: 変えない（アイコンの背後の装飾で、幅に依らない） */
 .race-mood-effect-ring {
   position: absolute;
   inset: 0;
