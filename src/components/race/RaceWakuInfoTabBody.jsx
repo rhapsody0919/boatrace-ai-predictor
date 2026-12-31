@@ -11,6 +11,7 @@ import { deriveCellView, periodAnchorOf } from "./RaceWakuInfoTabData";
 import { BoatChipRow, LowerCards } from "./RaceWakuInfoTabCards";
 import { CourseGridCard } from "./RaceWakuInfoTabGrid";
 import "./RaceWakuInfoTabPc.css";
+import FlyingRowsMissing, { FlyingRowsOff } from "./FlyingRowsMissing";
 
 // 表示中のレースより前の走だけを使う（BOA-603）。過去のレースを開いたとき、
 // そのレース自身と後日の走がコース別成績・直近走の帯・ST考察に入り、結果を
@@ -89,6 +90,8 @@ function MiddleCards({
         entryCourseOf={(p) => todayCourseOf(maintenanceRows, p.number).course}
         flyingRowByBoat={flyingRowByBoat}
         currentMeetFlyingBoats={currentMeetFlyingBoats}
+        titleAside={<FlyingRowsMissing raceId={raceId} />}
+        gradeAside={<FlyingRowsOff raceId={raceId} />}
       />
     </>
   );
