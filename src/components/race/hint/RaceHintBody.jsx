@@ -61,6 +61,12 @@ export default function RaceHintBody({
           />
         ))}
       </ul>
+      {hint.partial && (
+        <InlineFetchError
+          message="一部の材料を読み込めませんでした"
+          onRetry={hint.retry}
+        />
+      )}
       <div className="race-hint__foot">
         <p className="race-hint__sub">
           過去の数字です。結果を保証するものではありません
