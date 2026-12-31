@@ -102,3 +102,7 @@
 - 掲載済み記事は執筆直前のマージ済み版を土台にする。refの写しの時刻と成果台帳outcomes.jsonlのmerged_atを比べ、写しより後のマージがあればその差分を反映してから改稿する。古い版による丸ごとの置換で直近の数字・表を消さない（2026-11-03、seo-human、BOA-1256・BOA-1257、PR #2131・#2125・#2088）。
 - 大きなJSONを記事の根拠にするときは、sourcesにファイル名だけでなく該当キーと行番号の範囲を添える。記事の問いに不要な期間・会場・数値は省き、照合対象を明確にする。行番号だけには依存しない（2026-11-03、seo-human、BOA-1275、heiwajima-course1-winrateの審査がmax_turns 12で終了した例）。
 - /winning-techniqueのボット用HTMLは、generateWinningTechniqueSnapshotの専用テンプレートから生成する。ブログのようにReactの描画後HTMLを保存する方式ではないため、ページへのuseSocialMeta追加だけではボット用HTMLのOGP・Xカードを変更できない（2026-11-03、BOA-1239、scripts/generate-ai-snapshots.js の generateWinningTechniqueSnapshot）。
+- Google の描画（WRS）は資源を最大30日持ち、HTTP のキャッシュ指定に従わない。/assets の 404 が0でも描画の失敗が0とは言えない（2026-12-31、Google の 2024-12 の公式ブログ crawling-december-resources）。
+- WRS は sessionStorage をページの読み込みをまたいで持たない。「1回だけ読み直す」の印に使わない（2026-12-31、Google の fix-search-javascript）。
+- 記事の生の HTML は247本中、図のタグ1か所だけ。rehype-raw を外しても描画は改行の差だけで約42KB（br）減る（2026-12-31、単体の束の実測）。
+
