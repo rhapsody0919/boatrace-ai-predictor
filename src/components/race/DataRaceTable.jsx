@@ -152,15 +152,12 @@ function LabelNote({ row }) {
 
 // 「逃げ率・逃がし率」は「・」の後で折る。WebKit は keep-all で「・」の後も折らず、1号艇の値に重なった
 const breakAfterDot = (label) =>
-  String(label)
-    .split("・")
-    .map((part, i) => (
-      <span key={i}>
-        {i > 0 && "・"}
-        {i > 0 && <wbr />}
-        {part}
-      </span>
-    ));
+  (String(label).match(/[^・]*・|[^・]+$/g) ?? []).map((part, i) => (
+    <span key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </span>
+  ));
 
 function RowLabel({ row, deepLink }) {
   const hintInNote = Boolean(row.note) && !row.noteNarrowOnly && !row.wrapNote;
