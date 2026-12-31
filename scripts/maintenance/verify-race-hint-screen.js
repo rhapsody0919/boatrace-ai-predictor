@@ -49,7 +49,10 @@ const args = {
     },
     { boat: 2, entries: 0, wins: 0, periods: [] },
   ],
-  front: { 4005: { isInya: true } },
+  // 取得は全員ぶんを返す
+  front: Object.fromEntries(
+    players.map((p) => [p.racerId, { isInya: p.number === 5 }]),
+  ),
   records: { 4001: [run] },
   windSpeed: 6,
   motorStart: "2026-04-01",
@@ -69,6 +72,11 @@ assert.deepEqual(input.boats[0], {
   fRuns: { n: 1, x: 1 },
 });
 assert.equal(input.boats[1].course, null);
+// F数・前付けが取れていない艇は、F なし・前付けでない（false）にしない
+for (const entries of [[], [{ boat_number: 1, f_count: null }]]) {
+  const b = buildRaceHintInput({ ...args, entries, front: undefined }).boats[0];
+  assert.deepEqual([b.flying, b.frontTaker], [null, null]);
+}
 assert.equal(input.boats[4].frontTaker, true);
 assert.equal(input.boats[5].motor2Rate, null);
 for (const motorStart of ["2026-12-01", null])
