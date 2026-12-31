@@ -37,11 +37,10 @@ async function open(page, at, { path = `/venue/${VENUE}`, day = DATE, width = 37
 }
 const note = (page) => page.getByTestId("venue-labels-timing");
 
-test("60分より先のレースが残る間は1つだけ書き、レースごとには書かない", async ({ page }) => {
-  await open(page, "14:59");
+test("60分より先のレースが残る間は、一覧の頭に1つだけ書く", async ({ page }) => {
+  await open(page, "09:00"); // 昼の置き場は venue-labels-note-by-marker.spec.js
   await expect(note(page)).toHaveText("「進入固定」「安定板使用」の札は、締切の約60分前から出ます。");
-  // レースごとには書かない（昼の置き場は venue-labels-note-by-marker.spec.js）
-  await expect(page.locator(".race-grid > .race-card").getByText("約60分前")).toHaveCount(0);
+  await expect(page.locator(".race-grid").getByText("約60分前")).toHaveCount(0);
 });
 
 test("最後のレースまで60分を切ったら書かない", async ({ page }) => {
