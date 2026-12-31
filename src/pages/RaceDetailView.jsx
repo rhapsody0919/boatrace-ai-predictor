@@ -24,6 +24,7 @@ import { isRaceCancelled } from "../utils/raceCancellation";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
 import RaceHintBox from "../components/race/hint/RaceHintBox";
+import { UnderTabsSlot } from "../components/race/tabsSlot.js";
 import RacePcNow from "../components/race/RacePcNow";
 import AdSlot from "../components/AdSlot";
 
@@ -85,14 +86,18 @@ function RaceDetailLoaded({
   const hasSide = useMinWidth(1800);
   useRootClass("body", "race-pc-header", isPc);
   const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
+  // 龍神ヒントはタブの帯の下に、基本情報のタブの時だけ出す（タブと、ほかのタブの中身を押し下げない）
+  const hintSlot = showEntrants && {
+    tabId: "basic",
+    node: <RaceHintBox {...{ raceId, venueName, prediction }} showAssistLink={showViewSwitch} />,
+  };
   const main = (
-    <RaceDetailMain
-      {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
-      {...{ venueRaces, venues, isAnalyzing, loading, onNavigate, onVenueChange }}
-    />
-  );
-  const hintBox = showEntrants && (
-    <RaceHintBox {...{ raceId, venueName, prediction }} showAssistLink={showViewSwitch} />
+    <UnderTabsSlot.Provider value={hintSlot || null}>
+      <RaceDetailMain
+        {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
+        {...{ venueRaces, venues, isAnalyzing, loading, onNavigate, onVenueChange }}
+      />
+    </UnderTabsSlot.Provider>
   );
   return (
     <>
@@ -119,10 +124,7 @@ function RaceDetailLoaded({
               />
             </aside>
           )}
-          <div className="race-pc__main">
-            {hintBox}
-            {main}
-          </div>
+          <div className="race-pc__main">{main}</div>
           {showEntrants && hasSide && (
             <aside className="race-pc__side">
               <RacePcNow prediction={prediction} racePrediction={racePrediction} />
@@ -137,7 +139,6 @@ function RaceDetailLoaded({
           {showEntrants && (
             <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
           )}
-          {hintBox}
           {main}
         </>
       )}
