@@ -169,8 +169,8 @@ const mismatchOf = (spec, raceId, row, entry) => ({ col: spec.col, raceId, boat:
 
 /** 取り直しの4列の合否（参考の列は合否に入れない） */
 export function v0FillVerdicts(cols, p = V0_POLICY) {
-  const all = v0Verdicts(cols, p);
-  return Object.fromEntries(Object.entries(all).filter(([col]) => FILL_COLUMNS.includes(col)));
+  // 数の無い列（cursor の値が null）は合否なしにする（読んで落ちると off にならず alert も出ない）
+  return v0Verdicts(Object.fromEntries(Object.entries(cols ?? {}).filter(([col, c]) => c && FILL_COLUMNS.includes(col))), p);
 }
 
 /** live の始めの V0 との突き合わせ（ADR-0101 の追記 2026-12-09「V0 に通った列だけ」）。書く列のうち落ちた物と件数不足で合否の無い物。どちらかがあれば書かない */

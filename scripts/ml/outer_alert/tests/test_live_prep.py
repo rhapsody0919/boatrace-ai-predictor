@@ -22,7 +22,7 @@ def test_x_rows_nan_is_null():
 
 
 def test_predict_emits_x_6_by_cols():
-    rows, _ = predict(inp([race("R1")]), MAN, Const(np.array([0.2] * 6)), Const(0.2), [Const(1.0)], [Const(1.0)])
+    rows, _ = predict(inp([race("R1")]), MAN, [Const(np.array([0.2] * 6))], Const(0.2), [Const(1.0)], [Const(1.0)])
     x = rows[0]["x"]
     assert len(x) == 6 and all(len(r) == len(M2_COLS) == 34 for r in x)
     assert json.loads(json.dumps(x, allow_nan=False)) == x

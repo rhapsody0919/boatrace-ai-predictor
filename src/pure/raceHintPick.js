@@ -307,5 +307,16 @@ export function pickRaceHints(input, data) {
       !chosen.some((q) => q.family === c.family)
     )
       chosen.push(c);
-  return chosen;
+  return todayFirst(chosen);
+}
+
+// 今日だけの話（F持ち・風・前付け）を、いつもの会場の話より先に並べる
+const TODAY = ["flying", "wind", "front"];
+function todayFirst(list) {
+  const venue = list.findIndex((c) => c.family === "venue");
+  const last = list.findLastIndex((c) => TODAY.includes(c.family));
+  if (venue < 0 || last < venue) return list;
+  const out = list.filter((_, i) => i !== venue);
+  out.splice(last, 0, list[venue]);
+  return out;
 }

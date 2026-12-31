@@ -19,7 +19,7 @@
   "cond_s3_seed8.txt": {"sha256": "46c7ea6f297dcc53a5996e31be30f3d69379bf548dba2595cfe0f39d83f980f0"},
   "cond_s3_seed9.txt": {"sha256": "fc7265e280d8b238870562abb299c1272b79e9a8455f839f423c08b6e7e41b3e"}
  },
- "win_model": "outer_alert_v1.txt",
+ "win_models": ["outer_alert_v1.txt"],
  "growth_model": "rookie_growth_v1.txt",
  "lambda": [
   0.6,
