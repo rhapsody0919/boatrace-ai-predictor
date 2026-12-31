@@ -31,7 +31,12 @@ test("朝と展示後だけの艇は締切順の1つの一覧で、率は行に�
   await expect(today(page).getByTestId("outer-alert-marks").filter({ hasText: "展示後 なし" })).toHaveCount(1);
   for (const row of await rows.all()) await expect(row).not.toContainText("%");
   await expect(today(page)).not.toContainText("1,961件中1,339件");
-  await expect(today(page)).toContainText("過去の展示後アラートの3着以内: 5号艇 73%（5,413件中3,940件）・6号艇 68%（5,540件中3,791件）");
+  // 艇ごとに1行
+  await expect(today(page).locator(".outer-alert__live-source p")).toContainText([
+    "過去の展示後アラートの3着以内",
+    "5号艇 73%（5,413件中3,940件）",
+    "6号艇 68%（5,540件中3,791件）",
+  ]);
   await expect(today(page)).toContainText("全部の5号艇の3着以内 38%");
   await expect(today(page)).toContainText("2024年1月〜2025年12月2日の過去レース・6艇の展示タイムあり");
 });
@@ -60,4 +65,12 @@ test("AI予想ページのアラートの行は、旗が入ると「朝」を付
   await expect(list.getByTestId("value-tag")).toHaveCount(0);
   await page.goto("/ai-prediction?outer_live=1");
   await expect(list.getByTestId("value-tag")).toHaveText("朝", { timeout: 30000 });
+});
+
+test("展示の前の行の過去の成績は、大きい数字にせず呼び名と同じ行に出す", async ({ page }) => {
+  await serve(page, { live: false, exhibition: false });
+  await page.goto("/today?outer_live=1");
+  const row = today(page).locator(".outer-alert__row");
+  await expect(row.locator(".outer-alert__past")).toContainText(/過去の朝のアラートの3着以内（見込みが同程度） \d+%（1,961件中1,339件）/, { timeout: 30000 });
+  await expect(row.locator(".outer-alert__pct")).toHaveCount(0);
 });

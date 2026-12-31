@@ -147,4 +147,5 @@
 /* 展示後のアラートの印は時刻の右の幅をすべて使い、2つを横に並べる */
 .outer-alert__row > .oam { grid-column: 2 / -1; }
 .outer-alert__live-source { margin: 0.5rem 0 0; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.outer-alert__live-source p { margin: 0; }
 .outer-alert__live-head { margin: 1rem 0 0.25rem; font-size: var(--font-size-md); font-weight: 700; }
