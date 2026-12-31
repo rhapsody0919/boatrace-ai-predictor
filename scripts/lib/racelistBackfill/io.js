@@ -82,3 +82,19 @@ export async function listStoredRows(client, raceId) {
   return must("race_entries の読み取りに失敗しました",
     await client.from("race_entries").select(["boat_number", ...FILL_COLUMNS, "win_rate", "motor_number"].join(", ")).eq("race_id", raceId));
 }
+
+/** V0: 1レースの本体の札と距離（行が無ければ null） */
+export async function listStoredCondition(client, raceId) {
+  const { data, error } = await client.from("race_conditions").select("race_labels, race_distance_m").eq("race_id", raceId).maybeSingle();
+  if (error) throw new Error(`race_conditions の読み取りに失敗しました: ${error.message}`);
+  return data ?? null;
+}
+
+/** V0: 保存済みの札のどれかを持つレース。1000 行で切れたら数え漏れになるので throw */
+export async function listLabeledRaceIds(client, from, to, labels) {
+  const rows = must("race_conditions の札の読み取りに失敗しました",
+    await client.from("race_conditions").select("race_id").overlaps("race_labels", [...labels])
+      .gte("race_id", from).lte("race_id", `${to}-99-99`).order("race_id").limit(PAGE));
+  if (rows.length >= PAGE) throw new Error(`札のあるレースが ${PAGE} 行に達しました（期間を分ける）`);
+  return rows.map((r) => r.race_id);
+}
