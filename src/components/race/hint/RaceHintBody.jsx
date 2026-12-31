@@ -62,10 +62,16 @@ export default function RaceHintBody({
         ))}
       </ul>
       {hint.partial && (
-        <InlineFetchError
-          message="一部の材料を読み込めませんでした"
-          onRetry={hint.retry}
-        />
+        <div className="race-hint__sub race-hint__partial" role="alert">
+          読み込めなかったヒントがあります
+          <button
+            type="button"
+            className="race-hint__more"
+            onClick={hint.retry}
+          >
+            再読み込み
+          </button>
+        </div>
       )}
       <div className="race-hint__foot">
         <p className="race-hint__sub">

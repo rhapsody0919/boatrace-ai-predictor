@@ -209,7 +209,9 @@ for (const width of [375, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const { hint, errors, restore } = await openWithFailure(page, pattern);
       const notice = hint.getByRole("alert");
-      await expect(notice).toContainText("一部の材料を読み込めませんでした");
+      await expect(notice).toContainText("読み込めなかったヒントがあります");
+      const retry = await notice.getByRole("button").boundingBox();
+      expect(Math.min(retry.width, retry.height)).toBeGreaterThanOrEqual(44);
       const heads = hint.locator("button.race-hint__head");
       await expect(hint.locator(".race-hint__card").first()).toBeVisible();
       for (let i = 0; i < (await heads.count()); i++) {
