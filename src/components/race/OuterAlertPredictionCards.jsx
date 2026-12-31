@@ -117,8 +117,7 @@ export function FinishRows({ raceId, row, players }) {
       {/* 「新しい」の札と読み方の「?」（モック版15）。札はタブの最初の見出しに1つだけ。外す時期は公開（機能フラグを有効にする）のときに決める */}
       {/* 見出しは「何が分かるか」の問いの形で、上から細かくなる（艇ごと → 2艇の並び → 3艇の並び）。番号の①②③は艇の札と同じ形で「② 1着と2着の並び」が2号艇の話に読めるので付けない（visual-designer 12/15）。「組み合わせ」は順番を問わない2連複・3連複に読まれるので「並び」（wording-editor 12/15）。小さい字で何の見込みかを添える（オーナー 2026-12-15「違いが分かりづらい」） */}
       <h3>
-        各艇は何着に入りそう？
-        <small className="oapc-h3-sub">艇ごとの着順の見込み</small>
+        着順の見込み（AI）
         <span className="oapc-new">新しい</span>
         <TermHintButton termKey="outerAlertFinish" />
       </h3>
@@ -175,17 +174,9 @@ export function FinishRows({ raceId, row, players }) {
           </div>
         );
       })}
-      {alertBoats.size > 0 && (
-        <p className="oapc-sum">アラートの割合は、同じくらいの見込みだった過去の実績です。この表の%は、今日の AI の見込みです。</p>
-      )}
       {facts.status === "error" && <InlineFetchError message="新人の記録を読み込めませんでした" />}
-      {/* 注は新人の1行を出したときだけ（文は wording-editor を通した文。12/10 の承認の文を 12/12 に「前日まで」と「N走中n回」へ改めた、ファン評価の P1・P3）。
-          rookie_daily がまだ無い（朝の生成の前）ときに、指す行の無い注を出さない（ファン評価 12/12 の P2） */}
-      {facts.lines.size > 0 && (
-        <p className="oapc-sum">
-          新人の行の走数と3着以内は、前日までの記録にある走だけで出しています。走数には、失格・欠場の走も含みます。見込みには直近の走の結果も入っています。
-        </p>
-      )}
+      {/* 新人の1行を出したときだけ添える（rookie_daily がまだ無いときに指す行の無い注を出さない、ファン評価 12/12 の P2） */}
+      {facts.lines.size > 0 && <p className="oapc-sum">新人の走数と3着以内：前日までの走（失格・欠場を含む）</p>}
     </section>
   );
 }
@@ -206,8 +197,8 @@ export function FirstSecond({ p, res }) {
         <TermHintButton termKey="outerAlertFirstSecond" />
       </h3>
       <p className="oapc-lead">
-        横が1着、縦が2着（2連単の表と同じ向き）。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
-        {res && "右上の三角は結果の1着・2着。"}
+        横: 1着／縦: 2着（%）。マスを押すと3着の見込み
+        {res && "。右上の三角は結果の1着・2着"}
       </p>
       <div className="oapc-grid">
         {/* 軸の名前は艇番の丸の上の1行に分ける（隅の札は丸と同じ行だと「2着 ①②…」と横に読める、ファン評価 12/11。矢印は順序の記号なので付けない、wording-editor） */}
@@ -292,7 +283,7 @@ function TopTrifecta({ ranked, res, rankText }) {
   return (
     <div className="oapc-top" data-testid="oapc-top">
       <p className="oapc-lead">
-        見込みの高い{TOP}通り。この{TOP}通りのどれかになる見込みは合わせて {pctText(sum)}（120通り全部で100%）
+        見込みの高い{TOP}通り（合計{pctText(sum)}）
       </p>
       <ol>
         {top.map(({ combo, p: q }, n) => {
