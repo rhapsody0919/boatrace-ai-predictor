@@ -39,7 +39,6 @@
 .oalv-rates b { font-size: var(--font-size-lg); font-variant-numeric: tabular-nums; }
 .oalv-rates small { font-size: var(--font-size-xs); color: var(--text-secondary); }
 .oalv-rates em { justify-self: start; font-style: normal; font-size: var(--font-size-xs); font-weight: 700; border: 1px solid var(--text-primary); border-radius: 4px; padding: 0 2px; white-space: nowrap; letter-spacing: -0.02em; }
-.oaba-row .oalv-kv > div:last-child { border-bottom: 0; }
 .oalv-cap, .oalv-disc { margin: 4px 0; font-size: var(--font-size-sm); color: var(--text-secondary); }
 .oalv-table h4 { margin-bottom: 0; }
 .oalv-today { margin: 8px 0 0; font-size: var(--font-size-sm); font-weight: 700; color: var(--text-secondary); }
