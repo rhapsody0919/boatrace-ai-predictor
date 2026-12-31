@@ -897,7 +897,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/analogyFeedback.js` | 龍神ソナー（BOA-271）の「画面の中の声」を analogy_feedback に送る（docs/db-migration/143_analogy_feed… | sendAnalogyFeedback, sendSiteFeedback |
 | `src/services/analogyService.js` | アナロジー・ファインダー（BOA-271）のデータ取得。 | getAnalogyContribution, getRaceSt30, getAnalogyFacts, getAnalogyLayer, getAnalogySimilar ほか2件 |
 | `src/services/bundleQueries.js` | — | openRaceBundle, bundleFetch, closeRaceBundle |
-| `src/services/cacheQueries.js` | — | withCache, clearCache, setRequestScope, inflightFor, cachedAt ほか1件 |
+| `src/services/cacheQueries.js` | — | abandonRequest, withCache, clearCache, setRequestScope, inflightFor ほか2件 |
 | `src/services/core.js` | — | chunkArray, fetchAllByIn, isPastRace, fetchVenueWinRateMap, isPermissionDeniedError ほか3件 |
 | `src/services/currentMeetEntries.js` | 選手の今節の走（同じ会場・同じモーター）を特定する取得（BOA-861）。 | fetchCurrentMeetRaceEntries |
 | `src/services/fetchAllPages.js` | .range() のページを、短いページが返るまで読み続けて全件を返す（BOA-1051）。 | fetchAllPages, fetchAllInChunks |
@@ -925,7 +925,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/predictionQueries4.js` | — | getUnifiedVolatilityAccuracy, getInCautionAccuracy, getUnifiedTrifectaReference |
 | `src/services/predictionQueries5.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の取得。docs/design/outer-boats-alert/plan.md §5。 | finishMapOf, getOuterAlertDay, getOuterAlertBoatsDay, getAiPicksDay, getOuterAlertEntries ほか4件 |
 | `src/services/predictionQueries6.js` | 展示の後に計算し直した AI 予想（outer_alert_live、ADR-0117）の取得。締切の前に行が増えるのでキャッシュしない。 | getOuterAlertLive, dropExhibitionCardCache, getOuterAlertLiveDay |
-| `src/services/raceQueries.js` | — | raceOddsCacheTtl, getRaceWinnerCourses, getRaceEntryOfficialRatesBreakdown, getRaceRacerFormBreakdown, getRaceStPredictabilityBreakdown ほか1件 |
+| `src/services/raceQueries.js` | — | raceOddsCacheTtl, getRaceWinnerCourses, abandonRaceEntryOfficialRatesBreakdown, getRaceEntryOfficialRatesBreakdown, getRaceRacerFormBreakdown ほか2件 |
 | `src/services/raceQueries2.js` | — | getRaceExhibitionTimeBreakdown, getRaceEntryWeights, getRaceExhibitionBasics, getRaceRacerStats, getRaceOfficialAvgSt ほか1件 |
 | `src/services/raceQueries3.js` | — | getRaceFinalOdds, getRaceEntriesDetail, getRaceResultSummary, getRaceRacerBoatReturnRate, getRaceTechniqueProfileBreakdown |
 | `src/services/raceQueries4.js` | — | getRaceStartTimings, getRacePitReport, getRaceOriginalExhibition, getRaceEntryRacers, getRaceEntryLabelFacts ほか1件 |
@@ -962,4 +962,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 913 ファイル / export 4818 件。
+対象 913 ファイル / export 4820 件。
