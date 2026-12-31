@@ -4,7 +4,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { countDay, pickDates, runRacerPopularityRecordJob } from "../lib/racerPopularityRecordJob.js";
 import { runScrapeJob } from "../lib/scrapeJobs/cronWrapper.js";
-import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
 
 const BOATS = [1, 2, 3, 4, 5, 6];
 const TRIFECTA = Object.fromEntries(
@@ -30,13 +29,16 @@ const fakeIo = ({ counted = [], missingOdds = [], existing = [] } = {}) => {
   };
 };
 
+// レジストリへの登録は vercel.json の cron の行と同じ PR（行の無い登録は verify-scrape-monitor が拒む）。ここでは同じ形の定義を渡す
+const DEFINITION = { kind: "daily", targetTimeJst: "08:20", leaseSec: 300, maxDurationSec: 300 };
+
 test("mode が off か行が無ければ、書き手を呼ばない", async () => {
   for (const row of [null, { job: "racer_popularity_record", mode: "off" }]) {
     let called = 0;
     const store = { readState: async () => ({ available: true, row }), ensureRow: async () => {}, breakerStore: {} };
     const res = await runScrapeJob({
       job: "racer_popularity_record",
-      definition: SCRAPE_JOBS.racer_popularity_record,
+      definition: DEFINITION,
       store,
       run: async () => (called += 1),
     });
