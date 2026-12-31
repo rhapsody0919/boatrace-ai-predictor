@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4135,
-    "filesWithAccess": 393,
-    "tableReaders": 1144,
+    "sourceFiles": 4139,
+    "filesWithAccess": 394,
+    "tableReaders": 1151,
     "tableWriters": 228,
     "rpcCallers": 72,
     "nameMentions": 367,
@@ -1639,6 +1639,12 @@
         },
         {
           "ref": "src/services/meetQueries.js:269",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/meetQueries.js:385",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -8196,6 +8202,17 @@
           ]
         },
         {
+          "ref": "src/services/meetQueries.js:374",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "motor_number",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
           "ref": "src/services/meetQueries2.js:97",
           "op": "select",
           "via": "client",
@@ -8384,6 +8401,12 @@
         },
         {
           "ref": "src/services/predictionQueries5.js:248",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries6.js:45",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -8974,6 +8997,7 @@
             "src/services/meetQueries.js:195",
             "src/services/meetQueries.js:252",
             "src/services/meetQueries.js:37",
+            "src/services/meetQueries.js:374",
             "src/services/meetQueries.js:49",
             "src/services/meetQueries2.js:97",
             "src/services/meetQueries3.js:60",
@@ -9091,6 +9115,7 @@
             "src/services/meetQueries.js:195",
             "src/services/meetQueries.js:252",
             "src/services/meetQueries.js:37",
+            "src/services/meetQueries.js:374",
             "src/services/meetQueries.js:49",
             "src/services/meetQueries2.js:97",
             "src/services/meetQueries3.js:60",
@@ -9287,6 +9312,7 @@
             "scripts/maintenance/check-morning-init-shadow.js:121",
             "src/services/currentMeetEntries.js:26",
             "src/services/meetQueries.js:252",
+            "src/services/meetQueries.js:374",
             "src/services/meetQueries2.js:97",
             "src/services/motorQueries.js:279",
             "src/services/motorQueries2.js:123",
@@ -9483,6 +9509,7 @@
             "src/services/meetQueries.js:195",
             "src/services/meetQueries.js:252",
             "src/services/meetQueries.js:37",
+            "src/services/meetQueries.js:374",
             "src/services/meetQueries.js:49",
             "src/services/meetQueries2.js:97",
             "src/services/meetQueries3.js:60",
@@ -12095,6 +12122,12 @@
           "columns": []
         },
         {
+          "ref": "src/services/predictionQueries6.js:46",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/raceQueries.js:85",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -13920,6 +13953,12 @@
         },
         {
           "ref": "src/services/predictionQueries5.js:124",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries6.js:44",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -18128,6 +18167,12 @@
         },
         {
           "ref": "src/services/predictionQueries5.js:247",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries6.js:43",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -32380,7 +32425,8 @@
       "name": "outer_alert_live",
       "refs": [
         "scripts/lib/outerAlertLive.js:76",
-        "scripts/lib/outerAlertLive.js:113"
+        "scripts/lib/outerAlertLive.js:113",
+        "src/services/predictionQueries6.js:19"
       ]
     },
     {
