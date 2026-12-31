@@ -2591,8 +2591,8 @@
     }
   },
   "beforeInfo": {
-    "subtitle": "Same-day information updated as the race approaches. Some items aren't finalized until 30/15/10 minutes before the start",
-    "officialLabelsTiming": "The \"Fixed courses\" and \"Stabilizers on\" labels appear at the top of the page from about 60 minutes before the betting deadline.",
+    "subtitle": "Same-day information. Some items aren't finalized until 30/15/10 minutes before the betting deadline.",
+    "subtitleWithLabels": "Same-day information. Some items aren't finalized until 30/15/10 minutes before the betting deadline. The \"Fixed courses\" and \"Stabilizers on\" labels appear at the top of the page from about 60 minutes before the deadline.",
     "weatherTitle": "Today's water conditions",
     "weatherObservedAt": "As of {{time}} JST",
     "weatherLabel": "Weather",
