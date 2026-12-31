@@ -1,6 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useParams, useLocation } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
 import {
   getPostById,
   getRelatedPosts,
@@ -19,9 +18,7 @@ import { extractFaqItems } from "../utils/blogFaqSchema";
 import BLOG_IMAGE_DIMENSIONS from "virtual:blog-image-dimensions";
 import "./BlogPost.css";
 import { errorMessageOf } from "../utils/errorMessage.js";
-import { blogRehypePlugins, blogRemarkPlugins } from "../utils/blogMarkdownSanitize.js";
-import BlogChart from "../components/blog/BlogChart";
-import { stripBlogLeadingH1 } from "../utils/blogLeadingH1.js";
+import ArticlePlain from "../components/blog/ArticlePlain";
 import { loadBlogCharts } from "../utils/blogChartLoader.js";
 import {
   ArticleHeadMeta,
@@ -36,16 +33,9 @@ import {
   SeeInstead,
 } from "./BlogPostParts.jsx";
 
-/** 段落の中身が図のタグ1つだけ（前後の空白を除く）か */
-const isChartOnlyParagraph = (node) => {
-  const kids = (node?.children ?? []).filter(
-    (c) => !(c.type === "text" && c.value.trim() === ""),
-  );
-  return kids.length === 1 && kids[0].tagName === "ryujin-chart";
-};
-
 const UI_TEXT = {
   ja: {
+    plainNotice: "表や画像を読み込めませんでした。文章だけを表示しています。",
     brandName: "龍神レーダー",
     backToBlog: "← ブログ一覧に戻る",
     backHref: "/blog",
@@ -65,6 +55,7 @@ const UI_TEXT = {
     backToTop: "ページ上部に戻る",
   },
   en: {
+    plainNotice: "Tables and images could not be loaded. Showing text only.",
     brandName: "Ryujin Radar",
     backToBlog: "← Back to blog list",
     backHref: "/en/blog",
@@ -84,6 +75,7 @@ const UI_TEXT = {
     backToTop: "Back to top",
   },
   "zh-TW": {
+    plainNotice: "無法載入表格與圖片，僅顯示文字。",
     brandName: "龍神雷達",
     backToBlog: "← 返回文章列表",
     backHref: "/zh-TW/blog",
@@ -103,6 +95,7 @@ const UI_TEXT = {
     backToTop: "回到頂部",
   },
   ko: {
+    plainNotice: "표와 이미지를 불러오지 못했습니다. 글만 표시합니다.",
     brandName: "용신 레이더",
     backToBlog: "← 블로그 목록으로 돌아가기",
     backHref: "/ko/blog",
@@ -150,6 +143,24 @@ function buildPostUrls(post, id, lang) {
   return { postUrl, postImageUrl };
 }
 
+// 画面の中の移動で来た記事は、読み直せば新しい版の塊が取れる。直に開いた記事は読み直さない（読み直しを繰り返さない）
+function reloadIfArrivedByNavigation() {
+  const [entry] = window.performance?.getEntriesByType?.("navigation") ?? [];
+  if (!entry || navigator.onLine === false) return;
+  if (new URL(entry.name).pathname !== window.location.pathname) window.location.reload();
+}
+
+// 本文の描画の塊（ADR-0123 の追記）。取れなければ null にして素の文字で出す
+const loadArticleBody = () =>
+  import("../components/blog/ArticleBody.jsx").then(
+    (module) => module.default,
+    (error) => {
+      console.error("Error loading article renderer:", error);
+      reloadIfArrivedByNavigation();
+      return null;
+    },
+  );
+
 function useBlogMarkdownLoader({
   id,
   basePost,
@@ -157,6 +168,7 @@ function useBlogMarkdownLoader({
   t,
   setContent,
   setCharts,
+  setBody,
   setLoading,
   setError,
 }) {
@@ -172,7 +184,8 @@ function useBlogMarkdownLoader({
     setLoading(true);
     setError(null);
 
-    // Load markdown content
+    // 本文と描画の塊を同時に取り、揃ってから1回で描く
+    const bodyLoad = loadArticleBody();
     fetch(mdPath)
       .then((response) => {
         if (!response.ok) {
@@ -182,9 +195,10 @@ function useBlogMarkdownLoader({
       })
       // 図の JSON も取ってから本文と一緒に描く（後から図が伸びて下の段落が動かないように）
       .then((text) =>
-        loadBlogCharts(text).then((loadedCharts) => {
+        Promise.all([loadBlogCharts(text), bodyLoad]).then(([loadedCharts, Body]) => {
           if (cancelled) return;
           setCharts(loadedCharts);
+          setBody(() => Body);
           setContent(text);
           setLoading(false);
         }),
@@ -257,58 +271,17 @@ function useTocHeadings(articleRef, content, setHeadings) {
   }, [content, articleRef, setHeadings]);
 }
 
-function useArticleContent(content, charts, chartLang) {
+function useArticleContent(Body, content, charts, chartLang, notice) {
   return useMemo(
-    () => (
-      <ReactMarkdown
-        // gfm と、日本語の約物の隣の ** を太字にする cjk-friendly（blogMarkdownSanitize.js）
-        remarkPlugins={blogRemarkPlugins}
-        // 生の HTML を許可リストで削ってから描く（script・iframe・on*・javascript: を通さない）
-        rehypePlugins={blogRehypePlugins}
-        components={{
-          // ブログの図（docs/design/blog-charts/contract.md）。1行のタグは段落に包まれるので、
-          // タグだけの段落は p を外して図をそのまま置く（p の中に figure を入れない）
-          "ryujin-chart": ({ src }) => (
-            <BlogChart src={src} result={charts.get(src)} lang={chartLang} />
-          ),
-          p: ({ node, ...props }) =>
-            isChartOnlyParagraph(node) ? props.children : <p {...props} />,
-          // 表は横に流せる箱に入れ、375px で列を1〜2文字幅に潰さない
-          table: ({ node, ...props }) => (
-            <div className="blog-post-table-scroll"><table {...props} /></div>
-          ),
-          // Custom link renderer to open external links in new tab
-          a: ({ node, ...props }) => {
-            const isExternal = props.href?.startsWith("http");
-            return (
-              <a
-                {...props}
-                target={isExternal ? "_blank" : undefined}
-                rel={isExternal ? "noopener noreferrer" : undefined}
-              />
-            );
-          },
-          // 実寸法をwidth/height属性で渡し、ブラウザに事前スペースを確保させる
-          // （CLS対策）。一律のaspect-ratio指定は使わない — 記事画像は比率が
-          // 様々でトリミングにより画像が欠ける実害があったため撤回された経緯がある
-          // （2026-09-07 PR#559）。実寸法ベースなら自然な比率のままCLSも防げる
-          img: ({ node, ...props }) => (
-            <img
-              {...props}
-              loading="lazy"
-              decoding="async"
-              width={BLOG_IMAGE_DIMENSIONS[props.src]?.width}
-              height={BLOG_IMAGE_DIMENSIONS[props.src]?.height}
-            />
-          ),
-        }}
-      >
-        {stripBlogLeadingH1(content)}
-      </ReactMarkdown>
-    ),
-    // contentが変わらない限りReactMarkdown要素を再生成しない。読了進捗バーの
+    () =>
+      Body ? (
+        <Body content={content} charts={charts} chartLang={chartLang} imageDimensions={BLOG_IMAGE_DIMENSIONS} />
+      ) : (
+        <ArticlePlain content={content} notice={notice} />
+      ),
+    // contentが変わらない限り本文の要素を再生成しない。読了進捗バーの
     // scroll起因の再レンダーのたびに記事全文を再パースしていた問題への対処
-    [content, charts, chartLang],
+    [Body, content, charts, chartLang, notice],
   );
 }
 
@@ -371,6 +344,8 @@ export default function BlogPost() {
   const [content, setContent] = useState("");
   // 記事の図の JSON（src ごと）。本文と同じ時点でそろえる（src/utils/blogChartLoader.js）
   const [charts, setCharts] = useState(() => new Map());
+  // 本文の描画の部品。塊が取れない時は null
+  const [Body, setBody] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [readProgress, setReadProgress] = useState(0);
@@ -401,6 +376,7 @@ export default function BlogPost() {
     t,
     setContent,
     setCharts,
+    setBody,
     setLoading,
     setError,
   });
@@ -411,7 +387,7 @@ export default function BlogPost() {
 
   const faqItems = useMemo(() => extractFaqItems(content), [content]);
 
-  const articleContent = useArticleContent(content, charts, chartLang);
+  const articleContent = useArticleContent(Body, content, charts, chartLang, t.plainNotice);
 
   const { metaTitle, metaDescription } = usePostSocialMeta(
     post,

@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
+import { articleChunks } from "../../src/pure/articlePreload.js";
 import { localeChunks, preloadHref } from "../../src/pure/localePreload.js";
 import { adaptCopiedRacerHtml, mainAssetsOf } from "../lib/racerSnapshotPlan.js";
 
@@ -33,6 +34,10 @@ const SPLIT = [
   "locales/en/",
   "locales/zh-TW/",
   "locales/ko/",
+  "components/blog/ArticleBody",
+  "node_modules/react-markdown",
+  "node_modules/micromark",
+  "node_modules/parse5",
 ];
 // CSS は1本にするので入口に残る。見るのは JS と訳
 const inEntry = Object.keys(entry.modules).filter((id) => !id.endsWith(".css") && SPLIT.some((part) => id.includes(`/${part}`)));
@@ -59,6 +64,12 @@ for (const lng of ["en", "zh-TW", "ko"]) {
   assert.ok(indexHtml.includes(`/${chunk.fileName}`), `${lng} の訳の塊が index.html の script に無い`);
 }
 for (const path of ["/", "/racer/4320", "/fr/venues", "/constructor/x"]) assert.equal(preloadHref(chunks, path), undefined, path);
+
+// 記事の先読みは、描画の塊を指して head の script に入っている。実際に本体より先に頼むかは e2e/blog-body-chunk
+const articleHrefs = articleChunks(Object.fromEntries(output.map((o) => [o.fileName, o])));
+const body = output.find((o) => o.type === "chunk" && o.facadeModuleId?.endsWith("/components/blog/ArticleBody.jsx"));
+assert.equal(articleHrefs[0], `/${body.fileName}`, "記事の描画の塊を先読みしない");
+for (const href of articleHrefs) assert.ok(indexHtml.includes(href), `${href} が index.html の script に無い`);
 
 // 前のビルドで描いた選手ページ（main の hash だけが違う）を、このビルドに写せる
 const previous = indexHtml
