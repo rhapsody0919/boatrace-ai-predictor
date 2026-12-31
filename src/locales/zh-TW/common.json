@@ -2609,6 +2609,7 @@
       "nnw": "北北西"
     },
     "exhibitionChartTitle": "展示時間",
+    "exhibitionChartError": "無法載入展示時間圖表。",
     "exhibitionChartEmpty": "尚未取得展示時間",
     "secondsUnit": "秒",
     "detailTableTitle": "展示資訊",

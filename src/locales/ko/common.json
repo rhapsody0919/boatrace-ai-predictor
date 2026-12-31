@@ -2609,6 +2609,7 @@
       "nnw": "북북서"
     },
     "exhibitionChartTitle": "전시 타임",
+    "exhibitionChartError": "전시 타임 그래프를 불러오지 못했습니다.",
     "exhibitionChartEmpty": "전시 타임이 아직 집계되지 않았습니다",
     "secondsUnit": "초",
     "detailTableTitle": "전시 정보",
