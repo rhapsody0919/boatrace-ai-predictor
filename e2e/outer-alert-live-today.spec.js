@@ -20,14 +20,19 @@ test("旗が切れていれば outer_alert_live を読まず、一覧は今の�
   expect(asked).toEqual([]);
 });
 
-test("朝にあり・展示後なしの行は実績を出さず、展示後だけの艇は分けて成績を出す", async ({ page }) => {
+test("朝と展示後だけの艇は締切順の1つの一覧で、率は行に出さず一覧の下に1回", async ({ page }) => {
   await serve(page);
   await page.goto("/today?outer_live=1");
-  await expect(today(page).getByTestId("outer-alert-marks").first()).toContainText("展示後 なし", { timeout: 30000 });
-  await expect(today(page)).toContainText("朝のアラート 1件");
+  await expect(today(page).getByTestId("outer-alert-marks").first()).toContainText("展示後", { timeout: 30000 });
+  await expect(today(page)).toContainText("アラート 2件（朝 1・展示後に付いた 1）");
+  const rows = today(page).locator(".outer-alert__row");
+  await expect(rows).toHaveCount(2);
+  await expect(liveOnly(page)).toHaveCount(0);
+  await expect(today(page).getByTestId("outer-alert-marks").filter({ hasText: "展示後 なし" })).toHaveCount(1);
+  for (const row of await rows.all()) await expect(row).not.toContainText("%");
   await expect(today(page)).not.toContainText("1,961件中1,339件");
-  await expect(liveOnly(page)).toContainText("展示後に付いたアラート 1件");
-  await expect(liveOnly(page)).toContainText("73%過去の展示後アラートの3着以内 5,413件中3,940件 全部の5号艇の3着以内 38%");
+  await expect(today(page)).toContainText("過去の展示後アラートの3着以内: 5号艇 73%（5,413件中3,940件）・6号艇 68%（5,540件中3,791件）");
+  await expect(today(page)).toContainText("全部の5号艇の3着以内 38%");
   await expect(today(page)).toContainText("2024年1月〜2025年12月2日の過去レース・6艇の展示タイムあり");
 });
 
@@ -42,8 +47,8 @@ test("朝のアラートが0件でも、展示後だけがあれば「ありま�
   const results = [{ race_id: RACE_ID, rank1: 1, rank2: 5, rank3: 3, rank4: 2, rank5: 4, rank6: 6 }];
   await serve(page, { morningAlert: false, startTime: "10:00", results });
   await page.goto("/today?outer_live=1");
-  await expect(liveOnly(page)).toContainText("展示後に付いたアラート 1件", { timeout: 30000 });
-  await expect(liveOnly(page)).toContainText("2着");
+  await expect(today(page)).toContainText("アラート 1件（朝 0・展示後に付いた 1）", { timeout: 30000 });
+  await expect(today(page).getByTestId("outer-alert-result")).toContainText("2着");
   await expect(today(page)).not.toContainText("今日はアラートのレースがありません");
 });
 
