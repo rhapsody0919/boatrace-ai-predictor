@@ -29,7 +29,8 @@ export function stickyTableHead(root) {
     markStuck();
   };
   const observer = new ResizeObserver(measure);
-  [header, wrap, table].filter(Boolean).forEach((el) => observer.observe(el));
+  // ヘッダーは余白だけ変わることがあるので border-box で見る（content-box だと 1440px で 20px 空いた）
+  [header, wrap, table].filter(Boolean).forEach((el) => observer.observe(el, { box: "border-box" }));
   window.addEventListener("scroll", markStuck, { passive: true });
   return () => {
     observer.disconnect();
