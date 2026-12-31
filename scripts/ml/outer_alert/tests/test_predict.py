@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from predict import MANIFEST, PERMS, band, cond_probs, cond_top, day_gate, from_export, gate, is_rookie, load_booster, predict, stage_feats, top3_prob, trifecta_probs  # noqa: E402
+from predict import MANIFEST, PERMS, band, cond_probs, cond_top, day_gate, from_export, gate, is_rookie, load_booster, predict, stage_feats, top3_prob, trifecta_probs, win_probs  # noqa: E402
 from test_features import inp, race  # noqa: E402
 
 MAN = {"lambda": [0.6, 0.5], "line": {"5": 0.6061, "6": 0.5095}, "band_edges": {"5": [0.6426, 0.6897], "6": [0.5530, 0.6165]},
@@ -47,7 +47,7 @@ class Const:
 def test_predict_rows():
     """1レース1行、配列は6つ、新人の艇は p_top3_rookie を持ちアラートを出さない、関門で外したレースは書かない"""
     rs = [race("R1"), race("R2", bn=[1, 2, 3, 4, 5])]
-    out, skipped = predict(inp(rs, first_run={5100: "2026-10-01"}), MAN, Const(np.array([0.05, 0.05, 0.05, 0.05, 0.4, 0.4])), Const(0.2), [Const(1.0)], [Const(1.0)])
+    out, skipped = predict(inp(rs, first_run={5100: "2026-10-01"}), MAN, [Const(np.array([0.05, 0.05, 0.05, 0.05, 0.4, 0.4]))], Const(0.2), [Const(1.0)], [Const(1.0)])
     assert [s["race_id"] for s in skipped] == ["R2"] and len(out) == 1
     row = out[0]
     assert all(len(row[k]) == 6 for k in ("racer_ids", "p_win", "p_top2", "p_top3", "p_top3_rookie"))
@@ -58,6 +58,24 @@ def test_predict_rows():
     assert row["p_top3_rookie"] == [None] * 5 + [0.2] and row["alert6_band"] is None and row["alert5_band"] is not None
     assert row["alert5_band"] == band(row["p_top3"][4], MAN["line"]["5"], MAN["band_edges"]["5"])  # 札は表と同じ C1 の3着内で引く
     assert sum(row["p_win"]) == pytest.approx(1.0)
+
+
+def test_win_probs_mean():
+    """木ごとに割り直してから平均する（生の値の平均を割り直すのとは違う）。1本なら前の計算とビットで同じ。空は止まる"""
+    a, b = np.array([0.6, 0.1, 0.1, 0.1, 0.05, 0.05]), np.array([0.2, 0.2, 0.2, 0.2, 0.2, 1.0])
+    X = np.zeros((12, 34))
+    got = win_probs([Const(a), Const(b)], X)
+    assert got.shape == (2, 6) and got[1] == pytest.approx((a / a.sum() + b / b.sum()) / 2) and got.sum(1) == pytest.approx(1.0)
+    assert abs(got[0, 0] - ((a + b) / (a + b).sum())[0]) > 0.05
+    assert (win_probs([Const(b)], X)[0] == b / b.sum()).all()
+    with pytest.raises(ValueError):
+        win_probs([], X)
+
+
+def test_manifest_win_models():
+    """1着の木の一覧は manifest の models にあり、名前の重なりが無い"""
+    man = json.load(open(MANIFEST))
+    assert man["win_models"] and len(set(man["win_models"])) == len(man["win_models"]) and set(man["win_models"]) <= set(man["models"])
 
 
 def test_stage_feats_names():
