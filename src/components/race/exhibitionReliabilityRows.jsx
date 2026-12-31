@@ -7,6 +7,7 @@
 import { Link } from "react-router-dom";
 import { reliabilityViewOf } from "../../pure/exhibitionReliability.js";
 import { parseRaceId } from "../../utils/raceId";
+import { chunks } from "./RaceBeforeInfoTabRows";
 import { trackEvent } from "../../utils/analytics";
 
 const pct = (rate) => `${Math.round(rate * 100)}%`;
@@ -18,7 +19,7 @@ const tierCell = (t, tier) => {
       <span className="drt-sub drt-nowrap">
         {tier.rate === null
           ? t("beforeInfo.reliabilityRunsOnly", { n: tier.n })
-          : t("beforeInfo.reliabilityRuns", { in3: tier.in3, n: tier.n })}
+          : chunks(t("beforeInfo.reliabilityRuns", { in3: tier.in3, n: tier.n }))}
       </span>
     </span>
   );
@@ -40,7 +41,7 @@ const stCell = (t, st) => {
   return (
     <span className="drt-value">
       {signed(st.meanSigned)}
-      <span className="drt-sub drt-nowrap">{t(`beforeInfo.${note}`)}</span>
+      <span className="drt-sub drt-nowrap">{chunks(t(`beforeInfo.${note}`))}</span>
       <span className="drt-sub drt-nowrap">{t("beforeInfo.reliabilityRunsOnly", { n: st.n })}</span>
     </span>
   );
