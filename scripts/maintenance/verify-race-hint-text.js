@@ -137,6 +137,7 @@ const held = lines(
 ).find((l) => l.family === "person1");
 assert.equal(held.n, 100);
 assert.equal(held.rate, 0.4);
+assert.equal(held.wins, 40, "F持ちの9走8勝でなく、全部の走の勝ち数");
 assert.equal(held.refLabel, "A1平均");
 assert.deepEqual(held.conds, ["F持ち 9走8勝（2025年12月〜2026年12月）"]);
 
