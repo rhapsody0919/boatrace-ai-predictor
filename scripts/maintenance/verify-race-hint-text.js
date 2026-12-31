@@ -107,7 +107,7 @@ const lines = (who, over = {}, cells = data.cells.cells, extra = {}) =>
   );
 const [wind, one] = lines(self(142, 110, 21, 17));
 assert.equal(wind.scope, "浜名湖");
-assert.equal(wind.text, "風5m以上の浜名湖では、①の1着が少なかった");
+assert.equal(wind.text, "風5m以上の浜名湖では、①の1着が減っていた");
 assert.equal(one.text, "①松田は1コースでよく勝っている");
 assert.equal(one.n, 142, "今日が風5m以上でも、一言と値は全部の走の成績");
 assert.equal(one.wins, 110);
@@ -122,7 +122,7 @@ assert.equal(one.basis, null);
 const few = lines(self(40, 22)).find((l) => l.family === "person1");
 assert.equal(
   few.text,
-  "①松田は1コースの1着がA1の平均より少なめだった",
+  "①松田の1コース1着率は、A1平均より低かった",
   "40走でも z が 3 に届かない",
 );
 assert.deepEqual(few.conds, []);
@@ -161,7 +161,7 @@ assert.equal(
 assert.equal(lane(100, 47), "①松田は1コースで苦戦");
 assert.equal(
   lane(20, 9),
-  "①松田は1コースの1着がA1の平均より少なめだった",
+  "①松田の1コース1着率は、A1平均より低かった",
   "30走未満は苦戦と書かない",
 );
 
@@ -181,6 +181,16 @@ assert.deepEqual(
     top: { "06|A1・A1": [150, 2, "差し", 100, 3, "まくり", 50] },
   }).map((l) => l.family),
   ["loss"],
+);
+
+// 差を言えない会場の過去形は、全国より上なら「多かった」
+assert.equal(
+  lines(
+    self(0, 0),
+    { windSpeed: 2 },
+    { "venue|A1・A1|06": [200, 88], "pair|A1・A1": [50000, 17000] },
+  )[0]?.text,
+  "浜名湖は、①の1着が全国より多かった",
 );
 
 console.log(
@@ -257,8 +267,8 @@ assert.ok(!/undefined|NaN/.test(JSON.stringify(left)));
 
 // 差を言えても5ポイント未満は「やすい」と書かない
 for (const [n, x, word] of [
-  [9000, 5040, "少なかった"],
-  [9000, 5760, "多かった"],
+  [9000, 5040, "減っていた"],
+  [9000, 5760, "増えていた"],
 ])
   assert.equal(
     front([n, x], [30000, 18000]).text,
@@ -273,7 +283,7 @@ assert.equal(
 // 差を言えない比べは過去形
 assert.equal(
   front([300, 174], [1700, 918]).text,
-  "浜名湖でイン屋がいる時は、①の1着が多かった",
+  "浜名湖でイン屋がいる時は、①の1着が増えていた",
 );
 
 // モーターの文と件数の文。①と外の艇
@@ -295,7 +305,7 @@ const motor = (boat, key, baseKey) => {
   )[0];
 };
 const inside = motor(1, "m1|A1・A1|高", "mall|A1・A1");
-assert.equal(inside.text, "全国では、モーター2連率が高い①は1着が多かった");
+assert.equal(inside.text, "全国では、モーター2連率が高い①は1着が増えていた");
 assert.equal(
   inside.countText,
   "全国 / ①A1・②A1のレース / ①のモーター2連率が他の5艇の平均より10ポイント以上高い / 1,000レース",
@@ -393,6 +403,6 @@ assert.equal(venue(1000, 652), "浜名湖は、①の1着が全国より少な�
 assert.equal(venue(1000, 450), "浜名湖は、①が負けやすい");
 assert.equal(
   front([300, 190], [1700, 1300]).text,
-  "浜名湖でイン屋がいる時は、①の1着が少なかった",
+  "浜名湖でイン屋がいる時は、①の1着が減っていた",
   "半分以上の割合は「負けやすい」と書かない",
 );

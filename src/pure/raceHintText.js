@@ -71,6 +71,9 @@ export function personVerdict([n, x], p0) {
 // 差を言えない比べは過去形（今の傾向とは言わない）
 const past = (verdict) =>
   verdict === "up" || verdict === "more" ? "多かった" : "少なかった";
+// 条件のある時とない時の比べ（風・前付け・モーター）の言い方
+const change = (verdict) =>
+  verdict === "up" || verdict === "more" ? "増えていた" : "減っていた";
 
 // 「勝ちやすい」「負けやすい」は、差を言えて 5ポイント以上の時だけ（目安・根拠なし）
 const clearly = (verdict, cell, base) =>
@@ -103,7 +106,7 @@ function flyingLine(c) {
 function conditionOne(c, where) {
   const v = cellVerdict(c.cell, c.base);
   if (v === "flat") return `${where}①の1着はほぼ同じだった`;
-  return `${where}${easy(c) ?? `①の1着が${past(v)}`}`;
+  return `${where}${easy(c) ?? `①の1着が${change(v)}`}`;
 }
 
 function windLine(c, input) {
@@ -136,14 +139,16 @@ function venueText(c, name) {
 
 function venueLine(c, input) {
   const name = input.venueName;
-  return { text: venueText(c, name), refLabel: "同じ級の全国", scope: name };
+  const [one, two] = input.boats;
+  const refLabel = `全国の①${one.grade}・②${two.grade}`;
+  return { text: venueText(c, name), refLabel, scope: name };
 }
 
 function motorText(c, v) {
   const head = `全国では、モーター2連率が${c.high ? "高い" : "低い"}${MARK[c.shown ?? c.boats[0]]}`;
   return v === "flat"
     ? `${head}の1着は、ほぼ同じだった`
-    : `${head}は1着が${past(v)}`;
+    : `${head}は1着が${change(v)}`;
 }
 
 // 値は全国の、c.shown の艇の枠（高い艇がいくつあっても1艇の枠と級）
@@ -191,11 +196,12 @@ function against(c, rate, p0, lead) {
   return Boolean(lead.toOne) && toOne !== lead.toOne;
 }
 
-// 本人の一言。線に届かない段は、級の平均と比べて多め・少なめと言う。「得意」は半分以上の時だけ。
+// 本人の一言。「得意」は半分以上の時だけ。級の平均との高低は、差を言える段だけ「高い」、ほかは過去の事実で
+// 「高かった・低かった」。30走未満は「2倍以上・半分以下」も言わない（平均が5%未満のコースは10走1勝でも2倍になる）
 // 「平均くらい」は1コースだけで言い、2〜6コースは言い切らずに走数と勝った数を書く
 const counted = ([n, x]) => `${n}走${x}勝`;
 
-function laneText(name, course, grade, verdict, cell) {
+function laneText(name, course, grade, verdict, cell, p0) {
   const rate = rateOf(cell);
   if (verdict === "even")
     return course === 1
@@ -206,9 +212,14 @@ function laneText(name, course, grade, verdict, cell) {
   if (verdict === "strong" && often) return `${name}は${course}コースが得意`;
   if (verdict === "above" && often)
     return `${name}は${course}コースでよく勝っている`;
-  const than = `${name}は${course}コースの1着が${grade}の平均より`;
-  if (verdict === "strong") return `${than}多かった`;
-  return `${than}${verdict === "below" ? "少なめ" : "多め"}だった`;
+  const than = `${name}の${course}コース1着率は、${grade}平均`;
+  const up = verdict !== "below";
+  const tense = verdict === "strong" ? "" : "だった";
+  const far = up ? gap(rate, 2 * p0) >= 0 : gap(rate, p0 / 2) <= 0;
+  if (far && cell[0] >= SAY_LINES.runs)
+    return `${than}の${up ? "2倍以上" : "半分以下"}${tense}`;
+  if (verdict === "strong") return `${than}より高い`;
+  return `${than}より${up ? "高かった" : "低かった"}`;
 }
 
 // before は2枚目の時の1枚目の向き（逆なら「ただ、」を付ける）
@@ -223,7 +234,7 @@ function personLine(c, input, data, before) {
   const short = cell[0] < SAY_LINES.cond;
   const text = short
     ? `${name}の${boat}コースは、まだ${cell[0]}走`
-    : laneText(name, boat, b.grade, verdict, cell);
+    : laneText(name, boat, b.grade, verdict, cell, p0);
   const but = !short && against(c, rate, p0, before);
   return {
     text: but ? `ただ、${text}` : text,
