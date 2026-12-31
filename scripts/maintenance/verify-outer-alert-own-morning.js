@@ -49,6 +49,16 @@ for (const [missing, calls] of [[[], 1], [[OWN_COLUMN], 2], [[X_COLUMN, OWN_COLU
   assert.deepEqual([X_COLUMN, OWN_COLUMN].filter((k) => k in c.calls.at(-1)[0]), [X_COLUMN, OWN_COLUMN].filter((k) => !missing.includes(k)), "無い列だけを除く");
 }
 
+// 1日分（216行、2回に分けて書く）: 列が無い DB でも全行が入り、ほかの列は列がある時と同じ。1回目で分かれば2回目は付けずに書く
+const day = Array.from({ length: 216 }, (_, i) => ({ ...plan.rows[0], race_id: `2026-12-30-${String(Math.floor(i / 12) + 1).padStart(2, "0")}-${String((i % 12) + 1).padStart(2, "0")}` }));
+const before = fakeClient([OWN_COLUMN]);
+assert.equal(await writeRows(before, day), 216);
+assert.deepEqual(before.calls.map((c) => c.length), [200, 200, 16]);
+assert.deepEqual(before.calls.slice(1).flat(), day.map(({ [OWN_COLUMN]: _own, ...rest }) => rest));
+// 列が無い以外の失敗は、列を外して続けずに止める
+const broken = { from: () => ({ upsert: () => ({ select: async () => ({ data: null, error: { code: "42501", message: "permission denied for column own_morning" } }) }) }) };
+await assert.rejects(writeRows(broken, plan.rows), /permission denied/);
+
 // RPC の返り: 回数があれば数にし、無い版（マイグレーション前）ではキーを作らない（predict.py が「無い」と見分ける）
 const part = (sa) => ({ first: {}, monthly: [], course: [], recent: [], rookie_runs: [], st_all: [sa] });
 assert.deepEqual(mergeHistory([part({ r: 1, m: "2026-11", c: 1, st_n: "2", st_sum: "0.3", fin_n: "5", w1: "1", t3: "3" })]).st_all[0], { r: 1, m: "2026-11", c: 1, st_n: 2, st_sum: 0.3, fin_n: 5, w1: 1, t3: 3 });
