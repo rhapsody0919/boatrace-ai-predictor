@@ -57,7 +57,7 @@ assert.deepEqual(texts(exhibitionStory(input({ 3: { stFlag: "F" }, 5: { stFlag: 
   "スタート展示L ⑥",
 ]);
 assert.deepEqual(base.cards[1].rates.map((r) => `${say(r.label)} ${say(r.value)} ${say(r.count)} ${r.today ? say(r.today) : "-"}`), [
-  "追い風4m以上 11.1% 50,442レース 4Rの風",
+  "追い風4m以上 11.1% 50,442レース 追い風4m",
   "追い風2〜3m 10.5% 67,942レース -",
   "風速1m以下・横風 8.4% 181,494レース -",
 ]);

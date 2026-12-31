@@ -28,7 +28,7 @@ test("朝にあり・展示後なしの行は実績を出さず、展示後だ�
   await expect(today(page)).not.toContainText("1,961件中1,339件");
   await expect(liveOnly(page)).toContainText("展示後に付いたアラート 1件");
   await expect(liveOnly(page)).toContainText("73%過去の展示後アラートの3着以内 5,413件中3,940件 全部の5号艇の3着以内 38%");
-  await expect(today(page)).toContainText("2024年1月〜2025年12月2日・6艇の展示タイムあり");
+  await expect(today(page)).toContainText("2024年1月〜2025年12月2日の過去レース・6艇の展示タイムあり");
 });
 
 test("朝も展示後もありの行は展示後の成績を出し、朝の実績は出さない", async ({ page }) => {

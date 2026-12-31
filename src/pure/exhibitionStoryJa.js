@@ -11,7 +11,7 @@ export const rankText = (r) => (r?.rank == null ? "－" : `${r.rank}位${r.tied 
 
 const count = (n) => n.toLocaleString("ja-JP");
 const tie = (tied) => (tied ? "タイ" : "");
-const PERIOD = "2024年1月〜2025年12月2日・6艇の展示タイムあり・新人の艇は除く";
+const PERIOD = "2024年1月〜2025年12月2日の過去レース・6艇の展示タイムあり・新人の艇は除く";
 
 export const TEXT = Object.freeze({
   title: () => "展示後の予想",
@@ -47,6 +47,7 @@ export const TEXT = Object.freeze({
   todayHead: () => "今日",
   thisWind: () => "このレースの風",
   windAt: (p) => `${p.race}Rの風`,
+  windTag: (p) => `追い風${p.speed}m`,
   water: (p) => `追い風${p.speed}m${p.wave == null ? "" : `・波${p.wave}cm`}`,
   timeAndTurn: (p) =>
     `展示タイム${p.rank}位${tie(p.tied)}` + (p.mawariRank == null ? "" : `・まわり足${p.mawariRank}位${tie(p.mawariTied)}`),
@@ -72,7 +73,7 @@ export const TEXT = Object.freeze({
   pastLive: () => "過去の展示後アラートの3着以内",
   allBoat: (p) => `全部の${p.boat}号艇の3着以内`,
   raceAlert: () => "このレースのアラート",
-  raceAlertSub: () => "5・6号艇の3着以内",
+  raceAlertSub: () => "5・6号艇の3着以内の見込み",
   noAlert: () => "5・6号艇アラート",
   liveSource: () => PERIOD,
   adult: () => "舟券の投票は、日本国内に住む20歳以上の方だけができます。",

@@ -107,7 +107,7 @@ export const THEORY_CARDS = Object.freeze([
         caption: cell("tailCaption"),
         today: [pair(wind, water), pair(who(two), exhibition)],
         rates: [
-          rate("tailStrong", "tailStrongRate", "tailStrongCount", wind),
+          rate("tailStrong", "tailStrongRate", "tailStrongCount", cell("windTag", { speed: weather.speed })),
           rate("tailMid", "tailMidRate", "tailMidCount"),
           rate("tailCalm", "tailCalmRate", "tailCalmCount"),
         ],
