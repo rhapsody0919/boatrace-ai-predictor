@@ -170,11 +170,63 @@ function transformEdgeResponse(edgeData, date, venueWinRateMap = {}) {
   };
 }
 
+// 公式の札を待つ上限。予測と並べて読み、遅い札で一覧と出走表を止めない（目安、根拠なし）
+const RACE_LABELS_WAIT_MS = 1500;
+
+// その日の公式の札（進入固定・安定板使用）。race_id → 配列（空は札なしを確かめた）。未取得（NULL）の行は読まない。
+// 1日は最大288レース（24場×12R）なので1000行で切れない。失敗は throw（控えに残らず、次の読みで取り直す）
+function getDayRaceLabels(date) {
+  return withCache(`race-labels-v1-${date}`, async () => {
+    if (!supabase) throw new Error("Supabase client not initialized");
+    const { data } = await supabase
+      .from("race_conditions")
+      .select("race_id, race_labels")
+      .gte("race_id", `${date}-01-01`)
+      .lte("race_id", `${date}-24-12`)
+      .not("race_labels", "is", null)
+      .order("race_id");
+    return data;
+  });
+}
+
+// 札は補助の印なので、失敗・遅れでも予測は出す。null（失敗）は「未取得」と分けて withRaceLabels へ渡す
+function readDayRaceLabels(date) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${RACE_LABELS_WAIT_MS}ms で届かない`)), RACE_LABELS_WAIT_MS);
+  });
+  return Promise.race([getDayRaceLabels(date), late])
+    .catch((error) => {
+      console.error("公式の札（進入固定・安定板使用）の取得エラー:", error?.message ?? String(error));
+      return null;
+    })
+    .finally(() => clearTimeout(timer));
+}
+
+// raceLabels: 配列＝取れた、null＝未取得、キーなし＝取得の失敗
+function withRaceLabels(predictions, rows) {
+  if (!rows) return predictions;
+  const byRace = new Map(rows.map((r) => [r.race_id, r.race_labels]));
+  const races = predictions.races.map((race) => ({ ...race, raceLabels: byRace.get(race.raceId) ?? null }));
+  return { ...predictions, races };
+}
+
+/**
+ * 予測データに公式の札を付けて返す。札は予測の控えに入れない（札の失敗が過去の日の7日の控えに残らないように）
+ */
+export async function getPredictions(date, options) {
+  const [predictions, labelRows] = await Promise.all([
+    fetchPredictions(date, options),
+    readDayRaceLabels(date),
+  ]);
+  return withRaceLabels(predictions, labelRows);
+}
+
 /**
  * 予測データを取得（predictions/YYYY-MM-DD.json形式で返す）
  * Phase 2: Edge API経由でCDNキャッシュを活用
  */
-export async function getPredictions(date, { light = false } = {}) {
+async function fetchPredictions(date, { light = false } = {}) {
     const cacheKey = light
       ? `predictions-light-${date}`
       : `predictions-${date}`;

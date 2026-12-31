@@ -15,9 +15,10 @@ import { formatDateLocalized } from "../../utils/formatters";
 import { useOuterAlertBoats } from "../../hooks/useOuterAlertBoats";
 import { OPEN_RACE_TAB_EVENT, RACE_TAB_PARAM } from "../../utils/raceUrlState";
 import OuterAlertBadges from "./OuterAlertBadges";
+import RaceOfficialLabels from "./RaceOfficialLabels";
 
-export function RaceKicker({ gradeConfig, seriesTitle }) {
-  return gradeConfig || seriesTitle ? (
+export function RaceKicker({ gradeConfig, seriesTitle, raceLabels }) {
+  return gradeConfig || seriesTitle || raceLabels?.length ? (
     <p className="race-detail-kicker">
       {gradeConfig && (
         // 札と「グレードとは」の「?」を1つの塊にし、「?」が節タイトルの説明に見えないようにする
@@ -42,6 +43,8 @@ export function RaceKicker({ gradeConfig, seriesTitle }) {
           {seriesTitle}
         </span>
       )}
+      {/* 見出し（h1）に入れると 375px で行が増えて表が下がるので、節タイトルが縮むこの行に置く */}
+      <RaceOfficialLabels labels={raceLabels} />
     </p>
   ) : null;
 }
