@@ -10,9 +10,9 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
-import RacerLabelBundle from "../racer/RacerLabelBundle.jsx";
-import { racerLabelNote, useRacerLabelsByRow } from "../../hooks/useRacerLabelsByRow.js";
+import { racerLabelNote } from "../../hooks/useRacerLabelsByRow.js";
 import TermHintButton from "../race/TermHintButton.jsx";
+import { AlertList, AlertRow } from "./OuterAlertRows.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
 import TodayFold from "./TodayFold";
@@ -21,10 +21,11 @@ import { useMobileFold, usePicksDay, useTodayAlerts } from "../../hooks/useAiSec
 import { useMinWidth } from "../../hooks/useMinWidth.js";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
-  alertResultLabel as resultLabel,
   judgeAlerts,
   listAlerts,
   splitByDeadline,
+  PAST_LABEL,
+  pct,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
 import { ADULT_NOTE, filterPicks, pickLineTail, pickVerdict, PICKS_BEFORE_READY, PICKS_HEADING, PICKS_LEAD, PICKS_NONE, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
@@ -38,81 +39,11 @@ const TOP_OPEN = 3; // トップは締切の近い3件と /today への入口（
 const MOBILE_PICKS_OPEN = 2; // トップのスマホの AI予想で最初に見せる件数（オーナー 2026-12-25、案A）
 // 全国の全レースの3着内の割合（研究の確認の期 2024-01-01〜2025-12-02、新人の艇を除く。帯の実績と同じ期間）
 const BASE_TOP3 = { 5: "38%", 6: "30%" };
-// 行の割合の呼び名。割合は見込みの区分ごとの値で、号艇の全体の率（下の段の38%等）ではない
-const PAST_LABEL = "過去のアラートの3着以内（見込みが同程度）";
-
 // 見出しの「?」の中身（仕組みは pure/outerAlertBands.js）。/today は過去の期間と外すレースも添える
 const DETAIL_EXPLANATION = "過去の成績は2024年1月〜2025年12月2日。欠場・中止になったレースは一覧と結果から外します。アラートは全国の全レースの上位約6〜7%に付きます。";
 
-const fmt = (n) => n.toLocaleString("ja-JP");
-const pct = (hit, n) => `${Math.round((hit / n) * 100)}%`;
-
-/** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
-export function AlertRow({ it, entries, result = null, labels = [] }) {
-  const { t } = useTranslation();
-  const localize = useLocalizedPath();
-  const tab = result ? "result" : "aiPrediction";
-  const e = entries.get(it.race_id)?.get(it.boat);
-  return (
-    <li>
-      <Link
-        to={localize(`/race/${it.race_id}?tab=${tab}`)}
-        className="outer-alert__row"
-      >
-        <b className="outer-alert__time">{it.start_time ?? "—"}</b>
-        <span className="outer-alert__who">
-          <span className="outer-alert__race" translate="no">
-            {t(`venues.${it.venue_code}`)} {it.race_number}R
-          </span>
-          <span className="outer-alert__boat">
-            <span role="img" aria-label={`${it.boat}号艇`} data-testid="outer-alert-boat">
-              <BoatBadge n={it.boat} size="sm" />
-            </span>
-            {e && (
-              <>
-                <b translate="no">{e.name}</b>{" "}
-                <small className="outer-alert__nw">{e.grade}</small>
-              </>
-            )}
-          </span>
-          <RacerLabelBundle labels={labels} flat />
-        </span>
-        <span className="outer-alert__fig">
-          {result ? (
-            <span className={`outer-alert__rank${result.hit ? " outer-alert__rank--hit" : ""}`} data-testid="outer-alert-result">
-              {result.hit ? "✓ " : ""}
-              {result.text}
-            </span>
-          ) : (
-            <b className="outer-alert__pct">{pct(it.past.hit, it.past.n)}</b>
-          )}
-        </span>
-        {/* 呼び名は行の下の段（右の列に入れると選手名が折れる） */}
-        <small className="outer-alert__past">
-          {PAST_LABEL} {result ? pct(it.past.hit, it.past.n) : <span className="outer-alert__nw">{fmt(it.past.n)}件中{fmt(it.past.hit)}件</span>}
-        </small>
-      </Link>
-    </li>
-  );
-}
-
-function AlertList({ items, entries, finish = null }) {
-  const { labels, ready } = useRacerLabelsByRow(items, { rookie: false }); // 外枠の警報は新人の艇を除く（新人の札と食い違うので出さない）
-  if (!ready) return <ol className="outer-alert__list" aria-busy="true" style={{ minHeight: `${items.length * 5}rem` }} />;
-  return (
-    <ol className="outer-alert__list">
-      {items.map((it) => (
-        <AlertRow
-          key={`${it.race_id}-${it.boat}`}
-          it={it}
-          entries={entries}
-          result={finish && resultLabel(it, finish)}
-          labels={labels.get(`${it.race_id}:${it.boat}`)}
-        />
-      ))}
-    </ol>
-  );
-}
+// AI予想ページ（AiPredictionAlertDays.jsx）がこの節から読む
+export { AlertRow };
 
 /** 朝の予想の前（0:00〜）に、昨日の結果を添える。0件・取得の失敗では偽の「アラートなし」を出さない（失敗は失敗として出す） */
 function YesterdayRecap({ mobile }) {
