@@ -24,7 +24,8 @@ import { useMinWidth } from "../../hooks/useMinWidth.js";
 import { useLiveDayAlerts } from "../../hooks/useLiveDayAlerts.js";
 import { alertKey } from "../../pure/outerAlertLiveDay.js";
 import { say } from "../../pure/exhibitionStoryJa.js";
-import { liveRecordOf } from "../../pure/outerAlertLiveView.js";
+import { liveRecordRows } from "../../pure/exhibitionStory.js";
+import { LIVE_ALERT_BASE, liveRecordOf } from "../../pure/outerAlertLiveView.js";
 import DatedText from "../race/DatedText.jsx";
 import { isOuterAlertLiveEnabled } from "../../config/featureFlags";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
@@ -126,12 +127,40 @@ const withName = (it, entries, live) =>
 /** 展示後の判定がある時は、展示後に付いた艇の件数と対になるように「朝のアラート」と書く */
 const countHead = (live) => (live ? "朝のアラート" : "アラート");
 
+/** 一覧の下の成績の版: 展示後にありの行が全部同じ知っている版の時だけ。知らない版や版が混じる時は null（どの行の成績か言えない） */
+function shownVersion(live) {
+  const versions = new Set([...live.on].filter(([, on]) => on).map(([key]) => live.versions.get(key.split(":")[0])));
+  const [version] = versions;
+  return versions.size === 1 && liveRecordOf(version) ? version : null;
+}
+
+/** 展示後の成績（一覧の下に1回だけ） */
+const liveRecordLine = (record) =>
+  [5, 6]
+    .map((boat) => {
+      const [mine] = liveRecordRows(record, LIVE_ALERT_BASE, boat);
+      return `${boat}号艇 ${say(mine.value)}（${say(mine.count)}）`;
+    })
+    .join("・");
+
+/** 朝と展示後だけの艇を、締切順の1つの一覧にする。旗が切れている時・トップは朝の一覧のまま */
+function mergeLive(live, compact, { items, entries, finish }) {
+  if (!live || compact || !(live.liveOnlyCount > 0)) return { items, entries, finish, merged: false };
+  const byRace = new Map(entries);
+  for (const [raceId, boats] of live.entries) byRace.set(raceId, new Map([...(byRace.get(raceId) ?? []), ...boats]));
+  const all = [...items, ...live.items].sort(
+    (a, b) => String(a.start_time ?? "99:99").localeCompare(String(b.start_time ?? "99:99")) || a.race_id.localeCompare(b.race_id) || a.boat - b.boat,
+  );
+  return { items: all, entries: byRace, finish: new Map([...live.finish, ...finish]), merged: true };
+}
+
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
-function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold, live }) {
+function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold, live, mergedMorning = null }) {
   return (
     <>
       <p className="outer-alert__count">
-        <b>{countHead(live)} {items.length}件</b>
+        <b>{mergedMorning === null ? countHead(live) : "アラート"} {items.length}件</b>
+        {mergedMorning !== null && <span>（朝 {mergedMorning}・展示後に付いた {items.length - mergedMorning}）</span>}
         <span>
           {open.length > 0
             ? `うち締切前 ${open.length}件（5号艇 ${openByBoat[5]}・6号艇 ${openByBoat[6]}）`
@@ -166,14 +195,19 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
   );
 }
 
-/** 展示後の成績の期間と条件（知らない版は成績を出さない）。成績を出している行がある時だけ1回 */
+/** 展示後の成績と、その期間と条件。展示後にありの行がある時だけ1回 */
 function LiveSource({ live }) {
-  const shown = [...live.on].some(([key, on]) => on && liveRecordOf(live.versions.get(key.split(":")[0])));
-  if (!shown) return null;
+  const record = liveRecordOf(shownVersion(live));
+  if (!record) return null;
   return (
-    <p className="outer-alert__live-source">
-      <DatedText text={say({ key: "liveSource" })} />
-    </p>
+    <>
+      <p className="outer-alert__live-source">
+        {say({ key: "pastLive" })}: {liveRecordLine(record)}
+      </p>
+      <p className="outer-alert__live-source">
+        <DatedText text={say({ key: "liveSource" })} />
+      </p>
+    </>
   );
 }
 
@@ -213,8 +247,9 @@ function NoneMessage({ live }) {
   );
 }
 
-function TodayCard({ items, entries, finish, compact, mobile = false }) {
+function TodayCard({ compact, mobile = false, ...morning }) {
   const live = useLiveDayAlerts({ detail: !compact });
+  const { items, entries, finish, merged } = mergeLive(live, compact, morning);
   const fold = useMobileFold(mobile);
   const nowHHMM = getNowHHMMJST();
   const split = splitByDeadline(items, nowHHMM);
@@ -228,9 +263,9 @@ function TodayCard({ items, entries, finish, compact, mobile = false }) {
       {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
       {phase === "none" && <NoneMessage live={live} />}
       {(phase === "upcoming" || phase === "closed") && (
-        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} />
+        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} />
       )}
-      <LiveSection {...{ live, nowHHMM, compact, phase }} />
+      <LiveSection live={merged ? { ...live, liveOnlyCount: 0 } : live} {...{ nowHHMM, compact, phase }} />
       <p className="outer-alert__notbuy">
         買い目ではありません。全部の5号艇の3着以内 {BASE_TOP3[5]}・<span className="outer-alert__nw">6号艇 {BASE_TOP3[6]}</span>
       </p>

@@ -11,37 +11,20 @@ import { useRacerLabelsByRow } from "../../hooks/useRacerLabelsByRow.js";
 import OuterAlertMarks, { ValueTag } from "../race/OuterAlertMarks.jsx";
 import "../race/OuterAlertMarks.css";
 import { alertKey } from "../../pure/outerAlertLiveDay.js";
-import { liveRecordRows } from "../../pure/exhibitionStory.js";
-import { LIVE_ALERT_BASE, liveRecordOf } from "../../pure/outerAlertLiveView.js";
-import { say } from "../../pure/exhibitionStoryJa.js";
 import { alertResultLabel as resultLabel, PAST_LABEL, pct } from "../../pure/outerAlert.js";
 
 const fmt = (n) => n.toLocaleString("ja-JP");
 // 展示後の判定を出している間は、朝の実績の呼び名に「朝の」を付ける（出していない間は付けない）
 const MORNING_PAST_LABEL = PAST_LABEL.replace("過去の", "過去の朝の");
 
-/** 展示後にアラートの付いた艇の行の下の段。展示後の判定の過去の成績と、比べる相手 */
-function LivePast({ record, boat }) {
-  const [mine, all] = liveRecordRows(record, LIVE_ALERT_BASE, boat);
-  return (
-    <>
-      {say(mine.label)} <span className="outer-alert__nw">{say(mine.count)}</span>{" "}
-      <span className="outer-alert__nw">
-        {say(all.label)} {say(all.value)}
-      </span>
-    </>
-  );
-}
-
-/** 行の右の大きな割合。展示後に付いた艇は展示後の成績、朝の実績が無い行は空 */
-function RowPct({ it, past, liveOn, record }) {
-  const live = record && say(liveRecordRows(record, LIVE_ALERT_BASE, it.boat)[0].value);
-  const text = liveOn ? live : past && pct(past.hit, past.n);
+/** 行の右の大きな割合。朝の実績の割合（展示後の成績は一覧の下に1回だけ出す） */
+function RowPct({ past }) {
+  const text = past && pct(past.hit, past.n);
   return text ? <b className="outer-alert__pct">{text}</b> : null;
 }
 
 /** 行の右の割合（結果が出た行は着）、下の段の過去の実績、朝と展示後の印 */
-function RowFigures({ it, past, result, liveOn, record, label }) {
+function RowFigures({ it, past, result, liveOn, label }) {
   return (
     <>
       <span className="outer-alert__fig">
@@ -51,7 +34,7 @@ function RowFigures({ it, past, result, liveOn, record, label }) {
             {result.text}
           </span>
         ) : (
-          <RowPct {...{ it, past, liveOn, record }} />
+          <RowPct past={past} />
         )}
       </span>
       {/* 呼び名は行の下の段（右の列に入れると選手名が折れる） */}
@@ -60,18 +43,13 @@ function RowFigures({ it, past, result, liveOn, record, label }) {
           {label} {result ? pct(past.hit, past.n) : <span className="outer-alert__nw">{fmt(past.n)}件中{fmt(past.hit)}件</span>}
         </small>
       )}
-      {liveOn && record && !result && (
-        <small className="outer-alert__past">
-          <LivePast record={record} boat={it.boat} />
-        </small>
-      )}
       {liveOn !== null && <OuterAlertMarks morningOn={it.past !== null} liveOn={liveOn} />}
     </>
   );
 }
 
 /** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
-export function AlertRow({ it, entries, result = null, labels = [], liveOn = null, liveRecord, morning = false, morningTag = false }) {
+export function AlertRow({ it, entries, result = null, labels = [], liveOn = null, morning = false, morningTag = false }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const tab = result ? "result" : "aiPrediction";
@@ -104,7 +82,7 @@ export function AlertRow({ it, entries, result = null, labels = [], liveOn = nul
           </span>
           <RacerLabelBundle labels={labels} flat />
         </span>
-        <RowFigures {...{ it, past, result, liveOn, label }} record={liveRecord} />
+        <RowFigures {...{ it, past, result, liveOn, label }} />
       </Link>
     </li>
   );
@@ -124,7 +102,6 @@ export function AlertList({ items, entries, finish = null, live = null }) {
           labels={labels.get(`${it.race_id}:${it.boat}`)}
           liveOn={live?.on.get(alertKey(it.race_id, it.boat)) ?? null}
           morning={live !== null}
-          liveRecord={liveRecordOf(live?.versions.get(it.race_id))}
         />
       ))}
     </ol>
