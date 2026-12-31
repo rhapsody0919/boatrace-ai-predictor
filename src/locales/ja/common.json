@@ -147,6 +147,7 @@
     "metaSummaryPlain": "{{venue}}の1コース1着率は{{to}}までの1年（{{races}}レース）で{{rate}}%、全国{{national}}%との差ははっきりしない。",
     "backToVenues": "← 会場一覧に戻る",
     "jumpToNextRace": "{{race}}Rへ",
+    "officialLabelsTiming": "「進入固定」「安定板使用」の札は、締切の約60分前から出ます。",
     "nextDeadlineMarker": "{{venue}}　次の締切 {{race}}R {{time}}",
     "allClosedMarker": "{{venue}}　本日のレースはすべて締切済み",
     "courseSectionLink": "{{venue}}のコース別成績と特徴（直近1年）を見る ↓",
