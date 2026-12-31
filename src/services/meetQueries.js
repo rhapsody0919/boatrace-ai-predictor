@@ -358,3 +358,30 @@ export function getMeetOriginalExhibitionByRaceBoat(raceIds) {
       return { state: "published", byKey };
     });
   }
+
+/**
+ * 1レースの6人の、今節の前の走（同じ会場・同じ節・同じモーター）と展示タイム。race_entries を1本、展示タイムを1本。
+ * 控えは使わない（呼ぶのはレース詳細の展示後のカードだけで、展示の行がある時に1回）。
+ * @param {{racerId: number, motorNumber: number}[]} players 艇番の順の6人（無い所は undefined）
+ * @returns {Promise<{runs: {raceId: string, boatNumber: number}[][], timeRows: object[]}>}
+ */
+export async function getMeetExhibitionRunsOfRace(players, raceId) {
+  const own = players.filter((p) => p?.racerId && p?.motorNumber);
+  if (own.length === 0) return { runs: players.map(() => []), timeRows: [] };
+  // 1節は長くて1週間ほど。3週間前からに絞り、1000行の上限に届かない量にする
+  const from = new Date(Date.parse(`${raceId.slice(0, 10)}T00:00:00Z`) - 21 * 86400000).toISOString().slice(0, 10);
+  const { data } = await supabase
+    .from("race_entries")
+    .select("race_id, boat_number, racer_id, motor_number")
+    .in("racer_id", own.map((p) => p.racerId))
+    .gte("race_id", from)
+    .lt("race_id", raceId)
+    .order("race_id", { ascending: false });
+  const runs = players.map((p) => {
+    const mine = (data ?? []).filter((e) => e.racer_id === p?.racerId && e.motor_number === p?.motorNumber);
+    return mine.length === 0 ? [] : groupIntoMeetBeforeRace(mine, raceId).map((e) => ({ raceId: e.race_id, boatNumber: e.boat_number }));
+  });
+  const raceIds = [...new Set(runs.flat().map((r) => r.raceId))];
+  const timeRows = raceIds.length === 0 ? [] : await fetchAllByIn("exhibition_data", "race_id, boat_number, exhibition_time", "race_id", raceIds);
+  return { runs, timeRows };
+}
