@@ -18,8 +18,8 @@
   cursor: pointer;
 }
 
-/* 狭い欄（PC の左の面）では、見出しの字を折らずに印を次の行へ */
-.race-entrants__head:has(.flying-rows-missing-group) {
+/* 印を置く見出しは、狭い欄（PC の左の面）では字を折らずに印を次の行へ */
+div:has(> .flying-rows-missing-group) {
   flex-wrap: wrap;
 }
 /* 公式へのリンクは、入らなければ次の行 */
