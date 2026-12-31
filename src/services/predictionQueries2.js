@@ -173,7 +173,7 @@ function transformEdgeResponse(edgeData, date, venueWinRateMap = {}) {
 // 公式の札を待つ上限。予測と並べて読み、遅い札で一覧と出走表を止めない（目安、根拠なし）
 const RACE_LABELS_WAIT_MS = 1500;
 
-// その日の公式の札（進入固定・安定板使用）。race_id → 配列（空は札なしを確かめた）。未取得（NULL）の行は読まない。
+// その日の公式の札（進入固定・安定板使用）。配列（空は札なしを確かめた）か NULL（未取得）。
 // 1日は最大288レース（24場×12R）なので1000行で切れない。失敗は throw（控えに残らず、次の読みで取り直す）
 function getDayRaceLabels(date) {
   return withCache(`race-labels-v1-${date}`, async () => {
@@ -183,7 +183,6 @@ function getDayRaceLabels(date) {
       .select("race_id, race_labels")
       .gte("race_id", `${date}-01-01`)
       .lte("race_id", `${date}-24-12`)
-      .not("race_labels", "is", null)
       .order("race_id");
     return data;
   });
