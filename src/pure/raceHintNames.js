@@ -7,9 +7,6 @@ import { PICK_LINES } from "./raceHintPick.js";
 
 const MARK = ["", "①", "②", "③", "④", "⑤", "⑥"];
 
-/** 走がこれ未満の本人の値は、件数の行に何勝かも書く（30 は number-wording.md の灰の線。灰にはしない） */
-const FEW_RUNS = 30;
-
 const month = (d) => `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月`;
 const count = (n) => n.toLocaleString("ja-JP");
 
@@ -21,13 +18,11 @@ const grades = (input) =>
   sameGrade(`①${input.boats[0].grade}・②${input.boats[1].grade}`);
 const items = (...list) => list.filter(Boolean).join(" / ");
 
-// 本人の件数の文: コース・走数と、合算した公式の期
-function personCount(c, line, input) {
+// 本人の件数の文: コースと、合算した公式の期。走数は値の側に出すのでここには書かない
+function personCount(c, input) {
   const { from, to } = input.boats[c.boats[0] - 1].course ?? {};
-  const [n, x] = line.cell;
-  const wins = n < FEW_RUNS ? `${x}勝` : "";
-  const runs = `${count(n)}走${wins}（${month(from)}〜${month(to)}）`;
-  return items("本人", `${c.boats[0]}コース`, runs);
+  const period = `${month(from)}〜${month(to)}`;
+  return items("本人", `${c.boats[0]}コース`, period);
 }
 
 // 今日の条件の本人の成績。期間は、風が静的な表の期、F持ちが出走履歴に F数がある期間
@@ -59,8 +54,7 @@ const COUNT_OF = {
       boat === 1
         ? grades(input)
         : sameGrade(`${MARK[boat]}${input.boats[boat - 1].grade}`);
-    const than = `他の5艇の平均より${PICK_LINES.motorBand}ポイント以上`;
-    const rate = `${MARK[boat]}のモーター2連率が${than}${c.high ? "高い" : "低い"}`;
+    const rate = `${MARK[boat]}のモーターが${c.high ? "高い" : "低い"}`;
     return items("全国", who, rate, `${n}レース`);
   },
 };
@@ -69,7 +63,8 @@ const COUNT_OF = {
 function labelOf(c, input) {
   if (isPerson(c)) return `${input.boats[c.boats[0] - 1].name}の1着率`;
   const boat = c.shown ?? c.boats?.[0] ?? 1;
-  if (c.family === "flying") return `${MARK[boat + 1]}〜⑥の誰かが1着`;
+  if (c.family === "flying" && boat > 1)
+    return `${MARK[boat + 1]}〜⑥の誰かが1着`;
   return `${c.family === "motor" ? MARK[boat] : "①"}の1着率`;
 }
 
@@ -78,8 +73,11 @@ export function lineName(c, line, input, meta) {
   return {
     label: labelOf(c, input),
     countText: isPerson(c)
-      ? personCount(c, line, input)
+      ? personCount(c, input)
       : COUNT_OF[c.family](c, input, count(line.cell[0])),
+    ...(c.family === "motor" && {
+      note: `モーターの「高い」「低い」は、2連率が他の5艇の平均より${PICK_LINES.motorBand}ポイント以上`,
+    }),
     ...(line.conds && {
       conds: line.conds.map((x) => condText(x, meta)),
     }),

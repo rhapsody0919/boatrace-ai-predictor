@@ -125,18 +125,19 @@ function flyingCandidates(input, data) {
   const pair = pairKey(input);
   return [1, 2, 3]
     .filter((k) => input.boats[k - 1].flying)
-    .map((k) =>
-      compare(
+    .map((k) => {
+      // 表の値は k より外の艇の勝ち。①の時は①の1着に言い直す
+      const own = k === 1;
+      const side = ([n, x]) => [n, own ? n - x : x];
+      return compare(
         "flying",
-        cellOf(data, `F|${pair}|${k}|1`),
-        cellOf(data, `F|${pair}|${k}|0`),
+        side(cellOf(data, `F|${pair}|${k}|1`)),
+        side(cellOf(data, `F|${pair}|${k}|0`)),
         data.cells.meta.m.F,
-        -1,
-        {
-          boats: [k],
-        },
-      ),
-    );
+        own ? 1 : -1,
+        { boats: [k] },
+      );
+    });
 }
 
 function motorBoat1(input, data, diff) {
@@ -284,7 +285,7 @@ export const thinHints = (input, data) =>
   raceHintCandidates(input, data).filter((c) => isThin(c) && isBig(c));
 
 /** 出す候補（最大3枚。種類は1つずつ）。目立つ物が無ければ①の本人を fallback の1枚にする */
-export function pickRaceHints(input, data) {
+export function pickRaceHints(input, data, sure = () => true) {
   const all = raceHintCandidates(input, data);
   const big = all.filter((c) => isBig(c) && !isThin(c));
   // 前付けの常連がいるレースの会場の値は、前付けの1枚の中で見る
@@ -299,7 +300,10 @@ export function pickRaceHints(input, data) {
       (all.some(isThin) ? all.find((c) => c.family === "venue") : null);
     return one ? [{ ...one, fallback: true }] : [];
   }
-  const { first, counter, rest } = order(sorted);
+  // 風の話が出るレースは、風を問わないいつもの会場の値を出さない
+  const windy = sorted.some((c) => c.family === "wind");
+  const usable = sorted.filter((c) => !(windy && c.family === "venue"));
+  const { first, counter, rest } = order(usable);
   const chosen = [first, ...(counter ? [counter] : [])];
   for (const c of rest)
     if (
@@ -307,11 +311,26 @@ export function pickRaceHints(input, data) {
       !chosen.some((q) => q.family === c.family)
     )
       chosen.push(c);
-  return todayFirst(chosen);
+  const one = all.find((c) => c.family === "person1");
+  if (one && sure(one)) return todayFirst(chosen);
+  return todayLead(chosen, usable);
+}
+
+// ①の本人が言い切れない時は、今日の話を先頭にし、その次に①の本人
+function todayLead(chosen, sorted) {
+  const today = sorted.filter(
+    (c, i) =>
+      TODAY.includes(c.family) &&
+      sorted.findIndex((q) => q.family === c.family) === i,
+  );
+  if (!today.length) return chosen;
+  const rest = chosen.filter((c) => !TODAY.includes(c.family));
+  rest.sort((a, b) => (b.family === "person1") - (a.family === "person1"));
+  return [...today, ...rest].slice(0, PICK_LINES.cards);
 }
 
 // 今日だけの話（F持ち・風・前付け）を、いつもの会場の話より先に並べる
-const TODAY = ["flying", "wind", "front"];
+export const TODAY = Object.freeze(["flying", "wind", "front"]);
 function todayFirst(list) {
   const venue = list.findIndex((c) => c.family === "venue");
   const last = list.findLastIndex((c) => TODAY.includes(c.family));
