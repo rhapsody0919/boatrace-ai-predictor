@@ -77,7 +77,7 @@ export function TodayAlerts() {
   const day = useAlertDay(date);
   return (
     <section className="ai-pred__card" id="today" data-testid="ai-pred-today">
-      <h2>今日のアラート（5号艇・6号艇）</h2>
+      <h2>今日の朝のアラート</h2>
       {day.status === "loading" && <div aria-busy="true" style={{ minHeight: "14rem" }} />}
       {day.status === "error" && <InlineFetchError message="今日のアラートを読み込めませんでした" />}
       {day.status === "ok" && <TodayBody date={date} day={day} />}
@@ -96,8 +96,7 @@ function TodayBody({ day }) {
   return (
     <>
       <p className="ai-pred__lead">
-        朝に作った予想です。締切の後は書き換えません。{split.open.length > 0 ? "これから走る行を締切の近い順に" : "締切を過ぎた直近の行を"}{shown.length}件並べます（今日は全{day.items.length}件）。結果が出た行には着を付けます。
-        行の右の大きな割合は、同じ見込みの区分の過去のレースで、その艇が3着以内に入った割合です（5号艇・6号艇の全体の率ではありません）。
+        朝の予想。{split.open.length > 0 ? "締切の近い順" : "締切を過ぎた直近"}（全{day.items.length}件）
       </p>
       <ol className="outer-alert__list" data-testid="ai-pred-today-list">
         {shown.map((it) => (
@@ -111,7 +110,7 @@ function TodayBody({ day }) {
       </ol>
       <Dropped n={day.dropped} />
       <p className="ai-pred__note">
-        アラートは「3着以内に入りやすいかの目安」で、舟券の買い目ではありません。
+        買い目ではありません
         <Link to="/today#outer-alert"> 全{day.items.length}件の一覧と全レースを見る ›</Link>
       </p>
       <p className="ai-pred__notice">{DISCLAIMER}</p>

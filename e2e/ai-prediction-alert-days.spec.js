@@ -90,14 +90,14 @@ test("今日のアラート: これから走る行を締切の近い順に3件�
   // 中止（9場）を外して4件（10:40 5号艇、12:14 5号艇と6号艇、12:41 5号艇）。12:00 の時点で走る前の3件を締切の近い順に出す
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).toContainText("12:14");
-  await expect(rows.nth(0)).toContainText("過去の5号艇が3着内"); // 締切の前は事前の割合、着は付けない
+  await expect(rows.nth(0)).toContainText("過去の朝のアラートの3着以内"); // 締切の前は事前の割合、着は付けない
   await expect(rows.nth(2)).toContainText("12:41");
   await expect(today).not.toContainText("10:40"); // 終わった行は短い一覧に出さない（全件は /today）
   await expect(rows.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(TODAY, 3, 5)}?tab=aiPrediction`);
-  await expect(today).toContainText("今日は全4件");
+  await expect(today).toContainText("締切の近い順（全4件）");
   await expect(today).toContainText("欠場・中止になったレースのアラート 1件");
   await expect(today).not.toContainText("確定"); // 今日の途中の合計率（確定n件中m件）は出さない
-  await expect(today).toContainText("舟券の買い目ではありません");
+  await expect(today).toContainText("買い目ではありません");
   await expect(today).toContainText("結果を保証するものではありません");
   await expect(today.getByRole("link", { name: /全4件の一覧/ })).toHaveAttribute("href", "/today#outer-alert");
 });
@@ -109,7 +109,7 @@ test("今日のアラート: 走る前の行が無い日は直近に終わった
   await expect(today.getByTestId("ai-pred-today-list")).toBeVisible({ timeout: 30000 });
   const rows = today.locator("li");
   await expect(rows).toHaveCount(3);
-  await expect(today).toContainText("締切を過ぎた直近の行を3件");
+  await expect(today).toContainText("締切を過ぎた直近（全4件）");
   await expect(rows.nth(0)).toContainText("12:14");
   await expect(rows.nth(0)).toContainText("4着"); // 5号艇 4着（3着以内でない）
   await expect(rows.nth(0)).not.toContainText("✓");
