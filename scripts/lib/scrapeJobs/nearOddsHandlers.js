@@ -7,6 +7,8 @@
  * 待つため、レジストリでは concurrency を claimLimit と同じにする（順番待ちにすると狙いを過ぎる）。
  *
  * 書くのは、締切より前に受け取った発売中のページだけ。票0（0.0）は 0 のまま残す（parseLiveOddsPage）。
+ * 取り逃し（狙いを過ぎた・締切時オッズの表示・受け取りが締切以後）は no_values にして、許容幅の後に expired で
+ * 監視に出す（完了にすると、通知にも窓内取得率の分母にも入らない）。
  * 依存（締切の読み取り・書き込み・待ち）は引数、現在時刻は ctx.now で差し替えられる
  * （scripts/maintenance/verify-near-odds-job.js）。
  */
@@ -69,18 +71,22 @@ async function planSlot(slot, client, loadStartTime) {
 
 /** 受け取ったページを保存しない理由（保存できるなら null） */
 function rejectReason(parsed, plan, capturedAt) {
-  const skip = (error) => ({ outcome: "skipped_not_target", error });
   const retry = (outcome, error) => ({ outcome, error });
-  if (parsed.final) return skip("締切時オッズの表示になっていました");
-  if (capturedAt >= plan.deadline) return skip("受け取りが締切以後でした");
+  if (parsed.final) return retry("no_values", "締切時オッズの表示になっていました");
+  if (capturedAt >= plan.deadline) return retry("no_values", "受け取りが締切以後でした");
   if (!parsed.published) return retry("no_values", "オッズがありません（発売前・中止）");
   // ページの締切が races と違う（繰り下げ等）: 「N分前」が狂うので書かない。races が直れば、次の起動で狙い直す
   const official = parsed.deadlineTimes?.[plan.page.raceNo - 1];
+  if (!official) console.warn(`⚠️ odds_near: ページの締切の行が読めず、races と照らせません（締切 ${plan.deadlineHhmm}）`);
   if (official && official.padStart(5, "0") !== plan.deadlineHhmm) {
     return retry("no_values", `締切が races（${plan.deadlineHhmm}）と違います: ${official}`);
   }
-  if (Object.keys(parsed.data.trifectaAll).length === 0) {
-    return retry("error", "3連単のオッズを1件も解析できませんでした");
+  // 出ている艇の数 n の全順列（欠場で n=5,4,3 なら 60・24・6通り）がそろわなければ、欠けた応答。
+  // 穴: 1艇ぶんの組が丸ごと読めない応答は、欠場と見分けられない
+  const combos = Object.keys(parsed.data.trifectaAll);
+  const n = new Set(combos.flatMap((key) => key.split("-"))).size;
+  if (n < 3 || combos.length !== n * (n - 1) * (n - 2)) {
+    return retry("error", `3連単の組がそろいません（${n}艇で${combos.length}通り）`);
   }
   return null;
 }
@@ -106,8 +112,9 @@ export function createNearOddsSlotHandler({
       return { ...base, outcome: "not_due", releaseAttempt: true, retryAt };
     }
     if (-waitMs > MAX_LATE_MS) {
-      console.warn(`⚠️ odds_near: 狙いを過ぎたので取りません（${slot.race_id} ${plan.minutesBefore}分前）`);
-      return { ...base, outcome: "skipped_not_target" };
+      const error = `狙いを過ぎたので取りません（${plan.minutesBefore}分前）`;
+      console.warn(`⚠️ odds_near: ${slot.race_id} ${error}`);
+      return { ...base, outcome: "no_values", error };
     }
     if (waitMs > 0) await sleep(waitMs);
 

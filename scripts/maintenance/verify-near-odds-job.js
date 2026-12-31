@@ -4,10 +4,13 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { load } from "cheerio";
+import { parseTrifectaAll } from "../lib/oddsParser.js";
 import { createNearOddsSlotHandler } from "../lib/scrapeJobs/nearOddsHandlers.js";
 import { BreakerOpenError } from "../lib/scrapeJobs/circuitBreaker.js";
 
-console.warn = () => {};
+const warned = [];
+console.warn = (message) => warned.push(String(message));
 
 const fixture = (name) =>
   readFileSync(new URL(`../lib/__fixtures__/odds/${name}`, import.meta.url), "utf8");
@@ -91,7 +94,8 @@ for (const sec of [0, 27, 59]) {
   assert.equal(near.result.outcome, "ok");
   assert.deepEqual(near.slept, []);
   const late = await run({ start: "09:08:41" });
-  assert.equal(late.result.outcome, "skipped_not_target");
+  assert.equal(late.result.outcome, "no_values");
+  assert.match(late.result.error, /狙いを過ぎた/);
   assert.equal(late.urls.length, 0);
   assert.equal(late.rows.length, 0);
 }
@@ -106,8 +110,8 @@ for (const sec of [0, 27, 59]) {
 // 書かない応答: 締切以後の受け取り・締切時オッズ・発売前・締切の食い違い・解析0件
 {
   const cases = [
-    ["締切ちょうどの受け取り", { start: "09:08:00", offset: -2, latencySec: 60 }, "skipped_not_target"],
-    ["締切時オッズ", { start: "09:07:30", html: FINAL }, "skipped_not_target"],
+    ["締切ちょうどの受け取り", { start: "09:08:00", offset: -2, latencySec: 60 }, "no_values"],
+    ["締切時オッズ", { start: "09:07:30", html: FINAL }, "no_values"],
     ["発売前", { start: "09:07:30", html: "<html><body></body></html>" }, "no_values"],
     ["締切の食い違い", { start: "09:12:30", startTime: "09:15:00" }, "no_values"],
     ["解析0件", { start: "09:07:30", html: '<table><tr><td class="oddsPoint">1.0</td></tr></table>' }, "error"],
@@ -117,9 +121,37 @@ for (const sec of [0, 27, 59]) {
   for (const [label, options, outcome] of cases) {
     const r = await run(options);
     assert.equal(r.result.outcome, outcome, label);
+    assert.ok(r.result.error, label);
     assert.equal(r.rows.length, 0, label);
     assert.equal(r.result.rowsWritten, 0, label);
   }
+}
+// 公式の締切の行が読めないときは、書くが1行知らせる
+{
+  warned.length = 0;
+  const r = await run({ start: "09:07:30", html: ON_SALE.replace("締切予定時刻", "") });
+  assert.equal(r.result.outcome, "ok");
+  assert.equal(warned.filter((w) => w.includes("締切の行が読めず")).length, 1);
+}
+// 出ている艇の全順列がそろわない応答は書かない。欠場（5艇の60通り）は ok
+{
+  const blank = (pick) => {
+    const $ = load(ON_SALE);
+    const cells = $(".oddsPoint");
+    cells.each((i, cell) => $(cell).text(String(i + 1)));
+    const comboAt = new Map([...parseTrifectaAll($)].map(([combo, i]) => [i - 1, combo]));
+    cells.each((i, cell) => {
+      if (pick(comboAt.get(i))) $(cell).text("欠場");
+    });
+    return $.html();
+  };
+  const short = await run({ start: "09:07:30", html: blank((c) => c === "1-2-3") });
+  assert.equal(short.result.outcome, "error");
+  assert.match(short.result.error, /6艇で119通り/);
+  assert.equal(short.rows.length, 0);
+  const five = await run({ start: "09:07:30", html: blank((c) => c.includes("6")) });
+  assert.equal(five.result.outcome, "ok");
+  assert.equal(Object.keys(five.rows[0].trifecta_all).length, 60);
 }
 // ブレーカーと DB の失敗は例外のまま（共通ラッパが再試行にする）
 await assert.rejects(
