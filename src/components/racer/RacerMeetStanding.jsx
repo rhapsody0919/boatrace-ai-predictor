@@ -3,11 +3,12 @@
 // 棒は 375px で約5px になり1本ずつは押せないので、図全体をなぞると上の1行がその選手に変わる（指を離すと戻る）。
 // 取得は今日の出走（getRacerTodayRuns）→ 今節タブと同じ getMeetScoreboard。組み立ては src/pure/racerMeetStanding.js
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { getRacerTodayRuns } from "../../services/racerQueries6.js";
 import { getMeetScoreboard } from "../../services/meetQueries2.js";
 import { parseRaceId } from "../../pure/raceId.js";
-import { racerMeetStandingOf, barIndexAt, baseRaceIdOf } from "../../pure/racerMeetStanding.js";
+import { racerMeetStandingOf, excludedReasonOf, barIndexAt, baseRaceIdOf } from "../../pure/racerMeetStanding.js";
 import { todayRunsMeetLabel } from "../../pure/racerTodayRuns.js";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import { getTodayJST } from "../../utils/dateUtils";
@@ -15,8 +16,7 @@ import InlineFetchError from "../InlineFetchError";
 import { getRacerRaceHistory } from "../../services/racerQueries2.js";
 import { aggregateRacerVenueBoatStats } from "../../utils/racerVenueBoatStats.js";
 import { pickContextRun, meetFinishRuns } from "../../pure/racerTodayContext.js";
-import RacerMeetFinishLine from "./RacerMeetFinishLine";
-import RacerMeetRefetching from "./RacerMeetRefetching";
+import RacerMeetFinishLine, { RacerMeetRefetching } from "./RacerMeetFinishLine";
 import "./RacerMeetStanding.css";
 
 // 今節の着順（P-05）。前の日までは今日の出走のカードの「今節の着順」と同じ数え方（会場の走の履歴・meetFinishRuns）、
@@ -43,6 +43,7 @@ async function loadBoard(racerId, runs) {
     return {
       ...(standing ?? {}),
       hasStanding: Boolean(standing),
+      excludedReason: standing ? null : excludedReasonOf(board, racerId),
       standingFailed: false,
       meetPath: board?.meetStart ? `/venue/${venueCode}/meet/${board.meetStart}` : null,
     };
@@ -59,7 +60,7 @@ async function loadStanding(racerId, onRuns) {
   const runs = await getRacerTodayRuns(racerId, getTodayJST());
   // 節の初日で今日の走の結果がまだ無ければ、この節の結果は無い。順位も着順も取りに行かず、短い段だけにする
   if (runs.length > 0 && runs.every((r) => r.seriesDay === 1 && r.finish === null)) {
-    return { hasStanding: false, standingFailed: false, finishes: null, runs };
+    return { hasStanding: false, standingFailed: false, finishes: null, runs, meetLabel: todayRunsMeetLabel(runs) };
   }
   onRuns(runs.length > 0);
   if (runs.length === 0) return null;
@@ -205,21 +206,42 @@ function GapText({ s }) {
 const finishesMissing = (finishes) => finishes === "failed" || finishes === "loading";
 const sectionClass = (failed) => `racer-meet-standing${failed ? " racer-meet-standing--failed" : ""}`;
 
-// 順位が出せない段。中身が少ないので高さの確保は外す。順位の失敗でなければ、順位が出ない事の1行を題の下に置く
+function MeetPageLink({ meetPath }) {
+  const localize = useLocalizedPath();
+  if (!meetPath) return null;
+  return (
+    <p className="racer-meet-standing__legend">
+      全員の順位は<Link to={localize(meetPath)}>節のページ</Link>に
+    </p>
+  );
+}
+
+// 順位を出さない理由の1行。順位の対象から外れた理由が分かる時だけそう書き、ほかはまだ無い物を言う
+function noStandingText(s, t) {
+  if (s.excludedReason) {
+    const reason = s.excludedReason === "officialWithdrawn" ? "withdrawn" : s.excludedReason;
+    return `得点率の順位なし：${t(`meetTab.excludedReason_${reason}`)}`;
+  }
+  if (s.finishes) return "今節の順位はまだ出ていません";
+  // 今日の走は終わっている（返還・落水の直後など）のに、着順も順位もまだ無い
+  if (s.runs.some((r) => r.finish !== null)) return "今日の結果は集計中";
+  return "今節の結果はまだありません";
+}
+
+// 順位が出せない段。中身が少ないので高さの確保は外す
 function NoStanding({ load, retry, retryFinishes }) {
+  const { t } = useTranslation();
   const s = load.data;
   const failed = load.failed || s?.standingFailed;
+  const what = load.failed ? "順位と着順" : "順位";
   return (
     <section className={sectionClass(true)} aria-label="今節">
-      {!failed && (
-        <>
-          <h2 className="racer-meet-standing__title">今節</h2>
-          <p className="racer-meet-standing__legend">{s.finishes ? "順位の対象外" : "結果の出た走はまだありません"}</p>
-        </>
-      )}
+      <h2 className="racer-meet-standing__title">今節{s?.meetLabel && <small>{s.meetLabel}</small>}</h2>
+      {!failed && <p className="racer-meet-standing__legend">{noStandingText(s, t)}</p>}
       {failed === "loading" && <RacerMeetRefetching what="順位" onRetry={retry} />}
-      {failed === true && <InlineFetchError message="今節の順位を読み込めませんでした。" onRetry={retry} />}
+      {failed === true && <InlineFetchError message={`今節の${what}を読み込めませんでした。`} onRetry={retry} />}
       {s && <RacerMeetFinishLine finishes={s.finishes} venueName={s.venueName} onRetry={retryFinishes} />}
+      {s?.excludedReason && <MeetPageLink meetPath={s.meetPath} />}
     </section>
   );
 }
@@ -230,7 +252,6 @@ function NoStanding({ load, retry, retryFinishes }) {
  * 待たずに段の高さを取る（useStanding）
  */
 export default function RacerMeetStanding({ racerId, latestRaceDate }) {
-  const localize = useLocalizedPath();
   const { load, retry, retryFinishes } = useStanding(racerId, latestRaceDate);
   const [activeFor, setActiveFor] = useState(null);
   if (!load) return null;
@@ -267,11 +288,7 @@ export default function RacerMeetStanding({ racerId, latestRaceDate }) {
         棒の高さは得点率（0〜{s.yMax}）。得点率は予選の得点（1着10点・2着8点・3着6点・4着4点・5着2点・6着1点。ドリーム戦・特選は高い配点、F 等は減点）の合計 ÷ 走数。{s.tie && `破線の枠は${s.tie.rank}位で同率の${s.tie.tied}人（${s.slots}位までに残る席は${s.tie.seats}）。`}薄い棒は、ほかの選手より走った回数が少ない選手。{!s.prelimOver && `目安は${s.slots}位の得点率`}
       </p>
       <RacerMeetFinishLine finishes={s.finishes} venueName={s.venueName} onRetry={retryFinishes} />
-      {s.meetPath && (
-        <p className="racer-meet-standing__legend">
-          全員の順位は<Link to={localize(s.meetPath)}>節のページ</Link>に
-        </p>
-      )}
+      <MeetPageLink meetPath={s.meetPath} />
     </section>
   );
 }

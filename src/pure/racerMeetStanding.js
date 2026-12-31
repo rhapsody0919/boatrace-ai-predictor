@@ -63,6 +63,17 @@ export function racerMeetStandingOf(rawBoard, racerId, raceId) {
   };
 }
 
+/**
+ * 順位の対象から外れた理由（buildMeetRanking の excludedReason）。理由が分からなければ null（走がまだ集計に無い等。対象外と呼ばない）
+ * @returns {null|"flying"|"awardExcluded"|"withdrawn"|"officialWithdrawn"}
+ */
+export function excludedReasonOf(rawBoard, racerId) {
+  if (!rawBoard) return null;
+  const { board } = viewOf(rawBoard, String(racerId));
+  const row = buildMeetRanking(board).find((r) => String(r.racerId) === String(racerId));
+  return row?.withdrawn ? (row.excludedReason ?? "withdrawn") : null;
+}
+
 // 順位の対象の棒（高い順）と本人の位置。同率の中の並びは取り込みの順で選考の順ではないので、本人の棒は同率の塊の先頭に置く
 function barsOf(board, racerId) {
   const bars = buildMeetRanking(board)
