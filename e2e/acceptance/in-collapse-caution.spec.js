@@ -650,6 +650,7 @@ test("[FR-1 / S-6] /races に日別の展開予測の的中率が出ない", asy
   page,
 }) => {
   await page.goto(withCaution("/races"));
+  await expect(page.locator(".month-group").first()).toBeVisible();
   const text = await page.evaluate(() => document.body.innerText);
   expect(text).not.toMatch(/展開予測/);
 });
@@ -663,6 +664,8 @@ for (const path of ["/about", "/faq", "/how-to-use"]) {
     page,
   }) => {
     await page.goto(withCaution(path));
+    // ヘッダの h1 は塊を待つ間も出るので、本文の要素を待つ
+    await expect(page.locator(".about-section, .faq-category, .step-nav-btn").first()).toBeVisible();
     const text = await page.evaluate(() => document.body.innerText);
     expect(text).not.toContain("的中率約79%");
     expect(text).not.toMatch(/展開予測/);
