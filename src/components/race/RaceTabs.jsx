@@ -222,7 +222,9 @@ function RaceTabs({
         barRef={barRef}
         onSelect={handleSelect}
       />
-      {underTabs}
+      {underTabs?.node && (
+        <div hidden={activeTab?.id !== underTabs.tabId}>{underTabs.node}</div>
+      )}
       <div className="race-tabs-panel" role="tabpanel">
         {activeTab?.content}
       </div>
