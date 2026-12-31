@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { parseLangFromPath } from "../../config/languages";
-import { SITE_UPDATES } from "../../data/siteUpdates.js";
+import { SITE_UPDATES_RECENT } from "../../data/siteUpdatesRecent.js";
 import { pickBannerItem } from "../../pure/siteUpdates.js";
 import { trackEvent } from "../../utils/analytics.js";
 import "./SiteUpdatesBanner.css";
@@ -36,7 +36,7 @@ export default function SiteUpdatesBanner() {
   const isJa = parseLangFromPath(useLocation().pathname).lng === "ja";
   // 閉じた記録は最初の描画の前に同期で読む（後から消すと下の中身が動く）
   const [dismissedId, setDismissedId] = useState(readDismissed);
-  const item = isJa ? pickBannerItem(SITE_UPDATES, new Date(), dismissedId) : null;
+  const item = isJa ? pickBannerItem(SITE_UPDATES_RECENT, new Date(), dismissedId) : null;
   const itemId = item?.id;
 
   useEffect(() => {

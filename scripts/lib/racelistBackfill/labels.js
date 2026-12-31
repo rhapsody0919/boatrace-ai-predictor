@@ -1,6 +1,6 @@
 /**
  * 出走表の取り直し（段4）のレースの札（race_labels）と距離（race_distance_m）の純関数（DB・取得先に接続しない）。
- * 設計: docs/design/past-data-backfill/weather-racelist-backfill.md。今は shadow の V0（過去のページと保存の値の比べ）だけで使う。
+ * 設計: docs/design/past-data-backfill/weather-racelist-backfill.md。shadow の V0（過去のページと保存の値の比べ）と、live の欠けの埋め方で使う。
  * 札は「進入固定」と「安定板使用」を別の列として数える（安定板使用は当日に直前情報から足されうる）。
  */
 import * as cheerio from "cheerio";
@@ -61,4 +61,26 @@ export function tallyRaceFields(acc, raceId, stored, page, p = LABEL_V0_POLICY) 
 export function raceFieldVerdicts(cols = {}, p = LABEL_V0_POLICY) {
   const of = (col, minBoats) => (cols[col] ? v0Verdicts({ [col]: cols[col] }, { minBoats, passRate: p.passRate })[col] : { n: 0, rate: null, pass: null });
   return Object.fromEntries([...LABEL_COLUMNS.map((c) => [c, of(c, p.minLabelRaces)]), [DISTANCE_COLUMN, of(DISTANCE_COLUMN, p.minDistanceRaces)]]);
+}
+
+/** 札・距離の V0 の合否。V0 が終わるまで合否なし。1つでも通らなければ live を始めない（job.js） */
+export function raceFieldGate(v0) {
+  const cols = [...LABEL_COLUMNS, DISTANCE_COLUMN];
+  const verdicts = raceFieldVerdicts(v0?.phase === "done" ? v0.labels?.cols : {});
+  return { failed: cols.filter((c) => verdicts[c].pass === false), pending: cols.filter((c) => verdicts[c].pass == null) };
+}
+
+const sameLabels = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+
+/** race_conditions の NULL に書く値（values）、ページから読めず埋まらない列（missing）、今ある値とページが違う列（differs） */
+export function conditionFill(stored, page) {
+  const out = { values: {}, missing: [], differs: [] };
+  const columns = [["race_labels", page.labels, sameLabels], [DISTANCE_COLUMN, page.distanceM, (was, now) => Number(was) === now]];
+  for (const [col, now, same] of columns) {
+    const was = stored?.[col] ?? null;
+    if (was === null && now === null) out.missing.push(col);
+    else if (was === null) out.values[col] = now;
+    else if (now !== null && !same(was, now)) out.differs.push(col);
+  }
+  return out;
 }

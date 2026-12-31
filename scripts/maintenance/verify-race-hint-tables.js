@@ -4,6 +4,7 @@
  * 小さい走を作って scripts/analysis/race-hint/tables.mjs と src/pure/raceHintCells.js を呼んで見る。DB には接続しない。
  */
 import assert from "node:assert/strict";
+import { topLosses } from "../analysis/race-hint/build.mjs";
 import { parseRace } from "../analysis/race-hint/rows.mjs";
 import { walk } from "../analysis/race-hint/tables.mjs";
 import { readRaceHint, unpackCells } from "../../src/pure/raceHintCells.js";
@@ -60,6 +61,17 @@ const lossKinds = {
 assert.deepEqual(unpackCells(lossKinds), { "loss|01|2": [4, 4] });
 const read = readRaceHint({ meta: {}, kinds: packed, top: {}, wind: {} });
 assert.equal(read.loss, null, "内訳を読む前は持たない");
+
+// 一言の集計の末尾は、多い順の1つ目・2つ目の艇の勝ちの数（閉じた形の割合）
+assert.deepEqual(
+  topLosses({
+    "loss|01|A1・A1|2|差し": [5],
+    "loss|01|A1・A1|2|抜き": [1],
+    "loss|01|A1・A1|3|まくり": [4],
+    "loss|01|A1・A1|4|まくり": [2],
+  }),
+  { "01|A1・A1": [12, 2, "差し", 5, 3, "まくり", 4, 4, "まくり", 2, [6, 4]] },
+);
 
 console.log(
   "OK: 龍神ヒントの集計（F 持ちの時点・平均の期間・詰めた値の読み戻し）",

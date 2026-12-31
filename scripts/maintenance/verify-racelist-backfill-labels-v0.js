@@ -73,6 +73,7 @@ test("shadow は (a) の後に札のあるレースを比べ、2度数えず、�
     listStoredRows: async () => STORED_BOATS,
     listStoredCondition: async () => ({ race_labels: ["安定板使用"], race_distance_m: 1200 }),
     listLabeledRaceIds: async () => [extra, sample],
+    listLabelRows: async () => [],
     writeFill: write, upsertProgress: write, setModeOff: write,
   };
   const politeFetch = async (url) => (urls.push(url), { status: 200, text: async () => STABILIZER });

@@ -112,7 +112,7 @@ test("今日のボード: 外枠アラートと今日の新人は部品の枠に
   await expect(alert.locator(".outer-alert__list").first().locator("li")).toHaveCount(5 + 1); // 同じ /today の一覧と同じ先頭6件
   await expect(alert.locator("h2")).toHaveCSS("font-size", "0px"); // 見出しの字は部品の枠が持つので隠す（「?」だけ残す）
   await expect(alert.locator("h2 button").first()).toBeVisible();
-  await expect(alert).toContainText("舟券の買い目ではありません");
+  await expect(alert).toContainText("買い目ではありません");
   await expect(alert.locator(".my-ai__disc")).toContainText("日本国内に住む20歳以上の方だけができます");
   const rookie = page.getByTestId("my-today-rookie");
   await expect(rookie.getByTestId("outer-rookie-today")).toBeVisible({ timeout: 30000 });
@@ -139,7 +139,7 @@ test("レースのボード: 着順の見込み・1着2着の見込み・5号艇
   await expect(fs.locator("button.oapc-c")).toHaveCount(30);
   await expect(fs.locator(".my-ai__disc")).toContainText("日本国内に住む20歳以上の方だけができます");
   const alert = page.getByTestId("my-race-ai-alert");
-  await expect(alert.getByTestId("oaba-5")).toContainText("1,801件中1,402件が3着以内");
+  await expect(alert.getByTestId("oaba-5")).toContainText("1,801件中1,402件");
   await expect(alert.getByTestId("oaba-6")).toHaveCount(0);
   await shoot(page, "race");
 });

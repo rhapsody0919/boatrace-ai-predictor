@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import TermHintButton from "./TermHintButton";
+import { chunks } from "./RaceBeforeInfoTabRows";
 import { exhibitionGapToFastest, formatGapToFastest } from "../../pure/exhibitionGapToFastest.js";
 
 const cellClass = (boat, best) =>
@@ -31,8 +32,8 @@ function TurnMarkLabel({ row }) {
 function LabelText({ row }) {
   return (
     <>
-      <span className="drt-label-full">{row.label}</span>
-      <span className="drt-label-short">{row.shortLabel}</span>
+      <span className="drt-label-full">{chunks(row.label)}</span>
+      <span className="drt-label-short">{chunks(row.shortLabel)}</span>
     </>
   );
 }

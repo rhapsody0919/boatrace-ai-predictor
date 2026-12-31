@@ -17,6 +17,7 @@ import { useInyaRacerIds } from "../../hooks/useInyaRacerIds.js";
 import { useRootClass } from "../../hooks/useRootClass";
 import { OPEN_SITE_FEEDBACK_EVENT } from "../siteFeedback/openEvent";
 import "./RaceEntrantsSummary.css";
+import FlyingRowsMissing from "./FlyingRowsMissing";
 
 /**
  * レース詳細のタブの上に置く出走6艇の1〜2行（BOA-1189 GS01-c）。艇番・選手名（/racer/N へのリンク）・級別だけ。
@@ -86,6 +87,7 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
         <span className="race-entrants__title">{t("raceSummary.title")}</span>
 
         {helpText && <TermHintButton termKey="racerLabels" explanation={helpText} />}
+        <FlyingRowsMissing raceId={raceId} />
       </div>
     <ul
       className="race-entrants"

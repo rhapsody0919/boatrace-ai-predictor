@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
-import { SITE_MAKING, SITE_UPDATES } from "../data/siteUpdates.js";
+import LazyChart from "../components/LazyChart";
+import { SITE_MAKING, SITE_UPDATES_RECENT } from "../data/siteUpdatesRecent.js";
 import { groupUpdatesByMonth, visibleUpdates } from "../pure/siteUpdates.js";
 import { trackEvent } from "../utils/analytics.js";
 import "./SiteUpdates.css";
@@ -84,8 +86,18 @@ function MakingBox() {
   );
 }
 
+// 古い月は本体の JS に入れず、開いてから読む。届いた全件を onData で返し、自分は何も描かない
+const loadAll = () =>
+  import("../data/siteUpdates.js").then(({ SITE_UPDATES }) => ({
+    default: function AllUpdates({ onData }) {
+      useEffect(() => onData(SITE_UPDATES), [onData]);
+      return null;
+    },
+  }));
+
 export default function SiteUpdates() {
-  const months = groupUpdatesByMonth(visibleUpdates(SITE_UPDATES));
+  const [items, setItems] = useState(SITE_UPDATES_RECENT);
+  const months = groupUpdatesByMonth(visibleUpdates(items));
   return (
     <>
       <title>更新のお知らせ｜龍神レーダー</title>
@@ -112,6 +124,7 @@ export default function SiteUpdates() {
             <MinorList items={m.minor} />
           </section>
         ))}
+        <LazyChart load={loadAll} onData={setItems} message="前の月のお知らせを読み込めませんでした。" />
         <p className="site-updates-disclaimer">
           龍神レーダーは過去の実績や公式のデータを並べるもので、結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
         </p>

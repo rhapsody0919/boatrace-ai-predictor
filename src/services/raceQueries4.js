@@ -234,3 +234,23 @@ export async function getRaceEntryLabelFacts(raceIds) {
     rows.map((r) => [`${r.race_id}:${r.boat_number}`, { racerId: r.racer_id ?? null, flying: r.f_count, late: r.l_count }]),
   );
 }
+
+/**
+ * 会場の1日（最大12R）の公式の札「進入固定」「安定板使用」。
+ * race_labels は 配列（空は札なしを確かめた）か null（未取得。発走の約60分前に入る）。失敗は throw
+ * @param {string} dayVenue レースID の頭（YYYY-MM-DD-VV）
+ * @returns {Promise<{race_id: string, race_labels: string[]|null}[]>}
+ */
+export function getVenueDayRaceLabels(dayVenue) {
+  return withCache(`race-labels-v1-${dayVenue}`, async () => {
+    if (!supabase) throw new Error("Supabase client not initialized");
+    const { data } = await supabase
+      .from("race_conditions")
+      .select("race_id, race_labels")
+      .gte("race_id", `${dayVenue}-01`)
+      .lte("race_id", `${dayVenue}-12`);
+    // 本文が null の 5xx（束の失敗の応答）は、supabase-js が例外にせず data: null で返す
+    if (!Array.isArray(data)) throw new Error(`公式の札の応答が配列でない: ${dayVenue}`);
+    return data;
+  }, 2 * 60 * 1000); // 札はレースごとに発走前に増えるので2分だけ持つ（getVenueDayConditions と同じ）
+}

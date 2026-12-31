@@ -30,21 +30,19 @@ import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
 import { ADULT_NOTE, filterPicks, pickLineTail, pickVerdict, PICKS_BEFORE_READY, PICKS_HEADING, PICKS_LEAD, PICKS_NONE, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getYesterdayJST } from "../../utils/dateUtils";
 import { trackEvent } from "../../utils/analytics.js";
-import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
+import { OUTER_ALERT_HELP } from "../../pure/outerAlertBands.js";
 import "./OuterAlertSection.css";
 
 const FIRST_OPEN = 6; // 同じ /today のイン崩れの一覧と同じ件数
 const TOP_OPEN = 3; // トップは締切の近い3件と /today への入口（オーナー 2026-12-10「質問3は b」）
 const MOBILE_PICKS_OPEN = 2; // トップのスマホの AI予想で最初に見せる件数（オーナー 2026-12-25、案A）
 // 全国の全レースの3着内の割合（研究の確認の期 2024-01-01〜2025-12-02、新人の艇を除く。帯の実績と同じ期間）
-const BASE_TOP3 = { 5: "38.2%", 6: "30.4%" };
+const BASE_TOP3 = { 5: "38%", 6: "30%" };
+// 行の割合の呼び名。割合は見込みの区分ごとの値で、号艇の全体の率（下の段の38%等）ではない
+const PAST_LABEL = "過去のアラートの3着以内（見込みが同程度）";
 
-// 見出しの「?」の中身。1行の短い見出しにするため、仕組みの説明はここへ移した（オーナー 12/16 案C）
-const LEAD_EXPLANATION =
-  "AI の見込み（朝の出走表と前日までの走から）で、5号艇・6号艇（外枠）が3着以内に入る見込みが高いレースに「5号艇アラート」「6号艇アラート」を付けます。全国の今日のレースが対象で、締切の近い順に並べています。行の右の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着内に入った割合です。";
-
-// /today の下にあった長い注記を「?」へ畳んだ分（注釈は「?」へ、オーナー 2026-11-30）。「舟券の買い目ではありません」は断りなので畳まず画面に残す
-const DETAIL_EXPLANATION = `3着内の割合は、2024年1月〜2025年12月2日（新人の艇を除く）の記録で、同じ期間の全国の全レースでは5号艇 ${BASE_TOP3[5]}・6号艇 ${BASE_TOP3[6]}。欠場・中止になったレースは一覧と結果から外します。アラートは、5号艇・6号艇それぞれで、その艇の見込みが高い順に全国の全レースの上位約6〜7%に付きます。`;
+// 見出しの「?」の中身（仕組みは pure/outerAlertBands.js）。/today は過去の期間と外すレースも添える
+const DETAIL_EXPLANATION = "過去の成績は2024年1月〜2025年12月2日。欠場・中止になったレースは一覧と結果から外します。アラートは全国の全レースの上位約6〜7%に付きます。";
 
 const fmt = (n) => n.toLocaleString("ja-JP");
 const pct = (hit, n) => `${Math.round((hit / n) * 100)}%`;
@@ -79,23 +77,20 @@ export function AlertRow({ it, entries, result = null, labels = [] }) {
           </span>
           <RacerLabelBundle labels={labels} flat />
         </span>
-        {result ? (
-          <span className="outer-alert__fig">
+        <span className="outer-alert__fig">
+          {result ? (
             <span className={`outer-alert__rank${result.hit ? " outer-alert__rank--hit" : ""}`} data-testid="outer-alert-result">
               {result.hit ? "✓ " : ""}
               {result.text}
             </span>
-            <small>過去 {pct(it.past.hit, it.past.n)}</small>
-          </span>
-        ) : (
-          <span className="outer-alert__fig">
+          ) : (
             <b className="outer-alert__pct">{pct(it.past.hit, it.past.n)}</b>
-            <small className="outer-alert__nw">過去の{it.boat}号艇が3着内</small>{" "}
-            <small className="outer-alert__nw">
-              {fmt(it.past.n)}件中{fmt(it.past.hit)}件
-            </small>
-          </span>
-        )}
+          )}
+        </span>
+        {/* 呼び名は行の下の段（右の列に入れると選手名が折れる） */}
+        <small className="outer-alert__past">
+          {PAST_LABEL} {result ? pct(it.past.hit, it.past.n) : <span className="outer-alert__nw">{fmt(it.past.n)}件中{fmt(it.past.hit)}件</span>}
+        </small>
       </Link>
     </li>
   );
@@ -182,7 +177,7 @@ function NotReady({ compact, mobile }) {
 }
 
 /** 畳みの外の「次の1件」に選手名と過去の割合を足す */
-const withName = (it, entries) => it && { ...it, name: entries.get(it.race_id)?.get(it.boat)?.name, note: `過去の3着内 ${pct(it.past.hit, it.past.n)}` };
+const withName = (it, entries) => it && { ...it, name: entries.get(it.race_id)?.get(it.boat)?.name, note: `${PAST_LABEL} ${pct(it.past.hit, it.past.n)}` };
 
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
 function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold }) {
@@ -233,9 +228,8 @@ function TodayCard({ items, entries, finish, compact, mobile = false }) {
   return (
     <section className="outer-alert__card" data-testid="outer-alert-today">
       <h2>
-        外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${LEAD_EXPLANATION}${DETAIL_EXPLANATION}` : LEAD_EXPLANATION}${racerLabelNote()}`} />
+        外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${OUTER_ALERT_HELP}${DETAIL_EXPLANATION}` : OUTER_ALERT_HELP}${racerLabelNote()}`} />
       </h2>
-      {(phase === "upcoming" || phase === "closed") && <p className="outer-alert__note">{HOME_AI_TAB_TIE.outer}</p>}
       {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
       {phase === "none" && (
         <p className="outer-alert__empty">
@@ -246,8 +240,7 @@ function TodayCard({ items, entries, finish, compact, mobile = false }) {
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold }} />
       )}
       <p className="outer-alert__notbuy">
-        3着内に入りやすいかの目安で、舟券の買い目ではありません。
-        {` 全国の全レースの3着内は5号艇 ${BASE_TOP3[5]}・6号艇 ${BASE_TOP3[6]}。`}
+        買い目ではありません。全部の5号艇の3着以内 {BASE_TOP3[5]}・<span className="outer-alert__nw">6号艇 {BASE_TOP3[6]}</span>
       </p>
     </section>
   );

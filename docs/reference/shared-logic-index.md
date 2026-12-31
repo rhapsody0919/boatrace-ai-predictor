@@ -29,6 +29,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/aiTabPicks.js` | AI予想タブの朝の見込みが、実際にどのくらい当たったかの日ごとの件数（outer_alert_daily.picks。docs/design/ai-predic… | emptyPicks, binOf, picksOfDay, sumPicks, PICKS_VERSION ほか2件 |
 | `src/pure/allVenuesBoard.js` | 全国・全場の表（/winning-technique のタブ、候補④。docs/design/wt-all-venues-board/spec.md）の集計。 | buildOutcomeBoard, buildTechniqueBoard |
 | `src/pure/analogyAggregate.js` | アナロジー・ファインダー v16 の類似レース・展開シナリオの集計（BOA-271 spec FR-B・FR-C）。純粋関数。 | sliderSteps, defaultStepIndex, normalizeNeighbor, similarSlice, aggregateNeighbors ほか22件 |
+| `src/pure/articlePreload.js` | 記事を直に開いた時、markdown の描画の塊を本体の JS と同時に取り始める（index.html の head に入れる script）。 | articleHrefs, articleChunks, articlePreloadTags |
 | `src/pure/basicInfoStats.js` | basicInfoStats - 「基本情報」タブ（BOA-306）のクライアント側集計ユーティリティ | currentTermStart, previousTermRange, recordsBeforeRace, filterRecords, computeRates ほか14件 |
 | `src/pure/basicInfoStatsPeriodMeet.js` | — | periodDiffShownFrom, periodDiff, periodsEndedBefore, officialPeriodOf, pickPeriodStats ほか10件 |
 | `src/pure/bestOf.js` | 6艇を並べた値の中で、レース内の最良の艇番を返す（docs/design/race-detail-ui-unify spec R1）。 | bestOf |
@@ -51,6 +52,9 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/exhibitionGapToFastest.js` | 展示の行（展示タイム・一周・半周ラップ・まわり足）の各艇の「一番速い艇との差」。 | exhibitionGapToFastest, formatGapToFastest |
 | `src/pure/exhibitionMeetPoints.js` | モーターの展示タイムの推移を節ごとの平均の点にまとめる（R-141・T-13、オーナー 2026-12-07「節の平均」）。 | exhibitionMeetPoints |
 | `src/pure/exhibitionReliability.js` | 「展示と本番の合い方」の集計（オーナー 2026-12-16、docs/design/racer-exhibition-reliability/）。 | exhibitionRanksOfRace, tierRatesOf, stGapOf, reliabilityViewOf, MIN_RUNS_TOTAL ほか1件 |
+| `src/pure/exhibitionStory.js` | 展示後の画面の「項目名と値」を選ぶ型（純粋関数）。字は exhibitionStoryJa.js。文で説明せず、出走表・直前情報と同じ形にする。 | storyBoats, exhibitionStory, calcRow, liveRecordRows, alertMarks ほか2件 |
+| `src/pure/exhibitionStoryInput.js` | 画面が持つ取得の結果を exhibitionStory.js の input にする（純粋関数）。 | weatherOfLive, weatherOfRace, meetRanksOf, exhibitionNotice, storyInput ほか1件 |
+| `src/pure/exhibitionStoryJa.js` | exhibitionStory.js の { key, params } を日本語の字にする。画面を4言語にするときは訳（common.json）へ移す。 | mark, rankText, TEXT, say |
 | `src/pure/favoriteRuns.js` | お気に入り選手の出走と、出走が無いときの会場表示（GS04-5）。 | venuesFromPredictions, venuesFromTodayRaces, buildFavoriteRuns, statLineOf, buildFavoritesFallback ほか6件 |
 | `src/pure/favorites.js` | キャッシュの全削除で消さない端末内のユーザー保存。 | parseFavorites, serializeFavorites, toggleRacer, toggleVenue, FAVORITES_KEY ほか1件 |
 | `src/pure/featuredRacePick.js` | /today「今日の注目レース」の選び方（オーナー承認 2026-12-19: 1号艇がいちばん崩れやすいレース）。 | pickStormRace, stormFeaturedRow, showsFeaturedReason, featuredRowOf |
@@ -121,11 +125,13 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/oddsMath.js` | オッズの計算（BOA-430 で RaceOddsListTab.jsx から移した。計算は変えていない）。 | formatOdds, compositeOdds, latestSnapshotWith, popularityRanks, expandTickets ほか2件 |
 | `src/pure/outcomePreview.js` | AI予想タブの出目分布の参考表（「{n}号艇が1着の場合の出現パターン」）の分母。 | boatWinsOf, patternRate |
 | `src/pure/outerAlert.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の画面の組み立て。spec FR-1、plan §5。 | listAlerts, splitByDeadline, judgeAlerts, resultsFromDaily, summarizeRecent ほか1件 |
-| `src/pure/outerAlertBands.js` | 5号艇・6号艇アラートの帯の実績（研究の確認の期 2024-01-01〜2025-12-02 に、その帯で実際に3着内に入った件数。新人の艇を除く）。 | alertBoatsOf, OUTER_ALERT_MODEL_VERSION, OUTER_ALERT_BAND_PAST, OUTER_ALERT_PAST_PERIOD, OUTER_ALERT_WINDOW_DAYS ほか1件 |
+| `src/pure/outerAlertBands.js` | 5号艇・6号艇アラートの帯の実績（研究の確認の期 2024-01-01〜2025-12-02 に、その帯で実際に3着内に入った件数。新人の艇を除く）。 | alertBoatsOf, OUTER_ALERT_MODEL_VERSION, OUTER_ALERT_BAND_PAST, OUTER_ALERT_PAST_PERIOD, OUTER_ALERT_WINDOW_DAYS ほか2件 |
+| `src/pure/outerAlertLiveDay.js` | 5・6号艇アラートの一覧に足す、展示後の判定（純粋関数）。朝の判定は変えず、艇ごとの印と、展示後だけに付く艇を返す。 | liveDayOf, liveOnlyItems, alertKey |
 | `src/pure/outerAlertLiveDecide.js` | 締切前の再予想（5・6号艇アラート、ADR-0117）の判定と書く行（純粋関数）。読み書きと木の評価は呼び手。 | previousRaceWeather, windowReason, liveDecision, morningMatrix, condTop ほか5件 |
 | `src/pure/outerAlertLiveFeatures.js` | 5・6号艇アラート（AI予想）を展示の後・締切前に出し直すときの、木に入れる特徴量の組み立て（研究の版 (c')）。 | exhibitionColumns, previousRaceWeatherColumns, lateColumns, firstStageMatrix, MORNING_COLS ほか4件 |
 | `src/pure/outerAlertLiveStages.js` | 2着の段（条件: 1着の艇）・3着の段（条件: 1着と2着の艇）の木の行を作る。研究 cond_model.py の stage_feats（use_pm=Tr… | stageColumnNames, stageRows, REL_COLS |
 | `src/pure/outerAlertLiveTrifecta.js` | 締切前の再予想（5・6号艇アラート、ADR-0117）の木の評価と3連単120組の組み立て。研究 cond_model.py の | winProbabilities, conditionalProbabilities, trifectaProbabilities |
+| `src/pure/outerAlertLiveView.js` | 展示の後に計算し直した AI 予想（outer_alert_live、ADR-0117「画面」）を画面に出すときの組み立て（純粋関数）。 | liveMergedRow, liveAlertOn, liveMarks, LIVE_ALERT_LINES, LIVE_ALERT_RECORD ほか1件 |
 | `src/pure/outerAlertPhase.js` | トップと /today の「外枠が絡みやすいレース」「今日走る新人」が、いまの時刻と件数でどの面を出すか。 | alertPhase, rookiePhase, PREDICTION_READY_HHMM, isBeforeReady |
 | `src/pure/outerAlertRookie.js` | AI予想タブの新人の行の下に出す事実の1行（spec FR-4、オーナー決定 2026-12-10「事実の1行＋注」、 | rookieFactLine |
 | `src/pure/outerAlertRookieToday.js` | トップと /today の「今日走る新人」の組み立て（spec FR-2、承認モック4版の2）。材料は rookie_daily の今日の行（前日までの記録）、 | lastMonths, debutSpan, monthlySeries, listRookiesToday, rookieResultLabel ほか1件 |
@@ -145,10 +151,12 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/raceBundle.js` | レース詳細の読みの束（ADR-0122）の、鍵の形と失敗の判定。画面と束の口の両方が使う。 | bundleKey, isPlainRead, classifyBundleStatus, classifyReadStatus, retryDelayMs ほか1件 |
 | `src/pure/raceBundleSource.js` | 画面の側の束の受け口（ADR-0122 決定1・5）。開いたレースの束を1本取り、その区間の読みに束から答える。 | createRaceBundleSource, BUNDLE_PARTS |
 | `src/pure/raceHintCells.js` | 龍神ヒント（BOA-1814）の静的な値の読み戻し。JSON は「軸の一覧＋数の並び」で詰めてある（作るのは | unpackCells, readRaceHint |
+| `src/pure/raceHintInput.js` | 龍神ヒント（BOA-1814）の入力。画面が持つこのレースの値を raceHintPick.js の input の形にする。 | buildRaceHintInput |
 | `src/pure/raceHintLoss.js` | 龍神ヒント（BOA-1814）の「①が負けた時」の一言。会場×①②の級の組で、①以外が勝ったレースの勝った艇と決まり手を数える。 | zWithin, lossLine, LOSS_LINES, pairBasis |
 | `src/pure/raceHintNames.js` | 龍神ヒント（BOA-1814）の数字の名前と、件数の文。数字には何の割合かを添え、件数は数えた条件まで書く。 | lineName |
-| `src/pure/raceHintPick.js` | 龍神ヒント（BOA-1814）の、レースに当てはまる過去の数字の候補と、出す順の選び方。 | flyingRuns, motorDiffs, raceHintCandidates, pickRaceHints, PICK_LINES ほか2件 |
+| `src/pure/raceHintPick.js` | 龍神ヒント（BOA-1814）の、レースに当てはまる過去の数字の候補と、出す順の選び方。 | flyingRuns, motorDiffs, raceHintCandidates, pickRaceHints, PICK_LINES ほか3件 |
 | `src/pure/raceHintText.js` | 龍神ヒント（BOA-1814）の一言。候補（raceHintPick.js）を、ファンの言葉の1文と根拠の値にする。 | cellVerdict, personVerdict, raceHintLines, SAY_LINES |
+| `src/pure/raceHintView.js` | 龍神ヒント（BOA-1814）の行を、欄の表示の形にする（期間の折り返し、今日の話の行、開いた下の行、負けた時の内訳） | periodParts, lossByBoat, lossAll, frontPeriod, countNotes ほか5件 |
 | `src/pure/raceId.js` | selectedRace からDBの race_id（YYYY-MM-DD-VV-RR）を導出する | getRaceId, parseRaceId, raceWindowStart |
 | `src/pure/raceIndicatorText.js` | レース分析指標の字の小さな部品（決まり手・部品名の訳、数値化、オリジナル展示の行の素、展示進入・想定コース1着率の字）。画面の部品 | originalExhibitionKindLabels, buildOriginalExhibitionRowBases, isExhibitionCourseOutOfRange, expectedCourseWinRateText, TECHNIQUE_KEY_BY_NAME ほか7件 |
 | `src/pure/raceModel.js` | — | makeRaceEntry, makeRace |
@@ -535,10 +543,10 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/raceStageParser.js` | racelist ページの `.title16_titleDetail__add2020` から開催ステージ名 | scrapeRaceStage |
 | `scripts/lib/raceStatusJob.js` | 中止・順延の早期確定（race_status、共通ラッパ cronWrapper.js の continuous ジョブ）。 | runRaceStatusJob, RACE_STATUS_CONCURRENCY, CONFIRM_REASON |
 | `scripts/lib/raceStatusParsers.js` | 開催場一覧（race/index）と結果ページ（raceresult）から、中止・順延の告知を読み取る純粋関数。 | raceIndexUrl, raceResultUrl, classifyStatusText, parseVenueStatuses, isRaceCancelledPage |
-| `scripts/lib/racelistBackfill/io.js` | 出走表の取り直し（段4）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/weather-ra… | progressReads, listGapRaceIds, listTargets, listExisting, writeFill ほか4件 |
+| `scripts/lib/racelistBackfill/io.js` | 出走表の取り直し（段4）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/weather-ra… | progressReads, listGapRaceIds, listConditionGapRaceIds, fillCondition, listTargets ほか6件 |
 | `scripts/lib/racelistBackfill/job.js` | 出走表の取り直し（段4）のジョブ。api/cron/racelist-backfill.js が共通ラッパの run で呼ぶ。 | runRacelistBackfill, RACELIST_BACKFILL_JOB, initialCursor |
-| `scripts/lib/racelistBackfill/labels.js` | 出走表の取り直し（段4）のレースの札（race_labels）と距離（race_distance_m）の純関数（DB・取得先に接続しない）。 | readRaceFields, tallyRaceFields, raceFieldVerdicts, LABEL_COLUMNS, DISTANCE_COLUMN ほか1件 |
-| `scripts/lib/racelistBackfill/plan.js` | 出走表（racelist）の取り直し（段4）の判断を決める純関数（DB・取得先に接続しない）。 | sameDayWindow, classifyResponse, buildFixedFillRows, fillDecision, nextProgressRow ほか13件 |
+| `scripts/lib/racelistBackfill/labels.js` | 出走表の取り直し（段4）のレースの札（race_labels）と距離（race_distance_m）の純関数（DB・取得先に接続しない）。 | readRaceFields, tallyRaceFields, raceFieldVerdicts, raceFieldGate, conditionFill ほか3件 |
+| `scripts/lib/racelistBackfill/plan.js` | 出走表（racelist）の取り直し（段4）の判断を決める純関数（DB・取得先に接続しない）。 | sameDayWindow, classifyResponse, buildFixedFillRows, differingColumns, fillDecision ほか14件 |
 | `scripts/lib/racelistBackfillRows.js` | 出走表（racelist）過去分バックフィルの、行の組み立て・URL・アーカイブパス（純関数。DB・取得先に接続しない） | parseRaceId, buildRacelistUrl, racelistArchiveRelPath, buildFillRow, buildFillRowsForRace ほか2件 |
 | `scripts/lib/racerBoatReturnBaselineJob.js` | 選手ページの回収率の全国の基準（racer_boat_return_baseline）を毎晩数え直す（api/cron/racer-boat-return-ba… | sumByBoat, buildBaselineRows, runRacerBoatReturnBaselineJob, BASELINE_TABLE, BASELINE_RPC ほか2件 |
 | `scripts/lib/racerCareerCore.js` | — | mergeCareerResult, staleRowsOf, chunk, writeCareerRows, runKbEra ほか4件 |
@@ -919,7 +927,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/raceQueries.js` | — | raceOddsCacheTtl, getRaceWinnerCourses, getRaceEntryOfficialRatesBreakdown, getRaceRacerFormBreakdown, getRaceStPredictabilityBreakdown ほか1件 |
 | `src/services/raceQueries2.js` | — | getRaceExhibitionTimeBreakdown, getRaceEntryWeights, getRaceExhibitionBasics, getRaceRacerStats, getRaceOfficialAvgSt ほか1件 |
 | `src/services/raceQueries3.js` | — | getRaceFinalOdds, getRaceEntriesDetail, getRaceResultSummary, getRaceRacerBoatReturnRate, getRaceTechniqueProfileBreakdown |
-| `src/services/raceQueries4.js` | — | getRaceStartTimings, getRacePitReport, getRaceOriginalExhibition, getRaceEntryRacers, getRaceEntryLabelFacts |
+| `src/services/raceQueries4.js` | — | getRaceStartTimings, getRacePitReport, getRaceOriginalExhibition, getRaceEntryRacers, getRaceEntryLabelFacts ほか1件 |
 | `src/services/racerQueries.js` | — | getRacerLatestRow, getRacerFormTrend, getRacerFormSummary, getRacerTechniqueProfile, getRacerAggregatedStats ほか5件 |
 | `src/services/racerQueries10.js` | — | getExhibitionReliabilityRuns |
 | `src/services/racerQueries11.js` | — | getAllRacersPeriodStatsForRank, getAllRacersTermStatsForRank, RANK_PERIOD_COLUMNS, RANK_TERM_COLUMNS |
@@ -953,4 +961,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 904 ファイル / export 4756 件。
+対象 912 ファイル / export 4804 件。

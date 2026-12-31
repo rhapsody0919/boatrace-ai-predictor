@@ -28,6 +28,7 @@ import "../components/race/RaceCardDataTable.css";
 import "../components/race/RaceCardBadge.css";
 import "../components/race/InCautionBadge.css";
 import "../components/race/VolatilityPercentileBar.css";
+import "../components/race/RaceMoodEffect.css";
 import "../components/venue/CollapsibleSection.css";
 import "../components/race/VenueDaySummaryCard.css";
 import "../components/race/pastRate/PastRate.css";

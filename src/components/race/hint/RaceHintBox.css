@@ -1,0 +1,205 @@
+.race-hint {
+  margin: var(--spacing-2) 0;
+  color: var(--text-primary);
+}
+/* 読み込みの間の高さは、いちばん多い形（本人の1枚と①が負けた時の1枚）の実寸 */
+.race-hint--loading {
+  min-height: 330px;
+}
+.race-hint__title {
+  margin: 0 0 var(--spacing-1);
+  font-size: var(--font-size-md);
+}
+.race-hint__cards {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.race-hint__card {
+  background: var(--surface-card);
+  border: var(--border-width-1) solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+.race-hint__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--spacing-2);
+  width: 100%;
+  min-height: var(--spacing-11);
+  padding: var(--spacing-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.race-hint__summary {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 2px;
+}
+.race-hint__rest {
+  display: grid;
+  gap: 2px;
+}
+.race-hint__summary--brief .race-hint__rest {
+  display: none;
+}
+/* 艇番の丸は、前後の字と離して上下の中央にそろえる（この欄だけ） */
+.race-hint .rol-boat-badge {
+  margin-inline: 2px;
+  vertical-align: middle;
+}
+.race-hint__text {
+  text-wrap: pretty;
+  word-break: auto-phrase;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.race-hint__chevron {
+  color: var(--brand-accent-primary);
+  font-size: var(--font-size-sm);
+}
+.race-hint__values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--spacing-2);
+  font-size: var(--font-size-sm);
+}
+.race-hint__value {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.race-hint__ref,
+.race-hint__sub {
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.race-hint__sub {
+  font-size: var(--font-size-sm);
+  display: block;
+  margin: 2px 0 0;
+}
+.race-hint__keep {
+  white-space: nowrap;
+}
+/* 棒の縦線と、かっこの代わりに値の前に置く印は、同じ色と形 */
+.race-hint__mark,
+.race-hint__line {
+  display: inline-block;
+  width: 2px;
+  height: 12px;
+  background: var(--text-primary);
+}
+.race-hint__mark {
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.race-hint__bar {
+  display: block;
+  position: relative;
+  height: 6px;
+  margin: 3px 0;
+  border-radius: var(--radius-full);
+  background: var(--border-hairline);
+}
+.race-hint__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--brand-accent-primary);
+}
+/* 塗りの上でも縦線が見えるように、カードの色で縁取る（縁1px＋線2px＋縁1px）。線の中心を値の位置に置く */
+.race-hint__line {
+  position: absolute;
+  box-sizing: border-box;
+  width: 4px;
+  top: -3px;
+  border-inline: var(--border-width-1) solid var(--surface-card);
+  transform: translateX(-50%);
+}
+.race-hint__detail {
+  margin: 0 var(--spacing-2);
+  padding-bottom: var(--spacing-2);
+  border-top: var(--border-width-1) solid var(--border-hairline);
+}
+.race-hint__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.race-hint__table :is(th, td) {
+  padding: 3px 2px;
+  border-top: var(--border-width-1) solid var(--border-hairline);
+  font-weight: var(--font-weight-normal);
+  text-align: right;
+}
+.race-hint__table :is(th, td):first-child {
+  text-align: left;
+}
+/* 押せる幅は字の幅 */
+.race-hint__all,
+.race-hint__more {
+  display: block;
+  width: max-content;
+  min-height: var(--spacing-11);
+  margin-left: auto;
+  padding: var(--spacing-2) 2px;
+  border: 0;
+  background: none;
+  color: var(--brand-accent-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+.race-hint__foot {
+  margin-top: var(--spacing-2);
+}
+.race-hint__table--boats :is(th, td):last-child {
+  padding-left: var(--spacing-3);
+  text-align: left;
+}
+.race-hint__named {
+  background: var(--surface-band);
+  font-weight: var(--font-weight-bold);
+}
+.race-hint__named :is(th, td) {
+  font-weight: inherit;
+}
+@media (min-width: 1200px) {
+  .race-hint--loading {
+    min-height: 213px;
+  }
+  /* 1・2枚の時も、3枚の時の列の幅にそろえる */
+  .race-hint__cards {
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 2 * var(--spacing-2)) / 3);
+    align-items: start;
+  }
+  .race-hint__summary--brief .race-hint__rest {
+    display: grid;
+  }
+  .race-hint__sub {
+    font-size: var(--font-size-pc-note);
+  }
+  /* 3列の幅で、比べる相手が次の行に落ちないようにする */
+  .race-hint__values {
+    column-gap: var(--spacing-1);
+    font-size: var(--font-size-pc-note);
+    letter-spacing: -0.01em;
+  }
+  .race-hint__values .rol-boat-badge {
+    margin-inline: 0;
+  }
+  .race-hint__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+  }
+}
