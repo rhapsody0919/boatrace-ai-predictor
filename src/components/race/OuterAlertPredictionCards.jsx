@@ -117,7 +117,7 @@ export function FinishRows({ raceId, row, players }) {
       {/* 「新しい」の札と読み方の「?」（モック版15）。札はタブの最初の見出しに1つだけ。外す時期は公開（機能フラグを有効にする）のときに決める */}
       {/* 見出しは「何が分かるか」の問いの形で、上から細かくなる（艇ごと → 2艇の並び → 3艇の並び）。番号の①②③は艇の札と同じ形で「② 1着と2着の並び」が2号艇の話に読めるので付けない（visual-designer 12/15）。「組み合わせ」は順番を問わない2連複・3連複に読まれるので「並び」（wording-editor 12/15）。小さい字で何の見込みかを添える（オーナー 2026-12-15「違いが分かりづらい」） */}
       <h3>
-        着順の見込み
+        着順の見込み（AI）
         <span className="oapc-new">新しい</span>
         <TermHintButton termKey="outerAlertFinish" />
       </h3>
@@ -197,7 +197,7 @@ export function FirstSecond({ p, res }) {
         <TermHintButton termKey="outerAlertFirstSecond" />
       </h3>
       <p className="oapc-lead">
-        横: 1着／縦: 2着（%）。マスを押すと3着
+        横: 1着／縦: 2着（%）。マスを押すと3着の見込み
         {res && "。右上の三角は結果の1着・2着"}
       </p>
       <div className="oapc-grid">
@@ -283,7 +283,7 @@ function TopTrifecta({ ranked, res, rankText }) {
   return (
     <div className="oapc-top" data-testid="oapc-top">
       <p className="oapc-lead">
-        上位{TOP}通り（合計{pctText(sum)}）
+        見込みの高い{TOP}通り（合計{pctText(sum)}）
       </p>
       <ol>
         {top.map(({ combo, p: q }, n) => {

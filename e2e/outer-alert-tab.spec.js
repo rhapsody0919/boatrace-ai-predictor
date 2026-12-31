@@ -117,7 +117,7 @@ test("?outer=1 で着順の見込み・6×6・3着・120通り・断り1回", as
   await expect(c12).toHaveAttribute("aria-pressed", "true");
   // 向きは公式の2連単の表と同じ: 列（横）が1着・行（縦）が2着（オーナー 12/11）。
   // 最初のマスの行は2着1号艇で、その行の先頭のマスは1着2号艇（1着1号艇は対角で空き）
-  await expect(fs.getByText("横: 1着／縦: 2着（%）。マスを押すと3着")).toBeVisible();
+  await expect(fs.getByText("横: 1着／縦: 2着（%）。マスを押すと3着の見込み")).toBeVisible();
   const firstRow = fs.locator(".oapc-r").nth(2); // 0 は軸の名前、1 は艇番の丸
   await expect(firstRow.locator("button").first()).toHaveAttribute("aria-label", /^1着2号艇・2着1号艇/);
   await expect(fs.locator(".oapc-r").nth(3).locator("button").first()).toHaveAttribute("aria-label", /^1着1号艇・2着2号艇/);
