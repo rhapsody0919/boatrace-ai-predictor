@@ -20,12 +20,14 @@ import {
   RECORDINGS_DIR,
 } from "./fixtures.js";
 import { harKey, mergeHarLogs } from "./har-merge.js";
+import { removeStaleReplayCopies } from "../scripts/maintenance/e2e-replay-copy-cleanup.js";
 
 /**
  * record モードの後始末。録画中に取った応答（RECORD_CACHE_DIR に1件ずつ）を
  * 1本に束ねて e2e/recordings/api.har に置き、録画時刻を meta.json に残す。
  */
 export default function globalTeardown(config) {
+  removeStaleReplayCopies(RECORDINGS_DIR);
   if (E2E_MODE !== "record") return;
   const outputDir = config.projects[0]?.outputDir;
   if (!outputDir) throw new Error("outputDir が取得できません");

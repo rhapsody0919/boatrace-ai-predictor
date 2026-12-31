@@ -7,8 +7,10 @@ import {
   RECORD_CACHE_DIR,
   RECORD_PARTIAL_ENV,
   RECORDED_AT_ENV,
+  RECORDINGS_DIR,
 } from "./fixtures.js";
 import { readExistingEntries } from "./global-teardown.js";
+import { removeStaleReplayCopies } from "../scripts/maintenance/e2e-replay-copy-cleanup.js";
 import { seedRecordCache } from "../scripts/maintenance/e2e-record-seed.js";
 import { ensureRecording } from "../scripts/maintenance/e2e-recording.js";
 
@@ -68,6 +70,8 @@ export function isPartialRun(argv) {
  * 全部を今の時刻で撮り直すのは E2E_RECORD_FRESH=1 のときだけ
  */
 export default async function globalSetup(config) {
+  // 中断した実行は teardown を通らないので、始めにも片付ける
+  removeStaleReplayCopies(RECORDINGS_DIR);
   // 前回の実行の素通し一覧を持ち越さない
   rmSync(PASSTHROUGH_DIR, { recursive: true, force: true });
   const useLocal = process.env.E2E_RECORDING_SOURCE === "local";
