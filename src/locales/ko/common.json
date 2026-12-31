@@ -147,6 +147,7 @@
     "metaSummaryPlain": "{{venue}}의 1코스 1착률은 {{to}}까지 1년({{races}}레이스) {{rate}}%로 전국 {{national}}%와의 차이는 분명하지 않다. ",
     "backToVenues": "← 경정장 목록으로",
     "jumpToNextRace": "{{race}}R로",
+    "officialLabelsTiming": "'진입 고정', '안정판 사용' 표시는 마감 약 60분 전부터 나옵니다.",
     "nextDeadlineMarker": "{{venue}} 다음 마감 {{race}}R {{time}}",
     "allClosedMarker": "{{venue}} 오늘 레이스는 모두 마감",
     "courseSectionLink": "{{venue}}의 진입 코스별 성적과 특징 (최근 1년) 보기 ↓",
@@ -896,6 +897,7 @@
   "flyingRowsStillFailed": "F·L을 아직 불러올 수 없습니다",
   "flyingRowsRetry": "다시 불러오기",
   "flyingRowsOfficial": "공식 출주표",
+  "flyingRowsNotRetrieved": "F·L 미취득",
   "flyingRowsLoading": "불러오는 중…",
   "raceSummary": {
     "title": "출주 6정",
@@ -3272,6 +3274,8 @@
     "nameJoin": ","
   },
   "aiCopy": {
+    "flyingMissingRow": "{{label}} (F·L 횟수는 가져오지 못함. 없다는 뜻이 아닙니다)",
+    "flyingMissingNotice": "지금 복사하면 F·L 횟수는 가져오지 못함으로 적힙니다",
     "bannerLabel": "AI용으로 복사",
     "bannerCatchphrase": "당신의 AI에게 물어보세요!",
     "toastSuccess": "복사했습니다",
@@ -3355,6 +3359,7 @@
     "cardDescData": "붙여 넣은 뒤 직접 질문",
     "cardBetsPoints": "{{n}}개 이내",
     "cardCopy": "복사",
+    "cardPreparing": "준비 중",
     "bandDisclaimer": "결과를\n보장하지 않습니다",
     "chipHeadingCards": "상담 대신 이 질문으로 복사",
     "cardDone": "복사됨",

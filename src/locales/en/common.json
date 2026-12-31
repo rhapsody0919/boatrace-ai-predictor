@@ -148,6 +148,7 @@
     "metaSummaryPlain": "{{venue}}: Course 1 win rate {{rate}}% over the year to {{to}} ({{races}} races); the gap from the national {{national}}% is unclear. ",
     "backToVenues": "← Back to venues",
     "jumpToNextRace": "Go to R{{race}}",
+    "officialLabelsTiming": "The \"Fixed courses\" and \"Stabilizers on\" labels appear from about 60 minutes before each betting deadline.",
     "nextDeadlineMarker": "{{venue}}: next deadline R{{race}} {{time}}",
     "allClosedMarker": "{{venue}}: all races today have closed",
     "courseSectionLink": "See {{venue}}'s results by starting course (last 12 months) ↓",
@@ -902,6 +903,7 @@
   "flyingRowsStillFailed": "Still couldn't load F/L",
   "flyingRowsRetry": "Reload",
   "flyingRowsOfficial": "Official race card",
+  "flyingRowsNotRetrieved": "F/L not retrieved",
   "flyingRowsLoading": "Loading…",
   "raceSummary": {
     "title": "Six entrants",
@@ -3278,6 +3280,8 @@
     "nameJoin": " /"
   },
   "aiCopy": {
+    "flyingMissingRow": "{{label}} (F and L counts not retrieved; this does not mean there are none)",
+    "flyingMissingNotice": "If you copy now, F and L counts will be written as not retrieved",
     "bannerLabel": "Copy for AI",
     "bannerCatchphrase": "Ask your AI!",
     "toastSuccess": "Copied",
@@ -3361,6 +3365,7 @@
     "cardDescData": "Paste, then ask your own question",
     "cardBetsPoints": "up to {{n}}",
     "cardCopy": "Copy",
+    "cardPreparing": "Preparing",
     "bandDisclaimer": "No outcome\nis guaranteed",
     "chipHeadingCards": "Copy with this question instead",
     "cardDone": "Copied",

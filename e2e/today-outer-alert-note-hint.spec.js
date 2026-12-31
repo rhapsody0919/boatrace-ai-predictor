@@ -1,5 +1,5 @@
 // /today の「外枠が絡みやすいレース」のカードで、過去の割合の長い注記（期間・基準・外す条件・上位約6〜7%）を「?」に畳み、
-// 初めは画面に出さない。「?」を押すと読める。「舟券の買い目ではありません」は断りなので畳まず出し続ける（design-system §14、オーナー 2026-11-30）
+// 初めは画面に出さない。「?」を押すと読める。「買い目ではありません」は断りなので畳まず出し続ける（design-system §14、オーナー 2026-11-30）
 import { test, expect } from "./fixtures.js";
 
 test.describe.configure({ timeout: 120_000 });
@@ -17,7 +17,7 @@ const RACE_ROWS = RACES.map(([v, n, t]) => ({ race_id: rid(v, n), venue_code: v,
 const ENTRIES = RACES.flatMap(([v, n]) => [5, 6].map((b) => ({ race_id: rid(v, n), boat_number: b, player_name: `選手${v}-${b}`, grade: "A1" })));
 
 const NOTE = "欠場・中止になったレースは一覧と結果から外します";
-const NOTBUY = "舟券の買い目ではありません";
+const NOTBUY = "買い目ではありません";
 
 for (const [name, size] of [["1440", { width: 1440, height: 900 }], ["375", { width: 375, height: 812 }]]) {
   test(`${name}px: /today の外枠のカードの長い注記は「?」の中。断りは出したまま`, async ({ page }) => {
@@ -32,7 +32,7 @@ for (const [name, size] of [["1440", { width: 1440, height: 900 }], ["375", { wi
     await expect(card).toBeVisible({ timeout: 30000 });
     await expect(card.getByText(NOTBUY)).toBeVisible();
     await expect(page.getByTestId("outer-alert-disc")).toContainText("今日の結果を保証するものではありません");
-    await expect(card.getByText("5号艇 38.2%・6号艇 30.4%")).toBeVisible(); // 比べる基準は畳まない
+    await expect(card.getByText("全部の5号艇の3着以内 38%・6号艇 30%")).toBeVisible(); // 比べる基準は畳まない
     await expect(page.getByText(NOTE)).toHaveCount(0);
     await card.locator("h2").getByRole("button").click();
     await expect(page.getByText(NOTE)).toBeVisible();

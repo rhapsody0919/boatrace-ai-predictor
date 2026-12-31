@@ -48,7 +48,7 @@ test("体重だけの欠けは対象にしない（絞り込み・済みの判�
 const counted = (match, mismatch) => ({ match, mismatch, filled: 0, lost: 0, bothNull: 0, skip: 0 });
 const PASSED = { weight_kg: counted(1775, 25), branch: counted(1800, 0), f_count: counted(1830, 0), l_count: counted(1830, 0) };
 
-const LABELS_PASSED = { cols: { "進入固定": counted(300, 0), "安定板使用": counted(300, 0), race_distance_m: counted(300, 0) } };
+const LABELS_PASSED = { cols: { "進入固定": counted(300, 0), "安定板使用": counted(300, 0), race_distance_m: counted(300, 0) }, stabilizer: { match: 300, lost: 0, extra: 0, negDay: 374 } };
 
 async function live(cols, { ramp, page = { status: 200, text: async () => FULL } } = {}) {
   const calls = { fetch: 0, fill: 0, rows: [], off: [] };

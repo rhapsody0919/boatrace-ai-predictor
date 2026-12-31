@@ -75,6 +75,8 @@ async function waitForBlogCharts(page) {
     (els) => els.length,
   );
   if (failed > 0) throw new Error(`ブログの図の読み込みに失敗（${failed}件）`);
+  // 描画の塊が取れないと本文が素の文字になる。その HTML は配らない
+  if (await page.$("[data-article-plain]")) throw new Error("記事の描画の塊を読めず、本文が素の文字になった");
 }
 
 async function generateBlogSnapshots(openPage, baseUrl) {

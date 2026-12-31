@@ -5,7 +5,8 @@
  * live: 本体の期（2025-12-03〜2026-09-30）を新しい日から、欠けのあるレースの出走表を2秒おきに取り、race_entries の欠けた列と
  *   race_conditions の札・距離の NULL だけを埋め（今ある値と違う列は書かず cursor.differs に数える）、
  *   台帳 backfill_progress（source=racelist）を進める。窓は JST 01:00〜03:00、1夜 1,000 → 3,000。
- * shadow: V0（設計 §5）。どのデータの表にも書かない。抜き取り（a）の後、保存済みの札のあるレースを全部（b）比べて札と距離を数える。
+ * shadow: V0（設計 §5）。どのデータの表にも書かない。抜き取り（a）の後、保存済みの札のあるレースを全部（b）比べて札と距離を数え、
+ *   札なしの対照（c）でページが余計な札を出さないかを安定板だけ数える。
  * live の始めに V0 の合否と書く列を突き合わせ、通っていない列（落ちた・合否なし）を書く設定なら1件も取らず off。札・距離は1つでも通らなければ off。
  * 止め方（自分で off にするときも outcome ok で返し cursor を残す。共通ラッパは error のとき cursor を保存しない）:
  *   403（パスのブレーカー）・取り直し（retry）が続けて retryStreakToStop 件・取得の異常の起動が3回続く → ジョブ自身を off（再開はオーナー）。
@@ -198,13 +199,31 @@ async function nextLabeledRace(env, run, v0) {
   return null;
 }
 
+/** (c) 札なしの対照の次の1件。尽きたら null */
+async function nextControlRace(env, run, v0) {
+  if (!run.controls) {
+    const rows = [];
+    for (const [from, to] of fields.CONTROL_RANGES) rows.push(...(await env.io.listLabelRows(env.ctx.client, from, to)));
+    run.controls = fields.controlRaceIds(rows);
+  }
+  return v0.c < run.controls.length ? run.controls[v0.c++] : null;
+}
+
+/** (b) が尽きたら (c) へ */
+async function nextAfterSample(env, run, v0) {
+  if (v0.phase !== "c") {
+    v0.phase = "b";
+    const raceId = await nextLabeledRace(env, run, v0);
+    if (raceId) return raceId;
+    v0.phase = "c";
+  }
+  return nextControlRace(env, run, v0);
+}
+
 async function nextV0Race(env, run, v0) {
   const days = plan.v0Days();
   for (;;) {
-    if (v0.i >= days.length) {
-      v0.phase = "b";
-      return nextLabeledRace(env, run, v0);
-    }
+    if (v0.i >= days.length) return nextAfterSample(env, run, v0);
     const { date, k } = days[v0.i];
     if (run.day !== date) Object.assign(run, { day: date, ids: plan.pickSpread(await env.io.listStoredRaceIds(env.ctx.client, date), k) });
     if (v0.j < run.ids.length) return run.ids[v0.j++];
@@ -212,18 +231,22 @@ async function nextV0Race(env, run, v0) {
   }
 }
 
-/** V0 の1レース分を数える。(a) は艇の4列と札・距離、(b) は札・距離だけ（艇の列の抜き取りを偏らせない） */
+/** V0 の1レース分を数える。(a) は艇の4列と札・距離、(b) は札・距離だけ（艇の列の抜き取りを偏らせない）、(c) は安定板だけ */
 async function tallyRace(env, v0, raceId, res) {
   const { client } = env.ctx;
   if (v0.phase === "a") v0.a = plan.tallyV0(v0.a, raceId, await env.io.listStoredRows(client, raceId), res.parsed.entries);
   const stored = await env.io.listStoredCondition(client, raceId);
+  if (v0.phase === "c") {
+    v0.labels = fields.tallyControl(v0.labels, raceId, stored, res.page);
+    return;
+  }
   if (v0.phase === "a" && fields.LABEL_COLUMNS.some((c) => stored?.race_labels?.includes(c))) v0.seen.push(raceId);
   v0.labels = fields.tallyRaceFields(v0.labels, raceId, stored, res.page);
 }
 
 /** shadow: V0（設計 §5）。数は cursor.v0.night で数え、1夜の上限を掛ける */
 async function shadowV0(env) {
-  const v0 = { phase: "a", i: 0, j: 0, k: 0, a: {}, labels: {}, seen: [], badPages: 0, ...(env.cursor.v0 ?? {}) };
+  const v0 = { phase: "a", i: 0, j: 0, k: 0, c: 0, a: {}, labels: {}, seen: [], badPages: 0, ...(env.cursor.v0 ?? {}) };
   if (v0.night?.id !== env.win.nightId) v0.night = { id: env.win.nightId, n: 0 };
   env.cursor.v0 = v0;
   const run = { tried: 0 };
@@ -246,7 +269,7 @@ async function shadowV0(env) {
     }
     await tallyRace(env, v0, raceId, res);
   }
-  const verdicts = { ...plan.v0FillVerdicts(v0.a.cols), ...fields.raceFieldVerdicts(v0.labels.cols) };
+  const verdicts = { ...plan.v0FillVerdicts(v0.a.cols), ...fields.raceFieldReport(v0.labels) };
   return finish(env, run, stop, { v0: { phase: v0.phase, verdicts, a: v0.a, labels: v0.labels, badPages: v0.badPages } });
 }
 

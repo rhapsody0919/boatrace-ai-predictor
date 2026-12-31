@@ -543,9 +543,9 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/raceStageParser.js` | racelist ページの `.title16_titleDetail__add2020` から開催ステージ名 | scrapeRaceStage |
 | `scripts/lib/raceStatusJob.js` | 中止・順延の早期確定（race_status、共通ラッパ cronWrapper.js の continuous ジョブ）。 | runRaceStatusJob, RACE_STATUS_CONCURRENCY, CONFIRM_REASON |
 | `scripts/lib/raceStatusParsers.js` | 開催場一覧（race/index）と結果ページ（raceresult）から、中止・順延の告知を読み取る純粋関数。 | raceIndexUrl, raceResultUrl, classifyStatusText, parseVenueStatuses, isRaceCancelledPage |
-| `scripts/lib/racelistBackfill/io.js` | 出走表の取り直し（段4）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/weather-ra… | progressReads, listGapRaceIds, listConditionGapRaceIds, fillCondition, listTargets ほか6件 |
+| `scripts/lib/racelistBackfill/io.js` | 出走表の取り直し（段4）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/weather-ra… | progressReads, listGapRaceIds, listConditionGapRaceIds, fillCondition, listTargets ほか7件 |
 | `scripts/lib/racelistBackfill/job.js` | 出走表の取り直し（段4）のジョブ。api/cron/racelist-backfill.js が共通ラッパの run で呼ぶ。 | runRacelistBackfill, RACELIST_BACKFILL_JOB, initialCursor |
-| `scripts/lib/racelistBackfill/labels.js` | 出走表の取り直し（段4）のレースの札（race_labels）と距離（race_distance_m）の純関数（DB・取得先に接続しない）。 | readRaceFields, tallyRaceFields, raceFieldVerdicts, raceFieldGate, conditionFill ほか3件 |
+| `scripts/lib/racelistBackfill/labels.js` | 出走表の取り直し（段4）のレースの札（race_labels）と距離（race_distance_m）の純関数（DB・取得先に接続しない）。 | readRaceFields, tallyStabilizer, tallyControl, controlRaceIds, tallyRaceFields ほか11件 |
 | `scripts/lib/racelistBackfill/plan.js` | 出走表（racelist）の取り直し（段4）の判断を決める純関数（DB・取得先に接続しない）。 | sameDayWindow, classifyResponse, buildFixedFillRows, differingColumns, fillDecision ほか14件 |
 | `scripts/lib/racelistBackfillRows.js` | 出走表（racelist）過去分バックフィルの、行の組み立て・URL・アーカイブパス（純関数。DB・取得先に接続しない） | parseRaceId, buildRacelistUrl, racelistArchiveRelPath, buildFillRow, buildFillRowsForRace ほか2件 |
 | `scripts/lib/racerBoatReturnBaselineJob.js` | 選手ページの回収率の全国の基準（racer_boat_return_baseline）を毎晩数え直す（api/cron/racer-boat-return-ba… | sumByBoat, buildBaselineRows, runRacerBoatReturnBaselineJob, BASELINE_TABLE, BASELINE_RPC ほか2件 |
@@ -897,13 +897,13 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/analogyFeedback.js` | 龍神ソナー（BOA-271）の「画面の中の声」を analogy_feedback に送る（docs/db-migration/143_analogy_feed… | sendAnalogyFeedback, sendSiteFeedback |
 | `src/services/analogyService.js` | アナロジー・ファインダー（BOA-271）のデータ取得。 | getAnalogyContribution, getRaceSt30, getAnalogyFacts, getAnalogyLayer, getAnalogySimilar ほか2件 |
 | `src/services/bundleQueries.js` | — | openRaceBundle, bundleFetch, closeRaceBundle |
-| `src/services/cacheQueries.js` | — | withCache, clearCache, setRequestScope, inflightFor, cachedAt ほか1件 |
+| `src/services/cacheQueries.js` | — | abandonRequest, withCache, clearCache, setRequestScope, inflightFor ほか2件 |
 | `src/services/core.js` | — | chunkArray, fetchAllByIn, isPastRace, fetchVenueWinRateMap, isPermissionDeniedError ほか3件 |
 | `src/services/currentMeetEntries.js` | 選手の今節の走（同じ会場・同じモーター）を特定する取得（BOA-861）。 | fetchCurrentMeetRaceEntries |
 | `src/services/fetchAllPages.js` | .range() のページを、短いページが返るまで読み続けて全件を返す（BOA-1051）。 | fetchAllPages, fetchAllInChunks |
 | `src/services/liveOddsService.js` | オッズのライブ取得（BOA-487）。/api/odds/live を呼ぶ。 | fetchLiveOdds, LIVE_PAGE_OF_BET_TYPE, LiveOddsError |
 | `src/services/meetExclusion.js` | 再 export だけのファイル。本体は `src/pure/meetExclusion.js`（開発効率の計画 段3、pure の根へ移した）。 | — |
-| `src/services/meetQueries.js` | — | getCurrentMeetFlyingBoats, getRaceMeetPrevRuns, getRacerMeetExhibitionTrendBefore, getMeetOriginalExhibitionByRaceBoat |
+| `src/services/meetQueries.js` | — | getCurrentMeetFlyingBoats, getRaceMeetPrevRuns, getRacerMeetExhibitionTrendBefore, getMeetOriginalExhibitionByRaceBoat, getMeetExhibitionRunsOfRace |
 | `src/services/meetQueries2.js` | — | getMeetScoreboard |
 | `src/services/meetQueries3.js` | — | getMeetPage |
 | `src/services/meetQueries4.js` | — | — |
@@ -923,8 +923,9 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/predictionQueries2.js` | — | getPredictions |
 | `src/services/predictionQueries3.js` | — | getAccuracy, getUnifiedModelAccuracy |
 | `src/services/predictionQueries4.js` | — | getUnifiedVolatilityAccuracy, getInCautionAccuracy, getUnifiedTrifectaReference |
-| `src/services/predictionQueries5.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の取得。docs/design/outer-boats-alert/plan.md §5。 | getOuterAlertDay, getOuterAlertBoatsDay, getAiPicksDay, getOuterAlertEntries, getOuterAlertRecentDaily ほか3件 |
-| `src/services/raceQueries.js` | — | raceOddsCacheTtl, getRaceWinnerCourses, getRaceEntryOfficialRatesBreakdown, getRaceRacerFormBreakdown, getRaceStPredictabilityBreakdown ほか1件 |
+| `src/services/predictionQueries5.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の取得。docs/design/outer-boats-alert/plan.md §5。 | finishMapOf, getOuterAlertDay, getOuterAlertBoatsDay, getAiPicksDay, getOuterAlertEntries ほか4件 |
+| `src/services/predictionQueries6.js` | 展示の後に計算し直した AI 予想（outer_alert_live、ADR-0117）の取得。締切の前に行が増えるのでキャッシュしない。 | getOuterAlertLive, dropExhibitionCardCache, getOuterAlertLiveDay |
+| `src/services/raceQueries.js` | — | raceOddsCacheTtl, getRaceWinnerCourses, abandonRaceEntryOfficialRatesBreakdown, getRaceEntryOfficialRatesBreakdown, getRaceRacerFormBreakdown ほか2件 |
 | `src/services/raceQueries2.js` | — | getRaceExhibitionTimeBreakdown, getRaceEntryWeights, getRaceExhibitionBasics, getRaceRacerStats, getRaceOfficialAvgSt ほか1件 |
 | `src/services/raceQueries3.js` | — | getRaceFinalOdds, getRaceEntriesDetail, getRaceResultSummary, getRaceRacerBoatReturnRate, getRaceTechniqueProfileBreakdown |
 | `src/services/raceQueries4.js` | — | getRaceStartTimings, getRacePitReport, getRaceOriginalExhibition, getRaceEntryRacers, getRaceEntryLabelFacts ほか1件 |
@@ -961,4 +962,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 912 ファイル / export 4804 件。
+対象 913 ファイル / export 4820 件。

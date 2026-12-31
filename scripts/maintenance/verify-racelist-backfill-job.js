@@ -22,7 +22,7 @@ const PATH_KEY = "host:boatrace.jp/owpc/pc/race/racelist";
 const GAP = (raceId) => Array.from({ length: 6 }, (_, i) => ({ race_id: raceId, boat_number: i + 1, weight_kg: null, branch: null, f_count: null, l_count: null }));
 
 const ALL_MATCH = { match: 1800, mismatch: 0, filled: 0, lost: 0, bothNull: 0, skip: 0 };
-const PASSED_LABELS = { cols: { "進入固定": ALL_MATCH, "安定板使用": ALL_MATCH, race_distance_m: ALL_MATCH } };
+const PASSED_LABELS = { cols: { "進入固定": ALL_MATCH, "安定板使用": ALL_MATCH, race_distance_m: ALL_MATCH }, stabilizer: { match: 300, lost: 0, extra: 0, negDay: 374 } };
 const PASSED_V0 = { phase: "done", a: { cols: { branch: ALL_MATCH, f_count: ALL_MATCH, l_count: ALL_MATCH } }, labels: PASSED_LABELS };
 
 function harness({ targets = {}, tried = 0, page = () => ({ status: 200, body: FULL }), mode = "live", cursor, now = NIGHT, failures = 0, stepMs = 0, existing = GAP, client = {}, ioOver = {} } = {}) {

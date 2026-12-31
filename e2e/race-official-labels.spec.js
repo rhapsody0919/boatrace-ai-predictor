@@ -87,3 +87,13 @@ for (const [lang, fixed, plate] of [
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test("直前情報のタブを開くと札を読み直し、後から付いた札が出る", async ({ page }) => {
+  let answer = [{ race_id: RACE, race_labels: ["進入固定"] }];
+  await open(page, (route) => route.fulfill({ status: 200, json: answer }));
+  await expect(chips(page)).toHaveCount(1);
+  answer = BOTH; // 安定板使用が後から付いた
+  await page.clock.setFixedTime(await page.evaluate(() => Date.now() + 3 * 60 * 1000)); // 控えの2分を過ぎる
+  await page.getByRole("tab", { name: "直前情報" }).click();
+  await expect(chips(page)).toHaveCount(2);
+});
