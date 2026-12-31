@@ -71,7 +71,7 @@ function RowFigures({ it, past, result, liveOn, record, label }) {
 }
 
 /** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
-export function AlertRow({ it, entries, result = null, labels = [], liveOn = null, liveVersion = null, morning = false, morningTag = false }) {
+export function AlertRow({ it, entries, result = null, labels = [], liveOn = null, liveRecord, morning = false, morningTag = false }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const tab = result ? "result" : "aiPrediction";
@@ -104,7 +104,7 @@ export function AlertRow({ it, entries, result = null, labels = [], liveOn = nul
           </span>
           <RacerLabelBundle labels={labels} flat />
         </span>
-        <RowFigures {...{ it, past, result, liveOn, label }} record={liveRecordOf(liveVersion)} />
+        <RowFigures {...{ it, past, result, liveOn, label }} record={liveRecord} />
       </Link>
     </li>
   );
@@ -124,7 +124,7 @@ export function AlertList({ items, entries, finish = null, live = null }) {
           labels={labels.get(`${it.race_id}:${it.boat}`)}
           liveOn={live?.on.get(alertKey(it.race_id, it.boat)) ?? null}
           morning={live !== null}
-          liveVersion={live?.versions.get(it.race_id)}
+          liveRecord={liveRecordOf(live?.versions.get(it.race_id))}
         />
       ))}
     </ol>
