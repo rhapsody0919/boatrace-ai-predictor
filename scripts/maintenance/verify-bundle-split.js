@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import { articleChunks } from "../../src/pure/articlePreload.js";
+import { articleChunks, PAGE_TARGETS, pageHrefs, pageTable } from "../../src/pure/articlePreload.js";
 import { localeChunks, preloadHref } from "../../src/pure/localePreload.js";
 import { adaptCopiedRacerHtml, mainAssetsOf } from "../lib/racerSnapshotPlan.js";
 
@@ -38,6 +38,7 @@ const SPLIT = [
   "node_modules/react-markdown",
   "node_modules/micromark",
   "node_modules/parse5",
+  ...PAGE_TARGETS.map(([, name]) => `pages/${name}.`),
 ];
 // CSS は1本にするので入口に残る。見るのは JS と訳
 const inEntry = Object.keys(entry.modules).filter((id) => !id.endsWith(".css") && SPLIT.some((part) => id.includes(`/${part}`)));
@@ -70,6 +71,17 @@ const articleHrefs = articleChunks(Object.fromEntries(output.map((o) => [o.fileN
 const body = output.find((o) => `/${o.fileName}` === articleHrefs[0]);
 assert.ok(Object.keys(body?.modules ?? {}).some((id) => id.includes("/components/blog/ArticleBody")), "記事の描画の塊を先読みしない");
 for (const href of articleHrefs) assert.ok(indexHtml.includes(href), `${href} が index.html の script に無い`);
+
+// 分けた画面の先読みは、全部の画面の塊を指して head の script に入っている
+const table = pageTable(Object.fromEntries(output.map((o) => [o.fileName, o])));
+for (const [path, name] of PAGE_TARGETS) {
+  const [first, ...rest] = pageHrefs(table, path.replace("(/(en|zh-TW|ko))?", ""));
+  const chunk = output.find((o) => `/${o.fileName}` === first);
+  assert.ok(Object.keys(chunk?.modules ?? {}).some((id) => id.includes(`/pages/${name}.`)), `${name} の塊を先読みしない`);
+  for (const href of [first, ...rest]) assert.ok(indexHtml.includes(href), `${href} が index.html の script に無い`);
+}
+for (const path of ["/", "/today", "/racer/4320", "/race/2026-01-01-01-01", "/races/2026-01-01", "/blog/a"])
+  assert.deepEqual(pageHrefs(table, path), [], path);
 
 // 前のビルドで描いた選手ページ（main の hash だけが違う）を、このビルドに写せる
 const previous = indexHtml
