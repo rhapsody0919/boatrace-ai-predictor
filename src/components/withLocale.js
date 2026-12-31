@@ -7,3 +7,19 @@ export const setLocaleLoader = (next) => {
 };
 
 export const withLocale = (lng, run) => loader(lng, run);
+
+// 取れなかった言語（画面の一言が読む。起動の時の失敗は画面より先に起きるので値を持つ）
+let failed = null;
+const listeners = new Set();
+
+export const getLocaleError = () => failed;
+
+export const setLocaleError = (lng) => {
+  failed = lng;
+  listeners.forEach((listener) => listener());
+};
+
+export const subscribeLocaleError = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
