@@ -79,23 +79,29 @@ export function AlertRow({ it, entries, result = null, labels = [] }) {
           </span>
           <RacerLabelBundle labels={labels} flat />
         </span>
-        {result ? (
-          <span className="outer-alert__fig">
+        <span className="outer-alert__fig">
+          {result ? (
             <span className={`outer-alert__rank${result.hit ? " outer-alert__rank--hit" : ""}`} data-testid="outer-alert-result">
               {result.hit ? "✓ " : ""}
               {result.text}
             </span>
-            <small>過去 {pct(it.past.hit, it.past.n)}</small>
-          </span>
-        ) : (
-          <span className="outer-alert__fig">
+          ) : (
             <b className="outer-alert__pct">{pct(it.past.hit, it.past.n)}</b>
-            <small className="outer-alert__nw">過去の{it.boat}号艇が3着内</small>{" "}
-            <small className="outer-alert__nw">
-              {fmt(it.past.n)}件中{fmt(it.past.hit)}件
-            </small>
-          </span>
-        )}
+          )}
+        </span>
+        {/* 呼び名は行の下の段（右の列に入れると選手名が折れる） */}
+        <small className="outer-alert__past">
+          {result ? (
+            `過去 ${pct(it.past.hit, it.past.n)}`
+          ) : (
+            <>
+              <span className="outer-alert__nw">過去の{it.boat}号艇が3着内</span>{" "}
+              <span className="outer-alert__nw">
+                {fmt(it.past.n)}件中{fmt(it.past.hit)}件
+              </span>
+            </>
+          )}
+        </small>
       </Link>
     </li>
   );
