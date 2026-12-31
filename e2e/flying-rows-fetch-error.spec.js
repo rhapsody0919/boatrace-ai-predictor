@@ -37,6 +37,7 @@ for (const width of [375, 1440]) {
 
     // 後から出る表の読みが先に成功すると印が自分で消えるので、表が出てから直す
     await expect(page.locator(".data-race-table")).toBeVisible();
+    await page.waitForLoadState("networkidle"); // 後から出る読みが残っていると、直した瞬間に印が消えて押せない
     failing = false;
     await mark.click();
     await expect(page.locator(".flying-rows-missing")).toHaveCount(0);
