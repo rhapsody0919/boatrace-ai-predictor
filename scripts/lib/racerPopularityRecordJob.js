@@ -3,6 +3,7 @@
  * 案: docs/design/racer-popularity-record/db-draft.md「書き手」。外部サイトへの通信は無い（DB の読み書きだけ）
  * - 数える日: 初日〜昨日で行が無いか rule_version が違う日を古い順に14日まで ＋ 数え終えた日の直近7日
  * - 1日ずつ選手の行を書き、その後に日の行を書く。失敗した日で止め、後の日へ進まない
+ * - live の回の後で、最後に数えた日が2日以上前なら last_report.alerts に出す（画面の期間の終わりが黙って止まらないように）
  */
 import { fetchAll } from "./supabaseClient.js";
 import { upsertChangedRows } from "./unchangedRows.js";
@@ -119,7 +120,8 @@ export async function runRacerPopularityRecordJob({
   const report = { ruleVersion: POPULARITY_RULE_VERSION, days: [], races: 0, written: 0, excluded: {}, noOddsDates: [] };
   const startedAt = Date.now();
   try {
-    const { dates, left } = pickDates({ today, counted: await io.readCounted(client) });
+    const counted = await io.readCounted(client);
+    const { dates, left } = pickDates({ today, counted });
     let stopped = false;
     for (const date of dates) {
       stopped = shouldStop();
@@ -134,6 +136,10 @@ export async function runRacerPopularityRecordJob({
       if (day.excluded.no_odds) report.noOddsDates.push(date);
     }
     report.ms = Date.now() - startedAt;
+    const latest = [...counted, ...report.days].sort().at(-1);
+    if (!dryRun && latest && latest <= addDaysIso(today, -2)) {
+      report.alerts = [{ key: "stale", text: `最後に数えた日が ${latest}（2日以上前）。画面の期間の終わりが止まる` }];
+    }
     return { outcome: "ok", incomplete: stopped || left > 0, rowsWritten: report.written, report };
   } catch (e) {
     // 共通ラッパは run の throw を失敗の記録に載せないので、outcome: "error" にして残す

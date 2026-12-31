@@ -89,3 +89,10 @@ test("オッズが全部無い日で error にして、後の日へ進まない�
   const behind = await runRacerPopularityRecordJob({ client: {}, today: "2027-01-01", dryRun: false, io: fakeIo() });
   assert.equal(behind.incomplete, true);
 });
+
+test("live の回の後で最後に数えた日が2日以上前なら alerts に出し、昨日まで数えたら出さない", async () => {
+  const late = await runRacerPopularityRecordJob({ client: {}, today: "2027-01-01", dryRun: false, io: fakeIo() });
+  assert.deepEqual(late.report.alerts.map((a) => a.key), ["stale"]);
+  const fresh = await runRacerPopularityRecordJob({ client: {}, today: "2026-10-01", dryRun: false, io: fakeIo() });
+  assert.equal(fresh.report.alerts, undefined);
+});
