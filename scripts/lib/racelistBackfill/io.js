@@ -47,9 +47,30 @@ export async function listGapRaceIds(client, date) {
   }
 }
 
+/** その日の出走表のあるレースのうち、札か距離が NULL の物（race_conditions の行が無い物も） */
+export async function listConditionGapRaceIds(client, date) {
+  const stored = await listStoredRaceIds(client, date);
+  const rows = must("race_conditions の欠けの読み取りに失敗しました",
+    await client.from("race_conditions").select("race_id, race_labels, race_distance_m").like("race_id", `${date}-%`).order("race_id"));
+  const complete = new Set(rows.filter((r) => r.race_labels !== null && r.race_distance_m !== null).map((r) => r.race_id));
+  return stored.filter((id) => !complete.has(id));
+}
+
+/** 札・距離を NULL の所だけに書く（行が無ければ作る）。NULL の条件は DB 側に掛け、読んだ後に入った値も上書きしない。書いた値の数 */
+export async function fillCondition(client, raceId, values) {
+  const made = await client.from("race_conditions").upsert([{ race_id: raceId }], { onConflict: "race_id", ignoreDuplicates: true });
+  if (made.error) throw new Error(`race_conditions の行の作成に失敗しました: ${made.error.message}`);
+  let written = 0;
+  for (const [col, value] of Object.entries(values)) {
+    written += must("race_conditions の書き込みに失敗しました",
+      await client.from("race_conditions").update({ [col]: value }).eq("race_id", raceId).is(col, null).select("race_id")).length;
+  }
+  return written;
+}
+
 /** 1日の対象（台帳に行の無い物）と、欠けのあるレースの数 */
 export async function listTargets(client, date) {
-  const races = await listGapRaceIds(client, date);
+  const races = [...new Set([...(await listGapRaceIds(client, date)), ...(await listConditionGapRaceIds(client, date))])].sort();
   const tried = must("backfill_progress の読み取りに失敗しました",
     await client.from("backfill_progress").select("unit_id").eq("source", SOURCE).eq("target_date", date));
   const skip = new Set(tried.map((r) => r.unit_id));

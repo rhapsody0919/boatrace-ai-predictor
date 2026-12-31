@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import "./RaceMoodEffect.css";
 
 /**
  * RaceMoodEffect - イン崩れ指数レベルに応じた波紋ムード演出（BOA-195）
@@ -37,10 +37,10 @@ const LEVEL_CONFIG = {
 };
 
 export default function RaceMoodEffect({ level }) {
-  const prefersReducedMotion = useReducedMotion();
   const config = LEVEL_CONFIG[level];
 
-  if (!config || prefersReducedMotion) return null;
+  // 動きを減らす設定の端末は CSS で出さない
+  if (!config) return null;
 
   return (
     <div
@@ -49,21 +49,14 @@ export default function RaceMoodEffect({ level }) {
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
     >
       {Array.from({ length: config.rings }).map((_, i) => (
-        <motion.span
+        <span
           key={i}
           className="race-mood-effect-ring"
-          animate={{ scale: [1, config.maxScale], opacity: [0.55, 0] }}
-          transition={{
-            duration: config.duration,
-            repeat: Infinity,
-            ease: "easeOut",
-            delay: i * config.delayStep,
-          }}
           style={{
-            position: "absolute",
-            inset: 0,
-            borderRadius: "50%",
-            border: `2px solid ${config.color}`,
+            "--ring-scale": config.maxScale,
+            animationDuration: `${config.duration}s`,
+            animationDelay: `${i * config.delayStep}s`,
+            borderColor: config.color,
           }}
         />
       ))}

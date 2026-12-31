@@ -1,0 +1,89 @@
+/**
+ * AI予想タブの展示後の行（outer_alert_live、ADR-0117）。旗が切れていれば読まない。失敗は「まだ無い」にせず error。
+ */
+import { useEffect, useState } from "react";
+import { getOuterAlertLive } from "../services/predictionQueries6.js";
+import { getRaceExhibitionBasics } from "../services/raceQueries2.js";
+import { isOuterAlertLiveEnabled } from "../config/featureFlags";
+import { liveMergedRow } from "../pure/outerAlertLiveView.js";
+import { getDeadlineDate } from "../utils/raceDeadlineStatus";
+import { getTodayJST } from "../utils/dateUtils";
+
+// 待ちの間の読み直しの間隔
+const POLL_MS = 120_000;
+
+/** 締切の後か（過去の日は時刻が分からなくても後） */
+function isClosed(raceId, raceStartTime) {
+  if (String(raceId).slice(0, 10) < getTodayJST()) return true;
+  const deadline = getDeadlineDate(raceId, raceStartTime);
+  return deadline != null && Date.now() >= deadline.getTime();
+}
+
+/** waiting の間だけ、タブに戻った時と2分おきに印を進める */
+function useWaitTick(waiting) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const bump = () => document.visibilityState === "visible" && setTick((n) => n + 1);
+    const timer = setInterval(bump, POLL_MS);
+    document.addEventListener("visibilitychange", bump);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", bump);
+    };
+  }, [waiting]);
+  return tick;
+}
+
+/** 展示後の行と、欠場の艇と展示が始まったか（展示の値は控えがあればそれを使う） */
+async function fetchLive(raceId) {
+  const [live, basics] = await Promise.all([getOuterAlertLive(raceId), getRaceExhibitionBasics(raceId)]);
+  return {
+    live,
+    absent: new Set(basics.filter((r) => r.absent).map((r) => r.boat)),
+    started: basics.some((r) => r.time != null || r.st != null),
+  };
+}
+
+function useLiveFetch(raceId, raceStartTime) {
+  const enabled = isOuterAlertLiveEnabled(raceId);
+  const [state, setState] = useState({ status: enabled ? "loading" : "off" });
+  const [retries, setRetries] = useState(0);
+  // 別のレースの値を一瞬でも出さない
+  const own = state.raceId === raceId ? state : { status: enabled ? "loading" : "off" };
+  const tick = useWaitTick(own.status === "ok" && !own.live && !own.closed);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let alive = true;
+    fetchLive(raceId)
+      .then((got) => alive && setState({ raceId, status: "ok", ...got, closed: isClosed(raceId, raceStartTime) }))
+      .catch((error) => {
+        console.error("展示後の AI予想を読み込めませんでした:", error);
+        if (alive) setState({ raceId, status: "error", closed: isClosed(raceId, raceStartTime) });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [enabled, raceId, raceStartTime, tick, retries]);
+  return { ...own, retry: () => setRetries((n) => n + 1) };
+}
+
+/** 読み込み中の高さを決める状態: 展示の前・展示後の値がある・計算待ち */
+const stageOf = (started, applied) => (!started ? "pre" : applied ? "after" : "wait");
+
+/**
+ * @returns {{ closed: boolean, loading: boolean, row: object|null, applied: boolean, status: "off"|"loading"|"error"|"after"|"waiting"|"none", live: object|null, absent: Set<number>, stage: string, retry: () => void }}
+ *   row は表に使う行（展示後の値が使えれば差し替えた朝の行）。欠場の艇がある時は展示後の値を使わない
+ */
+export function useOuterAlertLive({ raceId, raceStartTime, morning, result }) {
+  const state = useLiveFetch(raceId, raceStartTime);
+  // 朝の値を先に出して後から差し替えると数字が動くので、呼び手は loading の間は何も出さない
+  const closed = Boolean(state.closed || result?.finished);
+  const absent = state.absent ?? new Set();
+  const rest = { closed, loading: state.status === "loading", row: morning, applied: false, live: null, absent, retry: state.retry };
+  if (state.status !== "ok" || !morning) return { ...rest, status: state.status, stage: "wait" };
+  const live = absent.size > 0 ? null : state.live;
+  const { row, applied } = liveMergedRow(morning, live);
+  const status = applied ? "after" : closed ? "none" : "waiting";
+  return { ...rest, row, applied, status, live, stage: stageOf(state.started, applied) };
+}

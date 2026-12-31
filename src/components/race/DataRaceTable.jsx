@@ -36,6 +36,7 @@ import "./DataRaceTable.css";
 import { splitRacerName } from "../../utils/racerName";
 import { stickyTableHead } from "../../hooks/stickyTableHead.js";
 import { localizePath } from "../../pure/localizePath.js";
+import FlyingRowsMissing, { FlyingRowsOff } from "./FlyingRowsMissing";
 
 const nameParts = (name) =>
   splitRacerName(name).map((part, i) => (
@@ -202,6 +203,7 @@ function RowLabel({ row, deepLink }) {
           {hint}
         </span>
       )}
+      {row.aside}
     </>
   );
 }
@@ -301,7 +303,9 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
           })
         : [row],
     )
-    .map((row) => withPeriodNote(t, row));
+    .map((row) => withPeriodNote(t, row))
+    // F の札が出る行。読めていない時は「F が無い」と読まれないように見出しに添える
+    .map((row) => (row.key === "winRate" ? { ...row, aside: <FlyingRowsOff raceId={raceId} /> } : row));
   // /my の出走表にはボートの行を出さない（依頼の範囲はレース詳細と一覧のカード）
   const shown = rowsFor(mine ? rows.filter((row) => row.key !== "boat") : rows);
 
@@ -310,6 +314,10 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
       {!mine && <TableTitle loading={analysis.loading} />}
 
       <FetchErrorBands analysis={analysis} courseStats={courseStats} shown={shown} />
+
+      <div className="flying-rows-missing-slot">
+        <FlyingRowsMissing raceId={raceId} />
+      </div>
 
       <div className="drt-table-wrapper" ref={stickyTableHead}>
         <BoatCompareTable

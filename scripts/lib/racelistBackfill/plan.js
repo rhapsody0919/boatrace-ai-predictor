@@ -96,6 +96,13 @@ export function buildFixedFillRows(existingRows, entries, policy = RACELIST_BACK
   return { rows, needed, unmatched, filledCells };
 }
 
+/** 今ある値とページの値が違う列（艇ごとに1つ）。書かずに数える */
+export function differingColumns(existingRows, entries, policy = RACELIST_BACKFILL_POLICY) {
+  const byBoat = new Map(entries.map((e) => [e.boat_number, e]));
+  const differs = (ex, c) => ex[c] != null && byBoat.get(ex.boat_number)?.[c] != null && byBoat.get(ex.boat_number)[c] !== ex[c];
+  return existingRows.flatMap((ex) => writeColumns(policy).filter((c) => differs(ex, c)));
+}
+
 /** 書いて済みか取り直しか（設計 §6）。欠けがあるのにページからも埋まらない・艇が合わないは retry（黙って done・0件にしない） */
 export function fillDecision({ needed, unmatched, filledCells }) {
   if (needed === 0) return "done";

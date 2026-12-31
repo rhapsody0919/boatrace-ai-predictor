@@ -86,7 +86,7 @@ test("トップの AI予想の節は、スマホは畳んでも中身が DOM に
     await expect(card.locator("li a").first()).toBeVisible({ visible: !mobile });
     await expect(card.locator(".outer-alert__toggle")).toHaveCount(mobile ? 1 : 0);
   }
-  await expect(alert.getByText("舟券の買い目ではありません")).toBeVisible();
+  await expect(alert.getByText("買い目ではありません")).toBeVisible();
   await expect(page.getByTestId("outer-alert-disc")).toBeVisible();
   await expect(page.getByTestId("ai-picks-disc")).toBeVisible();
   if (!mobile) return;

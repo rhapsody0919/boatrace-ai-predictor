@@ -73,7 +73,7 @@ const ROOKIE = {
     { m: "2026-09", n: 21, top3: 4 },
   ],
 };
-const NOTE = "新人の行の走数と3着以内は、前日までの記録にある走だけで出しています。";
+const NOTE = "新人の走数と3着以内：前日までの走（失格・欠場を含む）";
 
 async function serve(page, { row = ROW, rookieFail = false, rookieRows = [ROOKIE] } = {}) {
   const seen = { rookie: 0 };

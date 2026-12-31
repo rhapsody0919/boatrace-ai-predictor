@@ -64,7 +64,11 @@ function assertNoBrokenRow({ cells, loss }) {
   }))
     for (const value of axes.flat())
       assert.ok(AXIS_VALUES.has(value), `${kind} の軸に知らない値「${value}」`);
-  for (const [at, [total, ...rows]] of Object.entries(cells.top)) {
+  for (const [at, [total, ...list]] of Object.entries(cells.top)) {
+    const rows = list.slice(0, -1);
+    const wins = list.at(-1);
+    // 末尾は艇の勝ちの数。名指した決まり手の回数より少なくならない
+    assert.ok(wins[0] >= rows[2] && wins[0] <= total, `${at} の勝ち`);
     assert.ok(AXIS_VALUES.has(at.split("|")[1]) && total > 0, at);
     for (let i = 0; i < rows.length; i += 3)
       assert.ok(rows[i] >= 2 && WAYS.includes(rows[i + 1]), `${at} の上位`);
@@ -101,7 +105,16 @@ assert.deepEqual(made.wind["1004"], [4, 11, 0]);
 // ①が負けた時は、勝った艇番と決まり手を会場と全国の両方で数える
 assert.deepEqual(made.loss["loss|01|A1・A1|2|逃げ"], [1, 1]);
 assert.deepEqual(made.loss["loss|全国|A1・A1|3|逃げ"], [1, 1]);
-assert.deepEqual(made.top["01|A1・A1"], [2, 2, "逃げ", 1, 3, "逃げ", 1]);
+assert.deepEqual(made.top["01|A1・A1"], [
+  2,
+  2,
+  "逃げ",
+  1,
+  3,
+  "逃げ",
+  1,
+  [1, 1],
+]);
 
 assertNoBrokenRow({ cells: cellsJson, loss: lossJson });
 
