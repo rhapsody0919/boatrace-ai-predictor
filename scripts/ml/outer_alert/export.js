@@ -55,7 +55,7 @@ export function buildRaceInputs({ raceRows, entries, deadlines, seriesDayByVenue
 }
 
 const NUMERIC = {
-  monthly: ["out_n", "out_in", "fin_n", "pts"], course: ["n", "w1", "t3", "fl", "st_n", "st_sum"], recent: ["pos"], rookie_runs: ["pos"], st_all: ["st_n", "st_sum"],
+  monthly: ["out_n", "out_in", "fin_n", "pts"], course: ["n", "w1", "t3", "fl", "st_n", "st_sum"], recent: ["pos"], rookie_runs: ["pos"], st_all: ["st_n", "st_sum", "fin_n", "w1", "t3"],
 };
 
 /** RPC の返り（RPC_CHUNK 人ずつ）を1つにし、集計の値を数にそろえる（純関数。bigint・numeric は文字で来うる） */
@@ -66,7 +66,7 @@ export function mergeHistory(parts) {
     Object.assign(out.first, p.first);
     for (const [key, cols] of Object.entries(NUMERIC)) {
       if (!Array.isArray(p[key])) throw new Error(`RPC の返りに ${key} の配列が無い`);
-      out[key].push(...p[key].map((row) => ({ ...row, ...Object.fromEntries(cols.map((c) => [c, num(row[c])])) })));
+      out[key].push(...p[key].map((row) => ({ ...row, ...Object.fromEntries(cols.filter((c) => c in row).map((c) => [c, num(row[c])])) })));
     }
   }
   return out;
