@@ -16,7 +16,7 @@
 .oaba-l .oaba-n { grid-column: 2 / -1; margin-top: -6px; text-align: right; font-weight: 400; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .oaba-disc { margin-top: 0.6rem; }
 /* 表の艇名の横の「アラート」の札。色に頼らず枠と文字（oapc-tag と同じ作り） */
-.oapc-alert-tag { display: block; width: fit-content; margin-top: 2px; padding: 0 5px; border: 1px solid var(--text-primary); border-radius: 3px; font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; color: var(--text-primary); white-space: nowrap; }
+.oapc-alert-tag { display: block; width: fit-content; margin-top: 2px; padding: 0 5px; border: 1px solid var(--text-primary); border-radius: 3px; font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; color: var(--text-primary); word-break: keep-all; /* /my の「朝のアラート」は wbr の所で2行にする */ }
 .oaba-nw { white-space: nowrap; }
 .oaba-side { margin-top: 0.35rem; }
 .oaba-side > :first-child { margin-top: 0; }
@@ -24,4 +24,16 @@
   .oaba { display: grid; grid-template-columns: minmax(0, 720px) minmax(320px, 1fr); column-gap: 32px; align-items: start; }
   .oaba > h3, .oaba > .oaba-lead { grid-column: 1 / -1; }
   .oaba-side { margin-top: 0; padding-top: 0.6rem; }
+}
+/* 展示後の値がある時の札（朝と展示後の印）。艇は1つか2つ。成績の行は項目名と値で、件数は値の下に小さく */
+.oaba .oaba-kv { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 4px; border-bottom: 1px solid var(--border-hairline); font-size: var(--font-size-sm); color: var(--text-secondary); }
+.oaba .oaba-kv > span:last-child { display: flex; flex-direction: column; align-items: flex-end; }
+.oaba .oaba-kv b { color: var(--text-primary); font-size: var(--font-size-md); }
+.oaba .oaba-kv small { font-size: var(--font-size-xs); }
+@media (min-width: 1200px) {
+  .oaba.oaba--live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .oaba--live > .oaba-row { align-self: start; border-top: 0; }
+  .oaba--live > .oaba-source, .oaba--live > .oaba-disc { grid-column: 1 / -1; }
+  .oaba--one > .oaba-disc { grid-column: 2; grid-row: 3; align-self: start; }
+  .oaba--one > .oaba-source { grid-row: 4; }
 }
