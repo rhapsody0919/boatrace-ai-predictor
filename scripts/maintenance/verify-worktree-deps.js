@@ -14,7 +14,7 @@ import {
   sharedRoot,
   UNUSED_DAYS,
 } from "./shared-cache.js";
-import { depsKey, installDeps } from "./worktree-deps.js";
+import { depsKey, installDeps, MANIFESTS } from "./worktree-deps.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = 100 * DAY;
@@ -82,10 +82,11 @@ function fakeIO(seed = {}, over = {}) {
   return { io, files, commands, logs, add };
 }
 
+const [PACKAGE, LOCK] = MANIFESTS.map((name) => path.join(REPO, name));
 const manifests = () => ({
   [REPO]: {},
-  [path.join(REPO, "package.json")]: { text: "{}" },
-  [path.join(REPO, "package-lock.json")]: { text: "lock-1" },
+  [PACKAGE]: { text: "{}" },
+  [LOCK]: { text: "lock-1" },
 });
 const modules = path.join(REPO, "node_modules");
 const install = (io, options) =>
@@ -139,7 +140,7 @@ const install = (io, options) =>
   const base = depsKey(REPO, false, io);
   assert.notEqual(depsKey(REPO, true, io), base);
   assert.notEqual(depsKey(REPO, false, { ...io, nodeVersion: "v25" }), base);
-  files.get(path.join(REPO, "package-lock.json")).text = "lock-2";
+  files.get(LOCK).text = "lock-2";
   assert.notEqual(depsKey(REPO, false, io), base);
 }
 

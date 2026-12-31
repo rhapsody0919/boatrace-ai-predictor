@@ -21,7 +21,7 @@ import {
   sharedRoot,
 } from "./shared-cache.js";
 
-const MANIFESTS = ["package.json", "package-lock.json", ".npmrc"];
+export const MANIFESTS = ["package.json", "package-lock.json", ".npmrc"];
 /** 道具が後から作るキャッシュ（作業ツリーの絶対パスを含みうる）は版に入れない */
 const TOOL_CACHES = [".cache", ".vite", ".vite-temp"];
 const PARTIAL_MODULES = /^node_modules\.tmp-(\d+)$/;
