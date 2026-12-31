@@ -225,7 +225,7 @@ function noStandingText(s, t) {
   // 予選を走っていない選手は待っても順位が出ないので「まだ」と書かない
   if (s.finishes) return "今節の順位は出ていません";
   // 今日の走は終わっている（返還・落水の直後など）のに、着順も順位もまだ無い
-  if (s.runs.some((r) => r.finish !== null)) return "今日の結果は集計中";
+  if (s.runs.some((r) => r.finish !== null && r.finish !== "不成立")) return "今日の結果は集計中";
   return "今節の結果はまだありません";
 }
 

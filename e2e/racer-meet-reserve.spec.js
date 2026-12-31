@@ -50,6 +50,24 @@ test("着順の取り直しが0件で成功し、順位も無いときは、短�
   await retry.click();
   await expect(meet).toContainText("今節の結果はまだありません");
   await expect(meet).toHaveCSS("min-height", "0px");
+  // 着順の空の枠やボタンを残さない。実際の高さも題と1行の範囲
+  await expect(meet.getByTestId("racer-meet-finishes")).toHaveCount(0);
+  await expect(meet.getByRole("button")).toHaveCount(0);
+  expect((await meet.boundingBox()).height).toBeLessThan(100);
+});
+
+test("今日の走の読みから失敗したら順位と着順の失敗を出し、再読み込みで全部を取り直す", async ({ page }) => {
+  let fails = true;
+  await page.route(/\/rest\/v1\/race_entries\?.*race_id=like\./, (route) =>
+    fails ? route.fulfill({ status: 500, json: { message: "stub" } }) : route.fallback(),
+  );
+  await page.goto("/racer/4746", { waitUntil: "domcontentloaded" });
+  const meet = page.locator('section[aria-label="今節"]');
+  await expect(meet).toContainText("今節の順位と着順を読み込めませんでした。");
+  fails = false;
+  await meet.getByRole("button", { name: "再読み込み" }).click();
+  await expect(meet.locator(".racer-meet-standing__rank")).toBeVisible();
+  await expect(meet.getByTestId("racer-meet-finishes")).toBeVisible();
 });
 
 test("順位の対象外の理由は、出遅れを賞典除外に寄せ、知らない理由は訳のキーにしない", () => {
@@ -90,19 +108,21 @@ test("今節に F を切った選手は、理由を添えた短い段と節の�
   await expect(meet).toHaveCSS("min-height", "0px");
 });
 
-test("今日の走は終わったのに着順も順位もまだ無いときは「集計中」", async ({ page }) => {
+for (const [name, result, text] of [
+  ["今日の走は終わったのに着順も順位もまだ無いときは「集計中」", { rank1: 1 }, "今日の結果は集計中"],
+  ["今日の走が不成立だけなら「集計中」と呼ばない", { race_status: "no_race" }, "今節の結果はまだありません"],
+]) test(name, async ({ page }) => {
   const next = `${e2eTodayJST()}-12-09`;
   await page.route("**/rest/v1/**", (route) => {
     const url = decodeURIComponent(route.request().url());
     if (/\/racer_profiles\?|\/racer_period_stats\?/.test(url)) return route.fallback();
     if (/\/race_entries\?.*race_id=like\./.test(url)) return route.fulfill({ json: [{ race_id: next, boat_number: 4 }] });
-    if (/\/race_results\?/.test(url) && url.includes(`in.(${next})`)) return route.fulfill({ json: [{ race_id: next, rank1: 1 }] });
+    if (/\/race_results\?/.test(url) && url.includes(`in.(${next})`)) return route.fulfill({ json: [{ race_id: next, ...result }] });
     return route.fulfill({ json: [] });
   });
   await page.goto("/racer/3941", { waitUntil: "domcontentloaded" });
   const meet = page.locator('section[aria-label="今節"]');
-  await expect(meet).toContainText("今日の結果は集計中");
-  await expect(meet).not.toContainText("今節の結果はまだありません");
+  await expect(meet).toContainText(text);
 });
 
 test("節の初日で今日の走の結果がまだ無いときは、順位を取りに行かず短い段を出す", async ({ page }) => {

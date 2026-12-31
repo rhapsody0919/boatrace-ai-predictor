@@ -23,4 +23,5 @@ test("節の得点と今節の着順が取れないときは、同じ言い方�
   const meet = page.locator('section[aria-label="今節"]');
   await expect(meet).toContainText("今節の順位を読み込めませんでした。");
   await expect(meet.getByTestId("racer-meet-finishes")).toContainText("今節の着順を読み込めませんでした。");
+  await expect(meet).not.toContainText(/順位は出ていません|結果はまだありません/);
 });
