@@ -1,9 +1,12 @@
 /* AI予想タブの「展示後の予想」。外側の箱は .oapc-card（OuterAlertPredictionCards.css） */
 .oalv h4 { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; font-size: var(--font-size-md); }
-/* 読み込み中は、分かっている状態（展示前・計算待ち・展示後）の高さを取る */
-.oalv--wait-pre { min-height: 15rem; }
-.oalv--wait-wait { min-height: 57rem; }
-.oalv--wait-after { min-height: 78rem; }
+/* 読み込み中は、展示の表と率の所だけ、分かっている状態（展示前・計算待ち・展示後）の高さを取る（題とアラートは出す） */
+/* 値は 375px と 1440px の実測（e2e/outer-alert-live-wait.spec.js） */
+.oalv-wait-table--pre { min-height: 2.5rem; }
+.oalv-wait-table--wait, .oalv-wait-table--after { min-height: 33rem; }
+.oalv-wait-rest--pre { min-height: 11rem; }
+.oalv-wait-rest--wait { min-height: 24.5rem; }
+.oalv-wait-rest--after { min-height: 45rem; }
 .oalv-axis, .oalv-row { display: grid; grid-template-columns: 9.4em minmax(0, 1fr) 3em; column-gap: 10px; align-items: center; }
 .oalv-axis { color: var(--text-secondary); margin-bottom: 8px; }
 .oalv-axis span { font-size: var(--font-size-sm); }
@@ -63,8 +66,10 @@
 .oalv-win--morning { gap: 10px; font-size: var(--font-size-sm); color: var(--text-secondary); }
 
 @media (min-width: 1200px) {
-  .oalv--wait-wait { min-height: 36rem; }
-  .oalv--wait-after { min-height: 49.5rem; }
   .oalv-row, .oalv-axis { grid-template-columns: 11em minmax(0, 1fr) 3em; }
   .oalv-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 1fr); column-gap: 32px; align-items: start; }
+  .oalv-cols--one { display: block; max-width: 720px; }
+  .oalv-wait-table--wait, .oalv-wait-table--after { min-height: 34rem; }
+  .oalv-wait-rest--wait { min-height: 26rem; }
+  .oalv-wait-rest--after { min-height: 46.75rem; }
 }

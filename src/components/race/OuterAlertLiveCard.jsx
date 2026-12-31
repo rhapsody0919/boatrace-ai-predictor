@@ -4,6 +4,7 @@
  * status は useOuterAlertLive の値。"after"（展示後の値がある）・"waiting"（締切前でまだ無い）・"none"（締切の後で無い）・"error"
  */
 // i18n-allow-file: AI予想の節は ja だけ（呼び出し側が i18n.resolvedLanguage === "ja" のときだけ描く）
+import { Fragment } from "react";
 import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
 import InlineFetchError from "../InlineFetchError";
@@ -134,7 +135,7 @@ function Exhibition({ raceId, players, weather, live, closed, data, alert, child
   const oneColumn = (body) => (
     <>
       {body}
-      {alert}
+      <Fragment key="alert">{alert}</Fragment>
       {children}
     </>
   );
@@ -145,12 +146,15 @@ function Exhibition({ raceId, players, weather, live, closed, data, alert, child
   const input = storyInput({ raceId, players, weather, live, ...data });
   const story = exhibitionStory(input);
   return (
-    <div className="oalv-cols">
+    // 率の表が無ければ、PC でも1列（右の列が空くため）
+    <div className={story.cards.length ? "oalv-cols" : "oalv-cols oalv-cols--one"}>
       <div>
-        <h4>{word("time")}</h4>
-        <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} />
-        <KeyValues rows={story.facts} />
-        {alert}
+        <Fragment key="table">
+          <h4>{word("time")}</h4>
+          <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} />
+          <KeyValues rows={story.facts} />
+        </Fragment>
+        <Fragment key="alert">{alert}</Fragment>
       </div>
       <div>
         {story.cards.map((card) => (
@@ -168,24 +172,40 @@ export default function OuterAlertLiveCard(props) {
   return <Card {...props} />;
 }
 
+/** 読み込み中: アラートはそのまま出し、展示の表と率の所だけ高さを取る（stage は展示の前・計算待ち・展示後） */
+function Waiting({ stage, alert }) {
+  return (
+    <div className={stage === "pre" ? undefined : "oalv-cols"}>
+      <div>
+        <div key="table" className={`oalv-wait-table--${stage}`} />
+        <Fragment key="alert">{alert}</Fragment>
+      </div>
+      <div className={`oalv-wait-rest--${stage}`} />
+    </div>
+  );
+}
+
 function Card({ raceId, status, closed, morning, live, players, weather, stage, retry, alert }) {
   const after = status === "after";
   const data = useExhibitionCardData(raceId, players, after);
-  if (data.status === "loading")
-    return <section className={`oapc-card oalv oalv--wait oalv--wait-${stage}`} data-testid="oalv" aria-busy="true" />;
+  const loading = data.status === "loading";
   const absent = new Set((data.basics ?? []).filter((r) => r.absent).map((r) => r.boat));
   return (
-    <section className="oapc-card oalv" data-testid="oalv">
+    <section className="oapc-card oalv" data-testid="oalv" aria-busy={loading}>
       <h3>
         {word("title")}
         <TermHintButton termKey="outerAlertLive" explanation={helpText({ raceId, weather, live: after ? live : null, data })} />
       </h3>
       {status === "error" && <InlineFetchError message="展示後の予想を読み込めませんでした" onRetry={retry} />}
-      <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} alert={alert}>
-        <Forecast status={status} morning={morning} live={live} absent={absent} />
-        {after && <KeyValues rows={[{ label: { key: "hitRate" }, value: { key: "hitRateNone" } }]} />}
-        <p className="oalv-disc">{word("disclaimerShort")}</p>
-      </Exhibition>
+      {loading ? (
+        <Waiting stage={stage} alert={alert} />
+      ) : (
+        <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} alert={alert}>
+          <Forecast status={status} morning={morning} live={live} absent={absent} />
+          {after && <KeyValues rows={[{ label: { key: "hitRate" }, value: { key: "hitRateNone" } }]} />}
+          <p className="oalv-disc">{word("disclaimerShort")}</p>
+        </Exhibition>
+      )}
     </section>
   );
 }
