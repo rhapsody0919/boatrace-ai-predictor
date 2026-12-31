@@ -53,7 +53,8 @@ function topOf(input, data) {
     const rows = [0, 3, 6]
       .filter((i) => list[i + 2])
       .map((i) => ({ boat: list[i], way: list[i + 1], count: list[i + 2] }));
-    return { at, pair, scope, total, rows };
+    // 末尾は、多い順の1つ目・2つ目の艇の勝ちの数
+    return { at, pair, scope, total, rows, wins: list.at(-1) };
   }
   return null;
 }
@@ -70,6 +71,17 @@ function breakdownOf({ at, pair, total }, loss) {
     })
     .sort(byBoat)
     .map((r) => withRate(r, total));
+}
+
+// 閉じた面の行は艇ごと: その艇の勝ちの割合と、名指した決まり手の割合
+function byWinner(named, wins, total) {
+  return [...new Set(named.map((r) => r.boat))].map((boat) => {
+    const ways = named
+      .filter((r) => r.boat === boat)
+      .map((r) => ({ way: r.way, rate: r.count / total }));
+    const label = `${MARK[boat]}の勝ち`;
+    return { boat, label, rate: wins.get(boat) / total, ways };
+  });
 }
 
 const withRate = (r, total) => ({
@@ -92,9 +104,11 @@ export function lossLine(input, data) {
   const at =
     scope === "全国" ? "全国では、①が負けた時は" : `${scope}で①が負けた時は、`;
   const text = `${at}${clear ? nameOf(first) : bothOf(first, second)}が多かった`;
+  const named = clear ? [first] : [first, second];
+  const wins = new Map(rows.slice(0, 2).map((r, i) => [r.boat, found.wins[i]]));
   return {
     family: "loss",
-    boats: clear ? [first.boat] : [first.boat, second.boat],
+    boats: named.map((r) => r.boat),
     text,
     rate: first.count / total,
     n: total,
@@ -102,11 +116,12 @@ export function lossLine(input, data) {
     refLabel: nameOf(second),
     refRate: second.count / total,
     // 閉じた面に割合を出す行（1つ名指しは1行、並べる時は2行）
-    shown: (clear ? [first] : [first, second]).map((r) => withRate(r, total)),
+    shown: named.map((r) => withRate(r, total)),
+    winners: byWinner(named, wins, total),
     breakdown: breakdownOf(found, data.loss),
     basis: pairBasis(input),
     label: nameOf(first),
-    countText: `${scope} / 同じ級（①${input.boats[0].grade}・②${input.boats[1].grade}） / ①負け / ${total.toLocaleString("ja-JP")}レース`,
+    countText: `${scope} / ①${input.boats[0].grade}・②${input.boats[1].grade}のレース / ①負け / ${total.toLocaleString("ja-JP")}レース`,
     even: false,
     condition: null,
     period: null,
