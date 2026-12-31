@@ -24,6 +24,7 @@ export const RELAY_TABLES = new Set([
   "exhibition_time_top_stats",
   "venues",
   "venue_motor_start_dates",
+  "outer_alert_live",
 ]);
 
 const ACCEPT_OBJECT = "application/vnd.pgrst.object+json";
