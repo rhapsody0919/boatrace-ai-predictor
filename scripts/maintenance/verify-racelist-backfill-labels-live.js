@@ -19,7 +19,7 @@ const BOATS = [["静岡", 0, 0], ["東京", 1, 0], ["群馬", 0, 0], ["滋賀", 
 const rowsOf = (over = {}) => BOATS.map(([branch, f_count, l_count], i) => ({ race_id: RID, boat_number: i + 1, branch, f_count, l_count, ...over }));
 
 const ok = { match: 300, mismatch: 0, lost: 0 };
-const V0 = { phase: "done", a: { cols: { branch: ok, f_count: ok, l_count: ok } }, labels: { cols: { "進入固定": ok, "安定板使用": ok, race_distance_m: ok } } };
+const V0 = { phase: "done", a: { cols: { branch: ok, f_count: ok, l_count: ok } }, labels: { cols: { "進入固定": ok, "安定板使用": ok, race_distance_m: ok }, stabilizer: { match: 300, lost: 0, extra: 0, negDay: 374 } } };
 
 async function run({ condition = null, boats = rowsOf(), html = PAGE, mode = "live", v0 = V0, prev = null, differs } = {}) {
   const store = { condition, filled: [], rows: [], progress: [], off: [], urls: [] };
@@ -39,6 +39,7 @@ async function run({ condition = null, boats = rowsOf(), html = PAGE, mode = "li
     setModeOff: async (_c, _job, reason) => store.off.push(reason),
     listStoredRaceIds: async () => [],
     listLabeledRaceIds: async () => [],
+    listLabelRows: async () => [],
   };
   const politeFetch = async (url) => (store.urls.push(url), { status: 200, text: async () => html });
   const cursor = { date: "2026-09-21", v0, ...(differs ? { differs } : {}) };
@@ -80,8 +81,8 @@ test("札・距離の V0 が終わっていない・落ちた・件数不足な�
   const bad = { match: 290, mismatch: 10, lost: 0 };
   for (const [v0, want] of [
     [{ ...V0, phase: "b" }, /落ちた: なし、合否なし: 進入固定・安定板使用・race_distance_m/],
-    [{ ...V0, labels: { cols: { ...V0.labels.cols, "安定板使用": bad } } }, /落ちた: 安定板使用、合否なし: なし/],
-    [{ ...V0, labels: { cols: { ...V0.labels.cols, "進入固定": { match: 149, mismatch: 0, lost: 0 } } } }, /合否なし: 進入固定）/],
+    [{ ...V0, labels: { cols: { ...V0.labels.cols, "安定板使用": bad }, stabilizer: { ...V0.labels.stabilizer, extra: 10 } } }, /落ちた: 安定板使用、合否なし: なし/],
+    [{ ...V0, labels: { ...V0.labels, cols: { ...V0.labels.cols, "進入固定": { match: 149, mismatch: 0, lost: 0 } } } }, /合否なし: 進入固定）/],
   ]) {
     const { store } = await run({ v0 });
     assert.deepEqual([store.urls.length, store.filled.length, store.off.length], [0, 0, 1]);
