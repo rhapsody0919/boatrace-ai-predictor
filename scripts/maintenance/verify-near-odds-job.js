@@ -110,18 +110,18 @@ for (const sec of [0, 27, 59]) {
 // 書かない応答: 締切以後の受け取り・締切時オッズ・発売前・締切の食い違い・解析0件
 {
   const cases = [
-    ["締切ちょうどの受け取り", { start: "09:08:00", offset: -2, latencySec: 60 }, "no_values"],
-    ["締切時オッズ", { start: "09:07:30", html: FINAL }, "no_values"],
+    ["締切ちょうどの受け取り", { start: "09:08:00", offset: -2, latencySec: 60 }, "no_values", /締切以後/],
+    ["締切時オッズ", { start: "09:07:30", html: FINAL }, "no_values", /締切時オッズ/],
     ["発売前", { start: "09:07:30", html: "<html><body></body></html>" }, "no_values"],
     ["締切の食い違い", { start: "09:12:30", startTime: "09:15:00" }, "no_values"],
     ["解析0件", { start: "09:07:30", html: '<table><tr><td class="oddsPoint">1.0</td></tr></table>' }, "error"],
     ["403", { start: "09:07:30", status: 403 }, "error"],
     ["429", { start: "09:07:30", status: 429 }, "error"],
   ];
-  for (const [label, options, outcome] of cases) {
+  for (const [label, options, outcome, reason = /./] of cases) {
     const r = await run(options);
     assert.equal(r.result.outcome, outcome, label);
-    assert.ok(r.result.error, label);
+    assert.match(r.result.error, reason, label);
     assert.equal(r.rows.length, 0, label);
     assert.equal(r.result.rowsWritten, 0, label);
   }
