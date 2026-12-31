@@ -892,8 +892,10 @@
     "noPrevRace": "沒有上一場比賽",
     "noNextRace": "沒有下一場比賽"
   },
-  "flyingRowsReload": "重新讀取 F、L",
-  "flyingRowsReloadAria": "重新讀取 F、L（次數讀取失敗）",
+  "flyingRowsFailed": "無法讀取F、L",
+  "flyingRowsStillFailed": "仍無法讀取",
+  "flyingRowsRetry": "重新讀取",
+  "flyingRowsOfficial": "官方出賽表",
   "flyingRowsLoading": "讀取中…",
   "raceSummary": {
     "title": "出賽6艇",

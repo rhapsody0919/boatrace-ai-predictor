@@ -74,8 +74,7 @@ test("印は再読み込みと読め、44px で押せて、取り直しの間は
   const mark = page.locator(".race-entrants__head .flying-rows-missing");
   await expect(mark).toBeVisible({ timeout: 30000 });
   await expect(page.locator(".data-race-table")).toBeVisible();
-  await expect(mark).toHaveText("F・L を再読み込み ↻", { useInnerText: true });
-  await expect(mark).toHaveAccessibleName(/読み込めませんでした/);
+  await expect(mark).toHaveText("F・L を読み込めません ↻ 再読み込み", { useInnerText: true });
   await mark.scrollIntoViewIfNeeded();
   const box = await mark.boundingBox();
   // 見た目の枠の 5px 上も、この印が受ける（押せる高さ 44px）
@@ -93,5 +92,8 @@ test("印は再読み込みと読め、44px で押せて、取り直しの間は
   expect((await mark.boundingBox()).width).toBe(box.width);
   release();
   await expect(mark).toBeEnabled();
-  await expect(mark).toHaveText("F・L を再読み込み ↻", { useInnerText: true });
+  await expect(mark).toHaveText("まだ読み込めません ↻ 再読み込み", { useInnerText: true });
+  const official = page.locator(".race-entrants__head .flying-rows-missing__official");
+  await expect(official).toHaveAttribute("href", /racelist\?rno=11&jcd=12&hd=20261205$/);
+  await expect(official).toHaveAttribute("target", "_blank");
 });

@@ -3020,8 +3020,10 @@
     "noPrevRace": "前のレースなし",
     "noNextRace": "次のレースなし"
   },
-  "flyingRowsReload": "F・L を再読み込み",
-  "flyingRowsReloadAria": "F・L を再読み込み（本数を読み込めませんでした）",
+  "flyingRowsFailed": "F・L を読み込めません",
+  "flyingRowsStillFailed": "まだ読み込めません",
+  "flyingRowsRetry": "再読み込み",
+  "flyingRowsOfficial": "公式の出走表",
   "flyingRowsLoading": "読み込み中…",
   "raceSummary": {
     "title": "出走6艇",

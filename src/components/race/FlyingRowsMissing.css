@@ -6,7 +6,7 @@
   align-items: center;
   justify-items: center;
   min-height: 32px;
-  margin: 0.25rem 0;
+  margin: 0;
   padding: 0.2rem 0.6rem;
   background: var(--surface-card);
   border: 1px solid var(--color-warning);
@@ -16,6 +16,22 @@
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* 公式へのリンクは、入らなければ次の行 */
+.flying-rows-missing-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+.flying-rows-missing__official {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--color-info-text);
+  font-size: 0.75rem;
+  text-decoration: underline;
 }
 
 .flying-rows-missing > span {

@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 let retryCount = 0;
 let retrying = false;
 const failedRaceIds = new Set();
+const failedAgainRaceIds = new Set(); // 押した取り直しがまた失敗したレース。読めたら消える
 const listeners = new Set();
 const subscribe = (listener) => {
   listeners.add(listener);
@@ -24,6 +25,8 @@ export const retryFlyingRows = () => {
 export const setFlyingRowsFailed = (raceId, failed) => {
   const wasRetrying = retrying;
   retrying = false;
+  if (!failed) failedAgainRaceIds.delete(raceId);
+  else if (wasRetrying && failedRaceIds.has(raceId)) failedAgainRaceIds.add(raceId);
   if (failed === failedRaceIds.has(raceId)) {
     if (wasRetrying) notify();
     return;
@@ -53,5 +56,12 @@ export const useFlyingRowsRetrying = () =>
   useSyncExternalStore(
     subscribe,
     () => retrying,
+    () => false,
+  );
+/** 取り直してもまた失敗した */
+export const useFlyingRowsFailedAgain = (raceId) =>
+  useSyncExternalStore(
+    subscribe,
+    () => failedAgainRaceIds.has(raceId),
     () => false,
   );
