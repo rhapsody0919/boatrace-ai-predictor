@@ -106,9 +106,21 @@ export async function listStoredRows(client, raceId) {
 
 /** V0: 1レースの本体の札と距離（行が無ければ null） */
 export async function listStoredCondition(client, raceId) {
-  const { data, error } = await client.from("race_conditions").select("race_labels, race_distance_m").eq("race_id", raceId).maybeSingle();
+  const { data, error } = await client.from("race_conditions").select("race_labels, race_distance_m, wind_speed, wave_height").eq("race_id", raceId).maybeSingle();
   if (error) throw new Error(`race_conditions の読み取りに失敗しました: ${error.message}`);
   return data ?? null;
+}
+
+/** V0: 札の列が NULL でないレース（札なしの対照を選ぶ元。1000 行を越える期間があるので range の輪で読む） */
+export async function listLabelRows(client, from, to) {
+  const out = [];
+  for (let at = 0; ; at += PAGE) {
+    const rows = must("race_conditions の札の読み取りに失敗しました",
+      await client.from("race_conditions").select("race_id, race_labels").not("race_labels", "is", null)
+        .gte("race_id", from).lte("race_id", `${to}-99-99`).order("race_id").range(at, at + PAGE - 1));
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+  }
 }
 
 /** V0: 保存済みの札のどれかを持つレース。1000 行で切れたら数え漏れになるので throw */
