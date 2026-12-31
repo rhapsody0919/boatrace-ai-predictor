@@ -444,7 +444,10 @@ export default function RacerPerformanceStats({
             推移を表示するにはデータが不足しています
           </p>
         )}
-        <ExhibitionChart view={view} vcActive={vcActive} vcLabel={vcLabel} />
+        <ExhibitionChart
+          {...{ view, vcActive, vcLabel }}
+          historyPending={vc.snapshotHistoryState === "loading"}
+        />
         <StTrendChart
           {...{ view, vcActive, vcLabel }}
           base={stCompare(vcData)}
