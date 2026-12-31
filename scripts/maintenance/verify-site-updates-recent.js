@@ -20,6 +20,10 @@ assert.deepEqual(SITE_UPDATES_RECENT, SITE_UPDATES.slice(0, SITE_UPDATES_RECENT.
 
 // 今つくっている物は本体の分のファイルが持ち、全件の側は同じ物を出し直す
 assert.equal(SITE_MAKING, RECENT_MAKING);
-assert.ok(SITE_MAKING.length > 0 && SITE_MAKING.every((m) => m.id && m.title), "SITE_MAKING は id と title を持つ");
+assert.ok(SITE_MAKING.length > 0, "今つくっている物は1件以上");
+for (const m of SITE_MAKING) {
+  assert.match(m.id, /^[a-z0-9-]+$/, "SITE_MAKING の id は英小文字・数字・ハイフン");
+  assert.ok(m.title, `SITE_MAKING の ${m.id} に title が無い`);
+}
 
 console.log(`OK 本体の分 ${SITE_UPDATES_RECENT.length} 件に ${cutoff} 以降の全件が入っている（全 ${SITE_UPDATES.length} 件）`);
