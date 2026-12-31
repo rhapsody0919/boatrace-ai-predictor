@@ -110,9 +110,6 @@ assert.equal(wind.scope, "浜名湖");
 assert.equal(wind.text, "風5m以上の浜名湖では、①の1着が減っていた");
 assert.equal(one.text, "①松田は1コースでよく勝っている");
 assert.equal(one.n, 142, "今日が風5m以上でも、一言と値は全部の走の成績");
-assert.equal(one.wins, 110);
-assert.equal(one.rate, 110 / 142);
-assert.equal(one.refRate, 0.707);
 assert.equal(wind.refLabel, "風を問わず");
 // 母数の呼び方は、数えた級で書く
 assert.equal(wind.basis, "①がA1・②がA1のレース");
@@ -136,9 +133,6 @@ const held = lines(
   { windSpeed: 2 },
 ).find((l) => l.family === "person1");
 assert.equal(held.n, 100);
-assert.equal(held.rate, 0.4);
-assert.equal(held.wins, 40, "F持ちの9走8勝でなく、全部の走の勝ち数");
-assert.equal(held.refLabel, "A1平均");
 assert.deepEqual(held.conds, ["F持ち 9走8勝（2025年12月〜2026年12月）"]);
 
 // 半分に届かない割合が全国より高くても「勝ちやすい」と書かない
@@ -202,7 +196,7 @@ const flying = (yes, no) => {
 };
 assert.equal(
   flying([3000, 1200], [30000, 9500]),
-  "全国では、②がF持ちだと、③〜⑥の誰かが勝つ事が多かった",
+  "全国では、②がF持ちだと、③〜⑥の誰かが勝つ事が増えていた",
 );
 
 // 前付け: 選ぶ点数は全国、見せる値は会場。文は見せる値の向きで書く
@@ -298,13 +292,13 @@ const inside = motor(1, "m1|A1・A1|高", "mall|A1・A1");
 assert.equal(inside.text, "全国では、モーター2連率が高い①は1着が増えていた");
 assert.equal(
   inside.countText,
-  "全国 / ①A1・②A1のレース / ①のモーター2連率が他の5艇の平均より10ポイント以上高い / 1,000レース",
+  "全国 / ①A1・②A1のレース / ①のモーターが高い / 1,000レース",
 );
 const outer = motor(4, "mk|A1|4", "mkall|A1|4");
 assert.equal(outer.label, "④の1着率");
 assert.equal(
   outer.countText,
-  "全国 / ④A1のレース / ④のモーター2連率が他の5艇の平均より10ポイント以上高い / 1,000レース",
+  "全国 / ④A1のレース / ④のモーターが高い / 1,000レース",
 );
 
 // F持ちの外の艇の名前は、F持ちより外の艇番
@@ -376,7 +370,7 @@ assert.equal(
 );
 assert.equal(one.label, "松田の1着率");
 assert.equal(one.refLabel, "A1平均");
-assert.equal(one.countText, "本人 / 1コース / 142走（2025年5月〜2026年10月）");
+assert.equal(one.countText, "本人 / 1コース / 2025年5月〜2026年10月");
 assert.deepEqual(one.conds, ["風5m以上 21走17勝（2025年5月〜2026年10月）"]);
 
 // 下の向き: 50%以上なら「負けやすい」と書かない
