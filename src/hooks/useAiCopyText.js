@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useRaceAnalysisData } from "./useRaceAnalysisData";
 import { useSixBoatCourseStats } from "./useSixBoatCourseStats";
 import { useRaceEntryFlyingRows } from "./useRaceEntryFlyingRows";
+import { useFlyingRowsFailed } from "./flyingRowsStore.js";
 import { useCurrentMeetFlyingBoats } from "./useCurrentMeetFlyingBoats";
 import { getAnalogyFacts } from "../services/analogyService.js";
 import { getRacerScopedRaceStats } from "../services/racerQueries2.js";
@@ -295,6 +296,7 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // 二重に取得してしまう（BOA-265でDataRaceTable側にvenueCodeを追加した際に発覚）
   const analysis = useRaceAnalysisData(raceId, { venueCode });
   const flyingRows = useRaceEntryFlyingRows(raceId);
+  const flyingFailed = useFlyingRowsFailed(raceId);
   const currentMeetFlying = useCurrentMeetFlyingBoats(raceId);
   const originalExhibition = useOriginalExhibition(raceId);
   const players = sortedPlayers(prediction);
@@ -303,11 +305,7 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // 買い目の相談の選び（帯の「変える」の中で選ぶ。コピー・全文で同じ値を使う）
   const [betsPref] = useAiCopyBets();
 
-  const courseStats = useSixBoatCourseStats({
-    raceDate: raceId?.slice(0, 10),
-    venueCode,
-    players,
-  });
+  const courseStats = useSixBoatCourseStats({ raceDate: raceId?.slice(0, 10), venueCode, players });
 
   // scope: 渡す範囲の2段。TABLE は出走表データだけ、RYUJIN（既定）は龍神の集計も（帯で選んだ範囲が既定）。
   // research: loadResearch の結果。まだ取っていない（null）ときは龍神の集計の節を入れない。
@@ -335,7 +333,7 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
         t,
         players,
         analysis,
-        { rows: flyingRows, currentMeet: currentMeetFlying },
+        { rows: flyingRows, failed: flyingFailed, currentMeet: currentMeetFlying },
         raceId,
         originalExhibition,
         courseStats,
@@ -381,6 +379,8 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
     buildTextWithResearch,
     // 展示が出たか（true/false。取得に失敗して分からないときは null）。帯の「展示前」「展示を反映」の札に使う
     exhibitionPublished: isExhibitionPublished(analysis),
+    // F・L の読みが終わるまで押せない（F なしの文面を渡さない）。失敗は文面に書いてコピーできる
+    copyPending: !flyingFailed && flyingRows === null,
     isReady:
       players.length > 0 &&
       !analysis.loading &&

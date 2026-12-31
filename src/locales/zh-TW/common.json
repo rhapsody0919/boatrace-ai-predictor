@@ -3272,6 +3272,8 @@
     "nameJoin": "、"
   },
   "aiCopy": {
+    "flyingMissingRow": "{{label}}（F、L 次數尚未取得，不代表沒有）",
+    "flyingMissingNotice": "現在複製的話，F、L次數會寫為尚未取得",
     "bannerLabel": "複製給AI使用",
     "bannerCatchphrase": "讓你的AI也能分析！",
     "toastSuccess": "已複製",
@@ -3355,6 +3357,7 @@
     "cardDescData": "貼上後自行提問",
     "cardBetsPoints": "{{n}}組以內",
     "cardCopy": "複製",
+    "cardPreparing": "準備中",
     "bandDisclaimer": "不保證\n結果",
     "chipHeadingCards": "改用這個問題複製",
     "cardDone": "已複製",
