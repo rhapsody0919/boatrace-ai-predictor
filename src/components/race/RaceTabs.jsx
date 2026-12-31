@@ -26,12 +26,13 @@
  * 768px 以上は1段にし、どのタブも1手で押せるようにした。横スクロール・右端のフェード・「›」は無くした。
  * タブを押しても内容が画面の外になる件は、ユーザーの操作で切り替えたときだけタブの位置まで縦に戻す（以前のまま）
  */
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { trackEvent } from "../../utils/analytics";
 import { useResumeWatcher } from "../../hooks/useResumeRefresh.js";
 import InlineFetchError from "../InlineFetchError";
 import { useIdlePrefetch } from "./partPrefetch";
+import { UnderTabsSlot } from "./tabsSlot.js";
 import "./RaceTabs.css";
 
 // 選択中のタブIDの状態と、その初回計測・defaultTabId 変化時のリセット
@@ -164,6 +165,7 @@ function RaceTabs({
 }) {
   const { t } = useTranslation();
   const resume = useResumeWatcher();
+  const underTabs = useContext(UnderTabsSlot);
   const [activeId, setActiveId] = useActiveTabId(
     tabs,
     defaultTabId,
@@ -220,6 +222,7 @@ function RaceTabs({
         barRef={barRef}
         onSelect={handleSelect}
       />
+      {underTabs}
       <div className="race-tabs-panel" role="tabpanel">
         {activeTab?.content}
       </div>
