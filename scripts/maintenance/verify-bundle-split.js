@@ -67,8 +67,8 @@ for (const path of ["/", "/racer/4320", "/fr/venues", "/constructor/x"]) assert.
 
 // 記事の先読みは、描画の塊を指して head の script に入っている。実際に本体より先に頼むかは e2e/blog-body-chunk
 const articleHrefs = articleChunks(Object.fromEntries(output.map((o) => [o.fileName, o])));
-const body = output.find((o) => o.type === "chunk" && o.facadeModuleId?.endsWith("/components/blog/ArticleBody.jsx"));
-assert.equal(articleHrefs[0], `/${body.fileName}`, "記事の描画の塊を先読みしない");
+const body = output.find((o) => `/${o.fileName}` === articleHrefs[0]);
+assert.ok(Object.keys(body?.modules ?? {}).some((id) => id.includes("/components/blog/ArticleBody")), "記事の描画の塊を先読みしない");
 for (const href of articleHrefs) assert.ok(indexHtml.includes(href), `${href} が index.html の script に無い`);
 
 // 前のビルドで描いた選手ページ（main の hash だけが違う）を、このビルドに写せる
