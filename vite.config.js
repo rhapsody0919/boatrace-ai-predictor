@@ -4,6 +4,7 @@ import { buildImageDimensions } from './scripts/lib/blogImageDimensions.js'
 import { e2eCoverageBuildPlugins } from './scripts/lib/e2eCoverageBuild.js'
 import { shellVersionTags } from './src/pure/shellVersion.js'
 import { localeChunks, localePreloadTags } from './src/pure/localePreload.js'
+import { articleChunks, articlePreloadTags } from './src/pure/articlePreload.js'
 
 // 開発サーバーにはVercelのEdge Function(api/)が無く、/api/*がindex.htmlを返してJSON解析に
 // 失敗し、フロントが本番では使われないフォールバック(Supabase直接クエリ)へ落ちていた。
@@ -44,6 +45,12 @@ const localePreloadPlugin = {
   transformIndexHtml: (_html, { bundle }) => localePreloadTags(localeChunks(bundle)),
 }
 
+// 記事を直に開いた時は、markdown の描画の塊を本体と同時に取り始める（src/pure/articlePreload.js）
+const articlePreloadPlugin = {
+  name: 'article-preload',
+  transformIndexHtml: (_html, { bundle }) => articlePreloadTags(articleChunks(bundle)),
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // 網羅のビルド（E2E_SOURCEMAP=1 の build:e2e）だけ、訳のキーと CSS の境の印を記録する（docs/design/e2e-selected-scope/design.md 8章）
@@ -51,6 +58,7 @@ export default defineConfig({
     react(),
     shellVersionPlugin,
     localePreloadPlugin,
+    articlePreloadPlugin,
     blogImageDimensionsPlugin(),
     ...(process.env.E2E_SOURCEMAP === '1' ? e2eCoverageBuildPlugins() : []),
   ],
