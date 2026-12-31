@@ -39,6 +39,36 @@ function RowPct({ it, past, liveOn }) {
   return text ? <b className="outer-alert__pct">{text}</b> : null;
 }
 
+/** 行の右の割合（結果が出た行は着）、下の段の過去の実績、朝と展示後の印 */
+function RowFigures({ it, past, result, liveOn, label }) {
+  return (
+    <>
+      <span className="outer-alert__fig">
+        {result ? (
+          <span className={`outer-alert__rank${result.hit ? " outer-alert__rank--hit" : ""}`} data-testid="outer-alert-result">
+            {result.hit ? "✓ " : ""}
+            {result.text}
+          </span>
+        ) : (
+          <RowPct {...{ it, past, liveOn }} />
+        )}
+      </span>
+      {/* 呼び名は行の下の段（右の列に入れると選手名が折れる） */}
+      {past && (
+        <small className="outer-alert__past">
+          {label} {result ? pct(past.hit, past.n) : <span className="outer-alert__nw">{fmt(past.n)}件中{fmt(past.hit)}件</span>}
+        </small>
+      )}
+      {liveOn && !result && (
+        <small className="outer-alert__past">
+          <LivePast boat={it.boat} />
+        </small>
+      )}
+      {liveOn !== null && <OuterAlertMarks morningOn={it.past !== null} liveOn={liveOn} />}
+    </>
+  );
+}
+
 /** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
 export function AlertRow({ it, entries, result = null, labels = [], liveOn = null, morning = false, morningTag = false }) {
   const { t } = useTranslation();
@@ -73,29 +103,7 @@ export function AlertRow({ it, entries, result = null, labels = [], liveOn = nul
           </span>
           <RacerLabelBundle labels={labels} flat />
         </span>
-        <span className="outer-alert__fig">
-          {result ? (
-            <span className={`outer-alert__rank${result.hit ? " outer-alert__rank--hit" : ""}`} data-testid="outer-alert-result">
-              {result.hit ? "✓ " : ""}
-              {result.text}
-            </span>
-          ) : (
-            <RowPct {...{ it, past, liveOn }} />
-          )}
-        </span>
-        {/* 呼び名は行の下の段（右の列に入れると選手名が折れる） */}
-        {(past || (liveOn && !result)) && (
-          <small className="outer-alert__past">
-            {past ? (
-              <>
-                {label} {result ? pct(past.hit, past.n) : <span className="outer-alert__nw">{fmt(past.n)}件中{fmt(past.hit)}件</span>}
-              </>
-            ) : (
-              <LivePast boat={it.boat} />
-            )}
-          </small>
-        )}
-        {liveOn !== null && <OuterAlertMarks morningOn={it.past !== null} liveOn={liveOn} />}
+        <RowFigures {...{ it, past, result, liveOn, label }} />
       </Link>
     </li>
   );
