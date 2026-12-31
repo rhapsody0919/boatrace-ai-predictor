@@ -24,5 +24,6 @@ export function preloadHref(chunks, pathname) {
 export const localePreloadTags = (chunks) => {
   if (Object.keys(chunks).length === 0) return [];
   const script = `(function(){var p=(${preloadHref})(${JSON.stringify(chunks)},location.pathname);if(!p)return;var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=p;document.head.appendChild(l)})()`;
-  return [{ tag: "script", children: script, injectTo: "head" }];
+  // head の頭に置く。CSS の link の後だと script が CSS を待ち、先読みも本文の解析も止まる
+  return [{ tag: "script", children: script, injectTo: "head-prepend" }];
 };

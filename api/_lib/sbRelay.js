@@ -33,6 +33,8 @@ export const RELAY_TABLES = {
   exhibition_time_top_stats: "daily",
   venues: "static",
   venue_motor_start_dates: "static",
+  // 展示後の行は締切前に増える
+  outer_alert_live: "live",
 };
 
 /** 中継してよい RPC（STABLE だけ）。段1は無し */

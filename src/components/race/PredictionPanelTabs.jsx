@@ -50,6 +50,7 @@ import RaceOddsListTab from "./RaceOddsListTab";
 import RaceResult from "./RaceResult";
 import VenueTendencyPanel from "./VenueTendencyPanel";
 import "./RaceVenueTab.css";
+import { prefetchExhibitionChart } from "./partPrefetch";
 
 // 会場ページの部品は会場タブを開いたときだけ読む（レース詳細の最初の読み込みに会場の表・潮・風のデータを載せない）
 const VenueDayWaterCard = lazy(() => import("../venue/VenueDayWaterCard"));
@@ -211,6 +212,7 @@ function beforeInfoTab(c) {
   const { prediction, selectedRace } = c;
   return {
     id: "beforeInfo",
+    prefetch: prefetchExhibitionChart,
     label: c.t("raceTabs.beforeInfo"),
     sub: subLabel(c, "raceTabs.beforeInfoSub"),
     content: (

@@ -48,19 +48,23 @@ test("体重だけの欠けは対象にしない（絞り込み・済みの判�
 const counted = (match, mismatch) => ({ match, mismatch, filled: 0, lost: 0, bothNull: 0, skip: 0 });
 const PASSED = { weight_kg: counted(1775, 25), branch: counted(1800, 0), f_count: counted(1830, 0), l_count: counted(1830, 0) };
 
-async function live(cols) {
+const LABELS_PASSED = { cols: { "進入固定": counted(300, 0), "安定板使用": counted(300, 0), race_distance_m: counted(300, 0) } };
+
+async function live(cols, { ramp, page = { status: 200, text: async () => FULL } } = {}) {
   const calls = { fetch: 0, fill: 0, rows: [], off: [] };
   const io = {
     countTriedSince: async () => 0,
     listRetries: async () => [],
     listTargets: async (_c, date) => ({ targets: date === "2026-09-30" ? [{ raceId: RID, prev: null }] : [] }),
     listExisting: async () => rowsOf({}),
+    listStoredCondition: async () => ({ race_labels: [], race_distance_m: 1800 }),
+    fillCondition: async () => 0,
     writeFill: async (_c, rows) => ((calls.fill += 1), calls.rows.push(...rows), rows.length),
     upsertProgress: async () => {},
     setModeOff: async (_c, _job, reason) => calls.off.push(reason),
   };
-  const politeFetch = async () => ((calls.fetch += 1), { status: 200, text: async () => FULL });
-  const cursor = { date: "2026-09-30", ...(cols ? { v0: { phase: "done", a: { cols } } } : {}) };
+  const politeFetch = async () => ((calls.fetch += 1), page);
+  const cursor = { date: "2026-09-30", ...(ramp ? { ramp } : {}), ...(cols ? { v0: { phase: "done", a: { cols }, labels: LABELS_PASSED } } : {}) };
   const ctx = { mode: "live", now: () => new Date("2026-12-09T16:00:00Z"), politeFetch, client: {}, state: { cursor }, shouldStop: () => calls.fetch > 0 };
   return { res: await runRacelistBackfill(ctx, { io, pacer: { wait: async () => {} } }), calls };
 }
@@ -86,4 +90,26 @@ test("件数不足・V0 の数が無い列が書く列にあれば、取らず�
     assert.ok(calls.off[0].includes(`落ちた: なし、合否なし: ${want}`), calls.off[0]);
     assert.equal(res.report.alerts[0].key, "self_stopped");
   }
+});
+
+const RAMP = { stage: 1, cleanNights: 0, nightId: "2026-12-09", stopped: false, troubled: false, ceilingStage: null };
+
+test("関門の off は直し方を alert に書き、段（cursor.ramp）を止めた夜にしない", async () => {
+  const { res, calls } = await live({ ...PASSED, branch: counted(290, 10), l_count: counted(200, 0) }, { ramp: RAMP });
+  assert.match(calls.off[0], /落ちた列は plan\.js の nullColumns に足す/);
+  assert.match(calls.off[0], /shadow にして V0 を回す（V0 が終わっていれば cursor\.v0 を消してから）/);
+  assert.ok(res.report.alerts[0].text.includes(calls.off[0]));
+  assert.deepEqual(res.cursor.ramp, RAMP);
+});
+
+test("列の数が null でも off にする", async () => {
+  const { calls } = await live({ ...PASSED, f_count: null });
+  assert.deepEqual([calls.fetch, calls.fill, calls.off.length], [0, 0, 1]);
+  assert.match(calls.off[0], /落ちた: なし、合否なし: f_count/);
+});
+
+test("取得の側の off は段を止め、再開で cursor.ramp だけを消すと alert に書く", async () => {
+  const { res, calls } = await live(PASSED, { page: { status: 403, text: async () => "" } });
+  assert.match(calls.off[0], /再開の前に cursor\.ramp だけを消す/);
+  assert.equal(res.cursor.ramp.stopped, true);
 });

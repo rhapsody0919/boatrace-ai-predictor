@@ -4,7 +4,7 @@
  *
  * live: 本体の期（2025-12-03〜2026-09-30）を新しい日から、欠けのあるレースの出走表を2秒おきに取り、race_entries の欠けた列だけを埋め、
  *   台帳 backfill_progress（source=racelist）を進める。窓は JST 01:00〜03:00、1夜 1,000 → 3,000。
- * shadow: V0（設計 §5）。どのデータの表にも書かない。
+ * shadow: V0（設計 §5）。どのデータの表にも書かない。抜き取り（a）の後、保存済みの札のあるレースを全部（b）比べて札と距離を数える。
  * live の始めに V0 の合否と書く列を突き合わせ、通っていない列（落ちた・合否なし）を書く設定なら1件も取らず off。
  * 止め方（自分で off にするときも outcome ok で返し cursor を残す。共通ラッパは error のとき cursor を保存しない）:
  *   403（パスのブレーカー）・取り直し（retry）が続けて retryStreakToStop 件・取得の異常の起動が3回続く → ジョブ自身を off（再開はオーナー）。
@@ -15,6 +15,7 @@ import { createPacer } from "../boatcast/boatcastClient.js";
 import * as base from "../boatcast/oritenBackfillPlan.js";
 import { parseRaceListPage } from "../raceListParser.js";
 import * as plan from "./plan.js";
+import * as fields from "./labels.js";
 import * as defaultIo from "./io.js";
 
 export const RACELIST_BACKFILL_JOB = "racelist_backfill";
@@ -32,8 +33,10 @@ async function fetchOne(env, raceId) {
   await env.pacer.wait();
   try {
     const res = await env.ctx.politeFetch(plan.racelistUrl(raceId));
-    const parsed = res.status === 200 ? parseRaceListPage(await res.text()) : null;
-    return { status: res.status, entries: parsed?.entries.length ?? null, parsed };
+    const html = res.status === 200 ? await res.text() : null;
+    const parsed = html === null ? null : parseRaceListPage(html);
+    const page = parsed ? fields.readRaceFields(html, parsed.meta) : null;
+    return { status: res.status, entries: parsed?.entries.length ?? null, parsed, page };
   } catch (error) {
     if (error instanceof BreakerOpenError) return { status: null, breakerKey: error.hostKey, error: error.message };
     return { status: null, timedOut: true, error: error?.message ?? String(error) };
@@ -55,10 +58,24 @@ function markStopped(env, night, reason = null) {
   if (env.cursor.ramp) env.cursor.ramp = { ...env.cursor.ramp, stopped: true };
 }
 
-async function selfOff(env, run, reason, extra = {}) {
-  markStopped(env, false);
+async function turnOff(env, run, reason, extra = {}) {
   await env.io.setModeOff(env.ctx.client, RACELIST_BACKFILL_JOB, reason);
   return result(env, run, { ...extra, selfStopped: reason });
+}
+
+/** 取得の側の理由の off。段は「止めた夜」になり、cursor.ramp を消さずに再開すると1夜の上限が上がらない */
+function selfOff(env, run, reason, extra = {}) {
+  markStopped(env, false);
+  return turnOff(env, run, `${reason}。再開の前に cursor.ramp だけを消す（残すと1夜の上限が上がらない。cursor.v0 は消さない）`, extra);
+}
+
+/** live の始めの V0 の関門で off。取得先の異常ではないので段（cursor.ramp）には触れない */
+function v0Off(env, { failed, pending }) {
+  const fixes = [
+    failed.length && "落ちた列は plan.js の nullColumns に足す",
+    pending.length && "合否なしの列は mode を shadow にして V0 を回す（V0 が終わっていれば cursor.v0 を消してから）",
+  ].filter(Boolean);
+  return turnOff(env, null, `V0 に通っていない列が書く列に入っています（落ちた: ${failed.join("・") || "なし"}、合否なし: ${pending.join("・") || "なし"}）。直し方: ${fixes.join("。")}`);
 }
 
 async function finish(env, run, stop, extra = {}) {
@@ -99,8 +116,8 @@ async function preflight(env) {
   if (!win.inWindow) return result(env, null, { skipped: "outside_window" });
   if (cursor.stoppedNight === win.nightId) return result(env, null, { skipped: "stopped_tonight" });
   if (ctx.mode !== "live") return cursor.v0?.phase === "done" ? result(env, null, { skipped: "v0_done" }) : null;
-  const { failed, pending } = plan.v0Gate(cursor.v0?.a?.cols);
-  if (failed.length || pending.length) return selfOff(env, null, `V0 に通っていない列が書く列に入っています（落ちた: ${failed.join("・") || "なし"}、合否なし: ${pending.join("・") || "なし"}）`);
+  const gate = plan.v0Gate(cursor.v0?.a?.cols);
+  if (gate.failed.length || gate.pending.length) return v0Off(env, gate);
   await openRamp(env);
   return env.budget === 0 ? result(env, null, { skipped: "nightly_cap" }) : null;
 }
@@ -145,10 +162,24 @@ async function drain(env, run) {
   return null;
 }
 
+/** (b) 保存済みの札のあるレースのうち、(a) でまだ比べていない次の1件。尽きたら null */
+async function nextLabeledRace(env, run, v0) {
+  const { from, to } = fields.LABEL_V0_POLICY;
+  run.labeled ??= await env.io.listLabeledRaceIds(env.ctx.client, from, to, fields.LABEL_COLUMNS);
+  while (v0.k < run.labeled.length) {
+    const raceId = run.labeled[v0.k++];
+    if (!v0.seen.includes(raceId)) return raceId;
+  }
+  return null;
+}
+
 async function nextV0Race(env, run, v0) {
   const days = plan.v0Days();
   for (;;) {
-    if (v0.i >= days.length) return null;
+    if (v0.i >= days.length) {
+      v0.phase = "b";
+      return nextLabeledRace(env, run, v0);
+    }
     const { date, k } = days[v0.i];
     if (run.day !== date) Object.assign(run, { day: date, ids: plan.pickSpread(await env.io.listStoredRaceIds(env.ctx.client, date), k) });
     if (v0.j < run.ids.length) return run.ids[v0.j++];
@@ -156,9 +187,18 @@ async function nextV0Race(env, run, v0) {
   }
 }
 
+/** V0 の1レース分を数える。(a) は艇の4列と札・距離、(b) は札・距離だけ（艇の列の抜き取りを偏らせない） */
+async function tallyRace(env, v0, raceId, res) {
+  const { client } = env.ctx;
+  if (v0.phase === "a") v0.a = plan.tallyV0(v0.a, raceId, await env.io.listStoredRows(client, raceId), res.parsed.entries);
+  const stored = await env.io.listStoredCondition(client, raceId);
+  if (v0.phase === "a" && fields.LABEL_COLUMNS.some((c) => stored?.race_labels?.includes(c))) v0.seen.push(raceId);
+  v0.labels = fields.tallyRaceFields(v0.labels, raceId, stored, res.page);
+}
+
 /** shadow: V0（設計 §5）。数は cursor.v0.night で数え、1夜の上限を掛ける */
 async function shadowV0(env) {
-  const v0 = { phase: "a", i: 0, j: 0, a: {}, badPages: 0, ...(env.cursor.v0 ?? {}) };
+  const v0 = { phase: "a", i: 0, j: 0, k: 0, a: {}, labels: {}, seen: [], badPages: 0, ...(env.cursor.v0 ?? {}) };
   if (v0.night?.id !== env.win.nightId) v0.night = { id: env.win.nightId, n: 0 };
   env.cursor.v0 = v0;
   const run = { tried: 0 };
@@ -179,9 +219,10 @@ async function shadowV0(env) {
       v0.badPages += stop ? 0 : 1;
       continue;
     }
-    v0.a = plan.tallyV0(v0.a, raceId, await env.io.listStoredRows(env.ctx.client, raceId), res.parsed.entries);
+    await tallyRace(env, v0, raceId, res);
   }
-  return finish(env, run, stop, { v0: { phase: v0.phase, verdicts: plan.v0FillVerdicts(v0.a.cols), a: v0.a, badPages: v0.badPages } });
+  const verdicts = { ...plan.v0FillVerdicts(v0.a.cols), ...fields.raceFieldVerdicts(v0.labels.cols) };
+  return finish(env, run, stop, { v0: { phase: v0.phase, verdicts, a: v0.a, labels: v0.labels, badPages: v0.badPages } });
 }
 
 /**

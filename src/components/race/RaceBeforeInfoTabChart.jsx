@@ -4,11 +4,10 @@
  */
 import { useTranslation } from "react-i18next";
 import LazyChart from "../LazyChart";
+import { loadExhibitionBarChart } from "./partPrefetch";
 import { useMinWidth } from "../../hooks/useMinWidth";
 import { toNumber } from "./raceIndicators";
 import { bestOf } from "../../utils/bestOf";
-
-const loadExhibitionBarChart = () => import("./ExhibitionBarChart");
 
 // 展示タイム棒グラフ用データ（艇番順、未取得艇はnullのままバーを描かない）
 function buildExhibitionChartData(sortedPlayers, exhibitionTime, t) {

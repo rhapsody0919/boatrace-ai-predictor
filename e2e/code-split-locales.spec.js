@@ -99,3 +99,25 @@ test("ja のページには訳の先読みを足さない", async ({ page }) => 
   await expect(h1(page)).toBeVisible();
   await expect(page.locator('head link[href*="/assets/common-"]')).toHaveCount(0);
 });
+
+test("訳の先読みと本文の解析は、CSS を待たない", async ({ page }) => {
+  expect(process.env.E2E_SERVE, "head の script は build の束にだけ入る（E2E_SERVE=preview で回す）").toBe("preview");
+  let asked;
+  const locale = new Promise((resolve) => (asked = resolve));
+  await page.route(/\/assets\/common-[^/]*\.js/, (route) => {
+    asked();
+    return route.fallback();
+  });
+  // CSS は訳が頼まれるまで渡さない。script が CSS を待つ並びだと、ここで止まる
+  let releaseCss;
+  const css = new Promise((resolve) => (releaseCss = resolve));
+  await page.route(/\/assets\/main-[^/]*\.css/, async (route) => {
+    await css;
+    await route.fallback();
+  });
+  await page.goto("/en/", { waitUntil: "commit" });
+  await locale;
+  await expect(page.locator("#root")).toBeAttached();
+  releaseCss();
+  await expect(h1(page)).toBeVisible();
+});

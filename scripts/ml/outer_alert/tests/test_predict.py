@@ -9,8 +9,9 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from predict import MANIFEST, PERMS, band, cond_probs, cond_top, day_gate, from_export, gate, is_rookie, load_booster, predict, stage_feats, top3_prob, trifecta_probs  # noqa: E402
-from test_features import inp, race  # noqa: E402
+from features import M2_COLS, OWN_COLS, OWN_FACTS  # noqa: E402
+from predict import MANIFEST, PERMS, band, cond_probs, cond_top, day_gate, from_export, gate, is_rookie, load_booster, predict, stage_feats, top3_prob, trifecta_probs, win_probs  # noqa: E402
+from test_features import TABLE, inp, race, st  # noqa: E402
 
 MAN = {"lambda": [0.6, 0.5], "line": {"5": 0.6061, "6": 0.5095}, "band_edges": {"5": [0.6426, 0.6897], "6": [0.5530, 0.6165]},
        "rookie_rid_over": 5069, "day_gate": {"prev_has_result_ratio": 0.9, "course_coverage": 0.8}}
@@ -47,7 +48,7 @@ class Const:
 def test_predict_rows():
     """1レース1行、配列は6つ、新人の艇は p_top3_rookie を持ちアラートを出さない、関門で外したレースは書かない"""
     rs = [race("R1"), race("R2", bn=[1, 2, 3, 4, 5])]
-    out, skipped = predict(inp(rs, first_run={5100: "2026-10-01"}), MAN, Const(np.array([0.05, 0.05, 0.05, 0.05, 0.4, 0.4])), Const(0.2), [Const(1.0)], [Const(1.0)])
+    out, skipped = predict(inp(rs, first_run={5100: "2026-10-01"}), MAN, [Const(np.array([0.05, 0.05, 0.05, 0.05, 0.4, 0.4]))], Const(0.2), [Const(1.0)], [Const(1.0)])
     assert [s["race_id"] for s in skipped] == ["R2"] and len(out) == 1
     row = out[0]
     assert all(len(row[k]) == 6 for k in ("racer_ids", "p_win", "p_top2", "p_top3", "p_top3_rookie"))
@@ -58,6 +59,55 @@ def test_predict_rows():
     assert row["p_top3_rookie"] == [None] * 5 + [0.2] and row["alert6_band"] is None and row["alert5_band"] is not None
     assert row["alert5_band"] == band(row["p_top3"][4], MAN["line"]["5"], MAN["band_edges"]["5"])  # 札は表と同じ C1 の3着内で引く
     assert sum(row["p_win"]) == pytest.approx(1.0)
+
+
+class Seen(Const):
+    """渡された列を覚える"""
+
+    def predict(self, x):
+        self.x = x
+        return super().predict(x)
+
+
+def test_own_morning_kept_and_used():
+    """manifest に own があれば4列と回数を残す。win_own の時だけ木に入れ、残した値は木に入れた値と同じ。win_own なのに回数が無ければ止まる"""
+    args = (Const(0.2), [Const(1.0)], [Const(1.0)])
+    rows = [st(4004, "2026-10", 5, 7, 1, 3)]
+    man = {**MAN, "own": dict(table=TABLE, weight=40)}
+    m = Seen(1.0)
+    out, _ = predict(inp([race("R1")], st_all=rows), man, [m], *args)
+    assert list(m.x.columns) == M2_COLS and out[0]["own"]["facts"] == dict(cols=OWN_FACTS, rows=[[b, 7, 1, 3] if b == 5 else [b, 0, 0, 0] for b in range(1, 7)], **{"from": "2024-11-01", "to": "2026-11-09"})
+    m = Seen(1.0)
+    out, _ = predict(inp([race("R1")], st_all=rows), {**man, "win_own": True}, [m], *args)
+    assert list(m.x.columns) == M2_COLS + OWN_COLS and out[0]["own"]["cols"] == OWN_COLS and len(out[0]["x"][0]) == 34
+    assert json.loads(json.dumps(out[0]["own"]["rows"])) == m.x[OWN_COLS].to_numpy().tolist()
+    assert predict(inp([race("R1")]), man, [Const(1.0)], *args)[0][0]["own"] is None and predict(inp([race("R1")], st_all=rows), MAN, [Const(1.0)], *args)[0][0]["own"] is None
+    with pytest.raises(RuntimeError):
+        predict(inp([race("R1")]), {**man, "win_own": True}, [Const(1.0)], *args)
+    # 表に無い級: 使わない版は own=None で朝の行を書き、使う版は止まる
+    broken = {**man, "own": dict(table={}, weight=40)}
+    out, _ = predict(inp([race("R1")], st_all=rows), broken, [Const(1.0)], *args)
+    assert len(out) == 1 and out[0]["own"] is None
+    with pytest.raises(KeyError):
+        predict(inp([race("R1")], st_all=rows), {**broken, "win_own": True}, [Const(1.0)], *args)
+
+
+def test_win_probs_mean():
+    """木ごとに割り直してから平均する（生の値の平均を割り直すのとは違う）。1本なら前の計算とビットで同じ。空は止まる"""
+    a, b = np.array([0.6, 0.1, 0.1, 0.1, 0.05, 0.05]), np.array([0.2, 0.2, 0.2, 0.2, 0.2, 1.0])
+    X = np.zeros((12, 34))
+    got = win_probs([Const(a), Const(b)], X)
+    assert got.shape == (2, 6) and got[1] == pytest.approx((a / a.sum() + b / b.sum()) / 2) and got.sum(1) == pytest.approx(1.0)
+    assert abs(got[0, 0] - ((a + b) / (a + b).sum())[0]) > 0.05
+    assert (win_probs([Const(b)], X)[0] == b / b.sum()).all()
+    with pytest.raises(ValueError):
+        win_probs([], X)
+
+
+def test_manifest_win_models():
+    """1着の木の一覧は manifest の models にあり、名前の重なりが無い"""
+    man = json.load(open(MANIFEST))
+    assert man["win_models"] and len(set(man["win_models"])) == len(man["win_models"]) and set(man["win_models"]) <= set(man["models"])
 
 
 def test_stage_feats_names():

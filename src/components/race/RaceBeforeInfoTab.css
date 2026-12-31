@@ -262,6 +262,8 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
+  /* 押せる44pxは残し、値との間と行の下の空きは詰める（字の上下に14pxずつ空いていた） */
+  margin: -8px 0 -6px;
   min-width: 0;
   max-width: 100%;
   /* 表の列の最小幅に効かせない（375px・英語で6列が横にはみ出すため、BOA-680）。幅はセルいっぱい */
@@ -290,4 +292,62 @@
 .race-before-info-tab .drt-table .drt-label-cell.rbi-label-wrap {
   white-space: normal;
   word-break: keep-all;
+}
+
+/* 折ってよい所は塊で決める（RaceBeforeInfoTabRows.jsx の chunks・valuePair）。エンジン任せにすると、WebKit は「展示T上位→3着内」を
+   折れずに1号艇へ重ね、「平均 6.75（／3走）」の括弧の中で折った（オーナー 2026-12-31、iPhone） */
+.race-before-info-tab .drt-table .rbi-chunk {
+  display: inline-block;
+  word-break: keep-all;
+}
+
+.race-before-info-tab .drt-table .rbi-pair {
+  display: inline-block;
+}
+
+/* 組は幅があれば1行、足りなければ名前と値の間でだけ折る */
+.race-before-info-tab .drt-table .rbi-part,
+.race-before-info-tab .drt-table .rbi-avg-runs {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* 英語の「(2 races)」は空白で折る。1塊にすると 768px で69px、375px の WebKit で6px 表がはみ出した（和文は括弧の中で折らない） */
+:lang(en) .race-before-info-tab .drt-table .rbi-avg-runs {
+  white-space: normal;
+}
+
+/* 480px 以下は1艇の列が約40〜60pxで「平均 37.59」が入る列と入らない列が出るので、全艇とも名前の段・値の段にする */
+@media (max-width: 480px) {
+  .race-before-info-tab .drt-table .rbi-pair,
+  .race-before-info-tab .drt-table .rbi-part {
+    display: block;
+  }
+
+  /* 英語の「Carburetor」（約60px）は1艇の列より長く、WebKit で6号艇が画面の外へ出た。列に入らない語だけ途中で折る。
+     和文に掛けると列が縮んで部品名が語の途中で折れる（BOA-612） */
+  :lang(en) .race-before-info-tab .drt-table .drt-part {
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* 「展示T上位・下位→3着内」の2行は上ぞろえ。「—／0走」と「100%／20走中20回」で1行目の高さが約7pxずれた */
+.race-before-info-tab .drt-table tr:has(.rbi-trend-link) td.drt-cell,
+.race-before-info-tab .drt-table tr:has(.rbi-trend-link) + tr td.drt-cell {
+  vertical-align: top;
+}
+
+/* 値だけに付く金の枠（今節の前走・展示1位の1着率）の字が枠に接していた */
+.race-before-info-tab .drt-table .drt-sub.ind-best {
+  padding: 0 2px;
+}
+
+/* 320・360px は部品の札の左右を詰め、「シャフト」を1語のまま列に入れる */
+@media (max-width: 360px) {
+  .race-before-info-tab .drt-table .drt-badge {
+    padding-left: 1px;
+    padding-right: 1px;
+  }
 }
