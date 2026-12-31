@@ -55,10 +55,24 @@ function markStopped(env, night, reason = null) {
   if (env.cursor.ramp) env.cursor.ramp = { ...env.cursor.ramp, stopped: true };
 }
 
-async function selfOff(env, run, reason, extra = {}) {
-  markStopped(env, false);
+async function turnOff(env, run, reason, extra = {}) {
   await env.io.setModeOff(env.ctx.client, RACELIST_BACKFILL_JOB, reason);
   return result(env, run, { ...extra, selfStopped: reason });
+}
+
+/** 取得の側の理由の off。段は「止めた夜」になり、cursor.ramp を消さずに再開すると1夜の上限が上がらない */
+function selfOff(env, run, reason, extra = {}) {
+  markStopped(env, false);
+  return turnOff(env, run, `${reason}。再開の前に cursor.ramp だけを消す（残すと1夜の上限が上がらない。cursor.v0 は消さない）`, extra);
+}
+
+/** live の始めの V0 の関門で off。取得先の異常ではないので段（cursor.ramp）には触れない */
+function v0Off(env, { failed, pending }) {
+  const fixes = [
+    failed.length && "落ちた列は plan.js の nullColumns に足す",
+    pending.length && "合否なしの列は mode を shadow にして V0 を回す（V0 が終わっていれば cursor.v0 を消してから）",
+  ].filter(Boolean);
+  return turnOff(env, null, `V0 に通っていない列が書く列に入っています（落ちた: ${failed.join("・") || "なし"}、合否なし: ${pending.join("・") || "なし"}）。直し方: ${fixes.join("。")}`);
 }
 
 async function finish(env, run, stop, extra = {}) {
@@ -99,8 +113,8 @@ async function preflight(env) {
   if (!win.inWindow) return result(env, null, { skipped: "outside_window" });
   if (cursor.stoppedNight === win.nightId) return result(env, null, { skipped: "stopped_tonight" });
   if (ctx.mode !== "live") return cursor.v0?.phase === "done" ? result(env, null, { skipped: "v0_done" }) : null;
-  const { failed, pending } = plan.v0Gate(cursor.v0?.a?.cols);
-  if (failed.length || pending.length) return selfOff(env, null, `V0 に通っていない列が書く列に入っています（落ちた: ${failed.join("・") || "なし"}、合否なし: ${pending.join("・") || "なし"}）`);
+  const gate = plan.v0Gate(cursor.v0?.a?.cols);
+  if (gate.failed.length || gate.pending.length) return v0Off(env, gate);
   await openRamp(env);
   return env.budget === 0 ? result(env, null, { skipped: "nightly_cap" }) : null;
 }
