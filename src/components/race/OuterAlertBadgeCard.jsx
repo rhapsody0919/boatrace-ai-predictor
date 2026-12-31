@@ -56,7 +56,7 @@ function BoatRow({ boat, past, player }) {
         <small>{player?.grade}</small>
       </p>
       {[
-        ["oaba-l oaba-past", "過去の朝のアラートの3着以内（見込みが同程度）", rate, `${fmt(past.n)}件中${fmt(past.hit)}件`],
+        ["oaba-l oaba-past", "過去のアラートの3着以内（見込みが同程度）", rate, `${fmt(past.n)}件中${fmt(past.hit)}件`],
         ["oaba-l", `全部の${boat}号艇の3着以内`, OUTER_ALERT_BASE_TOP3[boat]],
       ].map(([cls, label, v, count]) => (
         <div key={label} className={cls}>
@@ -89,17 +89,17 @@ export default function OuterAlertBadgeCard({ row, players = [] }) {
         このレースのアラート
         <TermHintButton termKey="outerAlertLead" explanation={OUTER_ALERT_HELP} />
       </h3>
-      <p className="oaba-lead">5・6号艇の3着以内（過去の実績）</p>
+      <p className="oaba-lead">3着以内の見込みが高い5・6号艇</p>
       <div className="oaba-main">
       {boats.map(({ boat, past }) => (
         <BoatRow key={boat} boat={boat} past={past} player={players.find((p) => p.number === boat)} />
       ))}
-      <p className="oaba-note">{PERIOD}（新人の艇は除く）</p>
+      <p className="oaba-note">{PERIOD}の過去レースで計算（新人の艇は除く）</p>
       </div>
       <div className="oaba-side">
       {parts.length > 0 && (
         <p className="oaba-note" data-testid="oaba-recent">
-          直近30日の全部の朝のアラートの3着以内：{parts.join("・")}
+          直近30日の全部のアラートの3着以内：{parts.join("・")}
           {state.recent.full ? "" : `（${state.recent.days}日分）`}
         </p>
       )}

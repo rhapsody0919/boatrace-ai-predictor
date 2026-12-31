@@ -110,8 +110,8 @@ test("5号艇アラートのレースは頭に札と帯の実績・直近30日�
   await expect(page.getByTestId("oaba-5")).toContainText("1,801件中1,402件");
   await expect(page.getByTestId("oaba-5")).toContainText("全部の5号艇の3着以内");
   await expect(page.getByTestId("oaba-5")).toContainText("38%");
-  await expect(page.getByTestId("oaba-5")).toContainText("過去の朝のアラートの3着以内（見込みが同程度）");
-  await expect(card).toContainText("2024年1月〜2025年12月2日（新人の艇は除く）");
+  await expect(page.getByTestId("oaba-5")).toContainText("過去のアラートの3着以内（見込みが同程度）");
+  await expect(card).toContainText("2024年1月〜2025年12月2日の過去レースで計算（新人の艇は除く）");
   await expect(page.getByTestId("oaba-5")).toContainText("テスト選手5B1");
   await expect(page.getByTestId("oaba-6")).toHaveCount(0);
   await expect(page.getByTestId("oaba-recent")).toContainText("5号艇 240件中180件（75%）");
