@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from features import GBM_COLS, M2_COLS, ROOKIE_DAYS, build, history  # noqa: E402
+from features import GBM_COLS, M2_COLS, OWN_COLS, OWN_FACTS, OWN_MONTHS, ROOKIE_DAYS, build, history, own_course  # noqa: E402
 
 MANIFEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "manifest.json")
 PERMS = np.array(list(itertools.permutations(range(6), 3)))  # 3連単 120 通り（艇の添字 0..5）
@@ -164,12 +164,34 @@ def win_probs(models: list, X) -> np.ndarray:
     return np.mean([(q := np.asarray(m.predict(X), float).reshape(-1, 6)) / q.sum(1, keepdims=True) for m in models], 0)
 
 
+def own_rows(own: tuple | None, k: int, race_date) -> dict | None:
+    """k 番目のレースの own_morning。rows は木に入れた値そのまま（丸めない。後で木を当て直して照らす）、facts は画面が使う回数"""
+    if own is None:
+        return None
+    s, d = slice(k * 6, k * 6 + 6), pd.Timestamp(race_date)
+    return dict(cols=OWN_COLS, rows=own[0][s].tolist(),
+                facts=dict(cols=OWN_FACTS, rows=own[1][s].tolist(), **{"from": str((d.to_period("M") - OWN_MONTHS).start_time.date()), "to": str((d - pd.Timedelta(days=1)).date())}))
+
+
 def load_booster(path: str, sha256: str):
     import lightgbm as lgb
     got = hashlib.sha256(open(path, "rb").read()).hexdigest()
     if got != sha256:
         raise RuntimeError(f"{os.path.basename(path)} の sha256 が manifest と違う（{got[:12]} ≠ {sha256[:12]}）")
     return lgb.Booster(model_file=path)
+
+
+def own_or_none(df: pd.DataFrame, st_all: list, man: dict):
+    """本人のコース別の成績。1着の木が使わない版（win_own が無い）では残すだけの値なので、計算が落ちても警告して None にし、朝の全行を落とさない。使う版では投げる"""
+    if "own" not in man:
+        return None
+    try:
+        return own_course(df, st_all, man["own"]["table"], man["own"]["weight"])
+    except (KeyError, ValueError, TypeError) as e:  # 表に無い級・数でない回数。ほかの例外は作りの誤りなので投げる
+        if man.get("win_own"):
+            raise
+        print(f"⚠️ 本人のコース別の成績を作れない（own は null で続ける）: {type(e).__name__}: {e}", file=sys.stderr)
+        return None
 
 
 def predict(inp: dict, man: dict, win: list, growth, b2: list, b3: list) -> tuple[list, list]:
@@ -179,7 +201,10 @@ def predict(inp: dict, man: dict, win: list, growth, b2: list, b3: list) -> tupl
     if not races:
         return [], skipped
     df = build({**inp, "races": races}).sort_values(["race_id", "boat"]).reset_index(drop=True)
-    pw = win_probs(win, df[M2_COLS])
+    own = own_or_none(df, inp["st_all"], man)
+    if man.get("win_own") and own is None:
+        raise RuntimeError("1着の木は本人のコース別の成績を使うが、RPC の返りに回数（fin_n・w1・t3）が無い")
+    pw = win_probs(win, df[M2_COLS].assign(**dict(zip(OWN_COLS, own[0].T))) if man.get("win_own") else df[M2_COLS])
     p3 = top3_prob(trifecta_probs(pw, *man["lambda"]))  # 新人の成長モデルの入力（HS）
     df["p3"] = p3.reshape(-1)
     X = df[M2_COLS].to_numpy(float).reshape(-1, 6, len(M2_COLS))
@@ -203,7 +228,7 @@ def predict(inp: dict, man: dict, win: list, growth, b2: list, b3: list) -> tupl
                          p_win=[float(x) for x in pw[k]], p_top2=[float(x) for x in p2c[k]], p_top3=[float(x) for x in p3c[k]],
                          p_top3_rookie=[float(x) if r else None for x, r in zip(g["p3_rookie"], rk)],
                          is_female_race=bool(g["fg"].iloc[0] == "female"), alert5_band=bands[5], alert6_band=bands[6],
-                         p_trifecta=[float(x) for x in p_tri[k]], cond_top=cond_top(pw[k], q2[k], q3[k], rk), x=x_rows(X[k])))
+                         p_trifecta=[float(x) for x in p_tri[k]], cond_top=cond_top(pw[k], q2[k], q3[k], rk), x=x_rows(X[k]), own=own_rows(own, k, g["d"].iloc[0])))
     return rows, skipped
 
 
@@ -221,7 +246,7 @@ def main():
         win = [load_booster(os.path.join(a.models, f), man["models"][f]["sha256"]) for f in man["win_models"]]
         growth = load_booster(os.path.join(a.models, man["growth_model"]), man["models"][man["growth_model"]]["sha256"])
         b2, b3 = ([load_booster(os.path.join(a.models, f), man["models"][f]["sha256"]) for f in man["cond_models"][s]] for s in ("s2", "s3"))
-        if any(m.feature_name() != M2_COLS for m in win) or growth.feature_name() != GBM_COLS or any(b.feature_name()[:len(M2_COLS)] != M2_COLS for b in b2 + b3):
+        if any(m.feature_name() != M2_COLS + (OWN_COLS if man.get("win_own") else []) for m in win) or growth.feature_name() != GBM_COLS or any(b.feature_name()[:len(M2_COLS)] != M2_COLS for b in b2 + b3):
             raise RuntimeError("モデルの列が features.py の M2_COLS・GBM_COLS と違う")
         rows, skipped = predict(from_export(x), man, win, growth, b2, b3)
     out = dict(race_date=x["race_date"], model_version=man["model_version"], m2_cols=M2_COLS, races=rows, skipped=skipped, gate=gate_day)
