@@ -1,5 +1,4 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { useLocation } from "react-router-dom";
 import { localizePath, parseLangFromPath } from "../config/languages";
 import { getLocaleError, setLocaleError, subscribeLocaleError } from "./withLocale";
 
@@ -49,12 +48,11 @@ const retry = (lng) => {
   window.location.assign(`${localizePath(parseLangFromPath(pathname).basePath, lng)}${search}${hash}`);
 };
 
-export default function LocaleLoadError() {
+export default function LocaleLoadError({ pathname }) {
   const lng = useSyncExternalStore(subscribeLocaleError, getLocaleError);
   const text = TEXT[lng];
 
   // 別の画面へ移ったら消す
-  const { pathname } = useLocation();
   const shownAt = useRef(null);
   useEffect(() => {
     if (!lng) shownAt.current = null;

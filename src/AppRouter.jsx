@@ -439,6 +439,11 @@ function ChunkGuard({ children }) {
   return <ChunkBoundary resetKey={pathname}>{children}</ChunkBoundary>;
 }
 
+// 訳の失敗の一言。別の画面へ移ったら消すので、今の path を渡す
+function LocaleNotice() {
+  return <LocaleLoadError pathname={useLocation().pathname} />;
+}
+
 export default function AppRouter() {
   useSingleTitle();
   return (
@@ -446,7 +451,7 @@ export default function AppRouter() {
       <HashRedirect />
       <CookieConsent />
       <SiteFeedback />
-      <LocaleLoadError />
+      <LocaleNotice />
       <InitialLanguageRedirect />
       {/* 失敗の画面の間も残す（中に置くと作り直しになり、失敗の画面から移った先が前の位置のまま始まる） */}
       <ScrollToTop />
