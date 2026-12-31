@@ -22,8 +22,14 @@ const lineOf = (at, counts, total) => {
   const loss = Object.fromEntries(
     Object.entries(counts).map(([k, n]) => [`loss|${at}|A1・A2|${k}`, [n, n]]),
   );
+  // 末尾は、多い順の1つ目・2つ目の艇の勝ちの数
+  const wins = top
+    .slice(0, 2)
+    .map(([boat]) =>
+      rows.filter((r) => r[0] === boat).reduce((sum, r) => sum + r[2], 0),
+    );
   return lossLine(input, {
-    top: { [`${at}|A1・A2`]: [all, ...top.flat()] },
+    top: { [`${at}|A1・A2`]: [all, ...top.flat(), wins] },
     loss,
   });
 };
@@ -53,7 +59,10 @@ assert.equal(
   lineOf("06", { "2|逃げ": 80, "3|まくり": 30 }).text,
   "浜名湖で①が負けた時は、1コースを取った②の逃げが多かった",
 );
-assert.equal(near.text, "浜名湖で①が負けた時は、②の差しと③のまくり差しが多かった");
+assert.equal(
+  near.text,
+  "浜名湖で①が負けた時は、②の差しと③のまくり差しが多かった",
+);
 assert.equal(
   lineOf("06", { "4|まくり": 45, "3|まくり": 40, "2|差し": 15 }).text,
   "浜名湖で①が負けた時は、③と④のまくりが多かった",
@@ -64,6 +73,39 @@ assert.deepEqual(
   [
     ["②の差し", 0.4],
     ["③のまくり差し", 0.45],
+  ],
+);
+
+// 閉じた形は艇ごとに1行: その艇の勝ちの割合（全部の決まり手）と、名指した決まり手の割合
+assert.deepEqual(clear.winners, [
+  {
+    boat: 3,
+    label: "③の勝ち",
+    rate: 0.5,
+    ways: [{ way: "まくり", rate: 0.5 }],
+  },
+]);
+const sameBoat = lineOf("06", {
+  "3|まくり": 45,
+  "3|まくり差し": 40,
+  "2|差し": 15,
+});
+assert.deepEqual(sameBoat.winners, [
+  {
+    boat: 3,
+    label: "③の勝ち",
+    rate: 0.85,
+    ways: [
+      { way: "まくり", rate: 0.45 },
+      { way: "まくり差し", rate: 0.4 },
+    ],
+  },
+]);
+assert.deepEqual(
+  near.winners.map((w) => [w.label, w.rate]),
+  [
+    ["②の勝ち", 0.4],
+    ["③の勝ち", 0.45],
   ],
 );
 
