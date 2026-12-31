@@ -11,7 +11,7 @@ import {
   isProcessAlive,
   removeStaleReplayCopies,
   staleReplayCopies,
-} from "../../e2e/replay-copy-cleanup.js";
+} from "./e2e-replay-copy-cleanup.js";
 
 const DIR = path.join("work", "e2e", "recordings");
 const DEAD = ".replay-api-41001.har";

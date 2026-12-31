@@ -20,7 +20,7 @@ import {
   RECORDINGS_DIR,
 } from "./fixtures.js";
 import { harKey, mergeHarLogs } from "./har-merge.js";
-import { removeStaleReplayCopies } from "./replay-copy-cleanup.js";
+import { removeStaleReplayCopies } from "../scripts/maintenance/e2e-replay-copy-cleanup.js";
 
 /**
  * record モードの後始末。録画中に取った応答（RECORD_CACHE_DIR に1件ずつ）を

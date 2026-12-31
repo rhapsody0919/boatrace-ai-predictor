@@ -2,7 +2,7 @@ import { readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
 /**
- * 再生用の HAR のコピー（fixtures.js の replayHarPath）の後片付け。
+ * 再生用の HAR のコピー（e2e/fixtures.js の replayHarPath）の後片付け。
  * worker のプロセスごとに十数MB以上のコピーを書くので、消さないと作業ツリーに積み上がる。
  * global-setup と global-teardown の両方から呼び、持ち主のプロセスが終わった物だけを消す
  * （同じ作業ツリーで動いている別の playwright のコピーは残る）

@@ -10,7 +10,7 @@ import {
   RECORDINGS_DIR,
 } from "./fixtures.js";
 import { readExistingEntries } from "./global-teardown.js";
-import { removeStaleReplayCopies } from "./replay-copy-cleanup.js";
+import { removeStaleReplayCopies } from "../scripts/maintenance/e2e-replay-copy-cleanup.js";
 import { seedRecordCache } from "../scripts/maintenance/e2e-record-seed.js";
 import { ensureRecording } from "../scripts/maintenance/e2e-recording.js";
 
