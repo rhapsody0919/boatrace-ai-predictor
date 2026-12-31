@@ -633,6 +633,9 @@ export const SCRAPE_JOBS = Object.freeze({
   // 直近7日を1日ずつ race_facts・run_facts から数え直す（所要は未測。shadow の report の ms で確かめる）。実装: scripts/lib/slitCourseDailyJob.js
   slit_course_daily: { kind: "daily", targetTimeJst: "07:50", leaseSec: 300, maxDurationSec: 300 },
 
+  // 「人気と実際の勝ち数」の選手×日の数（racer_popularity_daily、マイグレーション 246）。外部サイトへの通信は無い。実装: scripts/lib/racerPopularityRecordJob.js
+  racer_popularity_record: { kind: "daily", targetTimeJst: "08:20", leaseSec: 300, maxDurationSec: 300 },
+
   // facts の表の main 層（race_facts・run_facts、ADR-0113、docs/design/past-data-backfill/plan.md §3）。外部サイトへの通信は無い。
   // 30分ごとに前日と当日を、JST 01〜05時は加えて古い半月を1つ組み立て直す（進みは cursor）。実装: scripts/lib/raceFactsMainJob.js
   race_facts_main: { kind: "continuous", leaseSec: 300, maxDurationSec: 300 },
