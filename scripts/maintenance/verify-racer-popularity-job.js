@@ -32,19 +32,48 @@ const fakeIo = ({ counted = [], missingOdds = [], existing = [] } = {}) => {
 // レジストリへの登録は vercel.json の cron の行と同じ PR（行の無い登録は verify-scrape-monitor が拒む）。ここでは同じ形の定義を渡す
 const DEFINITION = { kind: "daily", targetTimeJst: "08:20", leaseSec: 300, maxDurationSec: 300 };
 
+// Cron の共通の口を、書き手と同じ形の定義で1回動かす。呼ばれた物を順に返す
+const runCron = async (row, { result = {}, lease = true } = {}) => {
+  const calls = [];
+  const note = (name) => async (...args) => (calls.push([name, ...args]), name === "acquireLease" ? lease : undefined);
+  const store = {
+    readState: async () => ({ available: true, row }),
+    breakerStore: {},
+    ...Object.fromEntries(["ensureRow", "touchTick", "acquireLease", "releaseLease", "recordSuccess", "recordFailure"].map((n) => [n, note(n)])),
+  };
+  const res = await runScrapeJob({
+    job: "racer_popularity_record",
+    definition: DEFINITION,
+    store,
+    now: () => new Date("2027-01-01T00:00:00Z"),
+    run: async (ctx) => (calls.push(["run", ctx.mode, ctx.targetDate]), result),
+  });
+  return { res, calls, names: calls.map((c) => c[0]) };
+};
+
 test("mode が off か行が無ければ、書き手を呼ばない", async () => {
-  for (const row of [null, { job: "racer_popularity_record", mode: "off" }]) {
-    let called = 0;
-    const store = { readState: async () => ({ available: true, row }), ensureRow: async () => {}, breakerStore: {} };
-    const res = await runScrapeJob({
-      job: "racer_popularity_record",
-      definition: DEFINITION,
-      store,
-      run: async () => (called += 1),
-    });
-    assert.equal(res.body.skipped, "mode_off");
-    assert.equal(called, 0);
+  const none = await runCron(null);
+  assert.deepEqual([none.res.status, none.res.body.skipped, none.names], [200, "mode_off", ["ensureRow"]]);
+  const off = await runCron({ mode: "off" });
+  assert.deepEqual([off.res.status, off.res.body.skipped, off.names], [200, "mode_off", []]);
+});
+
+test("shadow・live は書き手を呼び、live で最後まで数えた日だけ対象日を済みにする", async () => {
+  for (const [mode, result, done] of [["live", {}, "2027-01-01"], ["live", { incomplete: true }, undefined], ["shadow", {}, undefined]]) {
+    const { res, calls, names } = await runCron({ mode }, { result });
+    assert.equal(res.status, 200);
+    assert.deepEqual(calls.find((c) => c[0] === "run"), ["run", mode, "2027-01-01"]);
+    assert.deepEqual(names, ["touchTick", "acquireLease", "run", "recordSuccess", "releaseLease"]);
+    assert.equal(calls.find((c) => c[0] === "recordSuccess")[2].targetDate, done, `${mode} ${JSON.stringify(result)}`);
   }
+});
+
+test("書き手の error は失敗として残し、済んだ日・別の実行中は呼ばない", async () => {
+  const failed = await runCron({ mode: "live" }, { result: { outcome: "error", error: "x" } });
+  assert.equal(failed.res.status, 500);
+  assert.deepEqual(failed.names, ["touchTick", "acquireLease", "run", "recordFailure", "releaseLease"]);
+  assert.ok(!(await runCron({ mode: "live", last_target_date: "2027-01-01" })).names.includes("run"));
+  assert.ok(!(await runCron({ mode: "live" }, { lease: false })).names.includes("run"));
 });
 
 test("数える日は、古い順の未処理14日と、数え終えた直近7日", () => {
