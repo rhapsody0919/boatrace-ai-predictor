@@ -36,6 +36,8 @@ import "./DataRaceTable.css";
 import { splitRacerName } from "../../utils/racerName";
 import { localizePath } from "../../pure/localizePath.js";
 import FlyingRowsMissing, { FlyingRowsOff } from "./FlyingRowsMissing";
+import { isOuterAlertLiveEnabled } from "../../config/featureFlags";
+import { getTodayJST } from "../../utils/dateUtils";
 
 const nameParts = (name) =>
   splitRacerName(name).map((part, i) => (
@@ -59,7 +61,7 @@ function NameHeader({ p, alert }) {
       )}
       {/* 5号艇・6号艇アラートの艇。AI予想タブの表と同じ「アラート」の印（オーナー 12/20） */}
       {/* i18n-allow: ja だけ（useOuterAlertBoats が ja のときだけ艇を返す） */}
-      {alert && <span className="oapc-alert-tag" data-testid={`drt-alert-${p.number}`}>アラート</span>}
+      {alert && <span className="oapc-alert-tag" data-testid={`drt-alert-${p.number}`}>{isOuterAlertLiveEnabled(getTodayJST()) ? "朝" : ""}アラート</span>}
       {p.racerId && (
         <div className="drt-name-favorite">
           <FavoriteStarButton
