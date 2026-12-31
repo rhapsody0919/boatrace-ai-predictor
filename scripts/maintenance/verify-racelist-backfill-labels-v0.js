@@ -8,21 +8,21 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { parseRaceListPage } from "../lib/raceListParser.js";
 import { runRacelistBackfill } from "../lib/racelistBackfill/job.js";
 import { listLabeledRaceIds } from "../lib/racelistBackfill/io.js";
 import * as fields from "../lib/racelistBackfill/labels.js";
 
 const htmlOf = (name) => fs.readFileSync(new URL(`../lib/__fixtures__/raceInfo/racelist-${name}.html`, import.meta.url), "utf8");
-const readOf = (html) => fields.readRaceFields(html, parseRaceListPage(html).meta);
+// fixture の札と距離（解析を通した値は、下の shadow の試験が保存の値と照らす）
+const readOf = (html, texts, distanceM) => fields.readRaceFields(html, { labels: texts.map((text) => ({ text })), distanceM });
 const STABILIZER = htmlOf("2026-09-21-10-04-stabilizer-1200m");
 const PLAIN = htmlOf("2026-06-19-02-04-l1");
 
 test("札の枠と距離を読む。枠が無い・中身を読み切れないページは札を null", () => {
-  assert.deepEqual(readOf(STABILIZER), { labels: ["安定板使用"], distanceM: 1200 });
-  assert.deepEqual(readOf(PLAIN), { labels: [], distanceM: 1800 });
-  assert.equal(readOf(PLAIN.replace("title16_titleLabels__add2020", "renamed")).labels, null);
-  assert.equal(readOf(STABILIZER.replace("label2 is-type1", "label9 is-type1")).labels, null);
+  assert.deepEqual(readOf(STABILIZER, ["安定板使用"], 1200), { labels: ["安定板使用"], distanceM: 1200 });
+  assert.deepEqual(readOf(PLAIN, [], 1800), { labels: [], distanceM: 1800 });
+  assert.equal(readOf(PLAIN.replace("title16_titleLabels__add2020", "renamed"), [], 1800).labels, null);
+  assert.equal(readOf(STABILIZER.replace("label2 is-type1", "label9 is-type1"), [], 1200).labels, null);
 });
 
 test("進入固定と安定板使用を別に数え、距離は保存のある行だけを比べる", () => {
@@ -58,6 +58,10 @@ test("札のあるレースの読みは札の重なりと期間で絞り、1000 
   await assert.rejects(listLabeledRaceIds(client, "2026-05-07", "2026-12-30", fields.LABEL_COLUMNS), /1000 行/);
 });
 
+// 安定板の fixture の艇の [支部, F数, L数]
+const BOATS = [["静岡", 0, 0], ["東京", 1, 0], ["群馬", 0, 0], ["滋賀", 1, 0], ["佐賀", 1, 0], ["福岡", 0, 0]];
+const STORED_BOATS = BOATS.map(([branch, f_count, l_count], i) => ({ boat_number: i + 1, branch, f_count, l_count }));
+
 test("shadow は (a) の後に札のあるレースを比べ、2度数えず、どの表にも書かない", async () => {
   const sample = "2026-11-30-02-01";
   const extra = "2026-05-07-02-02";
@@ -66,7 +70,7 @@ test("shadow は (a) の後に札のあるレースを比べ、2度数えず、�
   const write = async (...a) => written.push(a);
   const io = {
     listStoredRaceIds: async () => [sample],
-    listStoredRows: async () => [{ boat_number: 1, branch: "三重", f_count: 0, l_count: 0 }],
+    listStoredRows: async () => STORED_BOATS,
     listStoredCondition: async () => ({ race_labels: ["安定板使用"], race_distance_m: 1200 }),
     listLabeledRaceIds: async () => [extra, sample],
     writeFill: write, upsertProgress: write, setModeOff: write,
@@ -81,4 +85,7 @@ test("shadow は (a) の後に札のあるレースを比べ、2度数えず、�
   assert.equal(res.cursor.v0.labels.cols["安定板使用"].match, 2);
   assert.equal(res.cursor.v0.a.races, 1, "(b) は艇の列に足さない");
   assert.equal(res.report.v0.verdicts["安定板使用"].pass, null);
+  assert.equal(res.cursor.v0.labels.cols.race_distance_m.match, 2);
+  const matched = Object.fromEntries(["branch", "f_count", "l_count"].map((col) => [col, res.cursor.v0.a.cols[col].match]));
+  assert.deepEqual(matched, { branch: 6, f_count: 6, l_count: 6 }, "解析した艇の値が保存の値と一致");
 });
