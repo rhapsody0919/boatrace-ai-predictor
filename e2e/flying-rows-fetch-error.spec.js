@@ -34,6 +34,14 @@ for (const width of [375, 1440]) {
     const mark = page.locator(".race-entrants__head .flying-rows-missing");
     await expect(mark).toBeVisible({ timeout: 30000 });
     await expect(entrants).not.toContainText("F1");
+    await expect(page.locator(".data-race-table .flying-rows-missing")).toBeVisible();
+    await expect(page.locator(".data-race-table .flying-rows-off")).toHaveText("F・L 未取得");
+    // 表の上の印の押せる範囲（44px）が、艇番の行に重ならない
+    const gap = await page.locator(".data-race-table").evaluate((el) => {
+      const mark = el.querySelector(".flying-rows-missing").getBoundingClientRect();
+      return el.querySelector("table").getBoundingClientRect().top - (mark.top + mark.height / 2 + 22);
+    });
+    expect(gap).toBeGreaterThanOrEqual(0);
 
     // 後から出る表の読みが先に成功すると印が自分で消えるので、表が出てから直す
     await expect(page.locator(".data-race-table")).toBeVisible();
@@ -42,6 +50,8 @@ for (const width of [375, 1440]) {
     await mark.click();
     await expect(page.locator(".flying-rows-missing")).toHaveCount(0);
     await expect(entrants.locator("li").first()).toContainText("F1");
+    await expect(page.locator(".data-race-table")).toContainText("F1");
+    await expect(page.locator(".flying-rows-off")).toHaveCount(0);
   });
 }
 
