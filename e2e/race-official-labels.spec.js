@@ -47,6 +47,7 @@ for (const [label, answer] of [
   ["札なしを確かめた", rows([{ race_id: RACE, race_labels: [] }])],
   ["未取得（ほかのレースだけ札がある）", rows([{ race_id: OTHER, race_labels: ["進入固定"] }])],
   ["取得の失敗", (route) => route.fulfill({ status: 500, json: { message: "x" } })],
+  ["本文が null の 503", (route) => route.fulfill({ status: 503, contentType: "application/json", body: "null" })],
   ["届かない（待たずに出す）", () => {}],
 ]) {
   test(`${label}: 札も「札なし」の文も出さず、見出しと出走表は出る`, async ({ page }) => {
