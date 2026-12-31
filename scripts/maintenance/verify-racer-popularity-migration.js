@@ -3,11 +3,15 @@
 // 外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { inspectMigration } from "../lib/dbApplySql.js";
 
-const SQL = readFileSync(new URL("../../docs/db-migration/246_racer_popularity_record.sql", import.meta.url), "utf8");
+// 番号は付け直しがあるので、名前で1つ探す（verify-outer-alert-live-migration.js と同じ形）
+const DIR = new URL("../../docs/db-migration/", import.meta.url);
+const FILES = readdirSync(DIR).filter((f) => /^\d{3}_racer_popularity_record\.sql$/.test(f));
+assert.equal(FILES.length, 1, "docs/db-migration の *_racer_popularity_record.sql は1本");
+const SQL = readFileSync(new URL(FILES[0], DIR), "utf8");
 
 // Supabase の既定（新しい表は anon にも ALL）を再現し、REVOKE で外れることを見る
 const ROLES = [
