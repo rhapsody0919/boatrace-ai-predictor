@@ -93,8 +93,16 @@ test("印は再読み込みと読め、44px で押せて、取り直しの間は
   expect((await mark.boundingBox()).width).toBe(box.width);
   release();
   await expect(mark).toBeEnabled();
-  await expect(mark).toHaveText("まだ読み込めません ↻ 再読み込み", { useInnerText: true });
+  await expect(mark).toHaveText("F・L をまだ読み込めません ↻ 再読み込み", { useInnerText: true });
   const official = page.locator(".race-entrants__head .flying-rows-missing__official");
   await expect(official).toHaveAttribute("href", /racelist\?rno=11&jcd=12&hd=20261205$/);
   await expect(official).toHaveAttribute("target", "_blank");
+  // 見た目の字の 20px 上下も、リンクが受ける（押せる高さ 44px）
+  await official.scrollIntoViewIfNeeded();
+  const linkHit = await official.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const mid = r.top + r.height / 2;
+    return [mid - 20, mid + 20].map((y) => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+  });
+  expect(linkHit).toEqual([true, true]);
 });

@@ -899,7 +899,7 @@
     "noNextRace": "No next race"
   },
   "flyingRowsFailed": "Couldn't load F/L",
-  "flyingRowsStillFailed": "Still couldn't load",
+  "flyingRowsStillFailed": "Still couldn't load F/L",
   "flyingRowsRetry": "Reload",
   "flyingRowsOfficial": "Official race card",
   "flyingRowsLoading": "Loading…",

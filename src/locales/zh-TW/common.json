@@ -893,7 +893,7 @@
     "noNextRace": "沒有下一場比賽"
   },
   "flyingRowsFailed": "無法讀取F、L",
-  "flyingRowsStillFailed": "仍無法讀取",
+  "flyingRowsStillFailed": "仍無法讀取F、L",
   "flyingRowsRetry": "重新讀取",
   "flyingRowsOfficial": "官方出賽表",
   "flyingRowsLoading": "讀取中…",

@@ -27,7 +27,7 @@ div:has(> .flying-rows-missing-group) {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 0.75rem;
+  gap: 0.6875rem 0.75rem; /* 2行になる時は、印とリンクの押せる範囲を重ねない */
 }
 .flying-rows-missing__official {
   display: inline-flex;
@@ -36,6 +36,15 @@ div:has(> .flying-rows-missing-group) {
   color: var(--color-info-text);
   font-size: 0.75rem;
   text-decoration: underline;
+  position: relative;
+}
+.flying-rows-missing__official::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
 }
 
 .flying-rows-missing > span {

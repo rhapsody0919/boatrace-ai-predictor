@@ -893,7 +893,7 @@
     "noNextRace": "다음 경주가 없습니다"
   },
   "flyingRowsFailed": "F·L을 불러올 수 없습니다",
-  "flyingRowsStillFailed": "아직 불러올 수 없습니다",
+  "flyingRowsStillFailed": "F·L을 아직 불러올 수 없습니다",
   "flyingRowsRetry": "다시 불러오기",
   "flyingRowsOfficial": "공식 출주표",
   "flyingRowsLoading": "불러오는 중…",

@@ -3021,7 +3021,7 @@
     "noNextRace": "次のレースなし"
   },
   "flyingRowsFailed": "F・L を読み込めません",
-  "flyingRowsStillFailed": "まだ読み込めません",
+  "flyingRowsStillFailed": "F・L をまだ読み込めません",
   "flyingRowsRetry": "再読み込み",
   "flyingRowsOfficial": "公式の出走表",
   "flyingRowsLoading": "読み込み中…",
