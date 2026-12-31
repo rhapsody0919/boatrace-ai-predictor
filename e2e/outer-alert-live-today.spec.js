@@ -1,0 +1,58 @@
+import { test, expect } from "./fixtures.js";
+import { RACE_ID, serve } from "./outer-alert-live-mock.js";
+
+/** /today の5・6号艇アラートの一覧の、朝と展示後の印（旗は切ってあり、?outer_live=1 で内部確認する） */
+
+test.describe.configure({ timeout: 120_000 });
+
+const today = (page) => page.getByTestId("outer-alert-today");
+const liveOnly = (page) => page.getByTestId("outer-alert-live-only");
+
+test("旗が切れていれば outer_alert_live を読まず、一覧は今のまま", async ({ page }) => {
+  const asked = await serve(page);
+  await page.goto("/today");
+  await expect(today(page)).toContainText("アラート 1件", { timeout: 30000 });
+  await expect(today(page)).toContainText("過去のアラートの3着以内（見込みが同程度）");
+  await expect(page.getByTestId("outer-alert-marks")).toHaveCount(0);
+  await expect(page.getByTestId("value-tag")).toHaveCount(0);
+  await expect(liveOnly(page)).toHaveCount(0);
+  await expect(today(page)).not.toContainText("展示後アラート");
+  expect(asked).toEqual([]);
+});
+
+test("朝にあり・展示後なしの行は実績を出さず、展示後だけの艇は分けて成績を出す", async ({ page }) => {
+  await serve(page);
+  await page.goto("/today?outer_live=1");
+  await expect(today(page).getByTestId("outer-alert-marks").first()).toContainText("展示後 なし", { timeout: 30000 });
+  await expect(today(page)).toContainText("朝のアラート 1件");
+  await expect(today(page)).not.toContainText("1,961件中1,339件");
+  await expect(liveOnly(page)).toContainText("展示後に付いたアラート 1件");
+  await expect(liveOnly(page)).toContainText("73%過去の展示後アラートの3着以内 5,413件中3,940件 全部の5号艇の3着以内 38%");
+  await expect(today(page)).toContainText("2024年1月〜2025年12月2日・6艇の展示タイムあり");
+});
+
+test("朝も展示後もありの行は展示後の成績を出し、朝の実績は出さない", async ({ page }) => {
+  await serve(page, { live: "both" });
+  await page.goto("/today?outer_live=1");
+  await expect(today(page)).toContainText("5,540件中3,791件", { timeout: 30000 });
+  await expect(today(page)).not.toContainText("1,961件中1,339件");
+});
+
+test("朝のアラートが0件でも、展示後だけがあれば「ありません」と言わず、締切の後は着を出す", async ({ page }) => {
+  const results = [{ race_id: RACE_ID, rank1: 1, rank2: 5, rank3: 3, rank4: 2, rank5: 4, rank6: 6 }];
+  await serve(page, { morningAlert: false, startTime: "10:00", results });
+  await page.goto("/today?outer_live=1");
+  await expect(liveOnly(page)).toContainText("展示後に付いたアラート 1件", { timeout: 30000 });
+  await expect(liveOnly(page)).toContainText("2着");
+  await expect(today(page)).not.toContainText("今日はアラートのレースがありません");
+});
+
+test("AI予想ページのアラートの行は、旗が入ると「朝」を付ける", async ({ page }) => {
+  await serve(page);
+  await page.goto("/ai-prediction");
+  const list = page.getByTestId("ai-pred-today-list");
+  await expect(list.getByRole("listitem")).toHaveCount(1, { timeout: 30000 });
+  await expect(list.getByTestId("value-tag")).toHaveCount(0);
+  await page.goto("/ai-prediction?outer_live=1");
+  await expect(list.getByTestId("value-tag")).toHaveText("朝", { timeout: 30000 });
+});
