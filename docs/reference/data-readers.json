@@ -5,11 +5,11 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4092,
-    "filesWithAccess": 392,
+    "sourceFiles": 4110,
+    "filesWithAccess": 393,
     "tableReaders": 1140,
     "tableWriters": 226,
-    "rpcCallers": 73,
+    "rpcCallers": 72,
     "nameMentions": 363,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
@@ -7439,7 +7439,7 @@
           ]
         },
         {
-          "ref": "scripts/daily/generate-rookie-daily.js:222",
+          "ref": "scripts/daily/generate-rookie-daily.js:220",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -7559,7 +7559,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:42",
+          "ref": "scripts/lib/racelistBackfill/io.js:43",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7568,7 +7568,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:61",
+          "ref": "scripts/lib/racelistBackfill/io.js:62",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7578,7 +7578,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:75",
+          "ref": "scripts/lib/racelistBackfill/io.js:76",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7587,7 +7587,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:82",
+          "ref": "scripts/lib/racelistBackfill/io.js:83",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7995,7 +7995,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/ml/outer_alert/export.js:138",
+          "ref": "scripts/ml/outer_alert/export.js:106",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -8678,7 +8678,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:67",
+          "ref": "scripts/lib/racelistBackfill/io.js:68",
           "op": "upsert",
           "via": "client",
           "columns": [
@@ -8867,11 +8867,11 @@
             "scripts/lib/pitReportWrite.js:75",
             "scripts/lib/raceIndicatorData.js:72",
             "scripts/lib/raceIndicatorData.js:87",
-            "scripts/lib/racelistBackfill/io.js:42",
-            "scripts/lib/racelistBackfill/io.js:61",
-            "scripts/lib/racelistBackfill/io.js:67",
-            "scripts/lib/racelistBackfill/io.js:75",
-            "scripts/lib/racelistBackfill/io.js:82",
+            "scripts/lib/racelistBackfill/io.js:43",
+            "scripts/lib/racelistBackfill/io.js:62",
+            "scripts/lib/racelistBackfill/io.js:68",
+            "scripts/lib/racelistBackfill/io.js:76",
+            "scripts/lib/racelistBackfill/io.js:83",
             "scripts/lib/racelistBackfillRows.js:127",
             "scripts/lib/racerProfileSync.js:343",
             "scripts/lib/sns/todayDigestStatus.js:37",
@@ -8997,10 +8997,10 @@
             "scripts/lib/morningDigestFetch.js:79",
             "scripts/lib/pitReportWrite.js:75",
             "scripts/lib/raceIndicatorData.js:72",
-            "scripts/lib/racelistBackfill/io.js:42",
-            "scripts/lib/racelistBackfill/io.js:61",
-            "scripts/lib/racelistBackfill/io.js:67",
-            "scripts/lib/racelistBackfill/io.js:75",
+            "scripts/lib/racelistBackfill/io.js:43",
+            "scripts/lib/racelistBackfill/io.js:62",
+            "scripts/lib/racelistBackfill/io.js:68",
+            "scripts/lib/racelistBackfill/io.js:76",
             "scripts/lib/racerProfileSync.js:343",
             "scripts/lib/sns/todayDigestStatus.js:37",
             "scripts/lib/snsTodayDigestV3.js:89",
@@ -16086,7 +16086,7 @@
           "test": true
         },
         {
-          "ref": "scripts/maintenance/verify-race-bundle-limits.js:86",
+          "ref": "scripts/maintenance/verify-race-bundle-limits.js:87",
           "op": "select",
           "via": "client",
           "columns": [
@@ -16103,7 +16103,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/ml/outer_alert/export.js:117",
+          "ref": "scripts/ml/outer_alert/export.js:85",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -16232,7 +16232,7 @@
             "scripts/maintenance/fan-backfill-load.js:259",
             "scripts/maintenance/fix-opening-day-entries-from-b.js:312",
             "scripts/maintenance/verify-race-bundle-context.js:124",
-            "scripts/maintenance/verify-race-bundle-limits.js:86",
+            "scripts/maintenance/verify-race-bundle-limits.js:87",
             "scripts/sns/delete-x-post.js:129",
             "src/services/motorQueries4.js:176",
             "src/services/motorQueries9.js:31",
@@ -16251,7 +16251,7 @@
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "scripts/maintenance/fix-opening-day-entries-from-b.js:312",
             "scripts/maintenance/verify-race-bundle-context.js:124",
-            "scripts/maintenance/verify-race-bundle-limits.js:86",
+            "scripts/maintenance/verify-race-bundle-limits.js:87",
             "scripts/sns/delete-x-post.js:129",
             "src/services/motorQueries4.js:176",
             "src/services/racerQueries.js:297",
@@ -16322,7 +16322,7 @@
             "api/_lib/pageHeadRacer.js:70",
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "scripts/maintenance/verify-race-bundle-context.js:124",
-            "scripts/maintenance/verify-race-bundle-limits.js:86",
+            "scripts/maintenance/verify-race-bundle-limits.js:87",
             "src/services/racerQueries.js:297",
             "src/services/racerQueries14.js:55",
             "src/services/racerQueries5.js:35"
@@ -27709,15 +27709,6 @@
           "test": true
         },
         {
-          "ref": "scripts/maintenance/verify-race-bundle-limits.js:95",
-          "op": "select",
-          "via": "client",
-          "columns": [
-            "code"
-          ],
-          "test": true
-        },
-        {
           "ref": "scripts/maintenance/verify-race-bundle-limits.js:96",
           "op": "select",
           "via": "client",
@@ -27727,7 +27718,7 @@
           "test": true
         },
         {
-          "ref": "scripts/maintenance/verify-race-bundle-limits.js:98",
+          "ref": "scripts/maintenance/verify-race-bundle-limits.js:97",
           "op": "select",
           "via": "client",
           "columns": [
@@ -27736,7 +27727,16 @@
           "test": true
         },
         {
-          "ref": "scripts/maintenance/verify-race-bundle-limits.js:100",
+          "ref": "scripts/maintenance/verify-race-bundle-limits.js:99",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-race-bundle-limits.js:101",
           "op": "select",
           "via": "client",
           "columns": [
@@ -27988,10 +27988,10 @@
             "scripts/maintenance/verify-pg-read-client.js:73",
             "scripts/maintenance/verify-pg-read-client.js:98",
             "scripts/maintenance/verify-race-bundle-context.js:36",
-            "scripts/maintenance/verify-race-bundle-limits.js:100",
-            "scripts/maintenance/verify-race-bundle-limits.js:95",
+            "scripts/maintenance/verify-race-bundle-limits.js:101",
             "scripts/maintenance/verify-race-bundle-limits.js:96",
-            "scripts/maintenance/verify-race-bundle-limits.js:98",
+            "scripts/maintenance/verify-race-bundle-limits.js:97",
+            "scripts/maintenance/verify-race-bundle-limits.js:99",
             "scripts/maintenance/verify-sb-relay-fetch.js:129",
             "scripts/maintenance/verify-sb-relay-fetch.js:130",
             "scripts/maintenance/verify-sb-relay-fetch.js:131",
@@ -31379,7 +31379,7 @@
           "scripts/lib/boatcast/oritenBackfillIo.js:93"
         ],
         "race_entries": [
-          "scripts/lib/racelistBackfill/io.js:67"
+          "scripts/lib/racelistBackfill/io.js:68"
         ],
         "scrape_job_state": [
           "scripts/lib/boatcast/oritenBackfillIo.js:101",
@@ -31585,7 +31585,7 @@
           "scripts/lib/boatcast/oritenBackfillIo.js:93"
         ],
         "race_entries": [
-          "scripts/lib/racelistBackfill/io.js:67"
+          "scripts/lib/racelistBackfill/io.js:68"
         ],
         "race_result_weather": [
           "scripts/lib/raceresultBackfill/io.js:47"
@@ -32181,8 +32181,7 @@
       "kind": "rpc",
       "name": "outer_alert_racer_history",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:190",
-        "scripts/ml/outer_alert/export.js:107"
+        "scripts/lib/outerAlertHistoryChunks.js:59"
       ]
     },
     {
@@ -32205,9 +32204,9 @@
         "scripts/lib/boatcast/oritenBackfillIo.js:27",
         "scripts/lib/boatcast/oritenBackfillIo.js:46",
         "scripts/lib/boatcast/oritenBackfillIo.js:84",
-        "scripts/lib/racelistBackfill/io.js:21",
-        "scripts/lib/racelistBackfill/io.js:29",
-        "scripts/lib/racelistBackfill/io.js:53",
+        "scripts/lib/racelistBackfill/io.js:22",
+        "scripts/lib/racelistBackfill/io.js:30",
+        "scripts/lib/racelistBackfill/io.js:54",
         "scripts/lib/raceresultBackfill/io.js:28",
         "scripts/lib/tideTableJob.js:125",
         "scripts/lib/tideTableJob.js:131"
@@ -32279,10 +32278,10 @@
       "kind": "table",
       "name": "outer_alert_daily",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:245",
-        "scripts/daily/generate-rookie-daily.js:246",
-        "scripts/daily/generate-rookie-daily.js:263",
-        "scripts/daily/generate-rookie-daily.js:266",
+        "scripts/daily/generate-rookie-daily.js:243",
+        "scripts/daily/generate-rookie-daily.js:244",
+        "scripts/daily/generate-rookie-daily.js:261",
+        "scripts/daily/generate-rookie-daily.js:264",
         "scripts/maintenance/backfill-outer-alert-nonrookie-base.js:47",
         "scripts/maintenance/backfill-outer-alert-nonrookie-base.js:58",
         "scripts/maintenance/backfill-outer-alert-picks.js:40",
@@ -32378,8 +32377,8 @@
       "kind": "table",
       "name": "rookie_daily",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:226",
-        "scripts/daily/generate-rookie-daily.js:230",
+        "scripts/daily/generate-rookie-daily.js:224",
+        "scripts/daily/generate-rookie-daily.js:228",
         "src/services/predictionQueries5.js:212",
         "src/services/predictionQueries5.js:231"
       ]
@@ -32388,8 +32387,8 @@
       "kind": "table",
       "name": "rookie_milestones",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:210",
-        "scripts/daily/generate-rookie-daily.js:214",
+        "scripts/daily/generate-rookie-daily.js:208",
+        "scripts/daily/generate-rookie-daily.js:212",
         "scripts/maintenance/backfill-rookie-milestones.js:31",
         "src/services/racerQueries14.js:24",
         "src/services/racerQueries14.js:37"

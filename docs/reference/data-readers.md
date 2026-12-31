@@ -10,11 +10,11 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4092 |
-| 読み書きのあるファイル | 392 |
+| 読んだファイル | 4110 |
+| 読み書きのあるファイル | 393 |
 | 表の読み手（箇所） | 1140 |
 | 表の書き手（箇所） | 226 |
-| RPC の呼び手（箇所） | 73 |
+| RPC の呼び手（箇所） | 72 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 363 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
@@ -889,7 +889,7 @@
   - `scripts/analysis/verify-turn-prediction-accuracy-v6.js:74` select [boat_number, grade, local_win_rate, motor_2rate, race_id, racer_id, win_rate]
   - `scripts/analysis/verify-volatility-predictive-power.js:58` select [boat_number, race_id, racer_id, win_rate]
   - `scripts/daily/generate-moriarty-recommendations.js:122` select [ai_score_safe_bet, ai_score_standard, ai_score_upset_focus, boat_number, race_id]
-  - `scripts/daily/generate-rookie-daily.js:222` select(helper:fetchAll)
+  - `scripts/daily/generate-rookie-daily.js:220` select(helper:fetchAll)
   - `scripts/daily/generate-unified-trifecta-reference.js:71` select [boat_number, grade, local_win_rate, motor_2rate, race_id, racer_id, win_rate]
   - `scripts/daily/morning-init.js:259` select(helper:fetchAll)
   - `scripts/lib/analogyV16Exhibition.js:261` rest(rest) [is_absent, race_id]
@@ -903,10 +903,10 @@
   - `scripts/lib/raceIndicatorData.js:72` select [boat_number, race_id, racer_id, win_rate]
   - `scripts/lib/raceIndicatorData.js:87` select [race_id, racer_id, win_rate]
   - `scripts/lib/raceInfoRunForRaces.js:101` select(helper:upsertChangedRows)
-  - `scripts/lib/racelistBackfill/io.js:42` select [boat_number, race_id]
-  - `scripts/lib/racelistBackfill/io.js:61` select [?, boat_number, race_id]
-  - `scripts/lib/racelistBackfill/io.js:75` select [boat_number, race_id]
-  - `scripts/lib/racelistBackfill/io.js:82` select [?, race_id]
+  - `scripts/lib/racelistBackfill/io.js:43` select [boat_number, race_id]
+  - `scripts/lib/racelistBackfill/io.js:62` select [?, boat_number, race_id]
+  - `scripts/lib/racelistBackfill/io.js:76` select [boat_number, race_id]
+  - `scripts/lib/racelistBackfill/io.js:83` select [?, race_id]
   - `scripts/lib/racelistBackfillRows.js:127` select [race_id]
   - `scripts/lib/racerFlyingAdjust.js:72` select(helper:fetchAll)
   - `scripts/lib/racerProfileSync.js:343` select [boat_number, race_id, racer_id]
@@ -961,7 +961,7 @@
   - `scripts/maintenance/verifyData/unchanged-rows-scenes-3.js:95` select(helper:upsertChangedRows)
   - `scripts/ml/export-inference-data.js:111` select(helper:fetchByRaceIds)
   - `scripts/ml/export-training-data.js:191` select(helper:fetchAll)
-  - `scripts/ml/outer_alert/export.js:138` select(helper:fetchAll)
+  - `scripts/ml/outer_alert/export.js:106` select(helper:fetchAll)
   - `scripts/sns/pushSetsuKiryokuShortStore.js:119` rest(rest) [is_absent, race_id]
   - `scripts/sns/rank-data.js:78` select(helper:readAllIn)
   - `scripts/sns/rankDataMotor.js:58` select(helper:readAllIn)
@@ -1030,7 +1030,7 @@
 - 書き手（18）: 
   - `scripts/lib/predictionWriteRows.js:94` upsert(helper:upsertChangedRows) [?]
   - `scripts/lib/raceInfoRunForRaces.js:101` upsert(helper:upsertChangedRows) [?]
-  - `scripts/lib/racelistBackfill/io.js:67` upsert [?]
+  - `scripts/lib/racelistBackfill/io.js:68` upsert [?]
   - `scripts/maintenance/backfill-race-data.js:182` upsert [?]
   - `scripts/maintenance/backfill-race-entries-racer-id-remaining.js:127` update [racer_id]
   - `scripts/maintenance/backfill-race-entries-racer-id.js:131` update [racer_id]
@@ -1543,9 +1543,9 @@
   - `scripts/maintenance/restore-contaminated-race-entries.js:101` select(helper:fetchAll)
   - `scripts/maintenance/restore-entries-branch-hometown.js:62` select(helper:fetchAll)
   - `scripts/maintenance/verify-race-bundle-context.js:124` rest(rest) [branch, name, racer_id, slow] （検査）
-  - `scripts/maintenance/verify-race-bundle-limits.js:86` select [branch, name, racer_id] （検査）
+  - `scripts/maintenance/verify-race-bundle-limits.js:87` select [branch, name, racer_id] （検査）
   - `scripts/maintenance/verifyData/sns-x-delete-scenes-1.js:70` rest(rest)
-  - `scripts/ml/outer_alert/export.js:117` select(helper:fetchAll)
+  - `scripts/ml/outer_alert/export.js:85` select(helper:fetchAll)
   - `scripts/sns/delete-x-post.js:129` rest(rest) [name, racer_id]
   - `src/services/motorQueries4.js:176` select [name, racer_id]
   - `src/services/motorQueries9.js:31` select [grade_at_scrape, racer_id]
@@ -2411,10 +2411,10 @@
   - `scripts/maintenance/verify-race-bundle-context.js:36` select [code] （検査）
   - `scripts/maintenance/verify-race-bundle-context.js:55` rest(rest) （検査）
   - `scripts/maintenance/verify-race-bundle-context.js:57` rest(rest) （検査）
-  - `scripts/maintenance/verify-race-bundle-limits.js:95` select [code] （検査）
   - `scripts/maintenance/verify-race-bundle-limits.js:96` select [code] （検査）
-  - `scripts/maintenance/verify-race-bundle-limits.js:98` select [code] （検査）
-  - `scripts/maintenance/verify-race-bundle-limits.js:100` select [code] （検査）
+  - `scripts/maintenance/verify-race-bundle-limits.js:97` select [code] （検査）
+  - `scripts/maintenance/verify-race-bundle-limits.js:99` select [code] （検査）
+  - `scripts/maintenance/verify-race-bundle-limits.js:101` select [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:41` rest(rest) [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:42` rest(rest) [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:45` rest(rest) [code] （検査）
@@ -2487,7 +2487,7 @@
 - rpc `get_racer_scoped_race_rows`: `src/services/racerQueries4.js:183`
 - rpc `get_slit_course_board`: `src/services/venueQueries3.js:306`
 - rpc `get_waku_nari_baseline`: `src/services/venueQueries4.js:53`
-- rpc `outer_alert_racer_history`: `scripts/daily/generate-rookie-daily.js:190`, `scripts/ml/outer_alert/export.js:107`
+- rpc `outer_alert_racer_history`: `scripts/lib/outerAlertHistoryChunks.js:59`
 - table `a`: `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:253`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:254`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:255`
 - table `backfill_progress`: `scripts/lib/beforeinfoBackfill/io.js:16`, `scripts/lib/beforeinfoBackfill/io.js:25`, `scripts/lib/beforeinfoBackfill/io.js:41`, `scripts/lib/boatcast/oritenBackfillIo.js:17`, `scripts/lib/boatcast/oritenBackfillIo.js:27` ほか8
 - table `comment_rank_raw_comments`: `scripts/lib/commentRankRawWriter.js:51`, `scripts/lib/commentRankRawWriter.js:57`
@@ -2497,7 +2497,7 @@
 - table `growth_gsc_page_daily`: `scripts/lib/growth/gscPageDaily.js:73`, `scripts/lib/growth/gscPageDaily.js:85`, `scripts/lib/growth/gscPageDaily.js:92`
 - table `growth_url_inspection`: `scripts/lib/growth/urlInspection.js:98`, `scripts/lib/growth/urlInspection.js:109`, `scripts/lib/growth/urlInspection.js:119`
 - table `kb_archive_extra`: `scripts/lib/beforeinfoBackfill/io.js:48`, `scripts/lib/boatcast/oritenBackfillIo.js:76`, `scripts/lib/boatcast/oritenBackfillIo.js:93`
-- table `outer_alert_daily`: `scripts/daily/generate-rookie-daily.js:245`, `scripts/daily/generate-rookie-daily.js:246`, `scripts/daily/generate-rookie-daily.js:263`, `scripts/daily/generate-rookie-daily.js:266`, `scripts/maintenance/backfill-outer-alert-nonrookie-base.js:47` ほか7
+- table `outer_alert_daily`: `scripts/daily/generate-rookie-daily.js:243`, `scripts/daily/generate-rookie-daily.js:244`, `scripts/daily/generate-rookie-daily.js:261`, `scripts/daily/generate-rookie-daily.js:264`, `scripts/maintenance/backfill-outer-alert-nonrookie-base.js:47` ほか7
 - table `outer_alert_live`: `scripts/lib/outerAlertLive.js:76`, `scripts/lib/outerAlertLive.js:113`
 - table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:137`, `scripts/lib/outerAlertLive.js:49`, `scripts/lib/pageHtmlPurge.js:51`, `src/services/predictionQueries5.js:27`, `src/services/predictionQueries5.js:96` ほか2
 - table `race_facts`: `scripts/daily/calculate-venue-grade-stats.js:196`, `scripts/lib/beforeinfoBackfill/io.js:33`, `scripts/lib/boatcast/oritenBackfillIo.js:42`, `scripts/lib/raceFactsWrite.js:33`, `scripts/lib/raceresultBackfill/io.js:55` ほか1
@@ -2507,8 +2507,8 @@
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
 - table `racer_st_ranking`: `src/services/racerQueries9.js:64`
 - table `racer_term_stats`: `src/services/racerQueries11.js:56`, `src/services/racerQueries7.js:86`, `src/services/racerQueries7.js:111`
-- table `rookie_daily`: `scripts/daily/generate-rookie-daily.js:226`, `scripts/daily/generate-rookie-daily.js:230`, `src/services/predictionQueries5.js:212`, `src/services/predictionQueries5.js:231`
-- table `rookie_milestones`: `scripts/daily/generate-rookie-daily.js:210`, `scripts/daily/generate-rookie-daily.js:214`, `scripts/maintenance/backfill-rookie-milestones.js:31`, `src/services/racerQueries14.js:24`, `src/services/racerQueries14.js:37`
+- table `rookie_daily`: `scripts/daily/generate-rookie-daily.js:224`, `scripts/daily/generate-rookie-daily.js:228`, `src/services/predictionQueries5.js:212`, `src/services/predictionQueries5.js:231`
+- table `rookie_milestones`: `scripts/daily/generate-rookie-daily.js:208`, `scripts/daily/generate-rookie-daily.js:212`, `scripts/maintenance/backfill-rookie-milestones.js:31`, `src/services/racerQueries14.js:24`, `src/services/racerQueries14.js:37`
 - table `run_facts`: `scripts/lib/raceFactsWrite.js:29`, `scripts/lib/racerStRankingJob.js:90`
 - table `site_feedback`: `src/services/analogyFeedback.js:35`
 - table `site_feedback_hourly`: `scripts/maintenance/content-ops-checks/check-site-feedback-received.js:56`

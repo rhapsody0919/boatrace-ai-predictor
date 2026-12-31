@@ -457,6 +457,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/openingDayBackfill.js` | 節の初日の欠落（racesに1行も無い会場日）を、公式サイトの過去日ページから補うCLI | parseOnly, selectTargets, buildRaceRows, createThrottledFetch, tallyOutcomes ほか10件 |
 | `scripts/lib/optionalColumns.js` | 「マイグレーション未適用のDBでも壊れない」書き込みの共通処理 | isColumnMissingError, stripColumns, createOptionalColumnState, upsertWithOptionalColumns |
 | `scripts/lib/outcomeDistribution.js` | 出目分布（3連単の出現パターン）の会場別集計。純粋関数（DBに触れない）。 | hasThreePlaced, aggregateOutcomeDistribution, TRIFECTA_PAYOUT_COLUMN |
+| `scripts/lib/outerAlertHistoryChunks.js` | 選手の履歴の集計 RPC（outer_alert_racer_history）を、人数で分けて呼ぶ部品。朝の入力（scripts/ml/outer_alert/… | historyGroups, callInChunks, RPC_CHUNK, FIRST_GROUPS, chunksOf ほか1件 |
 | `scripts/lib/outerAlertLive.js` | 締切前の再予想（5・6号艇アラート、ADR-0117）の Vercel Cron の本体。2分ごとに今日のレースを見て、6艇の展示がそろい | supabaseIo, raceState, createOuterAlertLiveRun, runOuterAlertLive |
 | `scripts/lib/outerAlertLiveModels.js` | 締切前の再予想（5・6号艇アラート、ADR-0117）の木7本（LightGBM の dump_model() の JSON）を、manifest の sha2… | compileVerified, liveModelsFrom, readLiveModelsDir, sha256 |
 | `scripts/lib/outputEscape.js` | XML のテキスト・引用符付き属性に使う。URL の連結後に呼ぶ。 | escapeXml, sanitizeLlmsLinkText |
@@ -951,4 +952,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 902 ファイル / export 4742 件。
+対象 903 ファイル / export 4748 件。
