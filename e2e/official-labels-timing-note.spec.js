@@ -19,14 +19,14 @@ const note = (page) => page.getByTestId("before-info-subtitle");
 test("締切前のレースは、札が無くても出る時刻を書く", async ({ page }) => {
   await open(page, OPEN_RACE);
   await expect(page.locator("[data-testid^='race-label-']")).toHaveCount(0);
-  await expect(note(page)).toHaveText(/締切30\/15\/10分前.*進入固定.*安定板使用.*締切の約60分前/);
+  await expect(note(page)).toHaveText(/締切の直前まで.*進入固定.*安定板使用.*締切の約60分前/);
   // 説明は1段落だけ（2段落だとスマホで展示の表が下がる）
   await expect(page.locator("#race-before-info-tab > .rbi-subtitle")).toHaveCount(1);
 });
 
 test("終わったレースには出さない", async ({ page }) => {
   await open(page, FINISHED);
-  await expect(note(page)).toContainText("締切30/15/10分前");
+  await expect(note(page)).toContainText("締切の直前まで");
   await expect(note(page)).not.toContainText("進入固定");
 });
 
