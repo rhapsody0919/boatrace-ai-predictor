@@ -11,9 +11,10 @@ const TABS = [
 for (const tab of TABS) {
   test(`表の中で縦にスクロールせず、艇番の行がヘッダーの下に残る（${tab.id}）`, async ({ page }, testInfo) => {
     test.slow();
-    const widths = testInfo.project.name === "layout-mobile" ? [375, 393, 430] : [null];
-    for (const width of widths) {
-      if (width) await page.setViewportSize({ width, height: 700 });
+    const widths = testInfo.project.name === "layout-mobile" ? [[375, 700], [393, 700], [430, 700], [768, 700], [844, 390]] : [null];
+    for (const size of widths) {
+      const width = size?.[0];
+      if (size) await page.setViewportSize({ width, height: size[1] });
       await page.goto(RACE, { waitUntil: "domcontentloaded" });
       await page.locator(`.race-tabs-btn[data-tab-id="${tab.id}"]`).click({ timeout: 30000 });
       const table = page.locator(tab.table).first();

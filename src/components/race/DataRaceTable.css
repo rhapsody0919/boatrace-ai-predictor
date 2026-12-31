@@ -81,12 +81,14 @@
 /* レース詳細の表（src/hooks/stickyTableHead.js が印を付ける）は中で縦にスクロールさせず、ページと一緒に流す。
    横に収まる幅（data-page-head）は箱の overflow を外し、艇番の行だけをサイトのヘッダーの下に貼る。
    名前の段は流す（2段を別々の位置に貼っていて、段の隙間から後ろの字が覗いていた） */
-.drt-table-wrapper[data-page-scroll] {
+.drt-table-wrapper[data-page-head] {
   max-height: none;
+  overflow: visible;
 }
 
-.drt-table-wrapper[data-page-head] {
-  overflow: visible;
+/* 艇番の行は、貼り付いて姓が2段目に出ても高さが変わらない（下の行が跳ねない） */
+.drt-table-wrapper[data-page-head] .drt-table thead tr:first-child th {
+  height: 34px;
 }
 
 /* 1px はヘッダーの下に潜らせる（小数の高さで隙間が出ないように） */
@@ -103,16 +105,66 @@
   position: static;
 }
 
+.drt-head-stuck thead tr:first-child .drt-boat-th {
+  padding-block: 1px;
+  line-height: 1.1;
+}
+
+/* 姓は艇番の下の段に全部出す。列に入らない4字の姓（320px）は折る（黙って切らない） */
 .drt-head-stuck .drt-boat-th[data-surname]:not(:has(button))::after,
 .drt-head-stuck .drt-boat-th > button[data-surname]::after {
   content: attr(data-surname);
-  display: inline-block;
-  max-width: 3em;
-  margin-left: 2px;
-  overflow: hidden;
-  white-space: nowrap;
-  vertical-align: bottom;
+  display: block;
+  word-break: break-all;
   font-size: 11px;
+}
+
+@media (min-width: 1200px) {
+  .drt-table-wrapper[data-page-head] .drt-table thead tr:first-child th {
+    height: 42px;
+  }
+
+  .drt-head-stuck .drt-boat-th[data-surname]:not(:has(button))::after,
+  .drt-head-stuck .drt-boat-th > button[data-surname]::after {
+    font-size: 13px;
+  }
+}
+
+/* 768〜1023px（タブレットの縦・横向きのスマホ）は長い行見出しが列を広げ、6号艇が枠の外に出て艇番の行も貼れなかった
+   （直前情報 721／686px、WebKit）。767px 以下と同じ短い行見出し・折り返しにする */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .race-detail-page-v2 .drt-table th,
+  .race-detail-page-v2 .drt-table td {
+    padding: 4px 2px;
+  }
+
+  .race-detail-page-v2 .drt-label-full {
+    display: none;
+  }
+
+  .race-detail-page-v2 .drt-label-short {
+    display: inline;
+  }
+
+  .race-detail-page-v2 .drt-table .drt-label-cell {
+    max-width: 140px;
+    white-space: normal;
+    word-break: keep-all;
+  }
+
+  .race-detail-page-v2 .drt-parts-changed .drt-badge,
+  .race-detail-page-v2 .drt-table .drt-nowrap {
+    white-space: normal;
+    word-break: keep-all;
+    line-break: strict;
+  }
+}
+
+/* 英語の行見出しは 1024px 以上でも折る（1440px の出走表が 1143／1054px で、艇番の行を貼れなかった） */
+@media (min-width: 1024px) {
+  :lang(en) .race-detail-page-v2 .drt-table .drt-label-cell {
+    white-space: normal;
+  }
 }
 
 .drt-table {
@@ -458,6 +510,8 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   }
 
   .drt-boat-select {
+    /* 幅も同じ余白に合わせる（16px 広いままで、艇番と姓が右に 4px 寄っていた） */
+    width: calc(100% + var(--spacing-1) * 2);
     margin: calc(var(--spacing-1) * -1);
     padding: var(--spacing-1);
   }

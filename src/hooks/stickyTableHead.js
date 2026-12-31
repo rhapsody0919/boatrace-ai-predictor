@@ -1,7 +1,7 @@
 /**
  * レース詳細の6艇の表を、表の中でスクロールさせずページと一緒に流す（オーナー 2026-12-31）。表を包む要素の ref に渡す。
  * 横に収まる幅では表の箱の overflow を外し（箱が残ると sticky がページに効かない）、艇番の行をサイトのヘッダーの下に貼り付ける。
- * 収まらない幅は横スクロールを残す（縦の上限は外す）。/my など、レース詳細の外の表は変えない
+ * 収まらない幅は今までの表の中のスクロール（高さの上限を含む）を残す。/my など、レース詳細の外の表は変えない
  */
 export function stickyTableHead(root) {
   if (!root?.closest(".race-detail-page-v2") || typeof ResizeObserver === "undefined")
@@ -22,7 +22,6 @@ export function stickyTableHead(root) {
     table.classList.toggle("drt-head-stuck", wrap.hasAttribute("data-page-head") && edge < under);
   };
   const measure = () => {
-    wrap.dataset.pageScroll = "";
     // ヘッダーは流すと低くなる（Header.jsx の compressed）ので、高さは測る
     wrap.style.setProperty("--drt-head-top", `${header?.offsetHeight ?? 0}px`);
     wrap.toggleAttribute("data-page-head", table.offsetWidth <= wrap.clientWidth + 1);
