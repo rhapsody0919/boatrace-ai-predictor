@@ -22,3 +22,13 @@ test("知らない版は、朝と展示後の印だけで、過去の成績の�
   await expect(card(page)).not.toContainText("展示タイムあり");
   await expect(card(page)).toContainText("結果を保証するものではありません");
 });
+
+const list = (page) => page.getByTestId("outer-alert-today");
+
+test("/today: 知らない版は印だけで、過去の成績の行を出さない", async ({ page }) => {
+  await serve(page, { liveVersion: "live9" });
+  await page.goto("/today?outer_live=1");
+  await expect(list(page)).toContainText("展示後", { timeout: 30000 });
+  await expect(list(page)).not.toContainText("過去の展示後アラート");
+  await expect(list(page)).not.toContainText("展示タイムあり");
+});
