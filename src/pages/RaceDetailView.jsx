@@ -23,6 +23,8 @@ import { FETCH_FAILED_ERROR, NO_DATA_ERROR } from "../hooks/useDatePredictions";
 import { isRaceCancelled } from "../utils/raceCancellation";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
+import RaceHintBox from "../components/race/hint/RaceHintBox";
+import { UnderTabsSlot } from "../components/race/tabsSlot.js";
 import RacePcNow from "../components/race/RacePcNow";
 import AdSlot from "../components/AdSlot";
 
@@ -60,6 +62,13 @@ function EmptyNotice({ message, raceListLink, t }) {
   );
 }
 
+// 龍神ヒントはタブの帯の下に、基本情報のタブの時だけ出す（タブと、ほかのタブの中身を押し下げない）
+function hintSlotFor(showEntrants, props) {
+  return showEntrants
+    ? { tabId: "basic", node: <RaceHintBox {...props} /> }
+    : null;
+}
+
 function RaceDetailLoaded({
   t,
   raceId,
@@ -76,6 +85,8 @@ function RaceDetailLoaded({
   loading,
   onNavigate,
   onVenueChange,
+  venueName,
+  showViewSwitch,
 }) {
   const isPc = useMinWidth(1440);
   // 1800px 以上はレースだけ右に「レースの今」の面（pc-zero 2/5）
@@ -83,10 +94,19 @@ function RaceDetailLoaded({
   useRootClass("body", "race-pc-header", isPc);
   const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
   const main = (
-    <RaceDetailMain
-      {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
-      {...{ venueRaces, venues, isAnalyzing, loading, onNavigate, onVenueChange }}
-    />
+    <UnderTabsSlot.Provider
+      value={hintSlotFor(showEntrants, {
+        raceId,
+        venueName,
+        prediction,
+        showAssistLink: showViewSwitch,
+      })}
+    >
+      <RaceDetailMain
+        {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
+        {...{ venueRaces, venues, isAnalyzing, loading, onNavigate, onVenueChange }}
+      />
+    </UnderTabsSlot.Provider>
   );
   return (
     <>
@@ -304,6 +324,8 @@ export function RaceDetailView({
             raceListLink={raceListLink}
             t={t}
             raceId={raceId}
+            venueName={venueName}
+            showViewSwitch={showViewSwitch}
             parsed={parsed}
             date={date}
             isToday={isToday}

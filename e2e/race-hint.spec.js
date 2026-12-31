@@ -1,0 +1,166 @@
+import { test, expect, fetchRecorded } from "./fixtures.js";
+
+// 出走6艇の下の「龍神ヒント」（BOA-1814）。結果の出ていないレースだけに出し、押すと値の内訳が開く。
+// 録画のレースは確定済みなので、結果を外して確定前にする。1号艇の F の数は race_entries を差し替える
+const RACE = "/race/2026-09-22-02-05";
+const ENTRIES = "**/rest/v1/race_entries?*f_count*";
+
+const rows = [1, 2, 3, 4, 5, 6].map((boat_number) => ({
+  race_id: "2026-09-22-02-05",
+  boat_number,
+  win_rate: 5,
+  local_win_rate: 5,
+  global_2rate: 40,
+  local_2rate: 40,
+  global_3rate: 55,
+  local_3rate: 55,
+  f_count: boat_number === 1 ? 1 : 0,
+  l_count: 0,
+}));
+
+async function open(page, { finished = false } = {}) {
+  if (!finished)
+    await page.route("**/api/predictions/**", async (route) => {
+      const json = await (await fetchRecorded(route)).json();
+      for (const race of json.races) race.result = null;
+      await route.fulfill({ json });
+    });
+  await page.route("**/rest/v1/venue_motor_start_dates?*", (route) =>
+    route.fulfill({ json: [{ start_date: "2026-04-01" }] }),
+  );
+  await page.route(ENTRIES, (route) => route.fulfill({ json: rows }));
+  await page.goto(RACE);
+  await expect(
+    page.getByTestId("race-entrants").locator(".race-entrants__item"),
+  ).toHaveCount(6, { timeout: 25000 });
+}
+
+for (const width of [375, 1440]) {
+  test(`${width}px: 1号艇がF持ちの確定前のレースは、一言・値・棒・断りを出し、押すと内訳が開く`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page);
+    const hint = page.getByTestId("race-hint");
+    await expect(hint.getByRole("heading", { name: "龍神ヒント" })).toBeVisible(
+      { timeout: 25000 },
+    );
+    await expect(hint).toContainText("F持ち");
+    await expect(hint).toContainText("結果を保証するものではありません");
+    await expect(hint.getByRole("img").first()).toHaveAttribute(
+      "aria-label",
+      /(1着率|誰かが1着) [0-9.]+%、/,
+    );
+    await expect(hint.locator(".term-hint__button").first()).toBeAttached();
+    const detail = hint.locator(".race-hint__detail");
+    const head = hint.locator("button.race-hint__head").first();
+    await head.click();
+    await expect(head).toHaveAttribute("aria-expanded", "true");
+    await expect(detail.locator(".term-hint__button")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+    await head.click();
+    await expect(detail).toHaveCount(0);
+  });
+}
+
+test("欄はタブの帯の下にあり、基本情報のタブの時だけ出す。開いた形は戻っても残る", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await open(page);
+  const hint = page.getByTestId("race-hint");
+  const head = hint.locator("button.race-hint__head").first();
+  await head.click();
+  const top = async (locator) => (await locator.boundingBox()).y;
+  expect(await top(hint)).toBeGreaterThan(
+    await top(page.locator(".race-tabs-bar")),
+  );
+  await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
+  await expect(hint).toBeHidden();
+  await page.locator('.race-tabs-btn[data-tab-id="basic"]').click();
+  await expect(head).toHaveAttribute("aria-expanded", "true");
+});
+
+test("結果の出たレースには出さない", async ({ page }) => {
+  await open(page, { finished: true });
+  await expect(page.getByTestId("race-hint")).toHaveCount(0);
+});
+
+// 本人の行と負けた時の内訳は、集計の条件を決め打ちにする。録画に無い DB の読みは空で返し、値は下で渡す
+const COURSE = Object.fromEntries(
+  [1, 2, 3, 4, 5, 6].flatMap((c) => [
+    [`c${c}_entries`, 30],
+    [`c${c}_p1`, c === 1 ? 29 : 3],
+  ]),
+);
+const PERIODS = [
+  ["2026-05-01", "2026-10-31"],
+  ["2025-11-01", "2026-04-30"],
+  ["2025-05-01", "2025-10-31"],
+].map(([calc_from, calc_to], i) => ({
+  period_year: 2026 - Math.floor(i / 2),
+  period_no: i === 1 ? 1 : 2,
+  starts: 180,
+  calc_from,
+  calc_to,
+  ...COURSE,
+}));
+
+// 期別成績の期の終わりを静的な集計の期とそろえるため、録画のレースを期の後の日付に読み替える
+async function openLater(page, periods) {
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/racer_period_stats?*", (route) =>
+    route.fulfill({ json: periods }),
+  );
+  await page.route("**/rest/v1/rpc/get_course_win_rate_baseline*", (route) =>
+    route.fulfill({ json: { terms: [], national: {}, venue: null } }),
+  );
+  await page.route("**/rest/v1/venue_motor_start_dates?*", (route) =>
+    route.fulfill({ json: [{ start_date: "2026-11-01" }] }),
+  );
+  await page.route("**/api/predictions/2026-11-05*", async (route) => {
+    const url = route.request().url().replace("2026-11-05", "2026-09-22");
+    const res = await fetchRecorded(route, { url });
+    const json = JSON.parse(
+      JSON.stringify(await res.json()).replaceAll("2026-09-22", "2026-11-05"),
+    );
+    for (const race of json.races) {
+      race.result = null;
+      if (race.weather) race.weather.windSpeed = 1;
+    }
+    await route.fulfill({ json });
+  });
+  await page.goto(RACE.replace("2026-09-22", "2026-11-05"));
+  await expect(page.getByTestId("race-hint")).toBeVisible({ timeout: 25000 });
+  return page.getByTestId("race-hint");
+}
+
+test("本人の行は走数を値の側に出し、足す物が無ければ開けない", async ({
+  page,
+}) => {
+  const hint = await openLater(page, PERIODS);
+  const card = hint
+    .locator(".race-hint__card")
+    .filter({ hasText: /コースが得意/ })
+    .first();
+  await expect(card).toContainText("（90走）");
+  await expect(card.getByRole("button")).toHaveCount(0);
+});
+
+test("①が負けた時の行は、艇ごとの5行と全部の勝ち方を行き来する", async ({
+  page,
+}) => {
+  const hint = await openLater(page, []);
+  await hint.getByRole("button", { name: /が負けた時は、/ }).click();
+  const table = hint.locator(".race-hint__table");
+  await expect(table.locator("tbody tr")).toHaveCount(5);
+  await hint.getByRole("button", { name: /全部の勝ち方/ }).click();
+  await expect(table.locator("thead")).toContainText("勝ち方");
+  await expect(table.locator("tr.race-hint__named").first()).toBeVisible();
+  await hint.getByRole("button", { name: /艇ごと/ }).click();
+  await expect(table.locator("tbody tr")).toHaveCount(5);
+});

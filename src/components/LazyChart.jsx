@@ -43,7 +43,7 @@ export default class LazyChart extends Component {
 
   render() {
     const { failed, Chart } = this.state;
-    const { load, message, height, ...props } = this.props;
+    const { load, message, height, fallback, ...props } = this.props;
     // 失敗の表示も図と同じ高さを取り、下の段を上げない
     if (failed)
       return (
@@ -52,7 +52,7 @@ export default class LazyChart extends Component {
         </div>
       );
     return (
-      <Suspense fallback={<div style={{ minHeight: height }} />}>
+      <Suspense fallback={fallback ?? <div style={{ minHeight: height }} />}>
         <Chart {...props} />
       </Suspense>
     );
