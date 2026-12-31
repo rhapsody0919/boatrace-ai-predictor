@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4110,
+    "sourceFiles": 4112,
     "filesWithAccess": 393,
-    "tableReaders": 1140,
+    "tableReaders": 1142,
     "tableWriters": 226,
     "rpcCallers": 72,
     "nameMentions": 367,
@@ -6481,6 +6481,25 @@
           ]
         },
         {
+          "ref": "scripts/lib/racelistBackfill/io.js:88",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_distance_m",
+            "race_id",
+            "race_labels"
+          ]
+        },
+        {
+          "ref": "scripts/lib/racelistBackfill/io.js:96",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_id",
+            "race_labels"
+          ]
+        },
+        {
           "ref": "scripts/lib/raceresultBackfill/io.js:27",
           "op": "select",
           "via": "client",
@@ -6841,6 +6860,8 @@
             "scripts/lib/analogyV16Exhibition.js:191",
             "scripts/lib/pointRankRun.js:161",
             "scripts/lib/raceLabelsFromPage.js:38",
+            "scripts/lib/racelistBackfill/io.js:88",
+            "scripts/lib/racelistBackfill/io.js:96",
             "scripts/lib/raceresultBackfill/io.js:27",
             "scripts/lib/raceresultBackfill/io.js:61",
             "scripts/lib/snsAutoPlanRunnerStore.js:58",
@@ -7050,7 +7071,9 @@
           ]
         },
         "race_distance_m": {
-          "readers": [],
+          "readers": [
+            "scripts/lib/racelistBackfill/io.js:88"
+          ],
           "writers": [],
           "sql": [
             "rpc:data_health_pre_race_fields"
@@ -7058,7 +7081,9 @@
         },
         "race_labels": {
           "readers": [
-            "scripts/lib/raceLabelsFromPage.js:38"
+            "scripts/lib/raceLabelsFromPage.js:38",
+            "scripts/lib/racelistBackfill/io.js:88",
+            "scripts/lib/racelistBackfill/io.js:96"
           ],
           "writers": [],
           "sql": [
@@ -31374,7 +31399,7 @@
     {
       "job": "racelist_backfill",
       "entry": "api/cron/racelist-backfill.js",
-      "reachableFiles": 37,
+      "reachableFiles": 38,
       "writes": {
         "backfill_progress": [
           "scripts/lib/boatcast/oritenBackfillIo.js:84"
