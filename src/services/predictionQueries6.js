@@ -17,7 +17,7 @@ const DAY_ROW_CAP = 1000;
 export async function getOuterAlertLive(raceId) {
   const { data } = await supabase
     .from("outer_alert_live")
-    .select("race_id, racer_ids, p_win, p_top2, p_top3, p_trifecta, x_late, wx_src")
+    .select("race_id, racer_ids, p_win, p_top2, p_top3, p_trifecta, x_late, wx_src, live_model_version")
     .eq("race_id", raceId)
     .maybeSingle();
   return data ?? null;

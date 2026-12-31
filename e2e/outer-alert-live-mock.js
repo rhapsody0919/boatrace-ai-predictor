@@ -23,7 +23,8 @@ const morningOf = (raceId, morningAlert) => ({
   p_top3_rookie: BOATS.map(() => null), alert5_band: null, alert6_band: morningAlert ? 1 : null, model_version: "outer_alert_v2",
 });
 // 展示後は 5号艇が線を超え、6号艇は線の下（live="both" は6号艇も超える）
-const liveOf = (raceId, live) => ({
+const liveOf = (raceId, live, version) => ({
+  live_model_version: version,
   ...values(raceId, [0.45, 0.08, 0.18, 0.04, 0.02, 0.23], [0.8, 0.4, 0.5, 0.3, 0.7, live === "both" ? 0.8 : 0.5]),
   wx_src: "prev_result",
   x_late: {
@@ -49,7 +50,7 @@ const ORIGINAL = BOATS.flatMap((b, i) => [
  * @param {object} [opts] exhibition は true（展示の後）・false（行が無い）・"preRace"（体重だけの行）。
  *   startTime を NOW（JST 12:00）より前にすると締切の後。morningAlert=false は朝のアラートなし
  */
-export async function serve(page, { raceId = RACE_ID, live = true, fail = false, exhibition = true, absentBoat = null, names = null, startTime = "23:50", morningAlert = true, results = [], weather = null } = {}) {
+export async function serve(page, { raceId = RACE_ID, live = true, fail = false, exhibition = true, absentBoat = null, names = null, startTime = "23:50", morningAlert = true, results = [], weather = null, liveVersion = "live1" } = {}) {
   const asked = [];
   await page.clock.setFixedTime(NOW);
   await page.addInitScript(() => {
@@ -67,7 +68,7 @@ export async function serve(page, { raceId = RACE_ID, live = true, fail = false,
   await page.route("**/rest/v1/outer_alert_predictions*", (route) => reply(route, morningOf(raceId, morningAlert)));
   await page.route("**/rest/v1/outer_alert_live*", (route) => {
     asked.push(route.request().url());
-    return fail ? route.fulfill({ status: 401, json: { code: "42501", message: "permission denied" } }) : reply(route, live ? liveOf(raceId, live) : null);
+    return fail ? route.fulfill({ status: 401, json: { code: "42501", message: "permission denied" } }) : reply(route, live ? liveOf(raceId, live, liveVersion) : null);
   });
   await page.route("**/rest/v1/exhibition_data*", (route) => {
     const url = decodeURIComponent(route.request().url());

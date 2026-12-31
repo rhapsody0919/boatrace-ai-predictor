@@ -12,6 +12,13 @@
  */
 export const LIVE_ALERT_LINES = Object.freeze({ 5: 0.6618316671230696, 6: 0.596083577058681 });
 export const LIVE_ALERT_RECORD = Object.freeze({ 5: { n: 5413, hit: 3940 }, 6: { n: 5540, hit: 3791 } });
+/**
+ * 展示後の版（outer_alert_live.live_model_version、scripts/lib/outerAlertLiveManifest.json の version）ごとの過去の成績。
+ * 版を替える時はここに足し、前の版の行は残す（過去のレースに新しい版の成績を付けない）
+ */
+export const LIVE_ALERT_RECORDS = Object.freeze({ live1: LIVE_ALERT_RECORD });
+/** その版の成績。知らない版は null（成績の行を出さない） */
+export const liveRecordOf = (version) => (Object.hasOwn(LIVE_ALERT_RECORDS, version ?? "") ? LIVE_ALERT_RECORDS[version] : null);
 export const LIVE_ALERT_BASE = Object.freeze({ 5: { n: 83577, hit: 31836 }, 6: { n: 79668, hit: 24183 } });
 
 const isProbs = (v, n) => Array.isArray(v) && v.length === n && v.every((x) => Number.isFinite(x));
