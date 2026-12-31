@@ -12,7 +12,8 @@ import { LIVE_ALERT_BASE, LIVE_ALERT_RECORD } from "../../pure/outerAlertLiveVie
 import { say } from "../../pure/exhibitionStoryJa.js";
 
 const word = (key, params) => say({ key, params });
-const DISC = () => word("disclaimerShort") + word("adult");
+// 展示の前の札（OuterAlertBadgeCard.jsx）と同じ断り
+const DISC = () => `買い目ではありません。${word("disclaimerShort")}${word("adult")}`;
 
 function Record({ boat }) {
   return liveRecordRows(LIVE_ALERT_RECORD, LIVE_ALERT_BASE, boat).map((r) => (

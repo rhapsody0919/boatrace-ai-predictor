@@ -12,6 +12,10 @@
 .oalv-cells { grid-column: 1 / -1; display: grid; grid-template-columns: 3.9em 3.9em 3.9em; column-gap: 4px; padding-left: 24px; font-size: var(--font-size-sm); }
 .oalv-cells--measured { grid-template-columns: 3.7em 3.7em 3.7em minmax(0, 1fr) 5.4em; }
 .oalv-cells > :not(.oalv-cells__group) { text-align: right; white-space: nowrap; }
+.oalv-cells .oalv-tie { font-size: 0.75em; }
+@media (max-width: 359px) {
+  .oalv-cells { padding-left: 0; }
+}
 .oalv-cells--head { color: var(--text-secondary); border-bottom: 1px solid var(--border-hairline); padding-bottom: 4px; }
 .oalv-cells__group { grid-column: 1 / 4; grid-row: 1; text-align: center; border-bottom: 1px solid var(--border-hairline); }
 .oalv-cells__group--measured { grid-column: 4 / -1; margin-left: 12px; align-self: end; word-break: keep-all; }
