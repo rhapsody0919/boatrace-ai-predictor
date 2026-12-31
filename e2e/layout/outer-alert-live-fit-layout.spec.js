@@ -37,6 +37,14 @@ for (const width of [375, 320])
     });
     expect(lines, "項目名と「の順位」が同じ行").toBe(1);
 
+    // 見出しは自分の枠に収まり（字の幅が端末で違うので、中の字で見る）、列の頭どうしは重ならない
+    const group = page.locator(".oalv-cells__group--measured");
+    expect(await group.evaluate((el) => el.scrollWidth - el.clientWidth), "まわり足の見出しのはみ出し").toBeLessThanOrEqual(0);
+    const heads = page.locator(".oalv-cells--head > span:not(.oalv-cells__group)");
+    const headInks = [];
+    for (let i = 0; i < (await heads.count()); i += 1) headInks.push(await heads.nth(i).evaluate(inkOf));
+    for (let i = 1; i < headInks.length; i += 1) expect(headInks[i].left - headInks[i - 1].right, `列の頭 ${i} と ${i + 1} の間`).toBeGreaterThanOrEqual(2);
+
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     const card = page.getByTestId("oalv");
     expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth), "カードの中のはみ出し").toBeLessThanOrEqual(0);
