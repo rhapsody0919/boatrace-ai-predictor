@@ -199,6 +199,21 @@ const cache = {
  * プリフェッチとコンポーネントの取得が重なっても二重クエリにならない
  */
 const inflightRequests = new Map();
+// 相乗りの表ごとの「キー → 取りに行った回数」。諦めた取得の返事が後から届いても、新しい取得の値を上書きしないために見る。
+// 表ごとに分けるのは、束の口の要求ごとの控え（setRequestScope）が、ほかの要求の取得で保存をやめないため
+const requestGenerations = new WeakMap();
+const generationsOf = (inflight) => {
+  if (!requestGenerations.has(inflight)) requestGenerations.set(inflight, new Map());
+  return requestGenerations.get(inflight);
+};
+
+/**
+ * 返事を待つのを諦めた取得を、使い回しから外す（次の withCache は取り直す）。
+ * 外した取得の Promise は生きていて、待っている呼び手には届く。控えに書くのは、後の取得が始まっていないときだけ
+ */
+export function abandonRequest(key) {
+  inflightFor(inflightRequests).delete(key);
+}
 
 // shouldCache: 結果を保存するか。既定は取得失敗（fetchFailed: true）以外を保存する。
 // 0行を「まだ書かれていない」と区別できない表（毎日書き直す集計表等）は、0行も保存しないよう渡す
@@ -219,18 +234,21 @@ export function withCache(
   }
 
   console.log(`[Cache MISS] ${key}`);
+  const generations = generationsOf(inflight);
+  const generation = (generations.get(key) ?? 0) + 1;
+  generations.set(key, generation);
   const promise = fetcher()
     .then((data) => {
       // 取得失敗（fetchFailed: true）の結果は保存しない。保存すると、一時的な
       // タイムアウトが「空データ」としてTTLの間、再読み込みしても
       // 直らない状態で残ってしまう。次のアクセスで実際に取得をやり直せるようにする
-      if (shouldCache(data)) {
+      if (generations.get(key) === generation && shouldCache(data)) {
         cache.set(key, data);
       }
       return data;
     })
     .finally(() => {
-      inflight.delete(key);
+      if (inflight.get(key) === promise) inflight.delete(key);
     });
   inflight.set(key, promise);
   return promise;

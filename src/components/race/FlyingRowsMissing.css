@@ -65,3 +65,16 @@ div:has(> .flying-rows-missing-group) {
 .flying-rows-missing:disabled {
   cursor: progress;
 }
+
+/* 表の上の印は、押せる範囲（44px）が艇番の行に重ならないように下を空ける。pc: 変えない */
+.flying-rows-missing-slot:not(:empty) {
+  margin-bottom: var(--spacing-2);
+}
+/* 行の見出しに添える「F・L 未取得」。pc: 変えない */
+.flying-rows-off {
+  display: block;
+  color: var(--color-warning-dark-text);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}

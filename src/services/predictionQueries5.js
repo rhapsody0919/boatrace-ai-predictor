@@ -33,7 +33,7 @@ async function fetchAlertRows(date) {
 }
 
 /** 着順の Map（艇番→着。完走しなかった艇は Map に無い）。結果の行が無いレースは入れない */
-function finishMapOf(resultRows) {
+export function finishMapOf(resultRows) {
   const byRace = new Map();
   for (const r of resultRows) {
     if (r.rank1 == null) continue;

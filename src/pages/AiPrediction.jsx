@@ -70,7 +70,7 @@ function HowSection() {
         <li>5号艇・6号艇の3着以内の見込みが上位5%の線を超えたとき、その艇にアラートを付けます。1日に約16件です。</li>
         <li>毎朝1回作り、締切の後は書き換えません。結果を見てから直すことはしません。</li>
       </ol>
-      <p className="ai-pred__note">アラートは「3着以内に入りやすいかの目安」で、舟券の買い目ではありません。</p>
+      <p className="ai-pred__note">買い目ではありません</p>
     </section>
   );
 }
@@ -162,7 +162,7 @@ export default function AiPrediction() {
         <Breadcrumb items={[{ name: "ホーム", url: "/" }, { name: "AI予想の仕組みと成績", url: "/ai-prediction" }]} />
         <h1>AI予想の仕組みと成績</h1>
         <p className="ai-pred__lead">
-          龍神レーダーの AI予想が何を出していて、どう作り、これまでどうだったかを、外れも含めて全件で示します。
+          AI予想の仕組みと、外れを含む全件の成績
         </p>
         <Notice>AI予想は{DISCLAIMER}{AGE_NOTICE}</Notice>
         <AiPredictionTodayFocus />

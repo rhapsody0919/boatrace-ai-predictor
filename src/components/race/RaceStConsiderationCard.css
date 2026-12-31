@@ -14,6 +14,14 @@
   margin-bottom: var(--spacing-3);
 }
 
+/* 見出しと、その横の印。pc: 変えない（1行に並べるだけで、幅に依らない） */
+.rsc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-2);
+}
+
 .rsc-title {
   margin: 0 0 var(--spacing-1);
   font-size: var(--font-size-base);

@@ -896,6 +896,7 @@
   "flyingRowsStillFailed": "F·L을 아직 불러올 수 없습니다",
   "flyingRowsRetry": "다시 불러오기",
   "flyingRowsOfficial": "공식 출주표",
+  "flyingRowsNotRetrieved": "F·L 미취득",
   "flyingRowsLoading": "불러오는 중…",
   "raceSummary": {
     "title": "출주 6정",
@@ -3271,6 +3272,8 @@
     "nameJoin": ","
   },
   "aiCopy": {
+    "flyingMissingRow": "{{label}} (F·L 횟수는 가져오지 못함. 없다는 뜻이 아닙니다)",
+    "flyingMissingNotice": "지금 복사하면 F·L 횟수는 가져오지 못함으로 적힙니다",
     "bannerLabel": "AI용으로 복사",
     "bannerCatchphrase": "당신의 AI에게 물어보세요!",
     "toastSuccess": "복사했습니다",
@@ -3354,6 +3357,7 @@
     "cardDescData": "붙여 넣은 뒤 직접 질문",
     "cardBetsPoints": "{{n}}개 이내",
     "cardCopy": "복사",
+    "cardPreparing": "준비 중",
     "bandDisclaimer": "결과를\n보장하지 않습니다",
     "chipHeadingCards": "상담 대신 이 질문으로 복사",
     "cardDone": "복사됨",

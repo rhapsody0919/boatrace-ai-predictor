@@ -3024,6 +3024,7 @@
   "flyingRowsStillFailed": "F・L をまだ読み込めません",
   "flyingRowsRetry": "再読み込み",
   "flyingRowsOfficial": "公式の出走表",
+  "flyingRowsNotRetrieved": "F・L 未取得",
   "flyingRowsLoading": "読み込み中…",
   "raceSummary": {
     "title": "出走6艇",
@@ -3271,6 +3272,8 @@
     "nameJoin": "・"
   },
   "aiCopy": {
+    "flyingMissingRow": "{{label}}（F・L の本数は未取得。F・L が無いという意味ではない）",
+    "flyingMissingNotice": "このままコピーすると、F・L は未取得と書かれます",
     "bannerLabel": "AI用にコピー",
     "bannerCatchphrase": "あなたのAIに聞ける！",
     "toastSuccess": "コピーしました",
@@ -3354,6 +3357,7 @@
     "cardDescData": "貼ってから自分で聞く",
     "cardBetsPoints": "{{n}}点以内",
     "cardCopy": "コピー",
+    "cardPreparing": "準備中",
     "bandDisclaimer": "結果を\n保証しません",
     "chipHeadingCards": "相談の代わりに、この質問でコピー",
     "cardDone": "コピー済み",

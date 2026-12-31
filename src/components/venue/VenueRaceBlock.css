@@ -37,6 +37,18 @@ article.venue-race-block .race-info .info-item > * {
   font-weight: normal;
   font-variant-numeric: tabular-nums;
 }
+/* 公式の札（進入固定・安定板使用）。スマホは札だけの段に置き、R番号・種別・締切の段を札の無いレースと同じ形に保つ */
+.venue-race-block__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+@media (max-width: 480px) {
+  .venue-race-block__labels {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
 article.venue-race-block .race-card-badges {
   flex-basis: 100%;
   margin-left: 0;

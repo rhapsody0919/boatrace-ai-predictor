@@ -179,6 +179,10 @@ export async function getPredictions(date, { light = false } = {}) {
       ? `predictions-light-${date}`
       : `predictions-${date}`;
     return withCache(cacheKey, async () => {
+      // 会場の勝率は予想の本文を受け取るのと並べて読む。呼ぶのは応答が成功と分かってから（上流の失敗の時に、
+      // 弱った DB への読みを足さない。ADR-0116 決定4）。直の RPC に落ちた時も同じ読みを使い回す
+      let venueRates = null;
+      const fetchVenueRatesOnce = () => (venueRates ??= fetchVenueWinRateMap());
       // Phase 2: まずEdge APIを試行（CDNキャッシュ活用）
       const lightParam = light ? "?light=true" : "";
       try {
@@ -186,13 +190,14 @@ export async function getPredictions(date, { light = false } = {}) {
           `${EDGE_API_BASE}/api/predictions/${date}${lightParam}`,
         );
         if (edgeResponse.ok) {
+          fetchVenueRatesOnce();
           const edgeData = await edgeResponse.json();
           if (edgeData.races && edgeData.races.length > 0) {
             console.log(
               `[getPredictions] Edge API success: ${edgeData.races.length} races${light ? " (light)" : ""}`,
             );
             // Edge APIはvenuesテーブルをjoinしないためvenueWinRateを別途取得
-            const venueWinRateMap = await fetchVenueWinRateMap();
+            const venueWinRateMap = await fetchVenueRatesOnce();
             return transformEdgeResponse(edgeData, date, venueWinRateMap);
           }
         } else if (isUpstreamFailure(edgeResponse)) {
@@ -220,7 +225,7 @@ export async function getPredictions(date, { light = false } = {}) {
         const { data: rpcData } = await supabase.rpc(rpcName, {
           target_date: date,
         });
-        const venueWinRateMap = await fetchVenueWinRateMap();
+        const venueWinRateMap = await fetchVenueRatesOnce();
         return transformEdgeResponse(rpcData ?? {}, date, venueWinRateMap);
       } catch (rpcError) {
         console.error("[getPredictions] RPC直接呼び出しエラー:", rpcError);
