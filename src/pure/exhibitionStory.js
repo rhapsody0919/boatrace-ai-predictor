@@ -16,6 +16,8 @@ export const STORY_LINES = Object.freeze({ tailWind: 4, lowRank: 5, cards: 2 });
 const isTime = (t) => typeof t === "number" && t >= EXHIBITION_RANGE.min && t <= EXHIBITION_RANGE.max;
 const rankAmong = (values, v) => (v == null ? null : 1 + values.filter((u) => u != null && u < v).length);
 
+const tiedAmong = (values, v) => v != null && values.filter((u) => u === v).length > 1;
+
 /** 艇番・順位・今節の並びを付けた6艇 */
 export function storyBoats({ boats }) {
   if (boats?.length !== 6) throw new RangeError("展示の文は6艇分が要る");
@@ -28,9 +30,11 @@ export function storyBoats({ boats }) {
     boat: i + 1,
     time: times[i],
     rank: rankAmong(times, times[i]),
-    tied: times[i] != null && times.filter((t) => t === times[i]).length > 1,
+    tied: tiedAmong(times, times[i]),
     mawariRank: rankAmong(mawari, mawari[i]),
+    mawariTied: tiedAmong(mawari, mawari[i]),
     lapRank: rankAmong(lap, lap[i]),
+    lapTied: tiedAmong(lap, lap[i]),
     // 前々走・前走の2列に固定する（走が無い所は null）
     prevRanks: [null, null, ...(b.prevRanks ?? [])].slice(-2),
   }));
@@ -76,14 +80,14 @@ export const THEORY_CARDS = Object.freeze([
     build(boats, { lapLabel }) {
       const fast = boats.find((b) => b.rank === 1 && b.course >= 2 && b.mawariRank >= STORY_LINES.lowRank);
       if (!fast) return null;
-      // 展示タイム1位が同着なら、2〜6コースの艇の番号を並べる
-      const firsts = boats.filter((b) => b.rank === 1 && b.course >= 2).map((b) => b.boat);
-      const turn = cell("turnAndLap", { mawariRank: fast.mawariRank, lapLabel, lapRank: fast.lapRank });
+      // 展示タイム1位が同着なら、2〜6コースの艇を並べる
+      const firsts = boats.filter((b) => b.rank === 1 && b.course >= 2).map(({ boat, name }) => ({ boat, name }));
+      const turn = cell("turnAndLap", { mawariRank: fast.mawariRank, mawariTied: fast.mawariTied, lapLabel, lapRank: fast.lapRank, lapTied: fast.lapTied });
       return {
         title: cell("fastTitle"),
         caption: cell("fastCaption"),
         today: [pair(who(fast), turn)],
-        rates: [rate("fastFirst", "fastFirstRate", "fastFirstCount", cell("boats", { boats: firsts })), rate("fastRest", "fastRestRate", "fastRestCount")],
+        rates: [rate("fastFirst", "fastFirstRate", "fastFirstCount", cell("racers", { list: firsts })), rate("fastRest", "fastRestRate", "fastRestCount")],
         source: cell("fastSource"),
       };
     },
@@ -94,15 +98,16 @@ export const THEORY_CARDS = Object.freeze([
       const tail = weather?.sector === "tail" || weather?.sector === "tail_strong";
       const two = boats.find((b) => b.course === 2 && !b.absent);
       if (!tail || !(weather.speed >= STORY_LINES.tailWind) || !(two?.rank >= STORY_LINES.lowRank)) return null;
-      const wind = windFrom === "race" ? cell("windNow") : cell("prevRace", { race: raceNo - 1 });
+      // このレースの直前情報の風か、1つ前のレースの風か（上の行と率の欄で同じ呼び方）
+      const wind = windFrom === "race" ? cell("thisWind") : cell("windAt", { race: raceNo - 1 });
       const water = cell("water", { speed: weather.speed, wave: weather.wave ?? null });
-      const exhibition = cell("timeAndTurn", { rank: two.rank, tied: two.tied, mawariRank: two.mawariRank });
+      const exhibition = cell("timeAndTurn", { rank: two.rank, tied: two.tied, mawariRank: two.mawariRank, mawariTied: two.mawariTied });
       return {
         title: cell("tailTitle"),
         caption: cell("tailCaption"),
         today: [pair(wind, water), pair(who(two), exhibition)],
         rates: [
-          rate("tailStrong", "tailStrongRate", "tailStrongCount", cell("windAt", { race: windFrom === "race" ? raceNo : raceNo - 1 })),
+          rate("tailStrong", "tailStrongRate", "tailStrongCount", wind),
           rate("tailMid", "tailMidRate", "tailMidCount"),
           rate("tailCalm", "tailCalmRate", "tailCalmCount"),
         ],

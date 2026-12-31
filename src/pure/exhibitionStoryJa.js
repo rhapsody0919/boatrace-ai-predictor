@@ -10,7 +10,8 @@ export const mark = (boats) => [boats].flat().map((b) => MARKS[b]).join("");
 export const rankText = (r) => (r?.rank == null ? "－" : `${r.rank}位${r.tied ? "タイ" : ""}`);
 
 const count = (n) => n.toLocaleString("ja-JP");
-const PERIOD = "2024年1月〜2025年12月2日の過去レースで計算（6艇の展示タイムがあるレース、新人の艇は除く）";
+const tie = (tied) => (tied ? "タイ" : "");
+const PERIOD = "2024年1月〜2025年12月2日・6艇の展示タイムあり・新人の艇は除く";
 
 export const TEXT = Object.freeze({
   title: () => "展示後の予想",
@@ -30,6 +31,7 @@ export const TEXT = Object.freeze({
   stLate: () => "スタート展示L",
   boats: (p) => mark(p.boats),
   racer: (p) => `${mark(p.boat)}${p.name}`,
+  racers: (p) => p.list.map((r) => `${mark(r.boat)}${r.name}`).join(" "),
   tailTitle: () => "追い風時の2コース差し",
   tailCaption: () => "2コースが差しで1着の割合（全国）",
   tailStrong: () => "追い風4m以上",
@@ -43,12 +45,11 @@ export const TEXT = Object.freeze({
   tailCalmCount: () => "181,494レース",
   tailSource: () => "2019年4月〜2026年12月",
   todayHead: () => "今日",
-  prevRace: (p) => `${p.race}Rの時の風`,
-  windNow: () => "風・波",
+  thisWind: () => "このレースの風",
   windAt: (p) => `${p.race}Rの風`,
   water: (p) => `追い風${p.speed}m${p.wave == null ? "" : `・波${p.wave}cm`}`,
   timeAndTurn: (p) =>
-    `展示タイム${p.rank}位${p.tied ? "タイ" : ""}` + (p.mawariRank == null ? "" : `・まわり足${p.mawariRank}位`),
+    `展示タイム${p.rank}位${tie(p.tied)}` + (p.mawariRank == null ? "" : `・まわり足${p.mawariRank}位${tie(p.mawariTied)}`),
   fastTitle: () => "展示タイム1位の1着率",
   fastCaption: () => "2〜6コース（全国）",
   fastFirst: () => "展示タイム1位",
@@ -58,7 +59,7 @@ export const TEXT = Object.freeze({
   fastRestRate: () => "7.8%",
   fastRestCount: () => "1,416,722走",
   fastSource: () => "2019年4月〜2025年12月2日",
-  turnAndLap: (p) => `展示タイム1位・まわり足${p.mawariRank}位` + (p.lapRank == null ? "" : `・${p.lapLabel}${p.lapRank}位`),
+  turnAndLap: (p) => `展示タイム1位・まわり足${p.mawariRank}位${tie(p.mawariTied)}` + (p.lapRank == null ? "" : `・${p.lapLabel}${p.lapRank}位${tie(p.lapTied)}`),
   win: () => "1着の見込み（AI）",
   morningForecast: () => "朝の予想",
   alert: (p) => `${p.boat}号艇アラート`,

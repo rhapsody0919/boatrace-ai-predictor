@@ -23,8 +23,8 @@ assert.deepEqual(texts(base.facts), ["展示進入 枠なり"]);
 // 風で出る表は下に足す
 assert.deepEqual(ids(base), ["fastestTurn", "tailWindSashi"]);
 assert.deepEqual(base.cards.map((c) => say(c.title)), ["展示タイム1位の1着率", "追い風時の2コース差し"]);
-assert.deepEqual(texts(base.cards[1].today), ["4Rの時の風 追い風4m・波4cm", "②選手2 展示タイム5位タイ・まわり足1位"]);
-assert.equal(texts(exhibitionStory(input({}, { windFrom: "race" })).cards[1].today)[0], "風・波 追い風4m・波4cm");
+assert.deepEqual(texts(base.cards[1].today), ["4Rの風 追い風4m・波4cm", "②選手2 展示タイム5位タイ・まわり足1位"]);
+assert.equal(texts(exhibitionStory(input({}, { windFrom: "race" })).cards[1].today)[0], "このレースの風 追い風4m・波4cm");
 assert.deepEqual(texts(base.cards[0].today), ["③選手3 展示タイム1位・まわり足6位・半周ラップ6位"]);
 assert.deepEqual(base.boats[2].prevRanks.map(rankText), ["2位タイ", "3位"], "前々走・前走の2つ");
 assert.deepEqual(exhibitionStory(input({ 1: { prevRanks: [{ rank: 4, tied: false }] } })).boats[0].prevRanks.map(rankText), ["－", "4位"], "走が無い所は空ける");
@@ -61,7 +61,7 @@ assert.deepEqual(base.cards[1].rates.map((r) => `${say(r.label)} ${say(r.value)}
   "追い風2〜3m 10.5% 67,942レース -",
   "風速1m以下・横風 8.4% 181,494レース -",
 ]);
-assert.deepEqual(base.cards[0].rates.map((r) => `${say(r.value)} ${say(r.count)} ${r.today ? say(r.today) : "-"}`), ["14.0% 287,268走 ③", "7.8% 1,416,722走 -"]);
+assert.deepEqual(base.cards[0].rates.map((r) => `${say(r.value)} ${say(r.count)} ${r.today ? say(r.today) : "-"}`), ["14.0% 287,268走 ③選手3", "7.8% 1,416,722走 -"]);
 assert.deepEqual(
   [["waiting", false], ["none", false], ["waiting", true], ["after", false], ["error", false]].map(([s, a]) => {
     const row = calcRow(s, a);
