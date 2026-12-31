@@ -16,7 +16,7 @@ test.beforeEach(() => {
   expect(process.env.E2E_SERVE, "塊の名は build の束の物（E2E_SERVE=preview で回す）").toBe("preview");
 });
 
-test("直に開いた記事は、塊が 404 でも題・canonical・本文が出て、読み直さない", async ({ page }) => {
+test("直に開いた記事は、塊が 404 でも題・canonical・本文が出て、読み直さない @blog", async ({ page }) => {
   const state = countLoads(page);
   await notFound(page);
   await page.goto(PATH);
@@ -29,7 +29,7 @@ test("直に開いた記事は、塊が 404 でも題・canonical・本文が出
   expect(state.loads).toBe(1);
 });
 
-test("一覧から移って塊が 404 の時は、1回だけ読み直して本文を素の文字で出す", async ({ page }) => {
+test("一覧から移って塊が 404 の時は、1回だけ読み直して本文を素の文字で出す @blog", async ({ page }) => {
   const state = countLoads(page);
   await notFound(page);
   await page.goto("/blog");
@@ -40,7 +40,7 @@ test("一覧から移って塊が 404 の時は、1回だけ読み直して本�
   expect(state.loads).toBe(2);
 });
 
-test("直に開いた記事は、本体が届くより先に描画の塊を頼み、整えた本文を出す", async ({ page }) => {
+test("直に開いた記事は、本体が届くより先に描画の塊を頼み、整えた本文を出す @blog", async ({ page }) => {
   let asked;
   const chunk = new Promise((resolve) => (asked = resolve));
   await page.route(CHUNK, (route) => {
