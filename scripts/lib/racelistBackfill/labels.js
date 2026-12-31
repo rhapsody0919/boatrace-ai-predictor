@@ -48,6 +48,20 @@ const stabilizerKind = (date, was, now) => {
   return now ? "extra" : "clean";
 };
 
+/** 食い違いの控えに1件足す（種類ごとに上限まで）。欠けの期間の物は風と波を添える */
+function withStabilizerSample(s, kind, raceId, stored, p) {
+  const list = s.samples?.[kind] ?? [];
+  if (!["lost", "extra", "gapPageOnly"].includes(kind) || list.length >= p.maxMismatches) return s;
+  const weather = kind === "gapPageOnly" ? { wind: stored.wind_speed ?? null, wave: stored.wave_height ?? null } : {};
+  return { ...s, samples: { ...s.samples, [kind]: [...list, { raceId, ...weather }] } };
+}
+
+/** 1レースが1ずつ足す件数の名 */
+function countedKeys(date, was, kind) {
+  if (was) return [kind, `${kind}${date < STABILIZER_GAP.from ? "Before" : "After"}`];
+  return date > STABILIZER_GAP.to ? [kind, "negDay"] : [kind];
+}
+
 /**
  * 安定板の期間ごとの件数（acc.stabilizer）に1レースを足す。食い違いの控え（samples）は種類ごとに持つ。
  * match・lost は欠けの前（Before）と 09-21 以降（After）にも分け、negDay は 12/29 以降の札なしの対照の数
@@ -58,16 +72,8 @@ export function tallyStabilizer(acc, raceId, stored, page, p = LABEL_V0_POLICY) 
   const was = stored.race_labels.includes(STABILIZER);
   const kind = stabilizerKind(date, was, page.labels.includes(STABILIZER));
   const s = acc.stabilizer ?? {};
-  const keys = [kind];
-  if (was) keys.push(`${kind}${date < STABILIZER_GAP.from ? "Before" : "After"}`);
-  if (!was && date > STABILIZER_GAP.to) keys.push("negDay");
-  const next = { ...s, ...Object.fromEntries(keys.map((k) => [k, (s[k] ?? 0) + 1])) };
-  const list = s.samples?.[kind] ?? [];
-  if (["lost", "extra", "gapPageOnly"].includes(kind) && list.length < p.maxMismatches) {
-    const weather = kind === "gapPageOnly" ? { wind: stored.wind_speed ?? null, wave: stored.wave_height ?? null } : {};
-    next.samples = { ...s.samples, [kind]: [...list, { raceId, ...weather }] };
-  }
-  return { ...acc, stabilizer: next };
+  const next = { ...s, ...Object.fromEntries(countedKeys(date, was, kind).map((k) => [k, (s[k] ?? 0) + 1])) };
+  return { ...acc, stabilizer: withStabilizerSample(next, kind, raceId, stored, p) };
 }
 
 /** 札なしの対照の1レース。安定板だけに数え、距離・進入固定の分母には入れない */
