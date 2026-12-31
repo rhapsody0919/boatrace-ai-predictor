@@ -16,24 +16,27 @@ const count = (n) => n.toLocaleString("ja-JP");
 const isPerson = (c) => c.family === "person" || c.family === "person1";
 
 // 件数の文は「項目 / 項目 / 件数」で書く。級は、今日と同じ級で数えたことが分かる形にする
-const sameGrade = (who) => `同じ級（${who}）`;
+const sameGrade = (who) => `${who}のレース`;
 const grades = (input) =>
   sameGrade(`①${input.boats[0].grade}・②${input.boats[1].grade}`);
 const items = (...list) => list.filter(Boolean).join(" / ");
 
-// 本人の件数の文: 条件・コース・走数と、数えた期間。風は静的な表、F持ちは出走履歴に F数がある期間、
-// ほかは公式の期別成績の合算の期
-function personCount(c, line, input, meta) {
-  const course = input.boats[c.boats[0] - 1].course;
-  const [from, to, cond] = {
-    wind: [meta.terms?.from, meta.terms?.to, "風5m以上"],
-    flying: [meta.flyingFrom, meta.to, "F持ち"],
-    all: [course?.from, course?.to, null],
-  }[line.condition ?? "all"];
+// 本人の件数の文: コース・走数と、合算した公式の期
+function personCount(c, line, input) {
+  const { from, to } = input.boats[c.boats[0] - 1].course ?? {};
   const [n, x] = line.cell;
   const wins = n < FEW_RUNS ? `${x}勝` : "";
   const runs = `${count(n)}走${wins}（${month(from)}〜${month(to)}）`;
-  return items("本人", `${c.boats[0]}コース`, cond, runs);
+  return items("本人", `${c.boats[0]}コース`, runs);
+}
+
+// 今日の条件の本人の成績。期間は、風が静的な表の期、F持ちが出走履歴に F数がある期間
+function condText({ key, n, x }, meta) {
+  const [from, to, name] = {
+    wind: [meta.terms?.from, meta.terms?.to, "風5m以上"],
+    flying: [meta.flyingFrom, meta.to, "F持ち"],
+  }[key];
+  return `${name} ${count(n)}走${x}勝（${month(from)}〜${month(to)}）`;
 }
 
 // 静的な集計の行の、件数の文。全国の集計には「全国」と書く
@@ -66,16 +69,19 @@ const COUNT_OF = {
 function labelOf(c, input) {
   if (isPerson(c)) return `${input.boats[c.boats[0] - 1].name}の1着率`;
   const boat = c.shown ?? c.boats?.[0] ?? 1;
-  if (c.family === "flying") return `${MARK[boat + 1]}〜⑥の1着率`;
+  if (c.family === "flying") return `${MARK[boat + 1]}〜⑥の誰かが1着`;
   return `${c.family === "motor" ? MARK[boat] : "①"}の1着率`;
 }
 
-/** c は候補、line は一言の関数が作った値（cell・condition） */
+/** c は候補、line は一言の関数が作った値（cell・conds） */
 export function lineName(c, line, input, meta) {
   return {
     label: labelOf(c, input),
     countText: isPerson(c)
-      ? personCount(c, line, input, meta)
+      ? personCount(c, line, input)
       : COUNT_OF[c.family](c, input, count(line.cell[0])),
+    ...(line.conds && {
+      conds: line.conds.map((x) => condText(x, meta)),
+    }),
   };
 }

@@ -191,7 +191,7 @@ assert.deepEqual(
   ["flying", "front", "loss", "motor", "person", "person1", "venue", "wind"],
   "全部の種類の文を作っている",
 );
-// 1枚目の本人が条件つきで平均くらいの時、2枚目に「ただ、」を付けない
+// 風の日でも、本人の一言は全部の走の値で作る
 const lead = boats(["A1", "A1", "A1", "A1", "A1", "A1"], (no) =>
   no <= 2 ? { course: { n: 100, x: no === 1 ? 90 : 40, ...meta.terms } } : {},
 );
@@ -211,8 +211,8 @@ const flat = raceHintLines(
   },
 ).map((l) => l.text);
 assert.deepEqual(flat, [
-  "②松田は強い風の2コースで20走2勝",
-  "①松田は1コースが得意",
+  "②松田は2コースの1着がA1の平均より多かった",
+  "ただ、①松田は1コースが得意",
 ]);
 // 10レース未満の会場の値は行にしない
 for (const [n, shown] of [
