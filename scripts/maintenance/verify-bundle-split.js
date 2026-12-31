@@ -49,6 +49,10 @@ for (const part of SPLIT)
     `塊が見つからない: ${part}`,
   );
 
+// framer-motion は CSS の動きに替えて束から外した。どの塊にも戻さない（本体の JS が br で約40KB 増える）
+const motion = output.flatMap((o) => Object.keys(o.modules ?? {})).filter((id) => id.includes("/node_modules/framer-motion/"));
+assert.deepEqual(motion, [], "framer-motion が束に戻った");
+
 const css = output.filter((o) => o.fileName.endsWith(".css")).map((o) => o.fileName);
 assert.equal(css.length, 1, `CSS は1本: ${css.join(", ")}`);
 
