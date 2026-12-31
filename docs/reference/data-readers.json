@@ -10,14 +10,14 @@
     "tableReaders": 1140,
     "tableWriters": 226,
     "rpcCallers": 72,
-    "nameMentions": 364,
+    "nameMentions": 367,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 44,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 93
+    "uncoveredFiles": 94
   },
   "tables": {
     "accuracy_cache": {
@@ -19047,6 +19047,9 @@
         "scripts/analysis/comment-ashi-rank/fit-llm-rank.py:65",
         "scripts/analysis/comment-ashi-rank/fit-llm-rank.py:96",
         "scripts/analysis/comment-ashi-rank/fit-multivenue.py:169",
+        "scripts/analysis/exhibition-rank-first-place.py:43",
+        "scripts/analysis/exhibition-rank-first-place.py:54",
+        "scripts/analysis/exhibition-rank-first-place.py:54",
         "scripts/analysis/gold-best-of-six/load_kb.py:19",
         "scripts/analysis/gold-best-of-six/load_kb.py:23",
         "scripts/analysis/gold-best-of-six/prep.py:151",
@@ -32660,6 +32663,7 @@
     "scripts/analysis/comment-ashi-rank/fit-gamagori.py",
     "scripts/analysis/comment-ashi-rank/fit-llm-rank.py",
     "scripts/analysis/comment-ashi-rank/fit-multivenue.py",
+    "scripts/analysis/exhibition-rank-first-place.py",
     "scripts/analysis/gold-best-of-six/load_kb.py",
     "scripts/analysis/gold-best-of-six/prep.py",
     "scripts/analysis/in-collapse-caution/round2/c2_rebuild.py",
