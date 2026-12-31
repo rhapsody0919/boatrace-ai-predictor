@@ -20,7 +20,7 @@ import { supabase, fetchAll } from "../lib/supabaseClient.js";
 import { getTodayDateJST, parseDateArg, addDaysToDateString } from "../lib/dateUtils.js";
 import { isColumnMissingError, stripColumns } from "../lib/optionalColumns.js";
 import { picksOfDay } from "../../src/pure/aiTabPicks.js";
-import { callInChunks, historyGroups } from "../lib/outerAlertHistoryChunks.js";
+import { fetchHistoryParts } from "../lib/outerAlertHistoryChunks.js";
 import { MILESTONE_WINDOW_DAYS, planMilestones, rookieDailyRows, runsByRacer } from "../lib/rookieDaily.js";
 
 export const ALERT_BOATS = Object.freeze([5, 6]);
@@ -182,12 +182,10 @@ export function chainWarning(day, prevDate, laterDate) {
 }
 
 /** RPC から選手ごとの最初の走の日と、新人の走（p_before の前日まで） */
-export async function historyOf(rids, before, client = supabase) {
+export async function historyOf(rids, before) {
   const first = new Map();
   const rookieRuns = [];
-  const { parts } = await callInChunks(historyGroups(rids), (ids) =>
-    client.rpc("outer_alert_racer_history", { p_racer_ids: ids, p_before: before, p_rookie_min: ROOKIE_MIN }),
-  );
+  const { parts } = await fetchHistoryParts(supabase, rids, { before, rookieMin: ROOKIE_MIN });
   for (const data of parts) {
     for (const [rid, v] of Object.entries(data.first)) if (v.run) first.set(Number(rid), v.run);
     rookieRuns.push(...data.rookie_runs);

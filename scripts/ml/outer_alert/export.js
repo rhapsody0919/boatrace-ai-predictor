@@ -19,7 +19,7 @@ import { getTodayDateJST, parseDateArg, addDaysToDateString } from "../../lib/da
 import { mainJobDeps, buildMainWindowRows, judgeRangeOf } from "../../lib/raceFactsMainJob.js";
 import { overrideMapsOf } from "../../lib/raceFactsKbJob.js";
 import { loadSeriesDayByVenue } from "../../lib/raceSeriesLookup.js";
-import { RPC_CHUNK, callInChunks, chunksOf, historyGroups } from "../../lib/outerAlertHistoryChunks.js";
+import { RPC_CHUNK, callInChunks, chunksOf, fetchHistoryParts } from "../../lib/outerAlertHistoryChunks.js";
 
 export { RPC_CHUNK, callInChunks, chunksOf };
 
@@ -73,9 +73,7 @@ export function mergeHistory(parts) {
 }
 
 async function rpcHistory(client, racerIds, date) {
-  const { parts, log } = await callInChunks(historyGroups(racerIds), (ids) =>
-    client.rpc("outer_alert_racer_history", { p_racer_ids: ids, p_before: date, p_rookie_min: ROOKIE_MIN }),
-  );
+  const { parts, log } = await fetchHistoryParts(client, racerIds, { before: date, rookieMin: ROOKIE_MIN });
   console.log(`RPC ${log.length}回の ms: ${log.join("・")}（8秒の上限の見張り、db-draft）`);
   return mergeHistory(parts);
 }

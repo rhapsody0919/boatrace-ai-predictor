@@ -1,6 +1,6 @@
 /**
  * 選手の履歴の集計 RPC（outer_alert_racer_history）を、人数で分けて呼ぶ部品。朝の入力（scripts/ml/outer_alert/export.js）と
- * 前日の要約（scripts/daily/generate-rookie-daily.js）が同じ物を使う。DB の客は呼び手が渡す（ここでは読み書きしない）。
+ * 前日の要約（scripts/daily/generate-rookie-daily.js）が同じ物を使う。DB の客は呼び手が渡す。
  */
 
 /** RPC の1回の人数（service_role も PostgREST では8秒で切られる。100人・25人では冷えた朝に掛かった、2026-12-10） */
@@ -53,3 +53,7 @@ export async function callInChunks(groups, call) {
   }
   return { parts, log };
 }
+
+/** 選手の履歴を、分けた組の順に全員分読む（before の前日まで）。返りの parts は組ごとの RPC の返り、log は人数と ms */
+export const fetchHistoryParts = (client, ids, { before, rookieMin }) =>
+  callInChunks(historyGroups(ids), (group) => client.rpc("outer_alert_racer_history", { p_racer_ids: group, p_before: before, p_rookie_min: rookieMin }));
