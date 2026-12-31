@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
 import "./Toast.css";
 import ToastViewContent from "./ToastViewContent.jsx";
 import { buildContainerStyle, buildToastStyle } from "./ToastViewLogic.js";
@@ -20,33 +20,34 @@ export default function Toast({
   corner = false,
 }) {
   const isError = type === "error";
+  // 消える時の動きが終わるまで残す（動きは Toast.css）
+  const [mounted, setMounted] = useState(visible);
+  if (visible && !mounted) setMounted(true);
 
   return (
     <div style={buildContainerStyle(action, corner)}>
-      <AnimatePresence>
-        {visible && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            transition={{ duration: 0.2 }}
-            role="status"
-            aria-live="polite"
-            onPointerEnter={action ? onHold : undefined}
-            onPointerLeave={action ? onRelease : undefined}
-            onFocus={action ? onHold : undefined}
-            onBlur={action ? onRelease : undefined}
-            style={buildToastStyle(isError, action)}
-          >
-            <ToastViewContent
-              message={message}
-              action={action}
-              onClose={onClose}
-              closeLabel={closeLabel}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mounted && (
+        <div
+          className={visible ? "app-toast" : "app-toast app-toast--leaving"}
+          onAnimationEnd={(e) => {
+            if (!visible && e.target === e.currentTarget) setMounted(false);
+          }}
+          role="status"
+          aria-live="polite"
+          onPointerEnter={action ? onHold : undefined}
+          onPointerLeave={action ? onRelease : undefined}
+          onFocus={action ? onHold : undefined}
+          onBlur={action ? onRelease : undefined}
+          style={buildToastStyle(isError, action)}
+        >
+          <ToastViewContent
+            message={message}
+            action={action}
+            onClose={onClose}
+            closeLabel={closeLabel}
+          />
+        </div>
+      )}
     </div>
   );
 }

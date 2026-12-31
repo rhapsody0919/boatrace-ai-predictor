@@ -1,3 +1,50 @@
+/* 出る時は下から 16px 上がりながら現れ、消える時はその逆（0.2秒） */
+.app-toast {
+  animation: app-toast-in 0.2s ease both;
+}
+
+.app-toast--leaving {
+  animation: app-toast-out 0.2s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes app-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes app-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* 動きを減らす設定の端末は、上下の移動をせず濃さだけ変える */
+@media (prefers-reduced-motion: reduce) {
+  .app-toast {
+    animation-name: app-toast-fade-in;
+  }
+
+  .app-toast--leaving {
+    animation-name: app-toast-fade-out;
+  }
+}
+
+@keyframes app-toast-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes app-toast-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 /* トーストの押せる1行（BOA-832）。トースト全体（文言と1行）を1つのボタンにし、高さ44px以上 */
 .app-toast-action {
   display: grid;

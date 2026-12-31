@@ -1,7 +1,5 @@
-// 水平中央寄せ（translateX(-50%)）はframer-motionが管理しないstyleのdivで
-// 静的に行う。motion.div自身にanimate/exitでyを動かすと、framer-motionが
-// transformプロパティを自前生成の値で丸ごと上書きするため、同じstyleに
-// 書いたtranslateXは反映されない（実機検証で中央からズレる現象を確認）
+// 水平中央寄せ（translateX(-50%)）は外側の div で行う。出入りの動き（Toast.css の transform）を同じ要素に
+// 掛けると translateX が上書きされ、中央からずれる
 // corner: 画面の左下の角へ寄せる（/my の PC の格子。中央だと下の段のパネルの中身に重なる）。左下は右下の「ご意見」ボタンとも重ならない
 export function buildContainerStyle(action, corner = false) {
   if (corner) return { position: "fixed", bottom: "16px", left: "16px", zIndex: 1600, width: "max-content", maxWidth: "min(360px, calc(100vw - 32px))" };
