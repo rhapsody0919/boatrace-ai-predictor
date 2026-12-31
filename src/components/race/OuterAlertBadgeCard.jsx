@@ -14,6 +14,7 @@ import { summarizeRecent } from "../../pure/outerAlert.js";
 import {
   alertBoatsOf,
   OUTER_ALERT_BASE_TOP3,
+  OUTER_ALERT_HELP,
   OUTER_ALERT_PAST_PERIOD,
 } from "../../pure/outerAlertBands.js";
 import "./OuterAlertBadgeCard.css";
@@ -25,8 +26,6 @@ const ymd = (s) => {
   return `${y}年${m}月${d}日`;
 };
 const PERIOD = `${ymd(OUTER_ALERT_PAST_PERIOD.from).replace(/1日$/, "")}〜${ymd(OUTER_ALERT_PAST_PERIOD.to)}`;
-const EXPLAIN =
-  "AI の見込み（朝の出走表と前日までの走から）で、5号艇・6号艇（外枠）が3着以内に入る見込みが高いレースに付きます。行の右の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着以内に入った割合で、今日のその艇の見込みではありません。公開前の検証は、登録番号5070以上の選手を全員除いて数えました。今のアラートは、5070以上でデビューから730日（約2年）以内の選手だけを除きます。";
 
 function useRecent(enabled) {
   const [state, setState] = useState({ status: "loading" });
@@ -46,33 +45,29 @@ function useRecent(enabled) {
   return state;
 }
 
-function BoatRow({ boat, past, player, first }) {
+function BoatRow({ boat, past, player }) {
   const rate = past.hit / past.n;
   return (
     <div className="oaba-row" data-testid={`oaba-${boat}`}>
       <p className="oaba-who">
         <BoatBadge n={boat} size="sm" />
         <b>{boat}号艇アラート</b>
+        <span translate="no">{player?.name ?? `${boat}号艇`}</span>
+        <small>{player?.grade}</small>
       </p>
       {[
-        ["oaba-l oaba-past", `同じくらいの見込みだった過去の${boat}号艇`, rate],
-        ["oaba-l", `全国の全レースの${boat}号艇`, OUTER_ALERT_BASE_TOP3[boat]],
-      ].map(([cls, label, v]) => (
+        ["oaba-l oaba-past", "過去の朝のアラートの3着以内（見込みが同程度）", rate, `${fmt(past.n)}件中${fmt(past.hit)}件`],
+        ["oaba-l", `全部の${boat}号艇の3着以内`, OUTER_ALERT_BASE_TOP3[boat]],
+      ].map(([cls, label, v, count]) => (
         <div key={label} className={cls}>
           <span>{label}</span>
           <span className="oaba-bar">
             <i style={{ width: `${Math.round(v * 100)}%` }} />
           </span>
           <em>{pct(v)}</em>
+          {count && <small className="oaba-n">{count}</small>}
         </div>
       ))}
-      <p className="oaba-note">
-        {fmt(past.n)}件中{fmt(past.hit)}件が3着以内（{first ? `${PERIOD}の検証。全国の率も、この検証の中で同じ除き方` : "検証の期間・除き方は上と同じ"}）。今日の{boat}号艇は{" "}
-        <span className="oaba-nw" translate="no">
-          {player?.name ?? `${boat}号艇`}
-          {player?.grade ? `（${player.grade}）` : ""}
-        </span>
-      </p>
     </div>
   );
 }
@@ -92,27 +87,24 @@ export default function OuterAlertBadgeCard({ row, players = [] }) {
     <section className="oapc-card oaba" data-testid="oaba">
       <h3>
         このレースのアラート
-        <TermHintButton termKey="outerAlertLead" explanation={EXPLAIN} />
+        <TermHintButton termKey="outerAlertLead" explanation={OUTER_ALERT_HELP} />
       </h3>
-      <p className="oaba-lead">
-        AI の見込みで、外枠の艇が3着以内に入りやすいと見たレースです。下の割合は過去の実績で、今日の艇の見込みではありません。
-      </p>
+      <p className="oaba-lead">5・6号艇の3着以内（過去の実績）</p>
       <div className="oaba-main">
-      {boats.map(({ boat, past }, i) => (
-        <BoatRow key={boat} boat={boat} past={past} first={i === 0} player={players.find((p) => p.number === boat)} />
+      {boats.map(({ boat, past }) => (
+        <BoatRow key={boat} boat={boat} past={past} player={players.find((p) => p.number === boat)} />
       ))}
+      <p className="oaba-note">{PERIOD}（新人の艇は除く）</p>
       </div>
       <div className="oaba-side">
       {parts.length > 0 && (
         <p className="oaba-note" data-testid="oaba-recent">
-          直近30日のアラート全部（見込みの高さを問わず）：{parts.join("・")}が3着以内
+          直近30日の全部の朝のアラートの3着以内：{parts.join("・")}
           {state.recent.full ? "" : `（${state.recent.days}日分）`}
         </p>
       )}
       {state.status === "error" && <InlineFetchError message="直近30日のアラートの実績を読み込めませんでした" />}
-      <p className="oaba-disc">
-        3着以内に入りやすいかの目安で、舟券の買い目ではありません。結果を保証するものではありません。3着以内は、複勝（2着まで）とは別の数字です。舟券の投票は、日本国内に住む20歳以上の方だけができます。
-      </p>
+      <p className="oaba-disc">買い目ではありません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。</p>
       </div>
     </section>
   );

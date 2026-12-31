@@ -107,16 +107,16 @@ test("5号艇アラートのレースは頭に札と帯の実績・直近30日�
   await expect(card).toContainText("このレースのアラート");
   await expect(page.getByTestId("oaba-5")).toContainText("5号艇アラート");
   await expect(page.getByTestId("oaba-5")).toContainText("78%");
-  await expect(page.getByTestId("oaba-5")).toContainText("1,801件中1,402件が3着以内");
-  await expect(page.getByTestId("oaba-5")).toContainText("全国の全レースの5号艇");
+  await expect(page.getByTestId("oaba-5")).toContainText("1,801件中1,402件");
+  await expect(page.getByTestId("oaba-5")).toContainText("全部の5号艇の3着以内");
   await expect(page.getByTestId("oaba-5")).toContainText("38%");
-  // 公開前の検証と本番で新人の除き方が違うので、「同じ条件」と言わず検証の中の話だと分かる字にする（窓口 2026-12-21）
-  await expect(page.getByTestId("oaba-5")).toContainText("2024年1月〜2025年12月2日の検証。全国の率も、この検証の中で同じ除き方");
-  await expect(page.getByTestId("oaba-5")).not.toContainText("同じ期間・同じ条件");
-  await expect(page.getByTestId("oaba-5")).toContainText("テスト選手5（B1）");
+  await expect(page.getByTestId("oaba-5")).toContainText("過去の朝のアラートの3着以内（見込みが同程度）");
+  await expect(card).toContainText("2024年1月〜2025年12月2日（新人の艇は除く）");
+  await expect(page.getByTestId("oaba-5")).toContainText("テスト選手5B1");
   await expect(page.getByTestId("oaba-6")).toHaveCount(0);
   await expect(page.getByTestId("oaba-recent")).toContainText("5号艇 240件中180件（75%）");
-  await expect(card).toContainText("複勝（2着まで）とは別の数字です");
+  await expect(card).toContainText("買い目ではありません。結果を保証するものではありません。");
+  await expect(card).toContainText("20歳以上");
   // 札はタブの最初の見出し（着順の見込み）より上
   const y = async (loc) => (await loc.boundingBox()).y;
   expect(await y(card)).toBeLessThan(await y(page.getByTestId("oapc-finish")));
