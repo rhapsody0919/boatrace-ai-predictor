@@ -9,6 +9,8 @@ import { useEffect, useState } from "react";
 import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
 import InlineFetchError from "../InlineFetchError";
+import OuterAlertLiveBadges from "./OuterAlertLiveBadges";
+import { liveAlertOn } from "../../pure/outerAlertLiveView.js";
 import { getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
 import { summarizeRecent } from "../../pure/outerAlert.js";
 import {
@@ -72,9 +74,22 @@ function BoatRow({ boat, past, player }) {
   );
 }
 
-export default function OuterAlertBadgeCard({ row, players = [] }) {
-  const boats = alertBoatsOf(row);
-  const state = useRecent(boats.length > 0);
+/** 展示後の値がある時の艇の並び。朝にも展示後にも付かない艇は出さない。展示後の値が使えなければ null */
+function liveBoatsOf(row, live, morningBoats) {
+  if (liveAlertOn(row, live, 5) === null) return null;
+  return [5, 6].flatMap((boat) => {
+    const past = morningBoats.find((a) => a.boat === boat)?.past ?? null;
+    const liveOn = liveAlertOn(row, live, boat);
+    return past || liveOn ? [{ boat, past, liveOn }] : [];
+  });
+}
+
+export default function OuterAlertBadgeCard({ row, players = [], live = null, absent }) {
+  // 欠場の艇のアラートは出さない
+  const boats = alertBoatsOf(row).filter((a) => !absent?.has(a.boat));
+  const liveBoats = liveBoatsOf(row, live, boats);
+  const state = useRecent(boats.length > 0 && !liveBoats);
+  if (liveBoats) return <OuterAlertLiveBadges boats={liveBoats} players={players} />;
   if (boats.length === 0) return null;
   const parts =
     state.status === "ok"
