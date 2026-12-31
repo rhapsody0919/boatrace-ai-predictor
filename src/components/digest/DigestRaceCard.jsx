@@ -47,7 +47,7 @@ function DigestCardHead({ row, venueName }) {
         <span className="digest-card__race" translate="no">
           {venueName} {row.race_number}R
         </span>
-        <OuterAlertBadges boats={alertBoats} />
+        <OuterAlertBadges boats={alertBoats} narrow />
       </span>
       {row.start_time && (
         <span className="digest-card__deadline">

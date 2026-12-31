@@ -51,6 +51,7 @@ import RaceResult from "./RaceResult";
 import VenueTendencyPanel from "./VenueTendencyPanel";
 import "./RaceVenueTab.css";
 import { prefetchExhibitionChart } from "./partPrefetch";
+import { isOuterAlertLiveEnabled } from "../../config/featureFlags";
 
 // 会場ページの部品は会場タブを開いたときだけ読む（レース詳細の最初の読み込みに会場の表・潮・風のデータを載せない）
 const VenueDayWaterCard = lazy(() => import("../venue/VenueDayWaterCard"));
@@ -121,7 +122,7 @@ function aiPredictionTab(c) {
     ),
     // 5号艇・6号艇アラートのあるレースは、タブ名に点を1つ（札は見出しにも。オーナー 12/20）。読み上げの名前は alertDot
     // i18n-allow: ja だけ（c.outerAlertBoats は ja のときだけ入る）
-    alertDot: c.outerAlertBoats?.length ? `${c.outerAlertBoats.join("・")}号艇アラート` : undefined,
+    alertDot: c.outerAlertBoats?.length ? `${isOuterAlertLiveEnabled(c.analysisRaceId) ? "朝の" : ""}${c.outerAlertBoats.join("・")}号艇アラート` : undefined,
     content: (
       <RaceAiPredictionTab
         prediction={prediction}
