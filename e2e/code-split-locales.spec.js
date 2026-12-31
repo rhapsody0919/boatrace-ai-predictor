@@ -76,7 +76,7 @@ test("保存の言語が en で / を開くと、訳を取ってから /en/ へ�
 });
 
 test("/en/ を直に開くと、本体が届くより先に訳の塊を1本だけ先読みする（ja では足さない）", async ({ page }) => {
-  test.skip(process.env.E2E_SERVE !== "preview", "head の script は build の束にだけ入る");
+  expect(process.env.E2E_SERVE, "head の script は build の束にだけ入る（E2E_SERVE=preview で回す）").toBe("preview");
   let asked;
   const locale = new Promise((resolve) => (asked = resolve));
   await page.route(/\/assets\/common-[^/]*\.js/, (route) => {
