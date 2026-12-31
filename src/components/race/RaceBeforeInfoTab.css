@@ -324,10 +324,30 @@
     display: block;
   }
 
-  /* 英語の「Carburetor」（約60px）は1艇の列より長く、WebKit で6号艇が画面の外へ出た。列に入らない語だけ途中で折る */
-  .race-before-info-tab .drt-table .drt-part {
+  /* 英語の「Carburetor」（約60px）は1艇の列より長く、WebKit で6号艇が画面の外へ出た。列に入らない語だけ途中で折る。
+     和文に掛けると列が縮んで部品名が語の途中で折れる（BOA-612） */
+  :lang(en) .race-before-info-tab .drt-table .drt-part {
     white-space: normal;
     word-break: keep-all;
     overflow-wrap: anywhere;
+  }
+}
+
+/* 「展示T上位・下位→3着内」の2行は上ぞろえ。「—／0走」と「100%／20走中20回」で1行目の高さが約7pxずれた */
+.race-before-info-tab .drt-table tr:has(.rbi-trend-link) td.drt-cell,
+.race-before-info-tab .drt-table tr:has(.rbi-trend-link) + tr td.drt-cell {
+  vertical-align: top;
+}
+
+/* 値だけに付く金の枠（今節の前走・展示1位の1着率）の字が枠に接していた */
+.race-before-info-tab .drt-table .drt-sub.ind-best {
+  padding: 0 2px;
+}
+
+/* 320・360px は部品の札の左右を詰め、「シャフト」を1語のまま列に入れる */
+@media (max-width: 360px) {
+  .race-before-info-tab .drt-table .drt-badge {
+    padding-left: 1px;
+    padding-right: 1px;
   }
 }
