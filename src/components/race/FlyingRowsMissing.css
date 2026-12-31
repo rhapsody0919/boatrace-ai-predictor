@@ -1,0 +1,67 @@
+/* InlineFetchError と同じ色の組（--surface-card × --color-warning-dark-text）
+   pc: 変えない（見出しや表の上に置く小さい印で、幅に依らない） */
+.flying-rows-missing {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  background: var(--surface-card);
+  border: 1px solid var(--color-warning);
+  border-radius: 999px;
+  color: var(--color-warning-dark-text);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 印を置く見出しは、狭い欄（PC の左の面）では字を折らずに印を次の行へ */
+div:has(> .flying-rows-missing-group) {
+  flex-wrap: wrap;
+}
+/* 公式へのリンクは、入らなければ次の行 */
+.flying-rows-missing-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6875rem 0.75rem; /* 2行になる時は、印とリンクの押せる範囲を重ねない */
+}
+.flying-rows-missing__official {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--color-info-text);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  position: relative;
+}
+.flying-rows-missing__official::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+.flying-rows-missing > span {
+  grid-area: 1 / 1;
+}
+.flying-rows-missing__off {
+  visibility: hidden;
+}
+/* 見た目の大きさはそのままで、押せる高さを 44px にする */
+.flying-rows-missing::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+.flying-rows-missing:disabled {
+  cursor: progress;
+}

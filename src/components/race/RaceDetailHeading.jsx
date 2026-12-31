@@ -3,7 +3,7 @@
  * RaceDetailView.jsx から字のまま移した（ファイルの大きさの上限 400行のため、#4655 の後）
  */
 
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { MY_DASHBOARD_PUBLIC } from "../../config/featureFlags";
 import { parseLangFromPath } from "../../config/languages.js";
 import RacePinButton from "../my/RacePinButton.jsx";
@@ -13,11 +13,14 @@ import TermHintButton from "./TermHintButton.jsx";
 import { isRaceCancelled } from "../../utils/raceCancellation";
 import { formatDateLocalized } from "../../utils/formatters";
 import { useOuterAlertBoats } from "../../hooks/useOuterAlertBoats";
+import { useRaceOfficialLabels } from "../../hooks/useRaceOfficialLabels";
 import { OPEN_RACE_TAB_EVENT, RACE_TAB_PARAM } from "../../utils/raceUrlState";
 import OuterAlertBadges from "./OuterAlertBadges";
+import RaceOfficialLabels from "./RaceOfficialLabels";
 
 export function RaceKicker({ gradeConfig, seriesTitle }) {
-  return gradeConfig || seriesTitle ? (
+  const raceLabels = useRaceOfficialLabels(useParams().raceId);
+  return gradeConfig || seriesTitle || raceLabels?.length ? (
     <p className="race-detail-kicker">
       {gradeConfig && (
         // 札と「グレードとは」の「?」を1つの塊にし、「?」が節タイトルの説明に見えないようにする
@@ -42,6 +45,8 @@ export function RaceKicker({ gradeConfig, seriesTitle }) {
           {seriesTitle}
         </span>
       )}
+      {/* 札は後から届く。見出し（h1）に入れると行が増えて表が下がるので、節タイトルが縮むこの行に置く */}
+      <RaceOfficialLabels labels={raceLabels} />
     </p>
   ) : null;
 }

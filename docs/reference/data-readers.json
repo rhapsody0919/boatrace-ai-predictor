@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4128,
+    "sourceFiles": 4135,
     "filesWithAccess": 393,
-    "tableReaders": 1143,
+    "tableReaders": 1144,
     "tableWriters": 228,
     "rpcCallers": 72,
     "nameMentions": 367,
@@ -6759,6 +6759,15 @@
           "columns": []
         },
         {
+          "ref": "src/services/raceQueries4.js:248",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_id",
+            "race_labels"
+          ]
+        },
+        {
           "ref": "src/services/racerQueries2.js:107",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -6915,6 +6924,7 @@
             "src/services/meetQueries3.js:43",
             "src/services/motorQueries.js:207",
             "src/services/motorQueries3.js:324",
+            "src/services/raceQueries4.js:248",
             "src/services/racerQueries9.js:29"
           ],
           "writers": [
@@ -7116,7 +7126,8 @@
             "scripts/lib/raceLabelsFromPage.js:38",
             "scripts/lib/racelistBackfill/io.js:109",
             "scripts/lib/racelistBackfill/io.js:117",
-            "scripts/lib/racelistBackfill/io.js:54"
+            "scripts/lib/racelistBackfill/io.js:54",
+            "src/services/raceQueries4.js:248"
           ],
           "writers": [],
           "sql": [
