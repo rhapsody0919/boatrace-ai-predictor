@@ -134,15 +134,6 @@ function shownVersion(live) {
   return versions.size === 1 && liveRecordOf(version) ? version : null;
 }
 
-/** 展示後の成績（一覧の下に1回だけ） */
-const liveRecordLine = (record) =>
-  [5, 6]
-    .map((boat) => {
-      const [mine] = liveRecordRows(record, LIVE_ALERT_BASE, boat);
-      return `${boat}号艇 ${say(mine.value)}（${say(mine.count)}）`;
-    })
-    .join("・");
-
 /** 朝と展示後だけの艇を、締切順の1つの一覧にする。旗が切れている時・トップは朝の一覧のまま */
 function mergeLive(live, compact, { items, entries, finish }) {
   if (!live || compact || !(live.liveOnlyCount > 0)) return { items, entries, finish, merged: false };
@@ -201,9 +192,18 @@ function LiveSource({ live }) {
   if (!record) return null;
   return (
     <>
-      <p className="outer-alert__live-source">
-        {say({ key: "pastLive" })}: {liveRecordLine(record)}
-      </p>
+      <div className="outer-alert__live-source">
+        <p>{say({ key: "pastLive" })}</p>
+        {/* 艇ごとに1行。数字の塊は折らない */}
+        {[5, 6].map((boat) => {
+          const [mine] = liveRecordRows(record, LIVE_ALERT_BASE, boat);
+          return (
+            <p key={boat}>
+              {boat}号艇 <span className="outer-alert__nw">{say(mine.value)}（{say(mine.count)}）</span>
+            </p>
+          );
+        })}
+      </div>
       <p className="outer-alert__live-source">
         <DatedText text={say({ key: "liveSource" })} />
       </p>

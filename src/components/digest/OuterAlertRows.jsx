@@ -23,8 +23,25 @@ function RowPct({ past }) {
   return text ? <b className="outer-alert__pct">{text}</b> : null;
 }
 
-/** 行の右の割合（結果が出た行は着）、下の段の過去の実績、朝と展示後の印 */
-function RowFigures({ it, past, result, liveOn, label }) {
+/**
+ * 展示後の判定を出している間の、展示の前の行の実績。大きい数字は今日のその艇の見込みに読めるので、呼び名と同じ小さい字にする。
+ * 呼び名の（）と数字の塊は途中で折らない
+ */
+function QuietPast({ label, past }) {
+  const [head, tail] = label.split("（");
+  return (
+    <small className="outer-alert__past">
+      {head}
+      <span className="outer-alert__nw">（{tail}</span>{" "}
+      <span className="outer-alert__nw">
+        {pct(past.hit, past.n)}（{fmt(past.n)}件中{fmt(past.hit)}件）
+      </span>
+    </small>
+  );
+}
+
+/** 行の右の割合（結果が出た行は着）、下の段の過去の実績、朝と展示後の印。quiet は展示後の判定を出している間の展示の前の行 */
+function RowFigures({ it, past, result, liveOn, label, quiet }) {
   return (
     <>
       <span className="outer-alert__fig">
@@ -34,11 +51,12 @@ function RowFigures({ it, past, result, liveOn, label }) {
             {result.text}
           </span>
         ) : (
-          <RowPct past={past} />
+          !quiet && <RowPct past={past} />
         )}
       </span>
       {/* 呼び名は行の下の段（右の列に入れると選手名が折れる） */}
-      {past && (
+      {past && quiet && <QuietPast label={label} past={past} />}
+      {past && !quiet && (
         <small className="outer-alert__past">
           {label} {result ? pct(past.hit, past.n) : <span className="outer-alert__nw">{fmt(past.n)}件中{fmt(past.hit)}件</span>}
         </small>
@@ -82,7 +100,7 @@ export function AlertRow({ it, entries, result = null, labels = [], liveOn = nul
           </span>
           <RacerLabelBundle labels={labels} flat />
         </span>
-        <RowFigures {...{ it, past, result, liveOn, label }} />
+        <RowFigures {...{ it, past, result, liveOn, label }} quiet={morning && !result} />
       </Link>
     </li>
   );
