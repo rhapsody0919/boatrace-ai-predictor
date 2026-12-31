@@ -33,14 +33,46 @@ export const rateOf = ([n, x]) => (n ? x / n : null);
 const shrunk = (n, x, p0, m) =>
   n && p0 != null && m != null ? (x - n * p0) / (n + m) : 0;
 
+// その日が入る級別の期（5/1〜10/31・11/1〜4/30）の初日。scripts/analysis/race-hint/tables.mjs の平均の数え方と同じ区切り
+const termStart = (date) => {
+  const [y, m] = date.split("-").map(Number);
+  return m >= 5 && m <= 10 ? `${y}-05-01` : `${m >= 11 ? y : y - 1}-11-01`;
+};
+
 /**
- * 出走履歴（getRacerScopedRaceStats の行）から、F持ちの時のそのコースの { n, x }。F数の無い走は数えない。
+ * 走を古い順にし、その日の出走の時点の F の本数 held を付ける。出走表の F数（fCount）がある走はその値。
+ * 空の走（2026-02-15〜09-20 の大半）は、同じ期の直前の値に、その日以後の前の日までの F の走を足す。
+ * 値が無ければ期の初めから数える。走の記録が始まる recordsFrom より前に始まった期は、前の F が分からないので null。
+ * その日の F は次の日から数える
+ */
+function withHeld(records, recordsFrom) {
+  let term = null;
+  let date = null;
+  let count = null;
+  let flew = 0;
+  return [...records]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((r) => {
+      if (termStart(r.date) !== term) {
+        [term, date, flew] = [termStart(r.date), r.date, 0];
+        count = term >= recordsFrom ? 0 : null;
+      } else if (r.date !== date) {
+        [date, count, flew] = [r.date, count === null ? null : count + flew, 0];
+      }
+      if (r.fCount != null) count = r.fCount;
+      if (r.isFlying) flew += 1;
+      return { ...r, held: count };
+    });
+}
+
+/**
+ * 出走履歴（getRacerScopedRaceStats の行）から、F持ちの時のそのコースの { n, x }。F の本数が分からない走は数えない。
  * 期間は比べる平均と同じ meta の flyingFrom〜to
  */
 export function flyingRuns(records, course, { flyingFrom, to }) {
-  const runs = records.filter(
+  const runs = withHeld(records, flyingFrom).filter(
     (r) =>
-      r.fCount > 0 &&
+      r.held > 0 &&
       r.actualCourse === course &&
       r.rank1 &&
       r.date >= flyingFrom &&

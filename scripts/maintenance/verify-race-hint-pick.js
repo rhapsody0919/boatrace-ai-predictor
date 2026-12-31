@@ -98,28 +98,48 @@ assert.deepEqual(self("2024-11-01", "2026-04-30"), []); // 最新の期が未取
 assert.deepEqual(self("2024-11-01", "2026-10-31"), []); // 古い期まで足した
 assert.deepEqual(self(null, null), []);
 
-// F持ちの時の本人は、F数のある走だけを、そのコースの進入で数える
-const run = (fCount, actualCourse, rank1, date = "2026-03-01") => ({
+// F持ちの時の本人は、その日の時点で F を持つ走を、そのコースの進入で数える
+const run = (fCount, actualCourse, rank1, date = "2026-03-01", over = {}) => ({
   date,
   fCount,
   actualCourse,
   rank1,
   boatNumber: 2,
+  ...over,
 });
+const held = (records) =>
+  flyingRuns(records, 2, { flyingFrom: "2025-12-03", to: "2026-12-26" });
 assert.deepEqual(
-  flyingRuns(
-    [
-      run(1, 2, 2),
-      run(1, 2, 1),
-      run(null, 2, 2),
-      run(0, 2, 2),
-      run(1, 3, 2),
-      run(1, 2, 2, "2025-12-02"),
-      run(1, 2, 2, "2026-12-27"),
-    ],
-    2,
-    { flyingFrom: "2025-12-03", to: "2026-12-26" },
-  ),
+  held([
+    run(1, 2, 2),
+    run(1, 2, 1),
+    run(1, 3, 2),
+    run(1, 2, 2, "2025-12-02"),
+    run(1, 2, 2, "2026-12-27"),
+    run(0, 2, 2, "2026-11-02"),
+  ]),
+  { n: 2, x: 1 },
+);
+// F数が空の走は落とさない。直前の値に、その後の F を足す。F した日の走は数えない
+const gap = [
+  run(1, 2, 2, "2026-02-01"),
+  run(null, 2, 2, "2026-03-01"),
+  run(null, 2, 1, "2026-04-01"),
+  run(null, 2, 2, "2026-05-02"), // 期が変わると 0 から
+  run(null, 2, 2, "2026-06-01", { isFlying: true }),
+  run(null, 2, 2, "2026-06-02"),
+  run(null, 2, 1, "2026-09-01"),
+];
+assert.deepEqual(held(gap), { n: 5, x: 3 });
+assert.deepEqual(held([...gap].reverse()), { n: 5, x: 3 }, "並びに依らない");
+// 走の記録より前に始まった期（2025-11〜）は、値のある走が出るまで F の本数が分からないので数えない
+assert.deepEqual(
+  held([
+    run(null, 2, 2, "2025-12-10", { isFlying: true }),
+    run(null, 2, 2, "2025-12-11"),
+    run(1, 2, 2, "2025-12-20"),
+    run(null, 2, 1, "2026-03-01"),
+  ]),
   { n: 2, x: 1 },
 );
 
