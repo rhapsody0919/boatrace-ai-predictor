@@ -165,11 +165,11 @@ assert.equal(
   "30走未満は苦戦と書かない",
 );
 
-// 1枚だけのレースは、2枚目に①が負けた時の勝ち方を足す
+// 1枚だけのレースは①が負けた時の勝ち方を足し、①の本人が平均くらいなら負けた時が先頭
 const one1 = (top) =>
   lines(self(100, 72), { windSpeed: 2 }, data.cells.cells, { top });
 assert.equal(
-  one1({ "06|A1・A1": [150, 2, "差し", 100, 3, "まくり", 50] }).at(-1).family,
+  one1({ "06|A1・A1": [150, 2, "差し", 100, 3, "まくり", 50] })[0].family,
   "loss",
 );
 assert.equal(one1({}).length, 1);
@@ -212,7 +212,7 @@ const flying = (yes, no) => {
 };
 assert.equal(
   flying([3000, 1200], [30000, 9500]),
-  "全国では、②がF持ちだと、③〜⑥の誰かが勝つ事が多かった",
+  "全国では、②がF持ちだと、③〜⑥の誰かが勝つ事が増えていた",
 );
 
 // 前付け: 選ぶ点数は全国、見せる値は会場。文は見せる値の向きで書く
@@ -308,13 +308,13 @@ const inside = motor(1, "m1|A1・A1|高", "mall|A1・A1");
 assert.equal(inside.text, "全国では、モーター2連率が高い①は1着が増えていた");
 assert.equal(
   inside.countText,
-  "全国 / ①A1・②A1のレース / ①のモーター2連率が他の5艇の平均より10ポイント以上高い / 1,000レース",
+  "全国 / ①A1・②A1のレース / ①のモーターが高い / 1,000レース",
 );
 const outer = motor(4, "mk|A1|4", "mkall|A1|4");
 assert.equal(outer.label, "④の1着率");
 assert.equal(
   outer.countText,
-  "全国 / ④A1のレース / ④のモーター2連率が他の5艇の平均より10ポイント以上高い / 1,000レース",
+  "全国 / ④A1のレース / ④のモーターが高い / 1,000レース",
 );
 
 // F持ちの外の艇の名前は、F持ちより外の艇番
@@ -386,7 +386,7 @@ assert.equal(
 );
 assert.equal(one.label, "松田の1着率");
 assert.equal(one.refLabel, "A1平均");
-assert.equal(one.countText, "本人 / 1コース / 142走（2025年5月〜2026年10月）");
+assert.equal(one.countText, "本人 / 1コース / 2025年5月〜2026年10月");
 assert.deepEqual(one.conds, ["風5m以上 21走17勝（2025年5月〜2026年10月）"]);
 
 // 下の向き: 50%以上なら「負けやすい」と書かない
