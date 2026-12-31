@@ -4,16 +4,7 @@
  * PGlite に使う列だけの表を作って SQL を実行する。列の名は docs/db-migration の定義と照らす。本番には接続しない。
  */
 import assert from "node:assert/strict";
-import {
-  existsSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { exportRaces, monthSqls } from "../analysis/race-hint/export.mjs";
 import { parseRace } from "../analysis/race-hint/rows.mjs";
@@ -72,30 +63,37 @@ assert.equal(monthSqls("2019-04-01", "2019-05-01").length, 1);
 assert.equal(monthSqls("2026-01-01", "2026-02-01").length, 1);
 
 // 取得済みの月は飛ばし、終わりの日の月と前の月は取り直す。0レースの月で止める
-const dir = mkdtempSync(join(tmpdir(), "race-hint-export-"));
+const files = new Map([
+  ["置き場/2019-04.txt", "kept\n"],
+  ["置き場/2019-05.txt", "old\n"],
+  ["置き場/2019-06.txt", "old\n"],
+]);
+const io = {
+  prepare: () => {},
+  exists: (file) => files.has(file),
+  write: (file, text) => files.set(file, text),
+};
 const asked = [];
 const run = (sql) => (asked.push(sql), "row");
 const log = console.log;
 console.log = () => {};
 try {
-  writeFileSync(`${dir}/2019-04.txt`, "kept\n");
-  writeFileSync(`${dir}/2019-05.txt`, "old\n");
-  writeFileSync(`${dir}/2019-06.txt`, "old\n");
-  exportRaces({ dir, to: "2019-06-10", run, wait: () => {} });
-  const read = (m) => readFileSync(`${dir}/${m}.txt`, "utf8");
-  assert.deepEqual(["2019-04", "2019-05", "2019-06"].map(read), [
-    "kept\n",
-    "row\n",
-    "row\n",
-  ]);
+  exportRaces({ dir: "置き場", to: "2019-06-10", run, wait: () => {}, io });
+  assert.deepEqual([...files.values()], ["kept\n", "row\n", "row\n"]);
   assert.ok(asked.at(-1).includes("'2019-06-11'"), "終わりの日まで");
   assert.throws(
-    () => exportRaces({ dir, to: "2019-07-01", run: () => "", wait: () => {} }),
+    () =>
+      exportRaces({
+        dir: "置き場",
+        to: "2019-07-01",
+        run: () => "",
+        wait: () => {},
+        io,
+      }),
     /0レース/,
   );
-  assert.ok(!existsSync(`${dir}/2019-07.txt`));
+  assert.ok(!files.has("置き場/2019-07.txt"));
 } finally {
   console.log = log;
-  rmSync(dir, { recursive: true, force: true });
 }
 console.log("OK: 龍神ヒントの書き出し");

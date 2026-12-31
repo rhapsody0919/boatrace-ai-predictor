@@ -61,22 +61,31 @@ export const monthSqls = (from, end) => [
   ...(end > MAIN_FROM ? [mainSql(max(from, MAIN_FROM), end)] : []),
 ];
 
-export function exportRaces({ dir, to, run = query, wait = sleep }) {
+// 置き場への読み書き。途中で止まっても欠けた月のファイルを残さないよう、別名に書いてから移す
+const disk = {
+  prepare: (dir) => mkdirSync(dir, { recursive: true }),
+  exists: existsSync,
+  write: (file, text) => {
+    writeFileSync(`${file}.tmp`, text);
+    renameSync(`${file}.tmp`, file);
+  },
+};
+
+export function exportRaces({ dir, to, run = query, wait = sleep, io = disk }) {
   if (!dir || !/^\d{4}-\d{2}-\d{2}$/.test(to ?? "")) {
     throw new Error("使い方: export.mjs <置き場> <終わりの日 YYYY-MM-DD>");
   }
-  mkdirSync(dir, { recursive: true });
+  io.prepare(dir);
   const last = to.slice(0, 7);
   for (let m = FIRST_MONTH; m <= last; m = nextMonth(m)) {
     const file = `${dir}/${m}.txt`;
     const redo = nextMonth(m) >= last;
-    if (existsSync(file) && !redo) continue;
+    if (io.exists(file) && !redo) continue;
     const end = min(`${nextMonth(m)}-01`, nextDay(to));
     const parts = monthSqls(`${m}-01`, end).map((sql) => run(sql));
     const rows = parts.join(";").split(";").filter(Boolean);
     if (rows.length === 0) throw new Error(`${m}: 0レース。書き出しを止める`);
-    writeFileSync(`${file}.tmp`, `${rows.join("\n")}\n`);
-    renameSync(`${file}.tmp`, file);
+    io.write(file, `${rows.join("\n")}\n`);
     console.log(`${m} ${rows.length}レース`);
     wait(3000);
   }
