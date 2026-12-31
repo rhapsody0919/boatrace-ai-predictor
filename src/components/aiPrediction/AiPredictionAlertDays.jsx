@@ -63,9 +63,9 @@ const mdOf = (date) => {
   return `${Number(m)}月${Number(d)}日`;
 };
 
-function Dropped({ n, reason = "欠場・中止になった" }) {
+function Dropped({ n, reason = "欠場・中止の" }) {
   if (n <= 0) return null;
-  return <p className="ai-pred__note">{reason}レースのアラート {n}件は、一覧にも件数にも入れていません。</p>;
+  return <p className="ai-pred__note">{reason}レースのアラート {n}件（一覧と件数から除く）</p>;
 }
 
 function Wait({ children }) {
@@ -77,7 +77,7 @@ export function TodayAlerts() {
   const day = useAlertDay(date);
   return (
     <section className="ai-pred__card" id="today" data-testid="ai-pred-today">
-      <h2>今日の朝のアラート</h2>
+      <h2>今日のアラート（5・6号艇の3着以内）</h2>
       {day.status === "loading" && <div aria-busy="true" style={{ minHeight: "14rem" }} />}
       {day.status === "error" && <InlineFetchError message="今日のアラートを読み込めませんでした" />}
       {day.status === "ok" && <TodayBody date={date} day={day} />}
@@ -96,7 +96,7 @@ function TodayBody({ day }) {
   return (
     <>
       <p className="ai-pred__lead">
-        朝の予想。{split.open.length > 0 ? "締切の近い順" : "締切を過ぎた直近"}（全{day.items.length}件）
+        {split.open.length > 0 ? "締切の近い" : "締切を過ぎた直近"}{shown.length}件（全{day.items.length}件）
       </p>
       <ol className="outer-alert__list" data-testid="ai-pred-today-list">
         {shown.map((it) => (
@@ -110,8 +110,9 @@ function TodayBody({ day }) {
       </ol>
       <Dropped n={day.dropped} />
       <p className="ai-pred__note">
-        買い目ではありません
-        <Link to="/today#outer-alert"> 全{day.items.length}件の一覧と全レースを見る ›</Link>
+        アラートは買い目ではありません。
+        <br />
+        <Link to="/today#outer-alert">全{day.items.length}件の一覧と全レースを見る ›</Link>
       </p>
       <p className="ai-pred__notice">{DISCLAIMER}</p>
     </>
@@ -196,7 +197,7 @@ function YesterdayBody({ date, day }) {
   return (
     <>
       <p className="ai-pred__lead">
-        {mdOf(date)}の{day.rows.length}件のうち、{byBoat(5)}、{byBoat(6)}が3着以内。入らなかった行も同じ高さで全部並べます。
+        {mdOf(date)}の{day.rows.length}件のうち、{byBoat(5)}、{byBoat(6)}が3着以内。
       </p>
       <ol className="outer-alert__list" data-testid="ai-pred-yesterday-list">
         {day.rows.map((it) => (

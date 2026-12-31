@@ -162,7 +162,7 @@ export default function AiPrediction() {
         <Breadcrumb items={[{ name: "ホーム", url: "/" }, { name: "AI予想の仕組みと成績", url: "/ai-prediction" }]} />
         <h1>AI予想の仕組みと成績</h1>
         <p className="ai-pred__lead">
-          龍神レーダーの AI予想が何を出していて、どう作り、これまでどうだったかを、外れも含めて全件で示します。
+          AI予想の仕組みと、外れを含む全件の成績
         </p>
         <Notice>AI予想は{DISCLAIMER}{AGE_NOTICE}</Notice>
         <AiPredictionTodayFocus />
