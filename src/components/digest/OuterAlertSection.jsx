@@ -145,19 +145,27 @@ function mergeLive(live, compact, { items, entries, finish }) {
   return { items: all, entries: byRace, finish: new Map([...live.finish, ...finish]), merged: true };
 }
 
+/** 件数と締切前の内訳。展示後に付いた艇を一覧に混ぜた時（mergedMorning が朝の件数）は内訳も添える */
+function CountLine({ items, open, openByBoat, live, mergedMorning }) {
+  const merged = mergedMorning !== null;
+  return (
+    <p className="outer-alert__count">
+      <b>{merged ? "アラート" : countHead(live)} {items.length}件</b>
+      {merged && <span>（朝 {mergedMorning}・展示後に付いた {items.length - mergedMorning}）</span>}
+      <span>
+        {open.length > 0
+          ? `うち締切前 ${open.length}件（5号艇 ${openByBoat[5]}・6号艇 ${openByBoat[6]}）`
+          : "今日の分はすべて締切を過ぎました"}
+      </span>
+    </p>
+  );
+}
+
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
 function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold, live, mergedMorning = null }) {
   return (
     <>
-      <p className="outer-alert__count">
-        <b>{mergedMorning === null ? countHead(live) : "アラート"} {items.length}件</b>
-        {mergedMorning !== null && <span>（朝 {mergedMorning}・展示後に付いた {items.length - mergedMorning}）</span>}
-        <span>
-          {open.length > 0
-            ? `うち締切前 ${open.length}件（5号艇 ${openByBoat[5]}・6号艇 ${openByBoat[6]}）`
-            : "今日の分はすべて締切を過ぎました"}
-        </span>
-      </p>
+      <CountLine {...{ items, open, openByBoat, live, mergedMorning }} />
       {/* 締切の後の成績は、畳んでいても見せる */}
       {!fold.open && phase === "closed" && done.n > 0 && <p className="outer-alert__lead">確定 {done.n}件中{done.hit}件が3着内</p>}
       <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : `締切の近い${Math.min(TOP_OPEN, open.length)}件を見る`} next={withName(open[0], entries, live)}>

@@ -41,7 +41,8 @@ function QuietPast({ label, past }) {
 }
 
 /** 行の右の割合（結果が出た行は着）、下の段の過去の実績、朝と展示後の印。quiet は展示後の判定を出している間の展示の前の行 */
-function RowFigures({ it, past, result, liveOn, label, quiet }) {
+function RowFigures({ it, past, result, liveOn, label, morning }) {
+  const quiet = morning && !result;
   return (
     <>
       <span className="outer-alert__fig">
@@ -100,7 +101,7 @@ export function AlertRow({ it, entries, result = null, labels = [], liveOn = nul
           </span>
           <RacerLabelBundle labels={labels} flat />
         </span>
-        <RowFigures {...{ it, past, result, liveOn, label }} quiet={morning && !result} />
+        <RowFigures {...{ it, past, result, liveOn, label }} morning={morning} />
       </Link>
     </li>
   );
