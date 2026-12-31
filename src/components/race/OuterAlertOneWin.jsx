@@ -36,14 +36,15 @@ function Figure({ label, value, unit, width, kind, children }) {
 }
 
 /**
- * @param {{raceId: string, ai: [string, string], aiWidth: number, inCaution: object|null}} props
+ * @param {{raceId: string, ai: [string, string], aiWidth: number, inCaution: object|null, live?: boolean}} props
  *   ai は「着順の見込み」と同じ書き方（[数, 単位]。0.5%未満は「1%未満」）
  */
-export default function OuterAlertOneWin({ raceId, ai, aiWidth, inCaution }) {
+export default function OuterAlertOneWin({ raceId, ai, aiWidth, inCaution, live = false }) {
   const absent = useBoat1Absent(inCaution ? raceId : null);
   const ic = inCaution;
   if (!ic || absent || !Number.isFinite(ic.pct) || !Number.isFinite(ic.n)) return null;
   const past = 100 - ic.pct;
+  const source = live ? "展示後の予想" : "朝の出走表の材料";
   const pool = POOL[ic.round] ?? `${GAP}全国の過去レース`;
   return (
     <section className="oapc-card oapc-one" data-testid="oapc-one" aria-label="1号艇が1着になる割合">
@@ -54,7 +55,7 @@ export default function OuterAlertOneWin({ raceId, ai, aiWidth, inCaution }) {
       <div className="oapc-one-pair">
         <Figure label="AI の見込み" value={ai[0]} unit={ai[1]} width={aiWidth} kind="ai">
           {/* 値は朝の生成（generate-outer-alert、07:40・08:10）の outer_alert_predictions で、展示の材料を含まない（ファン評価 12/14 の P1） */}
-          <span>このレースの朝の出走表の材料から（展示の前の値）</span>
+          <span>{live ? source : "このレースの朝の出走表の材料から（展示の前の値）"}</span>
         </Figure>
         <Figure label="過去の実績" value={past} unit="%" width={past} kind={ic.lowSample ? "past low" : "past"}>
           <span className="oapc-one-n">
@@ -73,7 +74,7 @@ export default function OuterAlertOneWin({ raceId, ai, aiWidth, inCaution }) {
         </Figure>
       </div>
       <p className="oapc-one-disc">
-        AI の見込みは朝の出走表の材料、過去の割合は勝率の差などで絞った過去の実績で、条件が違うため一致しません。AI
+        AI の見込みは{source}、過去の割合は勝率の差などで絞った過去の実績で、条件が違うため一致しません。AI
         の見込みも過去の実績の割合も、このレースの結果を保証するものではありません。
       </p>
     </section>

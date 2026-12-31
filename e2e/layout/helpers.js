@@ -14,10 +14,14 @@ export const OVERFLOW_TOLERANCE_PX = 2;
  * マシンの負荷で goto が遅いと、データの要求を出す前に idle に達して計測に進み、
  * グリッドが0個のまま「崩れ無し」と判定していた（#936 の分析: goto 21.1秒 → idle 15ms →
  * 差し替え完了 25.7秒 → 計測 27.5秒で .digest-grid 0個）。
- * 静的なページ（/about・/faq・/how-to-use・/blog・/en/venues）は、データを待つ必要が無いので載せない。
+ * データを待たないページ（/about・/faq・/how-to-use・/blog）も、画面の塊が届くまではヘッダだけなので本文の要素を待つ。
  * 選んだ要素は 2026-09-29 の録画の再生で、各ページの主データとして描画されるものを実測した
  */
 export const READY_SELECTORS = {
+  "/about": ".about-section",
+  "/faq": ".faq-category",
+  "/how-to-use": ".step-nav-btn",
+  "/blog": ".blog-card",
   // スケルトン（VenueGridSkeleton）も .venue-grid-card を持つため、実物だけに付く修飾子で待つ（BOA-593）
   "/": ".venue-grid-card--open, .venue-grid-card--closed",
   // BOA-822 の公開（2026-11-27）で /accuracy は注意度の段ごとの実績に替わった（旧の会場別の表は無い）

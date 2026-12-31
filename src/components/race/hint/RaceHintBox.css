@@ -203,3 +203,14 @@
     gap: var(--spacing-3);
   }
 }
+
+/* タブの帯の下（.prediction-section の中）では、そちらの h2 の大きさ・下線・光る文字を受けない */
+section.race-hint h2.race-hint__title {
+  margin: 0 0 var(--spacing-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-md);
+  -webkit-text-fill-color: currentColor;
+  animation: none;
+}

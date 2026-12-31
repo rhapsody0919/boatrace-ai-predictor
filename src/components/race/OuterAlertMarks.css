@@ -1,0 +1,7 @@
+/* 5・6号艇アラートの「朝」「展示後」の印。 pc: 変えない（行の中の小さな札で、幅が広くても同じ形） */
+.oam { display: flex; flex-wrap: wrap; gap: 6px; }
+.oam > span { border: 1px solid transparent; border-radius: 6px; padding: 2px 8px; font-size: var(--font-size-sm); font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+.oam > .oam__on { border-color: var(--text-primary); color: var(--text-primary); }
+.oam i { font-style: normal; font-weight: 400; }
+.oam-tag { display: inline-block; margin-left: 6px; border: 1px solid var(--text-secondary); border-radius: 4px; padding: 0 6px; font-size: var(--font-size-sm); font-weight: 700; color: var(--text-secondary); vertical-align: middle; }
+.oam-nw { white-space: nowrap; }

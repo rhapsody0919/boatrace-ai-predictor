@@ -55,6 +55,16 @@ for (const width of [375, 1440]) {
   });
 }
 
+test("枠別情報の ST考察にも印が出る", async ({ page }) => {
+  await page.route(/\/rest\/v1\/race_entries\?select=[^&]*win_rate%2Clocal_win_rate%2Cglobal_2rate/, (route) =>
+    route.fulfill({ status: 500, contentType: "application/json", body: '{"message":"x"}' }),
+  );
+  await page.goto(RACE);
+  await page.locator(".race-tabs-btn", { hasText: /^枠別情報$/ }).click();
+  await expect(page.locator(".rsc-card .rsc-head .flying-rows-missing")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".rsc-card th .flying-rows-off")).toHaveText("F・L 未取得");
+});
+
 test("後から出た場所が読めたら、先に失敗した場所も F が戻る", async ({ page }) => {
   let failing = true;
   await page.route(/\/rest\/v1\/race_entries\?select=[^&]*win_rate%2Clocal_win_rate%2Cglobal_2rate/, (route) =>

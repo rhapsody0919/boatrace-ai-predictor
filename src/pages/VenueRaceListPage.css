@@ -122,11 +122,17 @@
 }
 
 /* BOA-822: イン崩れ注意度の札の割合の定義（機能フラグの側） */
-.venue-race-list__in-caution-note {
+.venue-race-list__in-caution-note,
+.venue-race-list__labels-timing {
   margin: 0 0 var(--spacing-3);
   font-size: var(--font-size-sm);
   line-height: 1.6;
   color: var(--text-secondary);
+}
+
+/* 次の締切の目印のすぐ下に置くとき（下の間は一覧の gap が持つ） */
+.venue-race-list__next-race-cards .venue-race-list__labels-timing {
+  margin: var(--spacing-2) 0 0;
 }
 
 /* 要約2行の直下の、出走表の後の節へのページ内リンク（BOA-1687）。出走表を押し下げないよう、リンク1行の高さ

@@ -63,6 +63,7 @@ const outerProps = (prediction) => ({
   players: prediction?.allPlayers ?? [],
   result: prediction?.result ?? null,
   inCaution: prediction?.inCaution ?? null,
+  weather: prediction?.weather ?? null,
 });
 
 // 既存の .race-ai-prediction-tab の2段（BOA-881）に入れない。カードは列いっぱいで中を左右に分け、
@@ -161,7 +162,7 @@ function RaceAiPredictionTab({
       // 着順の見込み・1着×2着の6×6・3連単120通り（outer-boats-alert FR-4、モック版15）。新しい節は ja だけ
       outer:
         raceId && isOuterAlertEnabled() && i18n.resolvedLanguage === "ja" ? (
-          <OuterAlertPredictionCards raceId={raceId} {...outerProps(prediction)} />
+          <OuterAlertPredictionCards raceId={raceId} raceStartTime={raceStartTime} {...outerProps(prediction)} />
         ) : null,
     });
   }

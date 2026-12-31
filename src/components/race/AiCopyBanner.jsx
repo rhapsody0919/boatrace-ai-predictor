@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import AiCopyBatchButton from "./AiCopyBatchButton";
 import AiCopyBannerPreviewBody from "./AiCopyBannerPreviewBody";
+import FlyingRowsMissing from "./FlyingRowsMissing";
+import { useFlyingRowsFailed } from "../../hooks/flyingRowsStore.js";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
 import { useAiCopyBets, useAiCopyScope } from "../../hooks/useAiCopyPrefs";
 import { AI_COPY_SCOPE } from "../../hooks/useAiCopyResearchRows";
@@ -115,7 +117,7 @@ function BudgetInput({ value, onCommit }) {
 }
 
 // 「ほかのコピー」を開いた中。質問の例（押すとその質問付きでコピー）・展示前の注意・まとめてコピー・全文
-function AiCopyBannerSettings({ id, raceId, race, venueCode, onCopy, promptType, exhibitionPublished, buildText, loadResearch, copyWith }) {
+function AiCopyBannerSettings({ id, raceId, race, venueCode, onCopy, promptType, exhibitionPublished, buildText, loadResearch, copyWith, preparing }) {
   const { t } = useTranslation();
   const [previewOpen, setPreviewOpen] = useState(false);
   // 承認の画像の並び（1号艇 → 1マーク → 一番気になる）。キーの番号の順とは違う
@@ -126,7 +128,7 @@ function AiCopyBannerSettings({ id, raceId, race, venueCode, onCopy, promptType,
       <p className="ai-copy-banner__label">{t("aiCopy.chipHeadingCards")}</p>
       <div className="ai-copy-banner__chips">
         {exampleKeys.map((key) => (
-          <button key={key} type="button" className="ai-copy-btn-chip" onClick={() => copyWith(promptType, t(key))}>
+          <button key={key} type="button" className="ai-copy-btn-chip" disabled={preparing} style={preparing ? { opacity: 0.5 } : undefined} onClick={() => copyWith(promptType, t(key))}>
             {t(key)}
           </button>
         ))}
@@ -144,7 +146,9 @@ function AiCopyBannerSettings({ id, raceId, race, venueCode, onCopy, promptType,
           ▾
         </span>
       </button>
-      {previewOpen && (
+      {/* F・L の読みが終わるまでは全文も出さない（F の無い文が断り無しで出る） */}
+      {previewOpen && preparing && <p className="ai-copy-banner__note ai-copy-banner__preview-pending" role="status">{t("aiCopy.cardPreparing")}</p>}
+      {previewOpen && !preparing && (
         <AiCopyBannerPreviewBody buildText={buildText} loadResearch={loadResearch} promptType={promptType} />
       )}
     </div>
@@ -186,13 +190,14 @@ function AiCopyCards({ promptType, betsSummary, busy, done, onCard }) {
             type="button"
             className={`ai-copy-card${type === promptType ? " ai-copy-btn-banner" : ""}`}
             data-done={isDone}
+            style={busy === "pending" ? { opacity: 0.5 } : undefined}
             aria-busy={busy === type}
             disabled={busy !== null}
             onClick={() => onCard(type)}
           >
             <span className="ai-copy-card__title">{isDone ? `✓ ${label}` : label}</span>
             <span className="ai-copy-card__desc">{type === AI_COPY_PROMPT_TYPES.BETS ? betsSummary : t(CARD_DESC[type])}</span>
-            <span className="ai-copy-card__pill">{t(isDone ? "aiCopy.cardDone" : "aiCopy.cardCopy")}</span>
+            <span className="ai-copy-card__pill">{t(busy === "pending" ? "aiCopy.cardPreparing" : isDone ? "aiCopy.cardDone" : "aiCopy.cardCopy")}</span>
           </button>
         );
       })}
@@ -235,6 +240,17 @@ async function writeClipboard(text) {
     : text.then((x) => navigator.clipboard.writeText(x)));
 }
 
+// F・L の本数が読めなかった時だけ、カードの上に出す
+function FlyingNotice({ raceId }) {
+  const { t } = useTranslation();
+  if (!useFlyingRowsFailed(raceId)) return null;
+  return (
+    <p className="ai-copy-banner__note">
+      {t("aiCopy.flyingMissingNotice")} <FlyingRowsMissing raceId={raceId} />
+    </p>
+  );
+}
+
 // 帯: 見出し・展示の札・使い方・目的のカード4つ・龍神の集計の切替・買い目の条件とほかのコピーの開閉・断り
 export default function AiCopyBanner({ raceId, prediction, race, venueCode, promptType, onPromptTypeChange, onCopy }) {
   const { t } = useTranslation();
@@ -250,7 +266,7 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
   const titleId = useId();
   useEffect(() => () => clearTimeout(doneTimer.current), []);
   // 帯の中の要素だけが先に出て、押す物が無い壊れた形を避けるため、帯全体を isReady でゲートする
-  const { isReady, exhibitionPublished, buildText, loadResearch, buildTextWithResearch } = useAiCopyText({
+  const { isReady, copyPending, exhibitionPublished, buildText, loadResearch, buildTextWithResearch } = useAiCopyText({
     raceId,
     prediction,
     race,
@@ -261,6 +277,7 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
 
   // カード・この条件でコピーは、選んだ型として覚える（質問の例は今の型のまま）
   const copyWith = async (type, question = null) => {
+    if (copyPending) return;
     if (!question) onPromptTypeChange?.(type);
     setBusy(type);
     try {
@@ -279,6 +296,8 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
     }
   };
   const betsSummary = betsSummaryOf(t, bets);
+  // 押せない間も並びは動かさない
+  const locked = copyPending ? "pending" : busy;
   return (
     <section className="ai-copy-banner" aria-labelledby={titleId}>
       <div className="ai-copy-banner__head">
@@ -290,7 +309,8 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
         )}
       </div>
       <p className="ai-copy-banner__usage">{t("aiCopy.cardsUsage")}</p>
-      <AiCopyCards promptType={promptType} betsSummary={betsSummary} busy={busy} done={done} onCard={copyWith} />
+      <FlyingNotice raceId={raceId} />
+      <AiCopyCards promptType={promptType} betsSummary={betsSummary} busy={locked} done={done} onCard={copyWith} />
       <ScopeSwitch />
       <div className="ai-copy-banner__summary">
         <small className="ai-copy-banner__band-note" aria-hidden="true">{t("aiCopy.bandDisclaimer")}</small>
@@ -304,7 +324,7 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
       {betsOpen && (
         <div id={betsId} className="ai-copy-banner__settings">
           <BetsChoices />
-          <button type="button" className="ai-copy-banner__bets-copy" disabled={busy !== null} onClick={() => copyWith(AI_COPY_PROMPT_TYPES.BETS)}>
+          <button type="button" className="ai-copy-banner__bets-copy" disabled={locked !== null} onClick={() => copyWith(AI_COPY_PROMPT_TYPES.BETS)}>
             {t("aiCopy.betsCopy")}
             <small>{betsSummary}</small>
           </button>
@@ -322,6 +342,7 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
           buildText={buildText}
           loadResearch={loadResearch}
           copyWith={copyWith}
+          preparing={copyPending}
         />
       )}
       <p className="ai-copy-banner__note">{t("aiCopy.promptDisclaimer")}</p>

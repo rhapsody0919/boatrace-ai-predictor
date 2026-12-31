@@ -23,29 +23,9 @@ import VenueGridPage from "./pages/VenueGridPage";
 import VenueRaceListPage from "./pages/VenueRaceListPage";
 import MeetPage from "./pages/MeetPage";
 import RaceDetailPage from "./pages/RaceDetailPage";
-import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
-import About from "./pages/About";
-import FAQ from "./pages/FAQ";
-import HowToUse from "./pages/HowToUse";
-import SiteUpdates from "./pages/SiteUpdates";
-import GrandPrixPage from "./pages/GrandPrixPage";
-import RaceHistory from "./pages/RaceHistory";
 import RacerProfile from "./pages/RacerProfile";
-import RacersPage from "./pages/RacersPage";
-import StRankingPage from "./pages/StRankingPage";
-import FormRankingPage from "./pages/FormRankingPage";
-import TechniqueRankingPage from "./pages/TechniqueRankingPage";
-import Profile from "./pages/Profile";
-import AccuracyHistory from "./pages/AccuracyHistory";
-import AiPrediction from "./pages/AiPrediction";
 import MorningDataDigest from "./pages/MorningDataDigest";
-import TodaySheet from "./pages/TodaySheet";
-import ContentHub from "./pages/ContentHub";
-import EnglishGuide from "./pages/EnglishGuide";
-import ZhTwGuide from "./pages/ZhTwGuide";
-import KoGuide from "./pages/KoGuide";
-import ResponsibleGambling from "./pages/ResponsibleGambling";
 import CookieConsent from "./components/CookieConsent";
 import Header from "./components/Header";
 import SiteFeedback from "./components/siteFeedback/SiteFeedback";
@@ -73,6 +53,26 @@ import {
   KoVenueGuide,
   KoVenueGuides,
   KoVenueRegionHub,
+  FAQ,
+  HowToUse,
+  About,
+  SiteUpdates,
+  ResponsibleGambling,
+  GrandPrixPage,
+  EnglishGuide,
+  ZhTwGuide,
+  KoGuide,
+  StRankingPage,
+  FormRankingPage,
+  TechniqueRankingPage,
+  RacersPage,
+  RaceHistory,
+  AccuracyHistory,
+  Blog,
+  Profile,
+  AiPrediction,
+  ContentHub,
+  TodaySheet,
 } from "./lazyScreens";
 
 

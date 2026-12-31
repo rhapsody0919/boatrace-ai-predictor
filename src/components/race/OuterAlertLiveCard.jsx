@@ -1,0 +1,193 @@
+/**
+ * AI予想タブの「展示後の予想」（ADR-0117「画面」、オーナー承認 2026-12-30）。出走表・直前情報と同じ「項目名と値」で出し、文で説明しない。
+ * 朝と展示後は別に学んだ木なので差は出さない。朝の予想は畳んだ中に置く。
+ * status は useOuterAlertLive の値。"after"（展示後の値がある）・"waiting"（締切前でまだ無い）・"none"（締切の後で無い）・"error"
+ */
+// i18n-allow-file: AI予想の節は ja だけ（呼び出し側が i18n.resolvedLanguage === "ja" のときだけ描く）
+import BoatBadge from "./BoatBadge";
+import TermHintButton from "./TermHintButton";
+import InlineFetchError from "../InlineFetchError";
+import ExhibitionBoatTable from "./ExhibitionBoatTable";
+import DatedText from "./DatedText";
+import { useExhibitionCardData } from "../../hooks/useExhibitionCardData.js";
+import { calcRow, exhibitionStory } from "../../pure/exhibitionStory.js";
+import { exhibitionNotice, lapLabelOf, storyInput, weatherOfLive, weatherOfRace } from "../../pure/exhibitionStoryInput.js";
+import { say } from "../../pure/exhibitionStoryJa.js";
+import "./OuterAlertLiveCard.css";
+import "./OuterAlertMarks.css";
+
+const word = (key, params) => say({ key, params });
+
+/** 艇番は丸数字の字でなく、艇の色の丸で出す */
+function Said({ cell }) {
+  if (cell.key === "racers") return cell.params.list.map((r) => <Said key={r.boat} cell={{ key: "racer", params: r }} />);
+  if (cell.key === "boats") return cell.params.boats.map((b) => <BoatBadge key={b} n={b} size="sm" />);
+  if (cell.key === "racer")
+    return (
+      <>
+        <BoatBadge n={cell.params.boat} size="sm" /> <span translate="no">{cell.params.name}</span>
+      </>
+    );
+  return say(cell);
+}
+
+export function KeyValues({ rows, className = "" }) {
+  return (
+    <dl className={`oalv-kv ${className}`}>
+      {rows.map((r) => (
+        <div key={say(r.label)}>
+          <dt>
+            <Said cell={r.label} />
+          </dt>
+          <dd>
+            <Said cell={r.value} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** 過去の率は横に並べ、件数は率のそばに小さく。今日の値が当たる欄に、艇と選手名か風の印 */
+function Rates({ rates }) {
+  return (
+    <dl className="oalv-rates" style={{ gridTemplateColumns: `repeat(${rates.length}, minmax(0, 1fr))` }}>
+      {rates.map((r) => (
+        <div key={say(r.label)} className={r.today ? "oalv-rates__today" : undefined}>
+          <dt>{say(r.label)}</dt>
+          <dd>
+            <b>{say(r.value)}</b>
+            <small>{say(r.count)}</small>
+            {r.today && (
+              <em>
+                <Said cell={r.today} />
+              </em>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function RateTable({ card }) {
+  return (
+    <div className="oalv-table" data-testid={`oalv-table-${card.id}`}>
+      <h4>{say(card.title)}</h4>
+      <p className="oalv-today">{word("todayHead")}</p>
+      <KeyValues rows={card.today} />
+      <p className="oalv-cap">{say(card.caption)}</p>
+      <Rates rates={card.rates} />
+      <p className="oalv-cap">
+        <DatedText text={say(card.source)} />
+      </p>
+    </div>
+  );
+}
+
+/** 1着の見込みの高い3艇（欠場を除く） */
+function TopWin({ pWin, absent, className = "" }) {
+  const top = [1, 2, 3, 4, 5, 6]
+    .filter((b) => !absent.has(b))
+    .sort((a, b) => pWin[b - 1] - pWin[a - 1] || a - b)
+    .slice(0, 3);
+  return (
+    <p className={`oalv-win ${className}`}>
+      {top.map((b) => (
+        <span key={b}>
+          <BoatBadge n={b} size="sm" />
+          {Math.round(pWin[b - 1] * 100)}%
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function Forecast({ status, morning, live, absent }) {
+  const after = status === "after";
+  const calc = calcRow(status, absent.size > 0);
+  const tag = after ? "after" : absent.size > 0 ? "morningWithAbsent" : "morningValue";
+  return (
+    <div data-testid="oalv-forecast">
+      <h4>
+        {word("win")}
+        <span className="oalv-tag">{word(tag)}</span>
+      </h4>
+      <TopWin pWin={after ? live.p_win : morning.p_win} absent={absent} className="oalv-win--main" />
+      {calc && <KeyValues rows={[calc]} />}
+      {after && (
+        <details>
+          <summary>{word("morningForecast")}</summary>
+          <TopWin pWin={morning.p_win} absent={absent} />
+        </details>
+      )}
+    </div>
+  );
+}
+
+/** 「?」の字。風は、表に直前情報の値を出し、計算は1つ前のレースの値を使った時だけ添える */
+function helpText({ raceId, weather, live, data }) {
+  const lapLabel = lapLabelOf(data.original?.kinds ?? []);
+  const keys = ["helpRank", ...(lapLabel ? ["helpMeasured"] : []), "helpMorning"];
+  if (weatherOfRace(raceId, weather) && weatherOfLive(live)) keys.push("helpWind");
+  return keys.map((k) => word(k, { lapLabel, race: Number(raceId.slice(-2)) - 1 })).join("。");
+}
+
+/** children（AI予想と断り）は、PC では右の列の下に置く。展示の値が無い時は1列のまま */
+function Exhibition({ raceId, players, weather, live, closed, data, children }) {
+  const oneColumn = (body) => (
+    <>
+      {body}
+      {children}
+    </>
+  );
+  if (data.status === "error") return oneColumn(<InlineFetchError message="展示の値を読み込めませんでした" onRetry={data.reload} />);
+  // 展示の前（体重だけの行がある）と、展示の記録が無いまま締切を過ぎたレース
+  const notice = exhibitionNotice({ basics: data.basics, entryRows: data.entryRows, closed });
+  if (notice) return oneColumn(<KeyValues rows={[{ label: { key: "time" }, value: { key: notice } }]} />);
+  const input = storyInput({ raceId, players, weather, live, ...data });
+  const story = exhibitionStory(input);
+  return (
+    <div className="oalv-cols">
+      <div>
+        <h4>{word("time")}</h4>
+        <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} />
+        <KeyValues rows={story.facts} />
+      </div>
+      <div>
+        {story.cards.map((card) => (
+          <RateTable key={card.id} card={card} />
+        ))}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** props: raceId, status, closed, morning, live, players, weather（race.weather）, stage（読み込み中の高さ）, retry */
+export default function OuterAlertLiveCard(props) {
+  if (props.status === "off" || props.status === "loading") return null;
+  return <Card {...props} />;
+}
+
+function Card({ raceId, status, closed, morning, live, players, weather, stage, retry }) {
+  const after = status === "after";
+  const data = useExhibitionCardData(raceId, players, after);
+  if (data.status === "loading")
+    return <section className={`oapc-card oalv oalv--wait oalv--wait-${stage}`} data-testid="oalv" aria-busy="true" />;
+  const absent = new Set((data.basics ?? []).filter((r) => r.absent).map((r) => r.boat));
+  return (
+    <section className="oapc-card oalv" data-testid="oalv">
+      <h3>
+        {word("title")}
+        <TermHintButton termKey="outerAlertLive" explanation={helpText({ raceId, weather, live: after ? live : null, data })} />
+      </h3>
+      {status === "error" && <InlineFetchError message="展示後の予想を読み込めませんでした" onRetry={retry} />}
+      <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data}>
+        <Forecast status={status} morning={morning} live={live} absent={absent} />
+        {after && <KeyValues rows={[{ label: { key: "hitRate" }, value: { key: "hitRateNone" } }]} />}
+        <p className="oalv-disc">{word("disclaimerShort")}</p>
+      </Exhibition>
+    </section>
+  );
+}

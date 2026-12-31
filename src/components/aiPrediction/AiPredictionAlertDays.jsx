@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import { AlertRow } from "../digest/OuterAlertSection.jsx";
+import { isOuterAlertLiveEnabled } from "../../config/featureFlags.js";
 import { getOuterAlertDay, getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
 import { alertResultLabel as resultLabel, listAlerts, resultsFromDaily, splitByDeadline } from "../../pure/outerAlert.js";
 import { shortAlerts } from "../../pure/aiPredictionAlertShort.js";
@@ -63,9 +64,9 @@ const mdOf = (date) => {
   return `${Number(m)}月${Number(d)}日`;
 };
 
-function Dropped({ n, reason = "欠場・中止になった" }) {
+function Dropped({ n, reason = "欠場・中止の" }) {
   if (n <= 0) return null;
-  return <p className="ai-pred__note">{reason}レースのアラート {n}件は、一覧にも件数にも入れていません。</p>;
+  return <p className="ai-pred__note">{reason}レースのアラート {n}件（一覧と件数から除く）</p>;
 }
 
 function Wait({ children }) {
@@ -77,7 +78,7 @@ export function TodayAlerts() {
   const day = useAlertDay(date);
   return (
     <section className="ai-pred__card" id="today" data-testid="ai-pred-today">
-      <h2>今日のアラート（5号艇・6号艇）</h2>
+      <h2>今日のアラート（5・6号艇の3着以内）</h2>
       {day.status === "loading" && <div aria-busy="true" style={{ minHeight: "14rem" }} />}
       {day.status === "error" && <InlineFetchError message="今日のアラートを読み込めませんでした" />}
       {day.status === "ok" && <TodayBody date={date} day={day} />}
@@ -85,7 +86,8 @@ export function TodayAlerts() {
   );
 }
 
-function TodayBody({ day }) {
+function TodayBody({ date, day }) {
+  const morningTag = isOuterAlertLiveEnabled(date);
   const nowHHMM = getNowHHMMJST();
   const split = splitByDeadline(day.items, nowHHMM);
   const phase = alertPhase({ count: day.items.length, openCount: split.open.length, nowHHMM });
@@ -96,8 +98,7 @@ function TodayBody({ day }) {
   return (
     <>
       <p className="ai-pred__lead">
-        朝に作った予想です。締切の後は書き換えません。{split.open.length > 0 ? "これから走る行を締切の近い順に" : "締切を過ぎた直近の行を"}{shown.length}件並べます（今日は全{day.items.length}件）。結果が出た行には着を付けます。
-        行の右の大きな割合は、同じ見込みの区分の過去のレースで、その艇が3着以内に入った割合です（5号艇・6号艇の全体の率ではありません）。
+        {split.open.length > 0 ? "締切の近い" : "締切を過ぎた直近"}{shown.length}件（全{day.items.length}件）
       </p>
       <ol className="outer-alert__list" data-testid="ai-pred-today-list">
         {shown.map((it) => (
@@ -106,13 +107,15 @@ function TodayBody({ day }) {
             it={it}
             entries={day.entries}
             result={closedIds.has(`${it.race_id}-${it.boat}`) ? resultLabel(it, day.finish) : null}
+            morningTag={morningTag}
           />
         ))}
       </ol>
       <Dropped n={day.dropped} />
       <p className="ai-pred__note">
-        アラートは「3着以内に入りやすいかの目安」で、舟券の買い目ではありません。
-        <Link to="/today#outer-alert"> 全{day.items.length}件の一覧と全レースを見る ›</Link>
+        アラートは買い目ではありません。
+        <br />
+        <Link to="/today#outer-alert">全{day.items.length}件の一覧と全レースを見る ›</Link>
       </p>
       <p className="ai-pred__notice">{DISCLAIMER}</p>
     </>
@@ -190,6 +193,7 @@ function YesterdayPicks({ view, date }) {
 }
 
 function YesterdayBody({ date, day }) {
+  const morningTag = isOuterAlertLiveEnabled(date);
   const byBoat = (boat) => {
     const rows = day.rows.filter((r) => r.boat === boat);
     return `${boat}号艇は${rows.length}件中${rows.filter((r) => r.top3).length}件`;
@@ -197,11 +201,11 @@ function YesterdayBody({ date, day }) {
   return (
     <>
       <p className="ai-pred__lead">
-        {mdOf(date)}の{day.rows.length}件のうち、{byBoat(5)}、{byBoat(6)}が3着以内。入らなかった行も同じ高さで全部並べます。
+        {mdOf(date)}の{day.rows.length}件のうち、{byBoat(5)}、{byBoat(6)}が3着以内。
       </p>
       <ol className="outer-alert__list" data-testid="ai-pred-yesterday-list">
         {day.rows.map((it) => (
-          <AlertRow key={`${it.race_id}-${it.boat}`} it={it} entries={day.entries} result={rankLabel(it)} />
+          <AlertRow key={`${it.race_id}-${it.boat}`} it={it} entries={day.entries} result={rankLabel(it)} morningTag={morningTag} />
         ))}
       </ol>
       <Dropped n={day.dropped} reason="欠場・返還・中止などで結果を数えない" />

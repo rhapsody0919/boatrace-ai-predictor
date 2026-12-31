@@ -147,6 +147,7 @@
     "metaSummaryPlain": "{{venue}}の1コース1着率は{{to}}までの1年（{{races}}レース）で{{rate}}%、全国{{national}}%との差ははっきりしない。",
     "backToVenues": "← 会場一覧に戻る",
     "jumpToNextRace": "{{race}}Rへ",
+    "officialLabelsTiming": "「進入固定」「安定板使用」の札は、締切の約60分前から出ます。",
     "nextDeadlineMarker": "{{venue}}　次の締切 {{race}}R {{time}}",
     "allClosedMarker": "{{venue}}　本日のレースはすべて締切済み",
     "courseSectionLink": "{{venue}}のコース別成績と特徴（直近1年）を見る ↓",
@@ -1866,7 +1867,8 @@
     }
   },
   "beforeInfo": {
-    "subtitle": "発走が近づくと更新される当日限りの情報です。発走30/15/10分前まで確定しない項目があります",
+    "subtitle": "当日の情報です。締切の直前まで確定しない項目があります。",
+    "subtitleWithLabels": "当日の情報です。締切の直前まで確定しない項目があります。「進入固定」「安定板使用」の札は、締切の約60分前からページの上に出ます。",
     "weatherTitle": "本日の水面コンディション",
     "weatherObservedAt": "{{time}}現在",
     "weatherLabel": "天気",
@@ -3272,6 +3274,8 @@
     "nameJoin": "・"
   },
   "aiCopy": {
+    "flyingMissingRow": "{{label}}（F・L の本数は未取得。F・L が無いという意味ではない）",
+    "flyingMissingNotice": "このままコピーすると、F・L は未取得と書かれます",
     "bannerLabel": "AI用にコピー",
     "bannerCatchphrase": "あなたのAIに聞ける！",
     "toastSuccess": "コピーしました",
@@ -3355,6 +3359,7 @@
     "cardDescData": "貼ってから自分で聞く",
     "cardBetsPoints": "{{n}}点以内",
     "cardCopy": "コピー",
+    "cardPreparing": "準備中",
     "bandDisclaimer": "結果を\n保証しません",
     "chipHeadingCards": "相談の代わりに、この質問でコピー",
     "cardDone": "コピー済み",

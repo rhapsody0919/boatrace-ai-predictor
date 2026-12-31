@@ -16,9 +16,7 @@ export default function AiCopyBannerPreviewBody({ buildText, loadResearch, promp
   }, []);
   return (
     <>
-      {/* コピーされる全文（表・注記・出典を含む、BOA-770 推奨9）。
-            表だけは横に長いので折り返さずに箱の中で横スクロールさせ、前提の行・注記・
-            質問文は折り返して読めるようにする（375px で質問文が切れていた。ファン評価2周目） */}
+      {/* コピーされる全文（表・注記・出典を含む、BOA-770 推奨9）。表も含めて折り返し、375px で横に切れないようにする */}
       <div
         data-testid="ai-copy-preview"
         style={{
@@ -36,23 +34,19 @@ export default function AiCopyBannerPreviewBody({ buildText, loadResearch, promp
       >
         {buildText(promptType, { research })
           .split("\n\n")
-          .map((block, i) => {
-            const isTable = block.startsWith("|");
-            return (
-              <pre
-                key={i}
-                style={{
-                  margin: i === 0 ? 0 : "8px 0 0",
-                  fontFamily: "inherit",
-                  whiteSpace: isTable ? "pre" : "pre-wrap",
-                  overflowWrap: isTable ? "normal" : "anywhere",
-                  overflowX: isTable ? "auto" : "visible",
-                }}
-              >
-                {block}
-              </pre>
-            );
-          })}
+          .map((block, i) => (
+            <pre
+              key={i}
+              style={{
+                margin: i === 0 ? 0 : "8px 0 0",
+                fontFamily: "inherit",
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {block}
+            </pre>
+          ))}
       </div>
       {!research && (
         <p role="status" style={{ margin: "8px 0 0", fontSize: "var(--font-size-sm)", color: "var(--text-secondary)" }}>

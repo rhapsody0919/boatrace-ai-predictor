@@ -140,6 +140,7 @@ test.describe("静的ガイドがレース詳細のタブ構成に追随して�
 
   test("旧UIの文言が /faq に残っていない", async ({ page }) => {
     await page.goto("/faq");
+    await expect(page.locator(".faq-category").first()).toBeVisible();
     // 全問の回答を集める。アコーディオンは1問ずつしか開かないため、当初は
     // 25問を順にクリックして開閉していたが、アニメーションぶんの待ちが積もって
     // 60秒のテストtimeoutに掛かった（実測38秒→質問追加で超過）。

@@ -9,6 +9,7 @@ import { formatCount } from "../../pure/dataFormat";
 import RaceCardDataTable from "../race/RaceCardDataTable";
 import { RaceNumber, RaceCardInfo } from "../race/RaceCard";
 import RaceCardBadges from "../race/RaceCardBadges";
+import RaceOfficialLabels from "../race/RaceOfficialLabels";
 import VenueRacePicks from "./VenueRacePicks";
 import { deriveRaceCardState, aiTabHref } from "../race/RaceCardState";
 import { trackEvent } from "../../utils/analytics";
@@ -34,6 +35,14 @@ function ResultLine({ s }) {
     </p>
   );
 }
+
+// 公式の札。無い時は段も作らない
+const OfficialLabels = ({ labels }) =>
+  labels?.length > 0 ? (
+    <span className="venue-race-block__labels">
+      <RaceOfficialLabels labels={labels} />
+    </span>
+  ) : null;
 
 export default function VenueRaceBlock({ race, raceHref, nowHHMM }) {
   const { t, i18n } = useTranslation();
@@ -68,6 +77,7 @@ export default function VenueRaceBlock({ race, raceHref, nowHHMM }) {
             {stage.text}
           </span>
         )}
+        <OfficialLabels labels={race.officialLabels} />
         {race.startTime && (
           <RaceCardInfo race={race} deadlineStatus={s.deadlineStatus} />
         )}

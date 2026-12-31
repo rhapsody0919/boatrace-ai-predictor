@@ -152,3 +152,5 @@
 .oapc-top li.res { box-shadow: inset 0 0 0 1px var(--text-primary); }
 .oapc-top li.res .n { font-weight: 700; color: var(--text-primary); }
 .oapc-top .oapc-tag { margin-left: 0; }
+/* 欠場の艇は数字の3列の代わりに「欠場」だけ */
+.oapc-absent { grid-column: 2 / -1; text-align: right; font-size: var(--font-size-sm); font-weight: 700; color: var(--text-secondary); }

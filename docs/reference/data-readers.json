@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4139,
+    "sourceFiles": 4143,
     "filesWithAccess": 394,
-    "tableReaders": 1151,
+    "tableReaders": 1152,
     "tableWriters": 228,
     "rpcCallers": 72,
     "nameMentions": 367,
@@ -6503,11 +6503,22 @@
           "columns": [
             "race_distance_m",
             "race_id",
+            "race_labels",
+            "wave_height",
+            "wind_speed"
+          ]
+        },
+        {
+          "ref": "scripts/lib/racelistBackfill/io.js:119",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_id",
             "race_labels"
           ]
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:117",
+          "ref": "scripts/lib/racelistBackfill/io.js:129",
           "op": "select",
           "via": "client",
           "columns": [
@@ -6902,7 +6913,8 @@
             "scripts/lib/pointRankRun.js:161",
             "scripts/lib/raceLabelsFromPage.js:38",
             "scripts/lib/racelistBackfill/io.js:109",
-            "scripts/lib/racelistBackfill/io.js:117",
+            "scripts/lib/racelistBackfill/io.js:119",
+            "scripts/lib/racelistBackfill/io.js:129",
             "scripts/lib/racelistBackfill/io.js:54",
             "scripts/lib/racelistBackfill/io.js:61",
             "scripts/lib/racelistBackfill/io.js:66",
@@ -6977,6 +6989,7 @@
             "scripts/analysis/verify-turn-prediction-accuracy-v6.js:90",
             "scripts/analysis/verify-volatility-predictive-power.js:72",
             "scripts/lib/analogyV16Exhibition.js:191",
+            "scripts/lib/racelistBackfill/io.js:109",
             "scripts/ml/analogy/build-wind-basis.js:95"
           ],
           "writers": [],
@@ -6992,7 +7005,8 @@
             "scripts/analysis/turn-prediction-venue-deep-analysis.js:115",
             "scripts/analysis/verify-turn-prediction-accuracy-v6.js:90",
             "scripts/analysis/verify-volatility-predictive-power.js:72",
-            "scripts/lib/analogyV16Exhibition.js:191"
+            "scripts/lib/analogyV16Exhibition.js:191",
+            "scripts/lib/racelistBackfill/io.js:109"
           ],
           "writers": [],
           "sql": [
@@ -7131,7 +7145,8 @@
           "readers": [
             "scripts/lib/raceLabelsFromPage.js:38",
             "scripts/lib/racelistBackfill/io.js:109",
-            "scripts/lib/racelistBackfill/io.js:117",
+            "scripts/lib/racelistBackfill/io.js:119",
+            "scripts/lib/racelistBackfill/io.js:129",
             "scripts/lib/racelistBackfill/io.js:54",
             "src/services/raceQueries4.js:248"
           ],
@@ -31739,7 +31754,7 @@
     {
       "job": "races_init",
       "entry": "api/cron/races-init.js",
-      "reachableFiles": 65,
+      "reachableFiles": 68,
       "writes": {
         "exhibition_data": [
           "scripts/lib/predictionWriteRows.js:132"
