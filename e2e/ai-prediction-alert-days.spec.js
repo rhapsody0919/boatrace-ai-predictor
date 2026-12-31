@@ -90,7 +90,7 @@ test("今日のアラート: これから走る行を締切の近い順に3件�
   // 中止（9場）を外して4件（10:40 5号艇、12:14 5号艇と6号艇、12:41 5号艇）。12:00 の時点で走る前の3件を締切の近い順に出す
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).toContainText("12:14");
-  await expect(rows.nth(0)).toContainText("過去の朝のアラートの3着以内"); // 締切の前は事前の割合、着は付けない
+  await expect(rows.nth(0)).toContainText("過去の5号艇が3着内"); // 締切の前は事前の割合、着は付けない
   await expect(rows.nth(2)).toContainText("12:41");
   await expect(today).not.toContainText("10:40"); // 終わった行は短い一覧に出さない（全件は /today）
   await expect(rows.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(TODAY, 3, 5)}?tab=aiPrediction`);
