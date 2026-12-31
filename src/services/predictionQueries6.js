@@ -64,15 +64,16 @@ async function fetchRaceInfo(raceIds) {
 /**
  * その日の一覧の展示後の印と、展示後だけの項目
  * detail が false（トップ）は、展示後だけの艇の中身を読まず件数だけ返す
- * @returns {Promise<{on: Map<string, boolean>, liveOnlyCount: number, items: object[], entries: Map, finish: Map}>}
+ * @returns {Promise<{on: Map<string, boolean>, versions: Map<string, string>, liveOnlyCount: number, items: object[], entries: Map, finish: Map}>}
  */
 export async function getOuterAlertLiveDay(date, { detail = true } = {}) {
   const [predictions, liveRows] = await Promise.all([
     fetchDay("outer_alert_predictions", "race_id, racer_ids, p_top3_rookie, alert5_band, alert6_band", date),
-    fetchDay("outer_alert_live", "race_id, racer_ids, p_top3", date),
+    fetchDay("outer_alert_live", "race_id, racer_ids, p_top3, live_model_version", date),
   ]);
   const { on, liveOnly } = liveDayOf(predictions, liveRows);
+  const versions = new Map(liveRows.map((r) => [r.race_id, r.live_model_version]));
   const info = detail ? await fetchRaceInfo([...new Set(liveOnly.map((a) => a.race_id))]) : NO_INFO();
   const items = liveOnlyItems(liveOnly, info.races, info.absent);
-  return { on, liveOnlyCount: detail ? items.length : liveOnly.length, items, entries: info.entries, finish: info.finish };
+  return { on, versions, liveOnlyCount: detail ? items.length : liveOnly.length, items, entries: info.entries, finish: info.finish };
 }

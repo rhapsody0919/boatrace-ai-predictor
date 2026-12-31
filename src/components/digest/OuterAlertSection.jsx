@@ -24,6 +24,7 @@ import { useMinWidth } from "../../hooks/useMinWidth.js";
 import { useLiveDayAlerts } from "../../hooks/useLiveDayAlerts.js";
 import { alertKey } from "../../pure/outerAlertLiveDay.js";
 import { say } from "../../pure/exhibitionStoryJa.js";
+import { liveRecordOf } from "../../pure/outerAlertLiveView.js";
 import DatedText from "../race/DatedText.jsx";
 import { isOuterAlertLiveEnabled } from "../../config/featureFlags";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
@@ -165,9 +166,10 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
   );
 }
 
-/** 展示後の成績の期間と条件。成績を出している行がある時だけ1回 */
+/** 展示後の成績の期間と条件（知らない版は成績を出さない）。成績を出している行がある時だけ1回 */
 function LiveSource({ live }) {
-  if (![...live.on.values()].includes(true)) return null;
+  const shown = [...live.on].some(([key, on]) => on && liveRecordOf(live.versions.get(key.split(":")[0])));
+  if (!shown) return null;
   return (
     <p className="outer-alert__live-source">
       <DatedText text={say({ key: "liveSource" })} />
