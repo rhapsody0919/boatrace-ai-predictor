@@ -18,6 +18,14 @@ export function stickyTableHead(root) {
   const markStuck = () => {
     const [boatRow, nameRow] = table.tHead.rows;
     const under = (header?.offsetHeight ?? 0) + boatRow.offsetHeight;
+    // 出走表の姓は名前の段から写す（直前情報の表は段が無いので部品が data-surname を持つ）
+    [...(nameRow?.cells ?? [])].forEach((cell, i) => {
+      const surname = cell.querySelector(".drt-name-part")?.textContent;
+      const th = boatRow.cells[i];
+      [th, th.querySelector("button")].forEach((el) => {
+        if (surname && el) el.dataset.surname = surname;
+      });
+    });
     const body = nameRow ?? table.tBodies[0];
     const edge = nameRow ? body.getBoundingClientRect().bottom : body.getBoundingClientRect().top;
     // 横に収まらず貼り付けていない表では出さない
