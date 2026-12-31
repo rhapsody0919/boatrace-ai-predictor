@@ -36,7 +36,7 @@ assert.equal(clear.text, "浜名湖で①が負けた時は、③のまくりが
 assert.deepEqual(clear.boats, [3]);
 assert.equal(clear.shown.length, 1);
 assert.equal(clear.basis, "①がA1・②がA2のレース");
-assert.equal(clear.countText, "浜名湖 / 同じ級（①A1・②A2） / ①負け / 100レース");
+assert.equal(clear.countText, "浜名湖 / ①A1・②A2のレース / ①負け / 100レース");
 
 // 届かない時は2つ並べる。回数が多い③を先に書かず、艇番の順
 const near = lineOf("06", {
