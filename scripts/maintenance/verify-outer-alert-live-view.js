@@ -6,7 +6,7 @@ import { LIVE_ALERT_BASE, LIVE_ALERT_LINES, LIVE_ALERT_RECORD, liveAlertOn, live
 import { exhibitionNotice, meetRanksOf, storyInput, weatherOfLive, weatherOfRace } from "../../src/pure/exhibitionStoryInput.js";
 import { LATE_COLS } from "../../src/pure/outerAlertLiveFeatures.js";
 import { alertKey, liveDayOf, liveOnlyItems } from "../../src/pure/outerAlertLiveDay.js";
-import { isOuterAlertLiveEnabled } from "../../src/config/featureFlags.js";
+import { OUTER_ALERT_LIVE_FROM, isOuterAlertLiveEnabled } from "../../src/config/featureFlags.js";
 import { rankedTrifecta } from "../../src/pure/outerAlertTrifecta.js";
 
 // 展示後の線は朝の manifest とは別に持つ。見込み（0〜1）で、5号艇と6号艇の両方
@@ -101,5 +101,17 @@ assert.equal(exhibitionNotice({ basics: [{ boat: 1, time: null, st: 0.1, absent:
 assert.equal(isOuterAlertLiveEnabled("2026-12-31-01-01"), false);
 assert.equal(rankedTrifecta(Array(120).fill(1 / 120)).length, 120);
 assert.equal(rankedTrifecta(Array(120).fill(1 / 120), new Set([4])).length, 60);
+
+// 内部確認（?outer_live=1）は覚えて、開始日より前のレースには効かない。?outer_live=0 で戻る
+const stored = new Map();
+globalThis.localStorage = { getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, v), removeItem: (k) => stored.delete(k) };
+const visit = (search) => (globalThis.window = { location: { search } });
+visit("?outer_live=1");
+assert.equal(isOuterAlertLiveEnabled(`${OUTER_ALERT_LIVE_FROM}-01-01`), true);
+assert.equal(isOuterAlertLiveEnabled("2026-01-01-01-01"), false);
+visit("");
+assert.equal(isOuterAlertLiveEnabled(`${OUTER_ALERT_LIVE_FROM}-01-01`), true);
+visit("?outer_live=0");
+assert.equal(isOuterAlertLiveEnabled(`${OUTER_ALERT_LIVE_FROM}-01-01`), false);
 
 console.log("verify-outer-alert-live-view: OK");
