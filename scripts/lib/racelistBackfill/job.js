@@ -2,10 +2,11 @@
  * 出走表の取り直し（段4）のジョブ。api/cron/racelist-backfill.js が共通ラッパの run で呼ぶ。
  * 設計: docs/design/past-data-backfill/weather-racelist-backfill.md。判断は plan.js と段1の oritenBackfillPlan.js（policy を渡す）、DB は io.js。
  *
- * live: 本体の期（2025-12-03〜2026-09-30）を新しい日から、欠けのあるレースの出走表を2秒おきに取り、race_entries の欠けた列だけを埋め、
+ * live: 本体の期（2025-12-03〜2026-09-30）を新しい日から、欠けのあるレースの出走表を2秒おきに取り、race_entries の欠けた列と
+ *   race_conditions の札・距離の NULL だけを埋め（今ある値と違う列は書かず cursor.differs に数える）、
  *   台帳 backfill_progress（source=racelist）を進める。窓は JST 01:00〜03:00、1夜 1,000 → 3,000。
  * shadow: V0（設計 §5）。どのデータの表にも書かない。抜き取り（a）の後、保存済みの札のあるレースを全部（b）比べて札と距離を数える。
- * live の始めに V0 の合否と書く列を突き合わせ、通っていない列（落ちた・合否なし）を書く設定なら1件も取らず off。
+ * live の始めに V0 の合否と書く列を突き合わせ、通っていない列（落ちた・合否なし）を書く設定なら1件も取らず off。札・距離は1つでも通らなければ off。
  * 止め方（自分で off にするときも outcome ok で返し cursor を残す。共通ラッパは error のとき cursor を保存しない）:
  *   403（パスのブレーカー）・取り直し（retry）が続けて retryStreakToStop 件・取得の異常の起動が3回続く → ジョブ自身を off（再開はオーナー）。
  *   429・503・ホストのブレーカー → 今夜を止める。
@@ -78,6 +79,11 @@ function v0Off(env, { failed, pending }) {
   return turnOff(env, null, `V0 に通っていない列が書く列に入っています（落ちた: ${failed.join("・") || "なし"}、合否なし: ${pending.join("・") || "なし"}）。直し方: ${fixes.join("。")}`);
 }
 
+/** 札・距離の V0 の関門で off。落ちた時の書き方は結果を見てから決める（ADR-0101 の追記 2026-12-31） */
+function condOff(env, { failed, pending }) {
+  return turnOff(env, null, `札・距離の V0 が通っていません（落ちた: ${failed.join("・") || "なし"}、合否なし: ${pending.join("・") || "なし"}）。直し方: 落ちた列は書き方を決めて作りを直す。合否なしは mode を shadow にして V0 を回す（V0 が終わっていれば cursor.v0 を消してから）`);
+}
+
 async function finish(env, run, stop, extra = {}) {
   if (stop?.off) return selfOff(env, run, stop.off, extra);
   if (stop?.stop === "stop_night") markStopped(env, true, stop.detail);
@@ -118,6 +124,8 @@ async function preflight(env) {
   if (ctx.mode !== "live") return cursor.v0?.phase === "done" ? result(env, null, { skipped: "v0_done" }) : null;
   const gate = plan.v0Gate(cursor.v0?.a?.cols);
   if (gate.failed.length || gate.pending.length) return v0Off(env, gate);
+  const cond = fields.raceFieldGate(cursor.v0);
+  if (cond.failed.length || cond.pending.length) return condOff(env, cond);
   await openRamp(env);
   return env.budget === 0 ? result(env, null, { skipped: "nightly_cap" }) : null;
 }
@@ -134,17 +142,34 @@ async function nextItem(env, run) {
   }
 }
 
-async function handleOne(env, run, { raceId, prev }) {
+/** 書く行と札・距離を決める。今ある値と違う列は cursor.differs に数える（取り直しの回は数え直さない） */
+async function planFill(env, { raceId, prev }, { parsed, page }) {
+  const existing = await env.io.listExisting(env.ctx.client, raceId);
+  const fill = plan.buildFixedFillRows(existing, parsed.entries);
+  const cond = fields.conditionFill(await env.io.listStoredCondition(env.ctx.client, raceId), page);
+  for (const col of prev ? [] : [...plan.differingColumns(existing, parsed.entries), ...cond.differs]) {
+    env.cursor.differs = { ...env.cursor.differs, [col]: (env.cursor.differs?.[col] ?? 0) + 1 };
+  }
+  return { fill, cond };
+}
+
+/** 艇の欠けが埋まる時だけ書く（艇が合わないページの札・距離は書かない）。取り直しにする理由を返す（済みなら null） */
+async function writeRace(env, run, raceId, { fill, cond }) {
+  if (plan.fillDecision(fill) !== "done") return fill.unmatched.length ? `艇が合わない: ${fill.unmatched.join(",")}` : "欠けがページからも埋まらない";
+  if (fill.rows.length > 0) run.rowsWritten += await env.io.writeFill(env.ctx.client, fill.rows);
+  if (Object.keys(cond.values).length > 0) run.rowsWritten += await env.io.fillCondition(env.ctx.client, raceId, cond.values);
+  return cond.missing.length ? `ページから読めない: ${cond.missing.join("・")}` : null;
+}
+
+async function handleOne(env, run, item) {
+  const { raceId, prev } = item;
   const res = await fetchOne(env, raceId);
   run.tried += 1;
   const decision = plan.classifyResponse(res);
   const stop = stopOf(decision, res, raceId);
   if (stop) return stop;
-  let fill = { needed: 0, unmatched: [], filledCells: 0, rows: [] };
-  if (decision === "parsed") fill = plan.buildFixedFillRows(await env.io.listExisting(env.ctx.client, raceId), res.parsed.entries);
-  const outcome = decision === "parsed" ? plan.fillDecision(fill) : "retry";
-  if (outcome === "done" && fill.rows.length > 0) run.rowsWritten += await env.io.writeFill(env.ctx.client, fill.rows);
-  const error = outcome === "done" ? null : decision === "retry" ? `${res.entries}艇しか読めない` : fill.unmatched.length ? `艇が合わない: ${fill.unmatched.join(",")}` : "欠けがページからも埋まらない";
+  const error = decision === "parsed" ? await writeRace(env, run, raceId, await planFill(env, item, res)) : `${res.entries}艇しか読めない`;
+  const outcome = error === null ? "done" : "retry";
   const row = plan.nextProgressRow(prev, { raceId, decision: outcome, httpStatus: res.status, error, nowIso: env.ctx.now().toISOString() });
   await env.io.upsertProgress(env.ctx.client, row);
   run[row.status] += 1;
@@ -246,5 +271,5 @@ export async function runRacelistBackfill(ctx, deps = {}) {
   run.queue = (await env.io.listRetries(ctx.client, env.win.nightStart, env.budget)).map((r) => ({ ...r, retry: true }));
   const stop = await drain(env, run);
   delete run.queue;
-  return finish(env, run, stop);
+  return finish(env, run, stop, { differs: env.cursor.differs ?? {} });
 }
