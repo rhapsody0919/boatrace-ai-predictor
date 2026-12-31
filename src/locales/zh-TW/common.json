@@ -896,6 +896,7 @@
   "flyingRowsStillFailed": "仍無法讀取F、L",
   "flyingRowsRetry": "重新讀取",
   "flyingRowsOfficial": "官方出賽表",
+  "flyingRowsNotRetrieved": "F、L 未取得",
   "flyingRowsLoading": "讀取中…",
   "raceSummary": {
     "title": "出賽6艇",

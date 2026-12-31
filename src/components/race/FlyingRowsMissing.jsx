@@ -42,3 +42,10 @@ export default function FlyingRowsMissing({ raceId }) {
     </span>
   );
 }
+
+// 失敗の時だけ、F の札が出る行の見出しに添える字（6つの欄には並べない）
+export function FlyingRowsOff({ raceId }) {
+  const { t } = useTranslation();
+  if (!useFlyingRowsFailed(raceId)) return null;
+  return <span className="flying-rows-off">{t("flyingRowsNotRetrieved")}</span>;
+}

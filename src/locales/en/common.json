@@ -902,6 +902,7 @@
   "flyingRowsStillFailed": "Still couldn't load F/L",
   "flyingRowsRetry": "Reload",
   "flyingRowsOfficial": "Official race card",
+  "flyingRowsNotRetrieved": "F/L not retrieved",
   "flyingRowsLoading": "Loading…",
   "raceSummary": {
     "title": "Six entrants",
