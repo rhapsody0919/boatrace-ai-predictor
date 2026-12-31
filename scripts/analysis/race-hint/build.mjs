@@ -108,8 +108,9 @@ function pack(T, single = false) {
   );
 }
 
-// 会場か全国×級の組ごとの [①以外が勝ったレース, 艇番, 決まり手, 回数, …]（多い順に3つ。一言はここから作る）
-function topLosses(loss) {
+// 会場か全国×級の組ごとの [①以外が勝ったレース, 艇番, 決まり手, 回数, …, [1つ目の艇の勝ち, 2つ目の艇の勝ち]]
+// （多い順に3つ。一言はここから作る。末尾の勝ちは閉じた形の割合で、内訳の loss.json を読まずに出すため）
+export function topLosses(loss) {
   const groups = {};
   for (const [key, [n]] of Object.entries(loss)) {
     const [, at, pair, boat, way] = key.split("|");
@@ -121,7 +122,12 @@ function topLosses(loss) {
       .map((k) => {
         const rows = groups[k].sort((a, b) => b[2] - a[2] || a[0] - b[0]);
         const total = rows.reduce((sum, r) => sum + r[2], 0);
-        return [k, [total, ...rows.slice(0, 3).flat()]];
+        const winsOf = ([boat]) =>
+          rows.filter((r) => r[0] === boat).reduce((sum, r) => sum + r[2], 0);
+        return [
+          k,
+          [total, ...rows.slice(0, 3).flat(), rows.slice(0, 2).map(winsOf)],
+        ];
       }),
   );
 }
