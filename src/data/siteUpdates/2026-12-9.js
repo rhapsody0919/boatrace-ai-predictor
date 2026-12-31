@@ -1,6 +1,49 @@
 // 更新のお知らせの 2026-12 の分の続き（2026-12-26 の朝の作業から。date の新しい順）。形と決まりは src/data/siteUpdates.js の頭の注釈。
 export default [
   {
+    id: "2026-12-31-racer-meet-standing",
+    date: "2026-12-31",
+    kind: "improvement",
+    title: "選手ページの「今節」で、順位が出ないときの理由を表示",
+    body: "賞典除外など、順位が出ない理由が分かるときは1行で書きます。順位と着順の片方だけ読み込めなかったときは、その欄だけ「再読み込み」で取り直せます。",
+    prs: [5778, 5767, 5731],
+  },
+  {
+    id: "2026-12-31-before-info-iphone",
+    date: "2026-12-31",
+    kind: "minor",
+    title: "iPhoneで直前情報の表の文字が重なったり、はみ出したりするのを直しました",
+    prs: [5798],
+  },
+  {
+    id: "2026-12-31-ai-tab-wording",
+    date: "2026-12-31",
+    kind: "minor",
+    title: "AI予想タブで、アラートと着順の見込みの説明を短くしました",
+    prs: [5804, 5803],
+  },
+  {
+    id: "2026-12-31-official-rate-retry",
+    date: "2026-12-31",
+    kind: "minor",
+    title: "基本情報で、公式の勝率を読み込めなかったときに再読み込みできます",
+    prs: [5768, 5748],
+  },
+  {
+    id: "2026-12-31-language-retry",
+    date: "2026-12-31",
+    kind: "minor",
+    title: "言語の切り替えに失敗したとき、お知らせと「再試行」を出します",
+    prs: [5779],
+  },
+  {
+    id: "2026-12-31-back-once",
+    date: "2026-12-31",
+    kind: "minor",
+    title: "読み込み中に同じリンクを何度押しても、「戻る」1回で戻れます",
+    prs: [5772],
+  },
+  {
     id: "2026-12-31-lighter-first-load",
     date: "2026-12-31",
     kind: "improvement",
