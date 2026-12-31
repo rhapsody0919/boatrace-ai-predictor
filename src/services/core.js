@@ -7,6 +7,7 @@ import { tallyWinPlaceShow } from "../utils/racerConditionStats.js";
 import { fetchAllInChunks } from "./fetchAllPages.js";
 import { CACHE_TTL, PAST_RACE_CACHE_TTL } from "../pure/cacheTtl.js";
 import {
+  abandonRequest,
   withCache,
   cachedAt,
   clearCache,
@@ -20,7 +21,7 @@ export const EDGE_API_BASE = "";
 export { CACHE_TTL, PAST_RACE_CACHE_TTL };
 
 // 控え（withCache・cachedAt・clearCache）は cacheQueries.js。呼び手は core.js から読む
-export { withCache, cachedAt, clearCache, setRequestScope, inflightFor };
+export { abandonRequest, withCache, cachedAt, clearCache, setRequestScope, inflightFor };
 
 // 配列を指定サイズごとに分割する（Supabase の in() 上限対策）
 export function chunkArray(array, size) {
