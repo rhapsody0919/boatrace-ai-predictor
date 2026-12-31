@@ -149,7 +149,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/raceHintCells.js` | 龍神ヒント（BOA-1814）の静的な値の読み戻し。JSON は「軸の一覧＋数の並び」で詰めてある（作るのは | unpackCells, readRaceHint |
 | `src/pure/raceHintLoss.js` | 龍神ヒント（BOA-1814）の「①が負けた時」の一言。会場×①②の級の組で、①以外が勝ったレースの勝った艇と決まり手を数える。 | zWithin, lossLine, LOSS_LINES, pairBasis |
 | `src/pure/raceHintNames.js` | 龍神ヒント（BOA-1814）の数字の名前と、件数の文。数字には何の割合かを添え、件数は数えた条件まで書く。 | lineName |
-| `src/pure/raceHintPick.js` | 龍神ヒント（BOA-1814）の、レースに当てはまる過去の数字の候補と、出す順の選び方。 | flyingRuns, motorDiffs, raceHintCandidates, pickRaceHints, PICK_LINES ほか2件 |
+| `src/pure/raceHintPick.js` | 龍神ヒント（BOA-1814）の、レースに当てはまる過去の数字の候補と、出す順の選び方。 | flyingRuns, motorDiffs, raceHintCandidates, pickRaceHints, PICK_LINES ほか3件 |
 | `src/pure/raceHintText.js` | 龍神ヒント（BOA-1814）の一言。候補（raceHintPick.js）を、ファンの言葉の1文と根拠の値にする。 | cellVerdict, personVerdict, raceHintLines, SAY_LINES |
 | `src/pure/raceId.js` | selectedRace からDBの race_id（YYYY-MM-DD-VV-RR）を導出する | getRaceId, parseRaceId, raceWindowStart |
 | `src/pure/raceIndicatorText.js` | レース分析指標の字の小さな部品（決まり手・部品名の訳、数値化、オリジナル展示の行の素、展示進入・想定コース1着率の字）。画面の部品 | originalExhibitionKindLabels, buildOriginalExhibitionRowBases, isExhibitionCourseOutOfRange, expectedCourseWinRateText, TECHNIQUE_KEY_BY_NAME ほか7件 |
@@ -955,4 +955,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 906 ファイル / export 4767 件。
+対象 906 ファイル / export 4768 件。
