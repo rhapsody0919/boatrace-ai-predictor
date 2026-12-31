@@ -67,6 +67,24 @@ for (const width of [375, 1440]) {
   });
 }
 
+test("欄はタブの帯の下にあり、基本情報のタブの時だけ出す。開いた形は戻っても残る", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await open(page);
+  const hint = page.getByTestId("race-hint");
+  const head = hint.locator("button.race-hint__head").first();
+  await head.click();
+  const top = async (locator) => (await locator.boundingBox()).y;
+  expect(await top(hint)).toBeGreaterThan(
+    await top(page.locator(".race-tabs-bar")),
+  );
+  await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
+  await expect(hint).toBeHidden();
+  await page.locator('.race-tabs-btn[data-tab-id="basic"]').click();
+  await expect(head).toHaveAttribute("aria-expanded", "true");
+});
+
 test("結果の出たレースには出さない", async ({ page }) => {
   await open(page, { finished: true });
   await expect(page.getByTestId("race-hint")).toHaveCount(0);
