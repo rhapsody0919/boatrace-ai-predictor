@@ -65,8 +65,8 @@ const person = (race, boat, cells, wind) =>
 // 全体が強くて風が弱い例と、その逆。どちらも一言と値は全体で、風の成績は事実で持つ（①は行を出すための土台）
 const lead = [200, 150];
 for (const [all, windy, text] of [
-  [[40, 9], [10, 1], "②松田は2コースの1着がB1の平均より多めだった"],
-  [[100, 5], [10, 8], "②松田は2コースの1着がB1の平均より少なめだった"],
+  [[40, 9], [10, 1], "②松田の2コース1着率は、B1平均より高い"],
+  [[100, 5], [10, 8], "②松田の2コース1着率は、B1平均の半分以下"],
 ]) {
   const race = input({ 1: lead, 2: all });
   const line = person(race, 2, {}, { 2: [2, ...windy] });
@@ -79,12 +79,12 @@ for (const [all, windy, text] of [
 }
 // 1コースの本人の向き。弱い値を「多め」と書かない
 const one = (all) => person(input({ 1: all }), 1).text;
-assert.equal(one([100, 36]), "①松田は1コースの1着がB1の平均より少なめだった");
+assert.equal(one([100, 36]), "①松田の1コース1着率は、B1平均より低い");
 assert.equal(one([20, 12]), "①松田は1コースでよく勝っている");
 // 差を言えて半分に届かない時は「多かった」
 assert.equal(
   person(input({ 2: [100, 40] }), 2).text,
-  "②松田は2コースの1着がB1の平均より多かった",
+  "②松田の2コース1着率は、B1平均の2倍以上",
 );
 
 // 会場の値は10レースちょうどから出す
@@ -95,6 +95,10 @@ const venueCells = (n) => ({
 });
 assert.ok(!lines(input({}), venueCells(9)).some((l) => l.family === "venue"));
 assert.ok(lines(input({}), venueCells(10)).some((l) => l.family === "venue"));
+assert.equal(
+  lines(input({}), venueCells(10)).find((l) => l.family === "venue").refLabel,
+  "全国の①B1・②B1",
+);
 
 // 1枚目が①以外の本人: 2枚目は①への向きが逆の時だけ「ただ、」。②が強いのは①に不利なので、①が強い時に付く
 const calm = { windSpeed: 2 };
