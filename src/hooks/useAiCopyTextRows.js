@@ -49,7 +49,10 @@ export function buildWinRateRow(t, players, flying) {
   const rates = indicatorTexts("racer.winRate.official", { players });
   return {
     key: "winRate",
-    label: t("dataTable.rowWinRate"),
+    // 取れなかったことを書く。書かないと AI は F・L が無いと読む
+    label: flying.failed
+      ? t("aiCopy.flyingMissingRow", { label: t("dataTable.rowWinRate") })
+      : t("dataTable.rowWinRate"),
     values: players.map((p, i) => {
       // データ出走表の F・L バッジ（FlyingBadge）と同じ値を級別の後ろに書く。
       // F持ちはスタートを控えるので、AI に渡す文面から落とさない（BOA-770 ファン評価）
