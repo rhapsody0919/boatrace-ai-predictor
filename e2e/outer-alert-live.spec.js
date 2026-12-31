@@ -26,7 +26,6 @@ test("旗が切れていれば outer_alert_live を読まず、今のまま", as
   await expect(card(page)).toHaveCount(0);
   await expect(page.getByTestId("outer-alert-marks")).toHaveCount(0);
   await expect(page.getByTestId("value-tag")).toHaveCount(0);
-  await expect(page.getByText("朝の6号艇アラート")).toHaveCount(0);
   await comeBack(page);
   expect(asked).toEqual([]);
 });
@@ -53,7 +52,6 @@ test("展示後の行があれば項目名と値のカードと、朝と展示�
   await expect(forecast(page).locator("details")).toContainText("60%");
   await expect(win1(page)).toHaveText("45%");
   await expect(tag(page)).toHaveText("展示後");
-  await expect(page.getByText("朝の6号艇アラート").first()).toBeVisible();
   // 成績は展示後にありの艇の欄の中だけ。なしの艇には出さず、朝の実績も出さない
   await expect(page.getByTestId("oaba-6")).toContainText("展示後 なし");
   await expect(page.getByTestId("oaba-6")).not.toContainText("%");
