@@ -18,6 +18,7 @@ function scene1() {
       "exhibition",
       "odds",
       "odds_final",
+      "odds_near",
       "pcexpect",
       "pit_reports",
       "pseudo",

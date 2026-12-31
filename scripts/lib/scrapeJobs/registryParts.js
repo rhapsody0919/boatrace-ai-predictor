@@ -164,6 +164,13 @@ export const VENUE_SITE_JOB_DEFS = Object.freeze({
   },
 });
 
+// 締切2分前・1分前の3連単オッズ（race_odds_near。オーナー 2027-01-01）。-3 が2分前、-2 が1分前で、ハンドラーが起動の次の分の頭まで
+// 待ってから取る。同じ起動のスロットは同じ瞬間を待つので concurrency＝claimLimit。slotSecEstimate は待ち最大65秒＋取得。
+// 実装: scripts/lib/scrapeJobs/nearOddsHandlers.js、api/cron/odds-near.js
+export const NEAR_ODDS_JOB_DEFS = Object.freeze({
+  odds_near: { kind: "window", fetchPaths: ["/owpc/pc/race/odds3t"], offsets: [-3, -2], graceMin: 2, retrySec: 60, leaseSec: 100, claimLimit: 12, concurrency: 12, slotSecEstimate: 80, maxDurationSec: 150, hosts: ["boatrace.jp"] },
+});
+
 // 配備の前の全件 E2E を定時の60分前に起こす（scripts/lib/releasePreE2e.js、design e2e-selected-scope 4章 C2）。
 // 起こせないは1回目から通知する。死活は release_dispatch と同じ13時間。registry.js の大きさの上限のためここに置く
 export const RELEASE_JOB_DEFS = Object.freeze({
