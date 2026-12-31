@@ -3,6 +3,8 @@
  * label は値の名前、countText は件数の文
  */
 
+import { PICK_LINES } from "./raceHintPick.js";
+
 const MARK = ["", "①", "②", "③", "④", "⑤", "⑥"];
 
 /** 走がこれ未満の本人の値は、件数の行に何勝かも書く（30 は number-wording.md の灰の線。灰にはしない） */
@@ -13,39 +15,50 @@ const count = (n) => n.toLocaleString("ja-JP");
 
 const isPerson = (c) => c.family === "person" || c.family === "person1";
 
-// 「今日と同じ級（①A2・②A1）」
-const sameGrades = (input) =>
-  `今日と同じ級（①${input.boats[0].grade}・②${input.boats[1].grade}）`;
+// 件数の文は「項目 / 項目 / 件数」で書く。級は、今日と同じ級で数えたことが分かる形にする
+const sameGrade = (who) => `同じ級（${who}）`;
+const grades = (input) =>
+  sameGrade(`①${input.boats[0].grade}・②${input.boats[1].grade}`);
+const items = (...list) => list.filter(Boolean).join(" / ");
 
 // 本人の件数の文: 条件・コース・走数と、数えた期間。風は静的な表、F持ちは出走履歴に F数がある期間、
 // ほかは公式の期別成績の合算の期
 function personCount(c, line, input, meta) {
   const course = input.boats[c.boats[0] - 1].course;
   const [from, to, cond] = {
-    wind: [meta.terms?.from, meta.terms?.to, "風5m以上で"],
-    flying: [meta.flyingFrom, meta.to, "F持ちで"],
-    all: [course?.from, course?.to, ""],
+    wind: [meta.terms?.from, meta.terms?.to, "風5m以上"],
+    flying: [meta.flyingFrom, meta.to, "F持ち"],
+    all: [course?.from, course?.to, null],
   }[line.condition ?? "all"];
   const [n, x] = line.cell;
-  const wins = n < FEW_RUNS ? `で${x}勝` : "";
-  return `本人が${cond}${c.boats[0]}コースに入った${count(n)}走${wins}（${month(from)}〜${month(to)}）`;
+  const wins = n < FEW_RUNS ? `${x}勝` : "";
+  const runs = `${count(n)}走${wins}（${month(from)}〜${month(to)}）`;
+  return items("本人", `${c.boats[0]}コース`, cond, runs);
 }
 
 // 静的な集計の行の、件数の文。全国の集計には「全国」と書く
 const COUNT_OF = {
   flying: (c, input, n) =>
-    `${sameGrades(input)}で、${MARK[c.boats[0]]}がF持ちの全国の${n}レース`,
+    items("全国", grades(input), `${MARK[c.boats[0]]}F持ち`, `${n}レース`),
   wind: (c, input, n) =>
-    `${sameGrades(input)}で、風5m以上の${input.venueName}の${n}レース`,
+    items(input.venueName, grades(input), "風5m以上", `${n}レース`),
   front: (c, input, n) =>
-    `${sameGrades(input)}で、イン屋がいた${c.local ? input.venueName : "全国"}の${n}レース`,
-  venue: (c, input, n) =>
-    `${sameGrades(input)}の${input.venueName}の${n}レース`,
+    items(
+      c.local ? input.venueName : "全国",
+      grades(input),
+      "イン屋あり",
+      `${n}レース`,
+    ),
+  venue: (c, input, n) => items(input.venueName, grades(input), `${n}レース`),
   motor: (c, input, n) => {
     const boat = c.shown ?? c.boats[0];
-    const rate = `モーター2連率が${c.high ? "高い" : "低い"}全国の${n}レース`;
-    if (boat === 1) return `${sameGrades(input)}で、①の${rate}`;
-    return `${MARK[boat]}が${input.boats[boat - 1].grade}で、${MARK[boat]}の${rate}`;
+    const who =
+      boat === 1
+        ? grades(input)
+        : sameGrade(`${MARK[boat]}${input.boats[boat - 1].grade}`);
+    const than = `他の5艇の平均より${PICK_LINES.motorBand}ポイント以上`;
+    const rate = `${MARK[boat]}のモーター2連率が${than}${c.high ? "高い" : "低い"}`;
+    return items("全国", who, rate, `${n}レース`);
   },
 };
 
