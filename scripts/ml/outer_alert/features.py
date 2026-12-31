@@ -28,6 +28,10 @@ FULL = ["boat", "nwr", "nwr_minus_b1", "nwr_rank", "cls", "v", "lwr", "m2", "age
 M2_COLS = FULL + ["home", "c_n", "c_win", "c_top3", "f6", "st6", "sr_pts", "sr_n"]  # 研究の M から w・b2・b2_rank を外した物
 GBM_COLS = ["lp3", "boat", "nwr", "lwr", "cls", "m2", "days", "n_runs", "avg10", "avg30", "trend", "top3_20"]  # 成長モデルの列
 
+OWN_COLS = ["p_n", "p_win", "p_top3", "p_dev"]  # 本人のコース別の成績。1着の木だけに足す（x_morning は34列のまま）
+OWN_FACTS = ["course", "n", "win", "top3"]
+OWN_MONTHS = 24
+
 
 def month_index(ym: str) -> int:
     return (int(ym[:4]) - M0[0]) * 12 + (int(ym[5:7]) - M0[1])
@@ -156,6 +160,22 @@ def build(inp: dict) -> pd.DataFrame:
     df["st6"] = np.where(st_n >= 10, get(w6s, "st_sum") / np.maximum(st_n, 1), np.nan)
     df = df.merge(sr_window(df, inp["recent"]), on=["rid", "v", "d"], how="left")
     return df
+
+
+def own_course(df: pd.DataFrame, st_all: list, table: dict, weight: float) -> tuple | None:
+    """艇番と同じコースに進入した走の成績。窓は24か月前の月の1日〜前日。df は build の返り（艇番の順）、table は級→艇番→[1着率, 3着内率] の平均。
+    返り値は、木に入れる (行, OWN_COLS)（級の平均へ weight 走ぶん寄せた値。画面に出さない）と、数えた回数 (行, OWN_FACTS)。RPC の返りに回数が無い（マイグレーション前）なら None"""
+    if not st_all or not all(k in st_all[0] for k in ("fin_n", "w1", "t3")):
+        return None
+    mi = month_index(df["d"].iloc[0].strftime("%Y-%m"))
+    sa = _monthly_frame(st_all, ["c", "fin_n", "w1", "t3"])
+    sa = sa[(sa["mi"] >= mi - OWN_MONTHS) & (sa["mi"] <= mi)]
+    s = sa.groupby(["r", "c"])[["fin_n", "w1", "t3"]].sum().reindex(pd.MultiIndex.from_arrays([df["rid"], df["boat"]])).fillna(0).to_numpy(float)
+    avg = np.array([table[str(int(c))][str(int(b))] for c, b in zip(df["cls"], df["boat"])], float)
+    n, win, top3 = s.T
+    p_win = (win + weight * avg[:, 0]) / (n + weight)
+    facts = np.column_stack([df["boat"].to_numpy(), n, win, top3]).astype(int)
+    return np.column_stack([n, p_win, (top3 + weight * avg[:, 1]) / (n + weight), p_win - avg[:, 0]]), facts
 
 
 def history(f: pd.DataFrame) -> pd.DataFrame:

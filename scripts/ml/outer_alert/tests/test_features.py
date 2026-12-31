@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from features import build, history, stage_kind  # noqa: E402
+from features import build, history, own_course, stage_kind  # noqa: E402
 
 
 def race(race_id="R1", d="2026-11-10", rids=(4000, 4001, 4002, 4003, 4004, 5100), **kw):
@@ -60,3 +60,23 @@ def test_history_same_day_uses_previous_days():
     h = history(runs)
     assert list(h["n_runs"].iloc[6:]) == [6] * 6
     assert h["avg10"].iloc[6] == pytest.approx((1 + 2 + 3 + 4 + 5 + 6) / 6)
+
+
+TABLE = {str(c): {str(b): [0.1 * c, 0.2 * c] for b in range(1, 7)} for c in range(1, 5)}
+
+
+def st(r, m, c, fin_n, w1, t3):
+    return dict(r=r, m=m, c=c, st_n=0, st_sum=0, fin_n=fin_n, w1=w1, t3=t3)
+
+
+def test_own_course_window_and_shrink():
+    """艇番と同じコースだけ、24か月前の月の頭から今月の前日までを足す。木に入れる値は平均へ寄せ、facts は数えた回数のまま。回数の無い RPC なら None"""
+    rows = [st(4004, "2024-10", 5, 99, 99, 99), st(4004, "2024-11", 5, 10, 1, 4), st(4004, "2026-11", 5, 3, 1, 2), st(4004, "2026-10", 4, 50, 50, 50),
+            st(4004, "2026-10", None, 7, 7, 7), st(4000, "2026-10", 1, 40, 20, 30)]
+    df = build(inp([race()], st_all=rows))
+    X, facts = own_course(df, rows, TABLE, 40)
+    assert facts[4].tolist() == [5, 13, 2, 6] and facts[0].tolist() == [1, 40, 20, 30] and facts[1].tolist() == [2, 0, 0, 0]
+    assert X[4] == pytest.approx([13, (2 + 40 * 0.1) / 53, (6 + 40 * 0.2) / 53, (2 + 40 * 0.1) / 53 - 0.1])  # B2 は級1
+    assert X[1] == pytest.approx([0, 0.3, 0.6, 0.0])  # 走が無ければ平均そのもの（A2 は級3）
+    old = [{k: v for k, v in r.items() if k not in ("fin_n", "w1", "t3")} for r in rows]
+    assert own_course(df, old, TABLE, 40) is None and own_course(df, [], TABLE, 40) is None
