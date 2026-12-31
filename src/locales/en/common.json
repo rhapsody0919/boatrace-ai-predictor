@@ -3278,6 +3278,8 @@
     "nameJoin": " /"
   },
   "aiCopy": {
+    "flyingMissingRow": "{{label}} (F and L counts not retrieved; this does not mean there are none)",
+    "flyingMissingNotice": "If you copy now, F and L counts will be written as not retrieved",
     "bannerLabel": "Copy for AI",
     "bannerCatchphrase": "Ask your AI!",
     "toastSuccess": "Copied",
@@ -3361,6 +3363,7 @@
     "cardDescData": "Paste, then ask your own question",
     "cardBetsPoints": "up to {{n}}",
     "cardCopy": "Copy",
+    "cardPreparing": "Preparing",
     "bandDisclaimer": "No outcome\nis guaranteed",
     "chipHeadingCards": "Copy with this question instead",
     "cardDone": "Copied",
