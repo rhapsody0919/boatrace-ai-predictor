@@ -45,8 +45,12 @@ export function buildRaceHintInput({
   );
   if (byBoat.some((p) => !p?.grade)) return null;
   const boats = byBoat.map((p, i) => {
-    const flying =
-      (entries ?? []).find((e) => e.boat_number === i + 1)?.f_count > 0;
+    // F数・前付けは、取れていない時（行や値が無い）を「F なし・前付けでない」にしない
+    const fCount = (entries ?? []).find(
+      (e) => e.boat_number === i + 1,
+    )?.f_count;
+    const flying = fCount == null ? null : fCount > 0;
+    const taking = front?.[p.racerId];
     const runs = flying ? records?.[p.racerId] : null;
     return {
       id: p.racerId,
@@ -54,7 +58,7 @@ export function buildRaceHintInput({
       grade: p.grade,
       flying,
       motor2Rate: p.motor2Rate ? Number(p.motor2Rate) : null,
-      frontTaker: Boolean(front?.[p.racerId]?.isInya),
+      frontTaker: taking ? Boolean(taking.isInya) : null,
       course: courseOf(courseRows?.find((r) => r.boat === i + 1)),
       fRuns: runs ? flyingRuns(runs, i + 1, meta) : null,
     };
