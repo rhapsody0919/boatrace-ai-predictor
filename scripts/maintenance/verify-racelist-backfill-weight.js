@@ -9,11 +9,12 @@ import fs from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { runRacelistBackfill } from "../lib/racelistBackfill/job.js";
 import { listGapRaceIds, writeFill } from "../lib/racelistBackfill/io.js";
-import { parseRaceListPage } from "../lib/raceListParser.js";
 import * as plan from "../lib/racelistBackfill/plan.js";
 
 const FULL = fs.readFileSync(new URL("../lib/__fixtures__/raceInfo/racelist-2026-06-19-02-04-l1.html", import.meta.url), "utf8");
-const ENTRIES = parseRaceListPage(FULL).entries;
+// fixture の艇の [支部, F数, L数]。job を通る確かめは、解析して書いた行をこの値と照らす
+const BOATS = [["三重", 1, 0], ["静岡", 0, 0], ["岡山", 0, 0], ["山口", 0, 0], ["埼玉", 0, 1], ["三重", 1, 0]];
+const ENTRIES = BOATS.map(([branch, f_count, l_count], i) => ({ boat_number: i + 1, weight_kg: 50, branch, f_count, l_count }));
 const RID = "2026-09-30-02-04";
 const rowsOf = (over) => ENTRIES.map((e) => ({ race_id: RID, boat_number: e.boat_number, weight_kg: null, branch: null, f_count: null, l_count: null, ...over }));
 
@@ -47,13 +48,13 @@ const counted = (match, mismatch) => ({ match, mismatch, filled: 0, lost: 0, bot
 const PASSED = { weight_kg: counted(1775, 25), branch: counted(1800, 0), f_count: counted(1830, 0), l_count: counted(1830, 0) };
 
 async function live(cols) {
-  const calls = { fetch: 0, fill: 0, off: [] };
+  const calls = { fetch: 0, fill: 0, rows: [], off: [] };
   const io = {
     countTriedSince: async () => 0,
     listRetries: async () => [],
     listTargets: async (_c, date) => ({ targets: date === "2026-09-30" ? [{ raceId: RID, prev: null }] : [] }),
     listExisting: async () => rowsOf({}),
-    writeFill: async (_c, rows) => ((calls.fill += 1), rows.length),
+    writeFill: async (_c, rows) => ((calls.fill += 1), calls.rows.push(...rows), rows.length),
     upsertProgress: async () => {},
     setModeOff: async (_c, _job, reason) => calls.off.push(reason),
   };
@@ -66,6 +67,7 @@ async function live(cols) {
 test("落ちた体重を書かない設定なら live は進み、保留は無い", async () => {
   const { res, calls } = await live(PASSED);
   assert.deepEqual([calls.fetch, calls.fill, calls.off.length, res.report.v0Pending], [1, 1, 0, undefined]);
+  assert.deepEqual(calls.rows, BOATS.map(([branch, f_count, l_count], i) => ({ race_id: RID, boat_number: i + 1, branch, f_count, l_count })));
 });
 
 test("書く列が V0 で落ちていたら、取らず書かずに off と alert", async () => {
