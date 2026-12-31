@@ -184,8 +184,10 @@ async function readHint(hint, fromEnd) {
     const boxes = [el, ...el.querySelectorAll("*")].filter((n) =>
       ["auto", "scroll"].includes(getComputedStyle(n).overflowX),
     );
+    // レース詳細の表は収まる幅で箱の overflow を外す（艇番の行を貼るため、2026-12-31）。箱が無ければ
+    // 外枠で測る。はみ出していれば残りが 1px を超え、手がかりが無いと下の判定で落ちる
     const box =
-      boxes.find((n) => n.scrollWidth > n.clientWidth) ?? boxes.at(-1);
+      boxes.find((n) => n.scrollWidth > n.clientWidth) ?? boxes.at(-1) ?? el;
     if (d !== undefined) {
       // 列を固定した表は、列の境目にしか止まらない（BOA-741）。ここで確かめるのは「残りの幅に応じた
       // 手がかりの出し分け」なので、止める仕組みを外して任意の位置に置く

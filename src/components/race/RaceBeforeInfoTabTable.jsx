@@ -5,6 +5,8 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
+import { splitRacerName } from "../../utils/racerName";
+import { stickyTableHead } from "../../hooks/stickyTableHead.js";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import TermHintButton from "./TermHintButton";
 import { chunks } from "./RaceBeforeInfoTabRows";
@@ -76,6 +78,7 @@ function TableHead({ sortedPlayers }) {
             <th
               key={p.number}
               className="drt-boat-th"
+              data-surname={splitRacerName(p.name ?? "")[0]}
               style={{ background: color.bg, color: color.text }}
             >
               {p.number}
@@ -142,7 +145,10 @@ export default function RaceBeforeInfoTabTable({
     /* 6艇×多指標の表は390pxだと5号艇までで切れ、**6号艇が存在しない
         ように見える**（2026-09-27、ファン視点のレビューで実測）。
         切れていることが分かる手がかりを出す */
-    <div className={`hscroll-hint${detailScroll.hasMore ? " has-more" : ""}`}>
+    <div
+      className={`hscroll-hint${detailScroll.hasMore ? " has-more" : ""}`}
+      ref={stickyTableHead}
+    >
       <HorizontalScrollButtons
         hasMore={detailScroll.hasMore}
         hasLess={detailScroll.hasLess}
