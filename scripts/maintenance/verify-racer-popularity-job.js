@@ -1,8 +1,8 @@
 // 「人気と実際の勝ち数」の書き手が、mode が off か行が無いときは何もせず、古い日から14日＋直近7日を数え、
-// 走の無くなった行を 0 にし、shadow では書かず、オッズが全部無い日で止まることを守る。外部接続なし
+// 走の無くなった行を 0 にし、shadow では書かず、0レースの日で良い数を上書きせず、1000行を超える日も読み書きできることを守る。外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { countDay, pickDates, runRacerPopularityRecordJob } from "../lib/racerPopularityRecordJob.js";
+import { countDay, pickDates, POPULARITY_DB_IO, runRacerPopularityRecordJob } from "../lib/racerPopularityRecordJob.js";
 import { runScrapeJob } from "../lib/scrapeJobs/cronWrapper.js";
 
 const BOATS = [1, 2, 3, 4, 5, 6];
@@ -15,13 +15,16 @@ const day = (date, { odds = true } = {}) => ({
   entries: BOATS.map((b) => ({ race_id: `${date}-01-01`, boat_number: b, racer_id: 4000 + b })),
   timings: [{ race_id: `${date}-01-01`, boat_number: 3, finish_mark: "転" }],
 });
+const countedDay = (race_date, races) => ({ race_date, races, rule_version: 1 });
+const row = (racer_id, n) => ({ racer_id, race_date: "2026-09-29", runs: 1, wins: n, top3: n, win_exp: n ? "0.1667" : "0.1000", top3_exp: "0.5000" });
 const fakeIo = ({ counted = [], missingOdds = [], existing = [] } = {}) => {
   const writes = [];
   return {
     writes,
     readCounted: async () => counted,
     readDay: async (_c, date) => day(date, { odds: !missingOdds.includes(date) }),
-    readDayRacerIds: async () => existing,
+    readDayRows: async () => existing,
+    writeRows: async (_c, rows) => void writes.push({ table: "racer_popularity_daily", rows }),
     upsert: async (_c, table, rows, opts) => {
       if (!opts.dryRun) writes.push({ table, rows });
       return { written: opts.dryRun ? 0 : rows.length, error: null };
@@ -95,30 +98,82 @@ test("非完走の艇は走に数えて着に数えず、確率の合計は1着�
 });
 
 test("live は選手の行の後に日の行を書き、走の無くなった選手は 0。shadow は書かない", async () => {
-  const io = fakeIo({ existing: [4001, 9999] });
+  const io = fakeIo({ existing: [row(4001, 1), row(9999, 0)] });
   const res = await runRacerPopularityRecordJob({ client: {}, today: "2026-09-30", dryRun: false, io });
   assert.equal(res.outcome, "ok");
   assert.equal(res.incomplete, false);
   assert.deepEqual(io.writes.map((w) => w.table), ["racer_popularity_daily", "racer_popularity_days"]);
   assert.deepEqual(io.writes[0].rows.find((r) => r.racer_id === 9999).runs, 0);
-  assert.equal(io.writes[0].rows.length, 7);
+  // 4001 は値が同じなので書かない
+  assert.deepEqual(io.writes[0].rows.map((r) => r.racer_id).sort(), [4002, 4003, 4004, 4005, 4006, 9999]);
 
   const dry = fakeIo();
   await runRacerPopularityRecordJob({ client: {}, today: "2026-09-30", dryRun: true, io: dry });
   assert.deepEqual(dry.writes, []);
 });
 
-test("オッズが全部無い日で error にして、後の日へ進まない。時間切れと残りは incomplete", async () => {
-  const io = fakeIo({ missingOdds: ["2026-09-30"] });
-  const res = await runRacerPopularityRecordJob({ client: {}, today: "2026-10-03", dryRun: false, io });
-  assert.equal(res.outcome, "error");
-  assert.match(res.error, /2026-09-30/);
-  assert.deepEqual(res.report.days, ["2026-09-29"]);
+const run = (today, io, extra = {}) => runRacerPopularityRecordJob({ client: {}, today, dryRun: false, io, ...extra });
+const dayRows = (io) => io.writes.filter((w) => w.table === "racer_popularity_days").map((w) => w.rows[0]);
 
-  const stopped = await runRacerPopularityRecordJob({ client: {}, today: "2026-10-03", dryRun: false, io: fakeIo(), shouldStop: () => true });
-  assert.equal(stopped.incomplete, true);
-  const behind = await runRacerPopularityRecordJob({ client: {}, today: "2027-01-01", dryRun: false, io: fakeIo() });
-  assert.equal(behind.incomplete, true);
+test("0レースの日: 前に数えてあった日は書かずに error", async () => {
+  const io = fakeIo({ counted: [countedDay("2026-09-29", 1)], missingOdds: ["2026-09-29"] });
+  const res = await run("2026-10-01", io);
+  assert.equal(res.outcome, "error");
+  assert.match(res.error, /2026-09-29/);
+  assert.deepEqual(io.writes, []);
+});
+
+test("0レースの日: 昨日でまだ数えていなければ書かずに incomplete", async () => {
+  const io = fakeIo({ missingOdds: ["2026-09-30"] });
+  const res = await run("2026-10-01", io);
+  assert.deepEqual([res.outcome, res.incomplete], ["ok", true]);
+  assert.deepEqual(dayRows(io).map((r) => r.race_date), ["2026-09-29"]);
+});
+
+test("0レースの日: 2日以上前でほかの日が数えられれば、0で書いて先へ進み知らせる", async () => {
+  const io = fakeIo({ missingOdds: ["2026-09-29"] });
+  const res = await run("2026-10-03", io);
+  assert.equal(res.outcome, "ok");
+  assert.deepEqual(dayRows(io).map((r) => [r.race_date, r.races]), [["2026-09-29", 0], ["2026-09-30", 1], ["2026-10-01", 1], ["2026-10-02", 1]]);
+  assert.deepEqual(dayRows(io)[0].excluded, { no_odds: 1 });
+  assert.match(res.report.alerts.find((a) => a.key === "empty_day").text, /2026-09-29/);
+});
+
+test("0レースの日: この回のどの日も数えられなければ error", async () => {
+  const io = fakeIo({ missingOdds: ["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02"] });
+  const res = await run("2026-10-03", io);
+  assert.equal(res.outcome, "error");
+  assert.deepEqual(io.writes, []);
+});
+
+test("0レースの日: 前に0で書いた日の数え直しは、また0でも error にしない", async () => {
+  const io = fakeIo({ counted: [countedDay("2026-09-29", 0)], missingOdds: ["2026-09-29"] });
+  const res = await run("2026-09-30", io);
+  assert.equal(res.outcome, "ok");
+  assert.deepEqual(dayRows(io).map((r) => r.races), [0]);
+  assert.equal(res.report.alerts, undefined);
+});
+
+test("時間切れと残りは incomplete", async () => {
+  assert.equal((await run("2026-10-03", fakeIo(), { shouldStop: () => true })).incomplete, true);
+  assert.equal((await run("2027-01-01", fakeIo())).incomplete, true);
+});
+
+test("1日の選手の行が1000を超えても、全部読んで分けて書く", async () => {
+  const all = Array.from({ length: 1728 }, (_, i) => ({ racer_id: i + 1 }));
+  const batches = [];
+  const client = {
+    from: () => ({
+      select: () => {
+        const q = { range: (from, to) => ((q.page = all.slice(from, to + 1)), q), eq: () => q, order: () => q, then: (ok) => ok({ data: q.page, error: null }) };
+        return q;
+      },
+      upsert: async (rows) => (batches.push(rows.length), { error: null }),
+    }),
+  };
+  assert.equal((await POPULARITY_DB_IO.readDayRows(client, "2026-10-01")).length, 1728);
+  await POPULARITY_DB_IO.writeRows(client, all);
+  assert.deepEqual(batches, [500, 500, 500, 228]);
 });
 
 test("live の回の後で最後に数えた日が2日以上前なら alerts に出し、昨日まで数えたら出さない", async () => {
