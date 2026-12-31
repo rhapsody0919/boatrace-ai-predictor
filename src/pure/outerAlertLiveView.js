@@ -12,6 +12,9 @@
  */
 export const LIVE_ALERT_LINES = Object.freeze({ 5: 0.6618316671230696, 6: 0.596083577058681 });
 export const LIVE_ALERT_RECORD = Object.freeze({ 5: { n: 5413, hit: 3940 }, 6: { n: 5540, hit: 3791 } });
+/** 版ごとの線。版を替える時はここに足し、前の版の行は残す（過去のレースを新しい版の線で判定しない） */
+export const LIVE_ALERT_LINES_BY_VERSION = Object.freeze({ live1: LIVE_ALERT_LINES });
+
 /**
  * 展示後の版（outer_alert_live.live_model_version、scripts/lib/outerAlertLiveManifest.json の version）ごとの過去の成績。
  * 版を替える時はここに足し、前の版の行は残す（過去のレースに新しい版の成績を付けない）
@@ -41,11 +44,13 @@ export function liveMergedRow(morning, live) {
   return { row: { ...morning, p_win, p_top2, p_top3, p_trifecta }, applied: true };
 }
 
-/** その艇の展示後のアラート。展示後の値が使えなければ null（印を出さない）。新人の艇は朝と同じく付けない */
+/** その艇の展示後のアラート。展示後の値が使えないか、線を知らない版なら null（印を出さない）。新人の艇は朝と同じく付けない */
 export function liveAlertOn(morning, live, boat) {
   if (!live || !sameRacers(morning, live) || !isProbs(live.p_top3, 6)) return null;
+  const version = live.live_model_version ?? "";
+  if (!Object.hasOwn(LIVE_ALERT_LINES_BY_VERSION, version)) return null;
   if (morning.p_top3_rookie?.[boat - 1] != null) return false;
-  return live.p_top3[boat - 1] >= LIVE_ALERT_LINES[boat];
+  return live.p_top3[boat - 1] >= LIVE_ALERT_LINES_BY_VERSION[version][boat];
 }
 
 /**

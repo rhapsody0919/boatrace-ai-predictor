@@ -18,6 +18,7 @@ assert.deepEqual(LIVE_ALERT_BASE, { 5: { n: 83577, hit: 31836 }, 6: { n: 79668, 
 const tri = Array(120).fill(1 / 120);
 const morning = { racer_ids: [1, 2, 3, 4, 5, 6], p_top3: Array(6).fill(0.5), p_top3_rookie: null, alert6_band: 2 };
 const live = {
+  live_model_version: "live1",
   racer_ids: [1, 2, 3, 4, 5, 6],
   p_win: Array(6).fill(1 / 6),
   p_top2: Array(6).fill(0.4),
@@ -38,6 +39,8 @@ assert.equal(liveAlertOn(morning, live, 5), true, "線ちょうどは付く");
 assert.equal(liveAlertOn(morning, live, 6), false);
 assert.equal(liveAlertOn({ ...morning, p_top3_rookie: [null, null, null, null, 0.7, null] }, live, 5), false, "新人には付けない");
 assert.equal(liveAlertOn(morning, null, 5), null);
+for (const version of ["live9", undefined, "toString"])
+  assert.equal(liveAlertOn(morning, { ...live, live_model_version: version }, 5), null, "知らない版は、今の線で判定しない");
 
 assert.deepEqual(weatherOfLive(live), { sector: "tail_strong", speed: 4, wave: 3 });
 assert.equal(weatherOfLive({ ...live, wx_src: "missing" }), null);
