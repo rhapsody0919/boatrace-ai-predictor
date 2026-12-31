@@ -14,7 +14,7 @@ DB の列名・テーブルの読み違いと、公式ファイル・公式ペ�
 - 進入固定は 2025-12-03 以降 `race_facts.stage_raw` ではほぼ拾えない（若松の「進入固定戦隊」だけ）。`race_conditions.race_labels` を使う。札は発走の60分前に入り、2026-09 以前は取れていないレースが多い（2026-12-31、docs/design/outer-boats-alert/analysis/fixed-entry.md）
 - race_odds の window_min=0 の行は締切の約38秒後（中央値）、-5 は262秒前、-10 は562秒前の取得。「0分前」を買う前に見えたオッズとして使わない（2027-01-01、2026-09-21〜12-31、docs/reference/odds-movement.md）
 - race_facts.wind_sector・wind_speed は、2026-09-21〜12-31 の15,876Rのうち15,660Rが結果ページの記録（condition_source=race_result）。発走の前に分かる値として使わない（2027-01-01、本番DB）
-- exhibition_data.created_at は展示の公開時刻でない（60分前の空の行の時刻）。公開の時刻に近いのは race_original_exhibition.created_at（締切の19〜7分前、中央13分前）（2027-01-01、本番DB）
+- exhibition_data.created_at は展示の公開時刻でない（60分前の空の行の時刻）。race_original_exhibition.created_at は、まわり足等が当サイトに入った時刻（2026-12-01〜07 の984Rで締切の19〜7分前、中央13分前）で、これも展示の公開時刻ではない（2027-01-01、本番DB）
 - 選手の F 数は race_entries.f_count に統一する（ユーザー承認）。is_flying を期間の窓で足した旧バッジは「今期のフライング」と合っていなかった（2026-09-25、memory ui_ux_phase_a_progress_2026_09_25。直ったかは要確認）
 - race_entries.racer_id は 2025-12-02〜2026-02-11 に大量に NULL だったが、player_name と racer_profiles.name の一致で263,016件を復元済み（名前の重複なし）。races の最古日は 2025-12-03（2026-09-15、memory race_entries_racer_id_null_bug_2026_09_15、BOA-324・BOA-325。最古日は後の取り込みで変わりうる）
 - race_entries の f_count・l_count・weight_kg・branch・hometown・is_absent は 2026-09-21 から取り始めた（9/20 までは空）。global_3rate は全期間ある（2026-09-28、memory project_data_foundation_orchestration_2026_09_19、要確認）
