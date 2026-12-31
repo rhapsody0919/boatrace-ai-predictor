@@ -2586,6 +2586,7 @@
   },
   "beforeInfo": {
     "subtitle": "隨著發走時間接近才會更新的當日限定資訊。部分項目要到發走前30/15/10分鐘才會確定",
+    "officialLabelsTiming": "「進場固定」「使用穩定板」的標示，約在截止前60分鐘開始顯示於頁面上方。",
     "weatherTitle": "本日水面狀況",
     "weatherObservedAt": "截至 {{time}} JST",
     "weatherLabel": "天氣",

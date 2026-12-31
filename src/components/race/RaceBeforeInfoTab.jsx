@@ -341,6 +341,19 @@ const onLinkClick = (tab) => () =>
     link_source: "race_before_info_tab",
   });
 
+// 2行目は、札が無い時に、まだ出ていないだけかもしれないと分かるように。終わったレースでは出さない
+function Subtitles({ isFinished }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p className="rbi-subtitle">{t("beforeInfo.subtitle")}</p>
+      {!isFinished && (
+        <p className="rbi-subtitle" data-testid="official-labels-timing">{t("beforeInfo.officialLabelsTiming")}</p>
+      )}
+    </>
+  );
+}
+
 function RaceBeforeInfoTab({
   focusedBoat = null,
   onFocusBoat,
@@ -383,7 +396,7 @@ function RaceBeforeInfoTab({
 
   return (
     <div className="race-before-info-tab" id="race-before-info-tab">
-      <p className="rbi-subtitle">{t("beforeInfo.subtitle")}</p>
+      <Subtitles isFinished={isFinished} />
 
       {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
       {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
