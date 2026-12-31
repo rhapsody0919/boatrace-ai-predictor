@@ -1,5 +1,5 @@
 /**
- * verify-race-hint-lines.js - 龍神ヒントの本人の一言と数字が、並べる順を決めた値（全部の走）から出ることと、言い分けの境目を守る（BOA-1814）
+ * verify-race-hint-lines.js - 龍神ヒントの本人の一言と数字が、並べる順を決めた値（全部の走）から出ることと、言い分けの境目・並べる順を守る（BOA-1814）
  *
  * F持ち・風5m以上の本人の成績は一言にも値にも使わない。向き（多め・少なめ）・10レースちょうど・「ただ、」の向き・
  * 1枚目が場の行の時・F持ちの走の級別の期の区切りを見る。
@@ -185,5 +185,93 @@ assert.match(vsGrade(8, 29), /B1平均より高かった$/);
 // ①は級の平均が高いので、半分以下の境目はここで見る
 assert.equal(one([30, 6]), "①松田の1コース1着率は、B1平均の半分以下だった");
 assert.equal(one([29, 6]), "①松田の1コース1着率は、B1平均より低かった");
+
+// 並べる順（今日の話を先に・風と会場・①が負けた時の席）と、F持ちを①の側で言う事
+{
+  // 風は弱い。flying は F持ちの艇番
+  const withF = (courses, flying = []) => {
+    const race = input(courses, { windSpeed: 2 });
+    for (const id of flying) race.boats[id - 1].flying = true;
+    return race;
+  };
+  const top = { "06|B1・B1": [1000, 2, "差し", 400, 3, "まくり", 100] };
+  const ordered = (race, cells = {}) =>
+    raceHintLines(race, {
+      cells: { meta, cells: { ...average, ...cells } },
+      top,
+      wind: {},
+      loss: null,
+    });
+  const families = (race, cells) => ordered(race, cells).map((l) => l.family);
+
+  // ①がF持ちの表の値は②〜⑥の勝ち。画面には①の1着を出す
+  const flyingOne = ordered(withF({}, [1]), {
+    "F|B1・B1|1|1": [3000, 1800],
+    "F|B1・B1|1|0": [30000, 13500],
+  })[0];
+  assert.equal(flyingOne.text, "全国では、①がF持ちだと①の1着が減っていた");
+  assert.deepEqual(
+    [flyingOne.label, flyingOne.rate, flyingOne.refLabel, flyingOne.refRate],
+    ["①の1着率", 0.4, "Fなし", 0.55],
+  );
+
+  // ①の本人が「得意」まで言えない時は今日の話が先頭。言える時は今までの順
+  const cells = {
+    "F|B1・B1|2|1": [3000, 1800],
+    "F|B1・B1|2|0": [30000, 13500],
+  };
+  const motorLead = (one) => {
+    const race = withF({ 1: one, 4: [200, 100] }, [2]);
+    return families(race, cells);
+  };
+  assert.equal(motorLead([30, 17])[0], "flying");
+  assert.equal(motorLead([30, 17])[1], "person1");
+  assert.equal(motorLead([200, 160])[0], "person");
+
+  // ①の本人と会場の「①が勝つ話」が2枚並ぶ時は、「①が負けた時は」が会場より先
+  const venue = (x) => ({
+    "venue|B1・B1|06": [1000, x],
+    "pair|B1・B1": [50000, 25000],
+  });
+  assert.deepEqual(families(withF({ 1: [200, 160] }), venue(700)), [
+    "person1",
+    "loss",
+    "venue",
+  ]);
+  assert.deepEqual(
+    families(withF({ 1: [200, 160], 2: [200, 100] }), venue(700)),
+    ["person", "person1", "loss"],
+  );
+  // 向きが逆なら会場の行はそのままで、空いた席の後ろに足す
+  assert.deepEqual(families(withF({ 1: [200, 160] }), venue(300)), [
+    "person1",
+    "venue",
+    "loss",
+  ]);
+  // 3枚そろっていて向きが逆なら、足さない
+  assert.ok(
+    !families(withF({ 1: [200, 160], 2: [200, 100] }), venue(300)).includes(
+      "loss",
+    ),
+  );
+
+  // ①の本人が「平均くらい」の時は、①が負けた時・相手の本人・①の本人の順
+  assert.deepEqual(families(withF({ 1: [100, 47] })), ["loss", "person1"]);
+  assert.deepEqual(families(withF({ 1: [100, 49], 2: [200, 60] })), [
+    "loss",
+    "person",
+    "person1",
+  ]);
+  // 相手の話が無ければ先頭のまま
+  assert.deepEqual(
+    raceHintLines(withF({ 1: [100, 47] }), {
+      cells: { meta, cells: average },
+      top: {},
+      wind: {},
+      loss: null,
+    }).map((l) => l.family),
+    ["person1"],
+  );
+}
 
 console.log("OK: 龍神ヒントの本人の一言の値と言い分けの境目");
