@@ -69,13 +69,18 @@ export async function getOuterAlertDay(date) {
   const predictions = await fetchAlertRows(date);
   const raceIds = predictions.map((p) => p.race_id);
   if (raceIds.length === 0) {
-    return { predictions, races: new Map(), absentRaceIds: new Set(), entries: new Map(), finishByRace: new Map() };
+    return { predictions, races: new Map(), absentRaceIds: new Set(), absentBoats: new Set(), absentFailed: false, entries: new Map(), finishByRace: new Map() };
   }
-  const [raceRows, timingRows, entryRows, resultRows] = await Promise.all([
+  const [raceRows, timingRows, entryRows, resultRows, exhibitionRows] = await Promise.all([
     fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
     fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", raceIds),
     fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", raceIds),
     fetchAllByIn("race_results", "race_id, rank1, rank2, rank3, rank4, rank5, rank6", "race_id", raceIds),
+    // 欠場の読みだけの失敗では一覧を消さない。画面は「欠場の情報を読み込めませんでした」を添える（null が失敗の印）
+    fetchAllByIn("exhibition_data", "race_id, boat_number, is_absent", "race_id", raceIds).catch((error) => {
+      console.error("欠場の情報を読み込めませんでした:", error);
+      return null;
+    }),
   ]);
   const finishByRace = finishMapOf(resultRows);
   const races = new Map(
@@ -93,7 +98,9 @@ export async function getOuterAlertDay(date) {
     ]),
   );
   const absentRaceIds = new Set(timingRows.filter((t) => t.finish_mark === ABSENT_MARK).map((t) => t.race_id));
-  return { predictions, races, absentRaceIds, entries: entryMapOf(entryRows), finishByRace };
+  // 締切の前に分かる欠場（直前情報の印）。結果の「欠」は締切の後にしか入らない
+  const absentBoats = new Set((exhibitionRows ?? []).filter((r) => r.is_absent === true).map((r) => `${r.race_id}:${r.boat_number}`));
+  return { predictions, races, absentRaceIds, absentBoats, absentFailed: exhibitionRows === null, entries: entryMapOf(entryRows), finishByRace };
 }
 
 /**
