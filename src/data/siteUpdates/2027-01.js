@@ -1,6 +1,14 @@
 // 更新のお知らせの 2027-01 の分（date の新しい順）。形と決まりは src/data/siteUpdates.js の頭の注釈。
 export default [
   {
+    id: "2027-01-01-absent-boat-alerts",
+    date: "2027-01-01",
+    kind: "improvement",
+    title: "直前情報で欠場と分かった艇を、アラートから外します",
+    body: "締切前でも、欠場と分かった艇は「5・6号艇アラート」から外し、外したことも出します。「今日の AI予想」では、欠場の艇がいるレースを出しません。",
+    prs: [5887, 5886, 5884, 5880],
+  },
+  {
     id: "2027-01-01-race-hint",
     date: "2027-01-01",
     kind: "feature",
@@ -48,6 +56,13 @@ export default [
     kind: "minor",
     title: "「AI用にコピー」の全文で、表が横に切れないようにしました",
     prs: [5843],
+  },
+  {
+    id: "2027-01-01-race-hint-partial",
+    date: "2027-01-01",
+    kind: "minor",
+    title: "「龍神ヒント」の一部が読み込めなくても、読み込めたヒントは表示します",
+    prs: [5888, 5872],
   },
   {
     id: "2027-01-01-lighter-load",
