@@ -151,3 +151,9 @@
 - Claude の Bash の道具では標準出力が端末でない（process.stdout.isTTY は undefined）。isTTY で「トークンを会話に出さない」を守る判定は効かないので、トークンを出す形を作らず環境変数で子に渡す（2026-11-06、node -e の実測、scripts/maintenance/ryujin-maker-token.js）
 - review.yml の月の上限は、作者の actor の run を取り消し・skipped も含めて数え、Codex と Claude で分け合う。Claude を ryujin-maker の名義にすると1日約68件の見込み（推測）で、既定の300は数日で尽き、尽きると全部の PR に REQUEST_CHANGES が付く（2026-11-06、scripts/review/gate.js・scripts/lib/reviewPr.js の monthlyRunsPath、11/1〜6 の実測は ryujin-maker 118件・rhapsody0919 290件）
 - 自動の適用（reconcile）の点4は台帳の行で決まる。行の判定を変えるときは ADR-0097 と scripts/lib/dbReconcile.js の ledgerReasons を一緒に変える。APPLIED.md の衝突の主な型は、record の [automated] の commit が番号 N の行を書き換え、並走の PR が N+1 の行を隣に足すこと（2026-11-25、system-architect、#3402・#3388）
+
+## 日ごとの前集計（人気と実際の勝ち数、246）
+- 日ごとの前集計は「0件の日」を分けて扱う。前に件数があった日は上書きせず error、昨日で未記録なら次の回へ、2日以上前で他の日が数えられれば 0 と理由を記録して知らせる。1日の恒久の欠けで全部を止めない（2027-01-01、system-architect の審査、scripts/lib/racerPopularityRecordJob.js の judgeEmptyDay）
+- race_odds_final（締切時の公式オッズ）の欠けは後から埋まらない前提で扱う（2027-01-01、system-architect の審査）
+- race_results は翌朝 08:20 JST までに前日の全件がそろう。朝の集計はこの時刻に置ける（2027-01-01、system-architect の審査の実測）
+- 選手×日の行は1日で最大893行（20場の日）。24場の日は1000行を超えうるので、既存行の比較は .range() の輪で読み、1ページで読み切る形にしない（2027-01-01、system-architect の審査）
