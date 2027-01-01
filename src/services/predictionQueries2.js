@@ -1,6 +1,7 @@
 // src/services/supabaseDataService.js から scripts/maintenance/split-data-layer.mjs で字のまま移した（領域: prediction）。
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
+import { takeEarlyFetch } from "../pure/articlePreload.js";
 import { supabase } from "./supabaseClient.js";
 import { isUpstreamFailure } from "../pure/relayFetch.js";
 import { toWakuRacerStats } from "../utils/racerStats.js";
@@ -186,9 +187,9 @@ export async function getPredictions(date, { light = false } = {}) {
       // Phase 2: まずEdge APIを試行（CDNキャッシュ活用）
       const lightParam = light ? "?light=true" : "";
       try {
-        const edgeResponse = await fetch(
-          `${EDGE_API_BASE}/api/predictions/${date}${lightParam}`,
-        );
+        const url = `${EDGE_API_BASE}/api/predictions/${date}${lightParam}`;
+        // レースの画面を直に開いた時は head の script が先に取り始めている（src/pure/articlePreload.js）
+        const edgeResponse = await (takeEarlyFetch(url, (u) => fetch(u)) ?? fetch(url));
         if (edgeResponse.ok) {
           fetchVenueRatesOnce();
           const edgeData = await edgeResponse.json();
