@@ -213,7 +213,7 @@ function NoneMessage({ live }) {
   );
 }
 
-function TodayCard({ items, entries, finish, scratched = 0, compact, mobile = false }) {
+function TodayCard({ items, entries, finish, compact, mobile = false }) {
   const live = useLiveDayAlerts({ detail: !compact });
   const fold = useMobileFold(mobile);
   const nowHHMM = getNowHHMMJST();
@@ -226,13 +226,11 @@ function TodayCard({ items, entries, finish, scratched = 0, compact, mobile = fa
         外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${OUTER_ALERT_HELP}${DETAIL_EXPLANATION}` : OUTER_ALERT_HELP}${racerLabelNote()}`} />
       </h2>
       {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
-      {/* 欠場で全部外れた日に「基準を超えた艇がいませんでした」と言わない */}
-      {phase === "none" && scratched === 0 && <NoneMessage live={live} />}
+      {phase === "none" && <NoneMessage live={live} />}
       {(phase === "upcoming" || phase === "closed") && (
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} />
       )}
       <LiveSection {...{ live, nowHHMM, compact, phase }} />
-      {scratched > 0 && phase !== "notReady" && <p className="outer-alert__lead">欠場で外したアラート {scratched}件</p>}
       <p className="outer-alert__notbuy">
         買い目ではありません。全部の5号艇の3着以内 {BASE_TOP3[5]}・<span className="outer-alert__nw">6号艇 {BASE_TOP3[6]}</span>
       </p>
@@ -247,7 +245,7 @@ export function OuterAlertTodayPart() {
   if (data.status === "error") return <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />;
   return (
     <div className="outer-alert">
-      <TodayCard items={data.items} entries={data.entries} finish={data.finish} scratched={data.scratched} compact={false} />
+      <TodayCard items={data.items} entries={data.entries} finish={data.finish} compact={false} />
     </div>
   );
 }
@@ -398,7 +396,6 @@ export default function OuterAlertSection({ compact = false }) {
           items={data.items}
           entries={data.entries}
           finish={data.finish}
-          scratched={data.scratched}
           compact={compact}
           mobile={mobile}
         />

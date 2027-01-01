@@ -368,8 +368,9 @@ function ResultLine({ res, hit, rankText, total }) {
 
 export default function OuterAlertPredictionCards({ raceId, raceStartTime = null, players = [], result = null, inCaution = null, weather }) {
   const state = useRaceRow(raceId);
-  const { row, applied, status, closed, live, absent, stage, retry } = useOuterAlertLive({ raceId, raceStartTime, morning: state.row, result });
-  if ([state.status, status].includes("loading")) return null;
+  const { row, applied, status, closed, live, absent, absentFailed, loading, stage, retry } = useOuterAlertLive({ raceId, raceStartTime, morning: state.row, result });
+  // 欠場の読みを待ってから出す（先に出すと、欠場の艇のアラートと数字が出てから消える）
+  if (state.status === "loading" || loading) return null;
   if (state.status === "error")
     return <InlineFetchError message="AI予想の見込みを読み込めませんでした" />;
   // 行が無いレース（朝の関門で止めた日・表がまだ空）は何も出さない
@@ -389,7 +390,8 @@ export default function OuterAlertPredictionCards({ raceId, raceStartTime = null
     <>
       <OuterAlertLiveCard {...{ raceId, status, closed, live, players, weather, stage, retry }} morning={state.row} alert={badge} />
       {/* PC の一番上: 1号艇の1着の AI の見込みと過去の類似レースの割合（B1、1200px 未満は出さない） */}
-      <OuterAlertOneWin raceId={raceId} ai={edge(w1)} aiWidth={Math.round(w1 * 100)} inCaution={inCaution} live={applied} />
+      {!absent.has(1) && <OuterAlertOneWin raceId={raceId} ai={edge(w1)} aiWidth={Math.round(w1 * 100)} inCaution={inCaution} live={applied} />}
+      {absentFailed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}
       <ResultLine res={res} hit={ranked[resAt]} rankText={rankText} total={ranked.length} />
       <WhenOff status={status}>{badge}</WhenOff>
