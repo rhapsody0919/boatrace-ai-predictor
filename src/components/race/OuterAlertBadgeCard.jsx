@@ -59,6 +59,13 @@ function Scratched({ boats }) {
   );
 }
 
+/** 出すアラートが無い時。カードの中は、朝のアラートが無くても欠場の時は欄を消さない（展示後の判定が出せない理由になる） */
+function NoAlert({ morning, absent, inCard }) {
+  const removed = morning.some((a) => absent?.has(a.boat));
+  const gone = removed ? morning.map((a) => a.boat) : inCard ? [...(absent ?? [])] : [];
+  return gone.length > 0 ? <Scratched boats={gone} /> : null;
+}
+
 function BoatRow({ boat, past, player }) {
   const rate = past.hit / past.n;
   return (
@@ -105,9 +112,7 @@ export default function OuterAlertBadgeCard({ row, players = [], live = null, ab
   const liveBoats = liveBoatsOf(row, live, boats);
   const state = useRecent(boats.length > 0 && !liveBoats);
   if (liveBoats) return <OuterAlertLiveBadges boats={liveBoats} players={players} version={live.live_model_version} />;
-  // カードの中は、朝のアラートが無くても欠場の時は欄を消さない（展示後の判定が出せない理由になる）
-  const gone = removed > 0 ? morning.map((a) => a.boat) : inCard ? [...(absent ?? [])] : [];
-  if (boats.length === 0) return gone.length > 0 ? <Scratched boats={gone} /> : null;
+  if (boats.length === 0) return <NoAlert {...{ morning, absent, inCard }} />;
   const parts =
     state.status === "ok"
       ? boats.flatMap(({ boat }) => {
