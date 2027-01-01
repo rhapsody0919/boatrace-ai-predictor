@@ -373,6 +373,7 @@ function TodayAiPicks({ data, compact, mobile }) {
         <ValueTag after={isOuterAlertLiveEnabled(getTodayJST()) ? false : null} />
       </h2>
       {data.status === "error" && <InlineFetchError message="今日の AI予想を読み込めませんでした" />}
+      {data.absentFailed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
       {data.status === "loading" && <div aria-busy="true" className="ai-picks__wait" />}
       {data.status === "ok" && items.length === 0 && (
         <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? PICKS_BEFORE_READY : PICKS_NONE}</p>

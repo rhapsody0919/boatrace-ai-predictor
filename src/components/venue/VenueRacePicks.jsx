@@ -17,6 +17,7 @@ const EXPLANATION =
   "朝の出走表と前日までの走から、艇ごとに「1着になる見込み」を計算したものです。艇番の順に並べ、いちばん高い艇を枠で囲んでいます（終わったレースは枠なし）。押すと、2着以内・3着以内の見込みなどを見られます。毎朝1回作り、締切の後は書き換えません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。";
 const NOTE = "AI の見込みで、結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。";
 const NONE_TEXT = "このレースの AI の1着の見込みは出ていません。";
+const ABSENT_TEXT = "欠場の艇がいるため、AI の1着の見込みは出していません。";
 const CACHE_MS = 5 * 60 * 1000;
 
 // 同じ日の取得は、1ページの12レースで1回だけ。5分で捨てる（取得に失敗した分はすぐ捨てて次で取り直す）
@@ -24,7 +25,14 @@ const dayCache = new Map();
 function loadDay(date) {
   const hit = dayCache.get(date);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.promise;
-  const promise = getAiPicksDay(date).then((day) => new Map(listPicks(day).map((it) => [it.race_id, it])));
+  const promise = getAiPicksDay(date).then((day) => {
+    // 欠場を読めなかった時の値は残さず、次で取り直す
+    if (day.absentFailed) dayCache.delete(date);
+    const byRace = new Map(listPicks(day).map((it) => [it.race_id, it]));
+    // 欠場で出さないレース（中止は理由に数えない）
+    const absent = new Set([...day.absentRaceIds].filter((id) => day.races.get(id)?.cancelled === false));
+    return { byRace, absent };
+  });
   dayCache.set(date, { at: Date.now(), promise });
   promise.catch(() => dayCache.delete(date));
   return promise;
@@ -36,17 +44,18 @@ function firstOfVenue(byRace, raceId) {
   return [...byRace.keys()].filter((id) => id.startsWith(prefix)).sort()[0];
 }
 
-// 見込みの無いレースの欄は、読み終えた時に画面の中か上にあれば高さを保つ（keep）。画面より下なら消す
+// 見込みの無いレースの欄は、読み終えた時に画面の中か上にあれば高さを保つ（keep）。画面より下なら消す。欠場で出さないレースは理由を読めるように残す
 function usePick(raceId, boxRef) {
   const [state, setState] = useState({ status: "loading" });
   useEffect(() => {
     let alive = true;
     loadDay(raceId.slice(0, 10))
-      .then((byRace) => {
+      .then(({ byRace, absent }) => {
         if (!alive) return;
         const pick = byRace.get(raceId) ?? null;
-        const keep = !pick && boxRef.current?.getBoundingClientRect().top < window.innerHeight;
-        setState({ status: "ok", pick, keep, isFirst: firstOfVenue(byRace, raceId) === raceId });
+        const gone = absent.has(raceId);
+        const keep = !pick && (gone || boxRef.current?.getBoundingClientRect().top < window.innerHeight);
+        setState({ status: "ok", pick, keep, gone, isFirst: firstOfVenue(byRace, raceId) === raceId });
       })
       .catch((error) => {
         console.error("AI の1着の見込みを読み込めませんでした:", error);
@@ -148,7 +157,7 @@ function JaVenueRacePicks({ raceId, raceHref, finished }) {
       )}
       {none && (
         <Frame href={href} isFirst={isFirstRace}>
-          <p className="venue-picks__note">{NONE_TEXT}</p>
+          <p className="venue-picks__note">{state.gone ? ABSENT_TEXT : NONE_TEXT}</p>
         </Frame>
       )}
       {state.status === "ok" && state.pick && <Body it={state.pick} href={href} finished={finished} isFirst={state.isFirst} />}
