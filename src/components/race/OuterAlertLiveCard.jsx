@@ -123,10 +123,12 @@ function Forecast({ status, morning, live, absent }) {
 
 /** 「?」の字。風は、表に直前情報の値を出し、計算は1つ前のレースの値を使った時だけ添える */
 function helpText({ raceId, weather, live, data }) {
-  const lapLabel = lapLabelOf(data.original?.kinds ?? []);
-  const keys = ["helpRank", ...(lapLabel ? ["helpMeasured"] : []), "helpMorning"];
+  const kinds = data.original?.kinds ?? [];
+  // 表に出す独自計測の項目名（公表のある物だけ）
+  const names = [kinds.includes("まわり足") && "まわり足", lapLabelOf(kinds)].filter(Boolean).join("・");
+  const keys = ["helpRank", ...(names ? ["helpMeasured"] : []), "helpMorning"];
   if (weatherOfRace(raceId, weather) && weatherOfLive(live)) keys.push("helpWind");
-  return keys.map((k) => word(k, { lapLabel, race: Number(raceId.slice(-2)) - 1 })).join("。");
+  return keys.map((k) => word(k, { names, race: Number(raceId.slice(-2)) - 1 })).join("。");
 }
 
 const PART_LABELS = { entryRows: "展示進入", original: "オリジナル展示", prevRanks: "前走と前々走の順位" };
