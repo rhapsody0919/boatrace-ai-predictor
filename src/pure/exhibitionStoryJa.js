@@ -84,6 +84,7 @@ export const TEXT = Object.freeze({
   helpAlert: () => `アラート: 3着以内の見込みが基準以上の艇。買い目ではありません。過去の展示後アラートは${PERIOD}`,
   notYet: () => "発表前",
   noRecord: () => "記録なし",
+  loading: () => "読み込み中",
   calcHead: () => "展示後の予想",
   calcWaiting: () => "計算前",
   calcNone: () => "計算なし",
