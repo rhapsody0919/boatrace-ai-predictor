@@ -2,7 +2,8 @@
  * 展示後の画面の組み立て（src/pure/outerAlertLiveView.js・exhibitionStoryInput.js）: 差し替える値・アラートの線・取得の結果の読み替え。
  */
 import assert from "node:assert/strict";
-import { LIVE_ALERT_BASE, LIVE_ALERT_LINES, LIVE_ALERT_RECORD, liveAlertOn, liveMergedRow } from "../../src/pure/outerAlertLiveView.js";
+import { readFileSync } from "node:fs";
+import { LIVE_ALERT_BASE, LIVE_ALERT_LINES, LIVE_ALERT_RECORD, LIVE_ALERT_LINES_BY_VERSION, LIVE_ALERT_RECORDS, liveAlertOn, liveMarks, liveMergedRow, liveRecordOf } from "../../src/pure/outerAlertLiveView.js";
 import { exhibitionNotice, meetRanksOf, storyInput, weatherOfLive, weatherOfRace } from "../../src/pure/exhibitionStoryInput.js";
 import { LATE_COLS } from "../../src/pure/outerAlertLiveFeatures.js";
 import { alertKey, liveDayOf, liveOnlyItems } from "../../src/pure/outerAlertLiveDay.js";
@@ -41,6 +42,14 @@ assert.equal(liveAlertOn({ ...morning, p_top3_rookie: [null, null, null, null, 0
 assert.equal(liveAlertOn(morning, null, 5), null);
 for (const version of ["live9", undefined, "toString"])
   assert.equal(liveAlertOn(morning, { ...live, live_model_version: version }, 5), null, "知らない版は、今の線で判定しない");
+assert.deepEqual(liveMarks("after", true, morning, live).liveBoats, [5]);
+assert.equal(liveMarks("after", true, morning, { ...live, live_model_version: "live9" }).liveBoats, null, "判定できない時は朝の艇の札を残す");
+assert.equal(liveRecordOf("live9"), null);
+assert.equal(liveRecordOf(undefined), null);
+// 今の版（manifest）は、線と成績の両方の表にある
+const { version } = JSON.parse(readFileSync(new URL("../lib/outerAlertLiveManifest.json", import.meta.url), "utf8"));
+assert.ok(Object.hasOwn(LIVE_ALERT_LINES_BY_VERSION, version), `版 ${version} の線が無い`);
+assert.ok(Object.hasOwn(LIVE_ALERT_RECORDS, version), `版 ${version} の過去の成績が無い`);
 
 assert.deepEqual(weatherOfLive(live), { sector: "tail_strong", speed: 4, wave: 3 });
 assert.equal(weatherOfLive({ ...live, wx_src: "missing" }), null);

@@ -57,8 +57,10 @@ export function liveAlertOn(morning, live, boat) {
  * 表の値の印と、展示後の判定で付く艇。after は null（旗が切れていて印なし）・false（朝の値）・true（展示後の値）
  */
 export function liveMarks(status, applied, morning, live) {
+  const on = applied ? [5, 6].map((boat) => liveAlertOn(morning, live, boat)) : [null];
   return {
     after: status === "off" ? null : applied,
-    liveBoats: applied ? [5, 6].filter((boat) => liveAlertOn(morning, live, boat)) : null,
+    // 判定できない時（知らない版など）は空の配列でなく null。表の「アラート」の札は朝の艇のまま
+    liveBoats: on.includes(null) ? null : [5, 6].filter((_, i) => on[i]),
   };
 }

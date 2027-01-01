@@ -20,15 +20,22 @@ test("知らない版は線が分からないので、展示後の判定も成�
   await expect(page.getByTestId("outer-alert-marks")).toHaveCount(0);
   await expect(card(page)).not.toContainText("過去の展示後アラート");
   await expect(card(page)).not.toContainText("5,413件中3,940件");
+  await expect(card(page)).not.toContainText("展示タイムあり");
   await expect(card(page)).toContainText("結果を保証するものではありません");
+  // 着順の表の朝の「アラート」の札は残る
+  await expect(page.getByTestId("oapc-finish").locator(".oapc-alert-tag")).toHaveCount(1);
 });
 
 const list = (page) => page.getByTestId("outer-alert-today");
 
 test("/today: 知らない版は、展示後の印も成績も出さない", async ({ page }) => {
   await serve(page, { liveVersion: "live9" });
+  const liveRead = page.waitForResponse((r) => r.url().includes("/outer_alert_live"), { timeout: 30000 });
   await page.goto("/today?outer_live=1");
-  await expect(list(page)).toContainText("アラート 1件", { timeout: 30000 });
+  await liveRead;
+  await expect(list(page).locator(".outer-alert__row")).toHaveCount(1, { timeout: 30000 });
+  // 応答を受けた後の描き直しを待ってから、無いことを見る
+  await page.waitForLoadState("networkidle");
   await expect(page.getByTestId("outer-alert-marks")).toHaveCount(0);
   await expect(list(page)).not.toContainText("過去の展示後アラート");
   await expect(list(page)).not.toContainText("展示タイムあり");
