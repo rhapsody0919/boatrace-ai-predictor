@@ -38,7 +38,7 @@ export function usePicksDay() {
   useEffect(() => {
     let alive = true;
     getAiPicksDay(getTodayJST())
-      .then((day) => alive && setState({ status: "ok", items: listPicks(day) }))
+      .then((day) => alive && setState({ status: "ok", items: listPicks(day), absentFailed: day.absentFailed }))
       .catch((error) => { console.error("今日の AI予想を読み込めませんでした:", error); if (alive) setState({ status: "error" }); });
     return () => { alive = false; };
   }, []);

@@ -44,3 +44,49 @@ test("レースの札は、欠場でない艇には付く", async ({ page }) => 
   await page.goto(`/race/${RACE_ID}?tab=aiPrediction`);
   await expect(page.getByTestId("outer-alert-badge-6").first()).toBeVisible({ timeout: 30000 });
 });
+
+test("欠場の読みに失敗した時は今日の AI予想にそう書き、札の結果は控えに残さない", async ({ page }) => {
+  await serve(page, { live: false, absentBoat: 6 });
+  let failing = true;
+  await page.route("**/rest/v1/exhibition_data*", (route) =>
+    failing ? route.fulfill({ status: 500, json: { message: "boom" } }) : route.fallback(),
+  );
+  await page.goto("/today");
+  await expect(picks(page)).toContainText("欠場の情報を読み込めませんでした", { timeout: 30000 });
+  await page.goto(`/race/${RACE_ID}?tab=aiPrediction`);
+  await expect(page.getByTestId("outer-alert-badge-6").first()).toBeVisible({ timeout: 30000 });
+  failing = false;
+  await page.reload();
+  await expect(page.getByTestId("oaba")).toContainText("なし（6号艇が欠場）", { timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-badge-6")).toHaveCount(0);
+});
+
+test("会場ページは、欠場で出さないレースの理由を画面の下の欄でも書く", async ({ page }) => {
+  const date = "2026-09-28";
+  const idOf = (n) => `${date}-05-0${n}`;
+  const races = [1, 2, 3, 4];
+  const six = [1, 2, 3, 4, 5, 6];
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.clock.setFixedTime(new Date(`${date}T14:00:00+09:00`));
+  await page.route("**/rest/v1/**", (r) => r.fulfill({ json: [] }));
+  await page.route("**/rest/v1/outer_alert_predictions*", (r) =>
+    r.fulfill({ json: races.map((n) => ({ race_id: idOf(n), p_win: [0.4, 0.2, 0.1, 0.1, 0.1, 0.1] })) }),
+  );
+  await page.route("**/rest/v1/races?*", (r) =>
+    r.fulfill({ json: races.map((n) => ({ race_id: idOf(n), venue_code: 5, race_number: n, start_time: `1${n}:00:00`, cancellation_status: null })) }),
+  );
+  await page.route("**/rest/v1/exhibition_data*", (r) => r.fulfill({ json: [{ race_id: idOf(3), boat_number: 2, is_absent: true }] }));
+  await page.route("**/api/predictions/**", (r) =>
+    r.fulfill({
+      json: {
+        generatedAt: `${date}T00:00:00Z`,
+        updatedAt: `${date}T00:00:00Z`,
+        races: races.map((n) => ({ raceId: idOf(n), venueCode: 5, raceNumber: n, startTime: `1${n}:00`, entries: six.map((i) => ({ number: i, name: `選手${i}`, grade: "B1" })), predictions: {}, exhibitionData: [], result: null })),
+      },
+    }),
+  );
+  await page.goto("/venue/5");
+  const cards = page.locator(".race-grid > .race-card");
+  await expect(cards.nth(2).getByTestId("venue-race-picks-none")).toContainText("欠場の艇がいるため、AI の1着の見込みは出していません。", { timeout: 30000 });
+  await expect(cards.nth(3).getByTestId("venue-race-picks")).toBeVisible();
+});

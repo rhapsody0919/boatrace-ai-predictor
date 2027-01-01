@@ -33,7 +33,7 @@ async function fetchAlertRows(date) {
 }
 
 /**
- * 直前情報で欠場と分かった艇の行。読めなければ空にして、一覧・札は出したままにする（欠場の読みだけの失敗で全部を消さない）
+ * 直前情報で欠場と分かった艇の行。読めなければ null（呼び手は一覧・札を出したままにし、失敗した結果を控えに残さない）
  */
 async function fetchAbsentRows(raceIds) {
   if (raceIds.length === 0) return [];
@@ -42,7 +42,7 @@ async function fetchAbsentRows(raceIds) {
     return rows.filter((r) => r.is_absent === true);
   } catch (error) {
     console.error("欠場の情報を読み込めませんでした:", error);
-    return [];
+    return null;
   }
 }
 
@@ -102,6 +102,8 @@ export async function getOuterAlertDay(date) {
  * @param {string} date JST の YYYY-MM-DD
  */
 export function getOuterAlertBoatsDay(date) {
+  // 欠場を読めなかった時の札（欠場の艇にも付く）は、5分の控えに残さない
+  let absentFailed = false;
   return withCache(
     `outer-alert-boats-day-${date}`,
     async () => {
@@ -115,7 +117,9 @@ export function getOuterAlertBoatsDay(date) {
       // withCache は localStorage に JSON で残し、リロード後は復元した値を返す。Map は JSON で壊れる（{} になる）ので、
       // 配列 [[race_id, 艇番の配列], …] で返し、Map にするのは呼び手（useOuterAlertBoats）
       const alerted = rows.filter((r) => alertBoatsOf(r).length > 0);
-      const absent = new Set((await fetchAbsentRows(alerted.map((r) => r.race_id))).map((r) => `${r.race_id}:${r.boat_number}`));
+      const absentRows = await fetchAbsentRows(alerted.map((r) => r.race_id));
+      absentFailed = absentRows === null;
+      const absent = new Set((absentRows ?? []).map((r) => `${r.race_id}:${r.boat_number}`));
       return alerted.flatMap((r) => {
         const boats = alertBoatsOf(r)
           .map((a) => a.boat)
@@ -124,6 +128,7 @@ export function getOuterAlertBoatsDay(date) {
       });
     },
     5 * 60 * 1000,
+    () => !absentFailed,
   );
 }
 
@@ -135,7 +140,7 @@ export async function getAiPicksDay(date, { withFinish = false } = {}) {
   const { data } = await supabase.from("outer_alert_predictions").select("race_id, p_win").eq("race_date", date).order("race_id");
   const predictions = assertNotCut(data ?? [], `outer_alert_predictions(${date}, p_win)`);
   const raceIds = predictions.map((p) => p.race_id);
-  if (raceIds.length === 0) return { predictions, races: new Map(), absentRaceIds: new Set() };
+  if (raceIds.length === 0) return { predictions, races: new Map(), absentRaceIds: new Set(), absentFailed: false };
   const resultSelect = withFinish ? "race_id, rank1, rank2, rank3, rank4, rank5, rank6, refund_boats" : "race_id, rank1";
   const [raceRows, timingRows, resultRows, absentRows] = await Promise.all([
     fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
@@ -156,14 +161,15 @@ export async function getAiPicksDay(date, { withFinish = false } = {}) {
     ]),
   );
   // 欠場の艇がいるレースは外す。結果の「欠」は締切の後にしか入らないので、直前情報の印も足す
-  const absentRaceIds = new Set([...timingRows.filter((t) => t.finish_mark === ABSENT_MARK), ...absentRows].map((t) => t.race_id));
-  if (!withFinish) return { predictions, races, absentRaceIds };
+  const absentRaceIds = new Set([...timingRows.filter((t) => t.finish_mark === ABSENT_MARK), ...(absentRows ?? [])].map((t) => t.race_id));
+  const absentFailed = absentRows === null;
+  if (!withFinish) return { predictions, races, absentRaceIds, absentFailed };
   // 昨日の本命の着順用: 着順（艇番→着）と選手名。結果の確定したレースの分だけ
   // 朝の集計（outer_alert_daily.picks）と同じ条件で、返還のあるレース・1〜3着が揃わないレースは外す（母数をそろえる）
   const counted = resultRows.filter(isCountedResult);
   const entryRows = await fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", counted.map((r) => r.race_id));
   // finishAllByRace は返還・3着欠けも含む（今日の注目の着の表示用。母数をそろえる必要が無い）
-  return { predictions, races, absentRaceIds, finishByRace: finishMapOf(counted), finishAllByRace: finishMapOf(resultRows.filter((r) => r.rank1 != null)), entries: entryMapOf(entryRows) };
+  return { predictions, races, absentRaceIds, absentFailed, finishByRace: finishMapOf(counted), finishAllByRace: finishMapOf(resultRows.filter((r) => r.rank1 != null)), entries: entryMapOf(entryRows) };
 }
 
 /** race_id→艇番→{name, grade}。名前の姓と名の間の空白（全角2つ等）は1つの全角にそろえる */
