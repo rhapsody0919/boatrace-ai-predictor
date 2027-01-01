@@ -1,4 +1,4 @@
-// 展示後の予想（ADR-0117）の旗が切れている間は、レース詳細・/today・/ai-prediction が outer_alert_live を読まず、展示後の表示も出さない
+// 展示後の予想（ADR-0117）の開始日より前は（旗が切の時と同じで）、レース詳細・/today・/ai-prediction が outer_alert_live を読まず、展示後の表示も出さない
 import { test, expect } from "./fixtures.js";
 
 test.describe.configure({ timeout: 120_000 });
@@ -20,6 +20,8 @@ const ROW = {
   alert5_band: null, alert6_band: null, model_version: "outer_alert_v2",
 };
 const open = async (page, result = null) => {
+  // 画面の開始日より前の時刻に固定する（旗の値にも、今日の日付にも依らない）
+  await page.clock.setFixedTime(new Date("2026-09-22T03:00:00Z"));
   await page.addInitScript(() => {
     localStorage.setItem("boatai-language", "ja");
     localStorage.setItem("boatai:cookie-consent", "rejected");
@@ -39,7 +41,7 @@ const open = async (page, result = null) => {
   await expect(page.getByTestId("oapc-finish")).toBeVisible({ timeout: 60000 });
 };
 
-test("旗が切れていれば outer_alert_live を読まず、展示後の表示も出さない", async ({ page }) => {
+test("開始日より前は outer_alert_live を読まず、展示後の表示も出さない", async ({ page }) => {
   const asked = [];
   page.on("request", (r) => r.url().includes("outer_alert_live") && asked.push(r.url()));
   const none = async () => {

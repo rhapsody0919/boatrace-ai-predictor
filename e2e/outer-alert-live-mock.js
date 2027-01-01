@@ -1,10 +1,14 @@
 /**
  * 展示後の予想の spec と layout の spec が使う、取得の差し替え（本番の値ではなく試験の値）。
  */
-export const DATE = "2026-12-30";
-const NOW = new Date(`${DATE}T03:00:00Z`); // JST 12:00
-export const RACE_ID = `${DATE}-09-05`;
-const PREV_ID = "2026-12-29-09-02";
+// DATE は画面の開始日（OUTER_ALERT_LIVE_FROM）より後、BEFORE は前。旗の値に依らず、BEFORE のレースは展示後の値を読まない
+export const DATE = "2027-01-10";
+export const BEFORE = "2026-12-30";
+const raceIdOf = (date) => `${date}-09-05`;
+export const RACE_ID = raceIdOf(DATE);
+export const BEFORE_ID = raceIdOf(BEFORE);
+/** 前の日の、今節の前の走 */
+const prevIdOf = (date) => `${new Date(Date.parse(date) - 86400000).toISOString().slice(0, 10)}-09-02`;
 const BOATS = [1, 2, 3, 4, 5, 6];
 const entries = BOATS.map((i) => ({ number: i, name: `選手${i} 太郎`, grade: "B1", racerId: 4000 + i, motorNumber: 10 + i }));
 const raceOf = (raceId, names, startTime, weather) => ({
@@ -50,8 +54,10 @@ const ORIGINAL = BOATS.flatMap((b, i) => [
  * @param {object} [opts] exhibition は true（展示の後）・false（行が無い）・"preRace"（体重だけの行）。
  *   startTime を NOW（JST 12:00）より前にすると締切の後。morningAlert=false は朝のアラートなし
  */
-export async function serve(page, { raceId = RACE_ID, live = true, fail = false, exhibition = true, absentBoat = null, names = null, startTime = "23:50", morningAlert = true, results = [], weather = null, liveVersion = "live1" } = {}) {
+export async function serve(page, { date = DATE, raceId = raceIdOf(date), live = true, fail = false, exhibition = true, absentBoat = null, names = null, startTime = "23:50", morningAlert = true, results = [], weather = null, liveVersion = "live1" } = {}) {
   const asked = [];
+  const NOW = new Date(`${date}T03:00:00Z`); // JST 12:00
+  const PREV_ID = prevIdOf(date);
   await page.clock.setFixedTime(NOW);
   await page.addInitScript(() => {
     localStorage.setItem("boatai-language", "ja");

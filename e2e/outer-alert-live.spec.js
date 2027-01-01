@@ -1,10 +1,10 @@
 import { test, expect } from "./fixtures.js";
-import { DATE, RACE_ID, serve } from "./outer-alert-live-mock.js";
+import { BEFORE, BEFORE_ID, DATE, RACE_ID, serve } from "./outer-alert-live-mock.js";
 
 /**
  * レース詳細の「展示後の予想」のカードと、5・6号艇アラートの「朝」「展示後」の印（outer_alert_live、ADR-0117「画面」と追記）。
- * 旗は切ってあり、?outer_live=1 で内部確認する。
- *   - 旗が切れていれば outer_alert_live を読まず、今のまま
+ * ?outer_live=1 は旗が切の間の内部確認。
+ *   - 開始日より前のレースは outer_alert_live を読まず、今のまま
  *   - 展示後の行があれば項目名と値のカード（朝との差は出さない）。無ければ「朝の予想」の印と「展示後の予想｜計算前」
  *   - 展示の発表前・記録なし・欠場・1R・読み取りの失敗。待ちの間だけタブに戻った時に読み直す
  */
@@ -18,9 +18,9 @@ const win1 = (page) => page.getByTestId("oapc-finish").locator(".oapc-row").firs
 const tag = (page) => page.getByTestId("oapc-finish").getByTestId("value-tag");
 const comeBack = (page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 
-test("旗が切れていれば outer_alert_live を読まず、今のまま", async ({ page }) => {
-  const asked = await serve(page);
-  await openTab(page, RACE_ID, "");
+test("開始日より前は outer_alert_live を読まず、今のまま", async ({ page }) => {
+  const asked = await serve(page, { date: BEFORE });
+  await openTab(page, BEFORE_ID, "");
   await expect(win1(page)).toHaveText("60%", { timeout: 30000 });
   await expect(page.getByTestId("oaba")).toContainText("このレースのアラート");
   await expect(card(page)).toHaveCount(0);
@@ -167,9 +167,9 @@ test("並びは展示の表 → このレースのアラート → 率の小さ�
   expect(await after(page, at("oalv-table-tailWindSashi"), at("oalv-forecast"))).toBe(true);
 });
 
-test("旗が切れていれば、アラートはカードの中に移らず、着順の見込みのすぐ前のまま", async ({ page }) => {
-  await serve(page);
-  await openTab(page, RACE_ID, "");
+test("開始日より前は、アラートはカードの中に移らず、着順の見込みのすぐ前のまま", async ({ page }) => {
+  await serve(page, { date: BEFORE });
+  await openTab(page, BEFORE_ID, "");
   await expect(page.getByTestId("oaba")).toBeVisible({ timeout: 30000 });
   await expect(card(page)).toHaveCount(0);
   expect(await after(page, at("oaba"), at("oapc-finish"))).toBe(true);
