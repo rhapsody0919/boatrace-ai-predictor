@@ -353,22 +353,12 @@ function AllTrifecta({ ranked, res, resRank, rankText, lowFrom, absent }) {
 /** 展示後の予想を出さない時（旗が切れている時）だけ、今の位置に出す */
 const WhenOff = ({ status, children }) => (status === "off" ? children : null);
 
-const AbsentError = () => <InlineFetchError message="欠場の情報を読み込めませんでした" />;
-
-/** 展示後の形のカードの中のアラート。欠場の読みの失敗はそのすぐ上に書く */
-const InCardAlert = ({ absentFailed, ...props }) => (
-  <>
-    {absentFailed && <AbsentError />}
-    <OuterAlertBadgeCard {...props} inCard />
-  </>
-);
-
-/** 1号艇の1着の見込み（1号艇が欠場なら出さない）と、欠場の読みの失敗（展示後の形ではカードの中のアラートの上に出す） */
+/** 1号艇の1着の見込み（1号艇が欠場なら出さない）と、欠場の読みの失敗（展示後の形ではカードの中の枠にまとめる） */
 function TopNotes({ raceId, w1, inCaution, absent, absentFailed, applied, status }) {
   return (
     <>
       {!absent.has(1) && <OuterAlertOneWin raceId={raceId} ai={edge(w1)} aiWidth={Math.round(w1 * 100)} inCaution={inCaution} live={applied} />}
-      {status === "off" && absentFailed && <AbsentError />}
+      {status === "off" && absentFailed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
     </>
   );
 }
@@ -388,7 +378,7 @@ function ResultLine({ res, hit, rankText, total }) {
 
 export default function OuterAlertPredictionCards({ raceId, raceStartTime = null, players = [], result = null, inCaution = null, weather }) {
   const state = useRaceRow(raceId);
-  const { row, applied, status, closed, live, absent, absentFailed, loading, stage, retry } = useOuterAlertLive({ raceId, raceStartTime, morning: state.row, result });
+  const { row, applied, status, closed, live, basics, absent, absentFailed, loading, stage, retry } = useOuterAlertLive({ raceId, raceStartTime, morning: state.row, result });
   // 欠場の読みを待ってから出す（先に出すと、欠場の艇のアラートと数字が出てから消える）
   if (state.status === "loading" || loading) return null;
   if (state.status === "error")
@@ -410,7 +400,8 @@ export default function OuterAlertPredictionCards({ raceId, raceStartTime = null
   const badge = <OuterAlertBadgeCard {...alertProps} />;
   return (
     <>
-      <OuterAlertLiveCard {...{ raceId, status, closed, live, players, weather, stage, retry }} morning={state.row} alert={<InCardAlert absentFailed={absentFailed} {...alertProps} />} />
+      <OuterAlertLiveCard {...{ raceId, status, closed, live, basics, absent, players, weather, stage, retry }} morning={state.row} alert={<OuterAlertBadgeCard {...alertProps} inCard />}
+        preAlert={<OuterAlertBadgeCard row={state.row} players={players} live={null} absent={absent} inCard />} />
       {/* PC の一番上: 1号艇の1着の AI の見込みと過去の類似レースの割合（B1、1200px 未満は出さない） */}
       <TopNotes {...{ raceId, w1, inCaution, absent, absentFailed, applied, status }} />
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}
