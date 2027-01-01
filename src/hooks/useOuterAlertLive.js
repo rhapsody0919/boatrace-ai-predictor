@@ -59,13 +59,21 @@ function useAbsentWhenOff(raceId, enabled) {
   return { boats: own ? state.boats : NONE, loading: !own, failed: own && Boolean(state.failed) };
 }
 
-/** 展示後の行と、欠場の艇と展示が始まったか（展示の値は控えがあればそれを使う） */
+/**
+ * 展示後の行と、欠場の艇と展示が始まったか（展示の値は控えがあればそれを使う）。
+ * 片方の失敗でもう片方を捨てない: 欠場が読めていれば、展示後の行が読めなくても欠場の艇は外す
+ */
 async function fetchLive(raceId) {
-  const [live, basics] = await Promise.all([getOuterAlertLive(raceId), getRaceExhibitionBasics(raceId)]);
+  const [live, basics] = await Promise.allSettled([getOuterAlertLive(raceId), getRaceExhibitionBasics(raceId)]);
+  if (live.status === "rejected") console.error("展示後の AI予想を読み込めませんでした:", live.reason);
+  if (basics.status === "rejected") console.error("欠場の情報を読み込めませんでした:", basics.reason);
+  const rows = basics.value ?? [];
   return {
-    live,
-    absent: absentOf(basics),
-    started: basics.some((r) => r.time != null || r.st != null),
+    status: live.status === "rejected" || basics.status === "rejected" ? "error" : "ok",
+    live: live.value ?? null,
+    absent: absentOf(rows),
+    absentFailed: basics.status === "rejected",
+    started: rows.some((r) => r.time != null || r.st != null),
   };
 }
 
@@ -79,12 +87,7 @@ function useLiveFetch(raceId, raceStartTime) {
   useEffect(() => {
     if (!enabled) return undefined;
     let alive = true;
-    fetchLive(raceId)
-      .then((got) => alive && setState({ raceId, status: "ok", ...got, closed: isClosed(raceId, raceStartTime) }))
-      .catch((error) => {
-        console.error("展示後の AI予想を読み込めませんでした:", error);
-        if (alive) setState({ raceId, status: "error", closed: isClosed(raceId, raceStartTime) });
-      });
+    fetchLive(raceId).then((got) => alive && setState({ raceId, ...got, closed: isClosed(raceId, raceStartTime) }));
     return () => {
       alive = false;
     };
@@ -106,7 +109,7 @@ export function useOuterAlertLive({ raceId, raceStartTime, morning, result }) {
   const off = useAbsentWhenOff(raceId, state.status === "off");
   const absent = state.absent ?? off.boats;
   const loading = state.status === "loading" || off.loading;
-  const rest = { closed, loading, absentFailed: off.failed, row: morning, applied: false, live: null, absent, retry: state.retry };
+  const rest = { closed, loading, absentFailed: Boolean(state.absentFailed || off.failed), row: morning, applied: false, live: null, absent, retry: state.retry };
   if (state.status !== "ok" || !morning) return { ...rest, status: state.status, stage: "wait" };
   const live = absent.size > 0 ? null : state.live;
   const { row, applied } = liveMergedRow(morning, live);
