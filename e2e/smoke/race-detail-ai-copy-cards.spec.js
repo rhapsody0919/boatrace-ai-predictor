@@ -78,6 +78,8 @@ test.describe("AI用にコピー: 目的のカード", () => {
 
   test("カードを押すとすぐその相談の文がコピーされ、カードが「コピー済み」になり、ページ末尾のボタンも同じ相談になる", async ({ page }) => {
     await openRace(page);
+    // 上の龍神ヒントは、読み終わると高さが変わる。読み込み中に位置を控えると、コピーと無関係に scrollY が動く
+    await expect(page.locator(".race-hint--loading")).toHaveCount(0, { timeout: 30000 });
     await card(page, "展開の相談").scrollIntoViewIfNeeded();
     const scrollBefore = await page.evaluate(() => window.scrollY);
     await card(page, "展開の相談").click();
