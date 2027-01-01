@@ -129,7 +129,7 @@ function helpText({ raceId, weather, live, data }) {
   return keys.map((k) => word(k, { lapLabel, race: Number(raceId.slice(-2)) - 1 })).join("。");
 }
 
-const PART_LABELS = { entryRows: "展示進入", original: "オリジナル展示", prevRanks: "前走・前々走の順位" };
+const PART_LABELS = { entryRows: "展示進入", original: "オリジナル展示", prevRanks: "前走と前々走の順位" };
 const partNames = (names) => Object.keys(PART_LABELS).filter((n) => names.includes(n)).map((n) => PART_LABELS[n]).join("・");
 
 /** 展示の表に足りない項目。返っていない物は「読み込み中」、失敗だけ失敗と書く */
@@ -169,7 +169,7 @@ function Exhibition({ raceId, players, weather, live, closed, data, basics, aler
       <div>
         <Fragment key="table">
           <h4>{word("time")}</h4>
-          <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} hasPrev={![...data.late, ...data.failed].includes("prevRanks")} />
+          <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} hasPrev={data.started && ![...data.late, ...data.failed].includes("prevRanks")} />
           <KeyValues rows={story.facts} />
           {notes}
         </Fragment>
