@@ -126,6 +126,9 @@ export const BACKFILL_JOB_DEFS = Object.freeze({
 
 // DB の中の集計で外部サイトへの通信の無い daily の job（registry.js の SCRAPE_JOBS に展開する。大きさの上限のため移した）
 export const DB_AGG_JOB_DEFS = Object.freeze({
+  // 「人気と実際の勝ち数」の選手×日の数（racer_popularity_daily、マイグレーション 246）。外部サイトへの通信は無い。実装: scripts/lib/racerPopularityRecordJob.js
+  racer_popularity_record: { kind: "daily", targetTimeJst: "08:20", leaseSec: 300, maxDurationSec: 300 },
+
   // 選手ページの回収率の全国の基準（racer_boat_return_baseline、docs/design/racer-return-baseline/db-draft.md）。
   // 外部サイトへの通信は無く、数えるのは SQL 側（RPC compute_racer_boat_return_baseline）。730日の窓を月ごとに約25回呼ぶ。
   // 1回の所要時間は未検証（適用前に1か月分を EXPLAIN ANALYZE で測る）。実装: scripts/lib/racerBoatReturnBaselineJob.js
