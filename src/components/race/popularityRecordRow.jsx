@@ -12,10 +12,13 @@ import "./popularityRecordRow.css";
 // 左の項目名の下の補足。375px の列では「なら」を落とさず2行に割る
 const expectedNote = (
   <>
+    {/* i18n-allow: 日本語の画面だけで描く */}
     <span className="drt-label-full">(人気どおりなら)</span>
     <span className="drt-label-short">
+      {/* i18n-allow: 日本語の画面だけで描く */}
       ( )は人気
       <br />
+      {/* i18n-allow: 日本語の画面だけで描く */}
       どおりなら
     </span>
   </>
@@ -37,6 +40,7 @@ export function usePopularityRows({ players, raceId, mine }) {
     band: failed ? (
       <InlineFetchError message="人気と実際: 読み込めませんでした" onRetry={reload} />
     ) : (
+      // i18n-allow: 日本語の画面だけで描く
       view?.counted === false && <p className="drt-note">人気と実際: 集計前</p>
     ),
   };
@@ -62,6 +66,7 @@ function buildPopularityRows(view) {
         <span className="drt-value popularity-row">
           <span>{r[actual]}</span>
           <span className="drt-sub drt-nige-national">({r[expected].toFixed(1)})</span>
+          {/* i18n-allow: 日本語の画面だけで描く */}
           {withRuns && <span className="drt-sub">{r.runs}走</span>}
         </span>
       );
