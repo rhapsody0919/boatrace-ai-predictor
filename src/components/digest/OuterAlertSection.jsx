@@ -208,33 +208,38 @@ function NoneMessage({ live }) {
 }
 
 
-/** 朝のアラートが0件の日。全部が欠場で外れた日は件数を出し、「基準を超えた艇がいませんでした」と言わない */
-function NoneBody({ live, dropped, compact }) {
+/** 朝のアラートが0件の日。全部が欠場・中止で外れた日は件数を出し、「基準を超えた艇がいませんでした」と言わない */
+function NoneBody({ live, dropped, cancelled, compact }) {
   // トップは展示後に付いた艇を件数に数えないので、朝が0件の日も件数を出して入口の行と対にする
   const addedOnTop = compact && live?.liveOnlyCount > 0;
-  if (dropped === 0 && !addedOnTop) return <NoneMessage live={live} />;
+  if (dropped + cancelled === 0 && !addedOnTop) return <NoneMessage live={live} />;
   return (
-    <p className="outer-alert__count">
-      <b>{countHead(live)} 0件</b>
-    </p>
+    <>
+      <p className="outer-alert__count">
+        <b>{countHead(live)} 0件</b>
+      </p>
+      {cancelled > 0 && <p className="outer-alert__live-source">中止のレースのアラート {cancelled}件（一覧と件数から除く）</p>}
+    </>
   );
 }
 
-function TodayCard({ compact, mobile = false, dropped, absentFailed = false, ...morning }) {
+function TodayCard({ compact, mobile = false, dropped, cancelled = 0, absentFailed = false, ...morning }) {
   const live = useLiveDayAlerts({ detail: !compact });
   const { items, entries, finish, merged } = mergeLive(live, compact, morning);
   const fold = useMobileFold(mobile);
   const nowHHMM = getNowHHMMJST();
   const split = splitByDeadline(items, nowHHMM);
   const done = judgeAlerts(split.closed, finish);
-  const phase = alertPhase({ count: items.length, openCount: split.open.length, nowHHMM });
+  // 外した理由がある日は、朝の時刻でも「朝に出ます」と言わない
+  const removed = items.length === 0 && (dropped?.total ?? 0) + cancelled > 0;
+  const phase = removed ? "none" : alertPhase({ count: items.length, openCount: split.open.length, nowHHMM });
   return (
     <section className="outer-alert__card" data-testid="outer-alert-today">
       <h2>
         外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${OUTER_ALERT_HELP}${DETAIL_EXPLANATION}` : OUTER_ALERT_HELP}${racerLabelNote()}`} />
       </h2>
       {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
-      {phase === "none" && <NoneBody live={live} dropped={dropped?.total ?? 0} compact={compact} />}
+      {phase === "none" && <NoneBody live={live} dropped={dropped?.total ?? 0} cancelled={cancelled} compact={compact} />}
       {(phase === "upcoming" || phase === "closed") && (
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} />
       )}
@@ -252,7 +257,7 @@ export function OuterAlertTodayPart() {
   if (data.status === "error") return <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />;
   return (
     <div className="outer-alert">
-      <TodayCard items={data.items} entries={data.entries} finish={data.finish} dropped={data.dropped} absentFailed={data.absentFailed} compact={false} />
+      <TodayCard items={data.items} entries={data.entries} finish={data.finish} dropped={data.dropped} cancelled={data.cancelled} absentFailed={data.absentFailed} compact={false} />
     </div>
   );
 }
@@ -375,7 +380,7 @@ function TodayAiPicks({ data, compact, mobile }) {
       {data.absentFailed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
       {data.status === "loading" && <div aria-busy="true" className="ai-picks__wait" />}
       {data.status === "ok" && items.length === 0 && (
-        <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? PICKS_BEFORE_READY : PICKS_NONE}</p>
+        <p className="outer-alert__empty" data-testid="ai-picks-empty">{data.predicted === 0 && isBeforeReady(nowHHMM) ? PICKS_BEFORE_READY : PICKS_NONE}</p>
       )}
       {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} allInDom={!compact} first={mobile ? MOBILE_PICKS_OPEN : PICKS_TOP_OPEN} />}
       {data.status !== "loading" && (
@@ -409,7 +414,7 @@ export default function OuterAlertSection({ compact = false }) {
           items={data.items}
           entries={data.entries}
           finish={data.finish}
-          dropped={data.dropped} absentFailed={data.absentFailed}
+          dropped={data.dropped} cancelled={data.cancelled} absentFailed={data.absentFailed}
           compact={compact}
           mobile={mobile}
         />
