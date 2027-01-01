@@ -129,7 +129,7 @@ function helpText({ raceId, weather, live, data }) {
   return keys.map((k) => word(k, { lapLabel, race: Number(raceId.slice(-2)) - 1 })).join("。");
 }
 
-const PART_LABELS = { entryRows: "展示進入", original: "オリジナル展示", prevRanks: "前走・前々走の順位" };
+const PART_LABELS = { entryRows: "展示進入", original: "オリジナル展示", prevRanks: "前走と前々走の順位" };
 const partNames = (names) => Object.keys(PART_LABELS).filter((n) => names.includes(n)).map((n) => PART_LABELS[n]).join("・");
 
 /** 展示の表に足りない項目。返っていない物は「読み込み中」、失敗だけ失敗と書く */
@@ -169,7 +169,7 @@ function Exhibition({ raceId, players, weather, live, closed, data, basics, aler
       <div>
         <Fragment key="table">
           <h4>{word("time")}</h4>
-          <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} hasPrev={![...data.late, ...data.failed].includes("prevRanks")} />
+          <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} hasPrev={data.started && ![...data.late, ...data.failed].includes("prevRanks")} />
           <KeyValues rows={story.facts} />
           {notes}
         </Fragment>
@@ -205,14 +205,18 @@ function Waiting({ stage, alert }) {
 }
 
 /** 展示後の行と直前情報の読みの失敗は、1つの枠とボタンにまとめる */
-function ReadError({ status, basics, retry }) {
-  if (!basics) return <InlineFetchError message="展示後の予想・展示の値・欠場の情報を読み込めませんでした" onRetry={retry} />;
-  return status === "error" ? <InlineFetchError message="展示後の予想を読み込めませんでした" onRetry={retry} /> : null;
+function ReadError({ status, basics, retry, busy }) {
+  const button = { onRetry: retry.run, busyLabel: busy ? word("loading") : null };
+  if (!basics) return <InlineFetchError message="展示後の予想・展示の値・欠場の情報を読み込めませんでした" {...button} />;
+  return status === "error" ? <InlineFetchError message="展示後の予想を読み込めませんでした" {...button} /> : null;
 }
 
 function Card(props) {
-  const { raceId, status, closed, live, morning, basics, absent, players, weather, stage, retry, alert, data } = props;
+  const { raceId, closed, live, morning, absent, players, weather, stage, retry, alert, data } = props;
   const loading = data.status === "loading";
+  // 読み終えるまでの data.basics は今の表示の物。読めなかった形から戻る時は null のまま（1つの枠を残す）
+  const basics = loading ? props.basics : data.basics;
+  const status = basics ? props.status : "error";
   const after = status === "after";
   return (
     <section className="oapc-card oalv" data-testid="oalv" aria-busy={loading}>
@@ -220,7 +224,7 @@ function Card(props) {
         {word("title")}
         <TermHintButton termKey="outerAlertLive" explanation={helpText({ raceId, weather, live: after ? live : null, data })} />
       </h3>
-      <ReadError {...{ status, basics, retry }} />
+      <ReadError {...{ status, basics, retry }} busy={retry.busy || (data.hold && !basics)} />
       {loading ? (
         <Waiting stage={stage} alert={alert} />
       ) : (

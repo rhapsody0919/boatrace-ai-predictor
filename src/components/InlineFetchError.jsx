@@ -11,7 +11,8 @@
 import { useTranslation } from "react-i18next";
 import "./InlineFetchError.css";
 
-function InlineFetchError({ message = null, onRetry = null }) {
+/** busyLabel がある間は、ボタンをその字にして押せなくする（枠はそのまま） */
+function InlineFetchError({ message = null, onRetry = null, busyLabel = null }) {
   const { t } = useTranslation();
   return (
     <div className="inline-fetch-error" role="alert">
@@ -23,8 +24,10 @@ function InlineFetchError({ message = null, onRetry = null }) {
           type="button"
           className="inline-fetch-error__retry"
           onClick={onRetry}
+          disabled={Boolean(busyLabel)}
+          aria-busy={Boolean(busyLabel)}
         >
-          {t("pitReport.retry")}
+          {busyLabel ?? t("pitReport.retry")}
         </button>
       )}
     </div>

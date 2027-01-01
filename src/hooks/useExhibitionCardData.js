@@ -59,8 +59,12 @@ async function fetchCardData(raceId, players, started) {
   };
 }
 
+// 直前情報が読めていない間は、3つとも読まない（「読んで空だった」ではなく、まだ）
+const NOT_READ = Promise.resolve({ data: { ...EMPTY, late: [], failed: [] }, rest: [] });
+
 /** arrived は展示後の行が届いたか。届いた時と読み直しの時に控えを捨てて読み直す */
 export function useExhibitionCardData(raceId, players, arrived, basics, enabled) {
+  const has = Boolean(basics);
   const started = Boolean(basics?.some((r) => r.time != null));
   const [state, setState] = useState({ status: "loading" });
   const [retries, setRetries] = useState(0);
@@ -71,24 +75,24 @@ export function useExhibitionCardData(raceId, players, arrived, basics, enabled)
     let alive = true;
     // 展示が始まった時も、展示の前の控え（進入・まわり足が空）を捨てる
     if (arrived || started || retries > 0) dropExhibitionCardCache(raceId);
-    fetchCardData(raceId, players, started).then(({ data, rest }) => {
+    (has ? fetchCardData(raceId, players, started) : NOT_READ).then(({ data, rest }) => {
       if (!alive) return;
-      setState({ raceId, status: "ok", basics, started, arrived, ...data });
+      setState({ raceId, status: "ok", basics, has, started, arrived, ...data });
       for (const read of rest) read.then((part) => alive && setState((prev) => withPart(prev, part)));
     });
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [raceId, key, arrived, retries, started, enabled]);
+  }, [raceId, key, arrived, retries, has, started, enabled]);
   const reload = () => {
     // 表は残し、失敗していた項目はすぐ読み込み中にする
     setState((prev) => ({ ...prev, late: [...prev.late, ...prev.failed], failed: [] }));
     setRetries((n) => n + 1);
   };
   if (state.raceId !== raceId) return { status: "loading" };
-  // 展示が始まった直後は、読み終えるまで前の basics を返し、1回で差し替える。
+  // 展示が始まった直後と、直前情報が読めるようになった直後は、読み終えるまで前の basics を返し、1回で差し替える。
   // hold は、展示の前の形（朝の見込み）も残すか。展示後の値をもう出していれば戻さない
-  const pending = started && !state.started;
+  const pending = (has && !state.has) || (started && !state.started);
   return { ...state, basics: pending ? state.basics : basics, hold: pending && !state.arrived, reload };
 }
