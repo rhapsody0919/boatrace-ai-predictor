@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4177,
+    "sourceFiles": 4178,
     "filesWithAccess": 396,
-    "tableReaders": 1159,
+    "tableReaders": 1160,
     "tableWriters": 230,
     "rpcCallers": 72,
     "nameMentions": 367,
@@ -1734,6 +1734,12 @@
         },
         {
           "ref": "src/services/predictionQueries5.js:80",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries6.js:67",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
