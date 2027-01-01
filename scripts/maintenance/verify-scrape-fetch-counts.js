@@ -19,6 +19,7 @@ for (const outcome of ["skipped_have_data", "skipped_not_target", "skipped_other
 const expectedPaths = {
   odds: ["oddstf", "odds2tf", "oddsk", "odds3t", "odds3f"],
   odds_final: ["oddstf", "odds2tf", "oddsk", "odds3t", "odds3f"],
+  odds_near: ["odds3t"],
   exhibition: ["beforeinfo"], result: ["raceresult"], race_info: ["racelist"],
   pcexpect: ["pcexpect"], pit_reports: ["pitreport"],
   boatcast_oriten: ["/txt/{jo}/bc_oriten_{YYYYMMDD}_{jo}_{RR}.txt"], pseudo: [],
