@@ -7,7 +7,7 @@ import { getOuterAlertLiveDay } from "../services/predictionQueries6.js";
 import { isOuterAlertLiveEnabled } from "../config/featureFlags";
 import { getTodayJST } from "../utils/dateUtils";
 
-const EMPTY = { on: new Map(), versions: new Map(), liveOnlyCount: 0, items: [], entries: new Map(), finish: new Map() };
+const EMPTY = { on: new Map(), noCalc: new Set(), versions: new Map(), liveOnlyCount: 0, items: [], entries: new Map(), finish: new Map() };
 
 export function useLiveDayAlerts({ detail = true } = {}) {
   const date = getTodayJST();

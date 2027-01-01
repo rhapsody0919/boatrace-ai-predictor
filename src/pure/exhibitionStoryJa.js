@@ -77,7 +77,6 @@ export const TEXT = Object.freeze({
   noAlert: () => "5・6号艇アラート",
   liveSource: () => PERIOD,
   adult: () => "舟券の投票は、日本国内に住む20歳以上の方だけができます。",
-  liveOnlyHead: (p) => `展示後に付いたアラート ${p.n}件`,
   helpRank: () => "順位: 6艇の中",
   helpMeasured: (p) => `まわり足・${p.lapLabel}: 各場の独自計測`,
   helpMorning: () => "朝の予想：出走表から計算",

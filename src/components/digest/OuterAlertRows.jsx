@@ -8,40 +8,44 @@ import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
 import RacerLabelBundle from "../racer/RacerLabelBundle.jsx";
 import { useRacerLabelsByRow } from "../../hooks/useRacerLabelsByRow.js";
-import OuterAlertMarks, { ValueTag } from "../race/OuterAlertMarks.jsx";
+import OuterAlertMarks, { NoCalcMark, ValueTag } from "../race/OuterAlertMarks.jsx";
 import "../race/OuterAlertMarks.css";
 import { alertKey } from "../../pure/outerAlertLiveDay.js";
-import { liveRecordRows } from "../../pure/exhibitionStory.js";
-import { LIVE_ALERT_BASE, liveRecordOf } from "../../pure/outerAlertLiveView.js";
-import { say } from "../../pure/exhibitionStoryJa.js";
 import { alertResultLabel as resultLabel, PAST_LABEL, pct } from "../../pure/outerAlert.js";
 
 const fmt = (n) => n.toLocaleString("ja-JP");
 // 展示後の判定を出している間は、朝の実績の呼び名に「朝の」を付ける（出していない間は付けない）
 const MORNING_PAST_LABEL = PAST_LABEL.replace("過去の", "過去の朝の");
 
-/** 展示後にアラートの付いた艇の行の下の段。展示後の判定の過去の成績と、比べる相手 */
-function LivePast({ record, boat }) {
-  const [mine, all] = liveRecordRows(record, LIVE_ALERT_BASE, boat);
-  return (
-    <>
-      {say(mine.label)} <span className="outer-alert__nw">{say(mine.count)}</span>{" "}
-      <span className="outer-alert__nw">
-        {say(all.label)} {say(all.value)}
-      </span>
-    </>
-  );
-}
-
-/** 行の右の大きな割合。展示後に付いた艇は展示後の成績、朝の実績が無い行は空 */
-function RowPct({ it, past, liveOn, record }) {
-  const live = record && say(liveRecordRows(record, LIVE_ALERT_BASE, it.boat)[0].value);
-  const text = liveOn ? live : past && pct(past.hit, past.n);
+/** 行の右の大きな割合。朝の実績の割合（展示後の成績は一覧の下に1回だけ出す） */
+function RowPct({ past }) {
+  const text = past && pct(past.hit, past.n);
   return text ? <b className="outer-alert__pct">{text}</b> : null;
 }
 
-/** 行の右の割合（結果が出た行は着）、下の段の過去の実績、朝と展示後の印 */
-function RowFigures({ it, past, result, liveOn, record, label }) {
+/**
+ * 展示後の判定を出している間の、展示の前の行の実績。大きい数字は今日のその艇の見込みに読めるので、呼び名と同じ小さい字にする。
+ * 呼び名の（）と数字の塊は途中で折らない
+ */
+function QuietPast({ label, past }) {
+  const [head, tail] = label.split("（");
+  const cut = head.lastIndexOf("の") + 1; // 「（…）」だけの行にしないよう、直前の語と一緒に折る
+  return (
+    <small className="outer-alert__past">
+      {head.slice(0, cut)}
+      <span className="outer-alert__nw">
+        {head.slice(cut)}（{tail}
+      </span>{" "}
+      <span className="outer-alert__nw">
+        {pct(past.hit, past.n)}（{fmt(past.n)}件中{fmt(past.hit)}件）
+      </span>
+    </small>
+  );
+}
+
+/** 行の右の割合（結果が出た行は着）、下の段の過去の実績、朝と展示後の印。quiet は展示後の判定を出している間の展示の前の行 */
+function RowFigures({ it, past, result, liveOn, noCalc, label, morning }) {
+  const quiet = morning && !result;
   return (
     <>
       <span className="outer-alert__fig">
@@ -51,27 +55,24 @@ function RowFigures({ it, past, result, liveOn, record, label }) {
             {result.text}
           </span>
         ) : (
-          <RowPct {...{ it, past, liveOn, record }} />
+          !quiet && <RowPct past={past} />
         )}
       </span>
       {/* 呼び名は行の下の段（右の列に入れると選手名が折れる） */}
-      {past && (
+      {past && quiet && <QuietPast label={label} past={past} />}
+      {past && !quiet && (
         <small className="outer-alert__past">
           {label} {result ? pct(past.hit, past.n) : <span className="outer-alert__nw">{fmt(past.n)}件中{fmt(past.hit)}件</span>}
         </small>
       )}
-      {liveOn && record && !result && (
-        <small className="outer-alert__past">
-          <LivePast record={record} boat={it.boat} />
-        </small>
-      )}
       {liveOn !== null && <OuterAlertMarks morningOn={it.past !== null} liveOn={liveOn} />}
+      {noCalc && <NoCalcMark />}
     </>
   );
 }
 
 /** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
-export function AlertRow({ it, entries, result = null, labels = [], liveOn = null, liveRecord, morning = false, morningTag = false }) {
+export function AlertRow({ it, entries, result = null, labels = [], liveOn = null, noCalc, morning = false, morningTag = false }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const tab = result ? "result" : "aiPrediction";
@@ -104,7 +105,7 @@ export function AlertRow({ it, entries, result = null, labels = [], liveOn = nul
           </span>
           <RacerLabelBundle labels={labels} flat />
         </span>
-        <RowFigures {...{ it, past, result, liveOn, label }} record={liveRecord} />
+        <RowFigures {...{ it, past, result, liveOn, noCalc, label }} morning={morning} />
       </Link>
     </li>
   );
@@ -123,8 +124,8 @@ export function AlertList({ items, entries, finish = null, live = null }) {
           result={finish && resultLabel(it, finish)}
           labels={labels.get(`${it.race_id}:${it.boat}`)}
           liveOn={live?.on.get(alertKey(it.race_id, it.boat)) ?? null}
+          noCalc={live?.noCalc.has(it.race_id) ?? false}
           morning={live !== null}
-          liveRecord={liveRecordOf(live?.versions.get(it.race_id))}
         />
       ))}
     </ol>
