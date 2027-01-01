@@ -34,7 +34,7 @@ export default function OuterAlertDroppedNote({ dropped, failed = false }) {
     <>
       {failed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
       <Line head="欠場で外したアラート" items={dropped?.own ?? []} />
-      <Line head="欠場のレースのアラート" items={dropped?.race ?? []} />
+      <Line head="ほかの艇の欠場で外したアラート" items={dropped?.race ?? []} />
     </>
   );
 }

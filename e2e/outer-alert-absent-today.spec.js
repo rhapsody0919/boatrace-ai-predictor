@@ -38,7 +38,7 @@ test("/today: ほかの艇の欠場が結果に入ってレースごと外れた
   await serve(page, { live: false, absentBoat: 2 });
   await page.route("**/rest/v1/race_start_timings*", (route) => route.fulfill({ json: [{ race_id: RACE_ID, boat_number: 2, finish_mark: "欠" }] }));
   await page.goto("/today");
-  await expect(today(page)).toContainText("欠場のレースのアラート 1件（津5R 6号艇）", { timeout: 30000 });
+  await expect(today(page)).toContainText("ほかの艇の欠場で外したアラート 1件（津5R 6号艇）", { timeout: 30000 });
   await expect(today(page).locator(".outer-alert__count b")).toHaveText("アラート 0件");
   await expect(today(page)).not.toContainText("今日はアラートのレースがありません");
 });
