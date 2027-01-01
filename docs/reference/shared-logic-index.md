@@ -131,7 +131,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/outerAlertLiveFeatures.js` | 5・6号艇アラート（AI予想）を展示の後・締切前に出し直すときの、木に入れる特徴量の組み立て（研究の版 (c')）。 | exhibitionColumns, previousRaceWeatherColumns, lateColumns, firstStageMatrix, MORNING_COLS ほか4件 |
 | `src/pure/outerAlertLiveStages.js` | 2着の段（条件: 1着の艇）・3着の段（条件: 1着と2着の艇）の木の行を作る。研究 cond_model.py の stage_feats（use_pm=Tr… | stageColumnNames, stageRows, REL_COLS |
 | `src/pure/outerAlertLiveTrifecta.js` | 締切前の再予想（5・6号艇アラート、ADR-0117）の木の評価と3連単120組の組み立て。研究 cond_model.py の | winProbabilities, conditionalProbabilities, trifectaProbabilities |
-| `src/pure/outerAlertLiveView.js` | 展示の後に計算し直した AI 予想（outer_alert_live、ADR-0117「画面」）を画面に出すときの組み立て（純粋関数）。 | liveMergedRow, liveAlertOn, liveMarks, LIVE_ALERT_LINES, LIVE_ALERT_RECORD ほか3件 |
+| `src/pure/outerAlertLiveView.js` | 展示の後に計算し直した AI 予想（outer_alert_live、ADR-0117「画面」）を画面に出すときの組み立て（純粋関数）。 | liveMergedRow, liveAlertOn, liveMarks, LIVE_ALERT_LINES, LIVE_ALERT_RECORD ほか4件 |
 | `src/pure/outerAlertPhase.js` | トップと /today の「外枠が絡みやすいレース」「今日走る新人」が、いまの時刻と件数でどの面を出すか。 | alertPhase, rookiePhase, PREDICTION_READY_HHMM, isBeforeReady |
 | `src/pure/outerAlertRookie.js` | AI予想タブの新人の行の下に出す事実の1行（spec FR-4、オーナー決定 2026-12-10「事実の1行＋注」、 | rookieFactLine |
 | `src/pure/outerAlertRookieToday.js` | トップと /today の「今日走る新人」の組み立て（spec FR-2、承認モック4版の2）。材料は rookie_daily の今日の行（前日までの記録）、 | lastMonths, debutSpan, monthlySeries, listRookiesToday, rookieResultLabel ほか1件 |
@@ -965,4 +965,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 916 ファイル / export 4841 件。
+対象 916 ファイル / export 4842 件。
