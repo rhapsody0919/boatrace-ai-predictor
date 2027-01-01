@@ -190,6 +190,7 @@ for (const [make, expected] of [
   [failOn("npm", "Command failed: npm ci"), /npm ci/],
   [failOn("/bin/cp", "cp: x: No space left on device"), /No space/],
   [failOn("/bin/cp", "disk full", "ENOSPC"), /disk full/],
+  [failOn("/bin/cp", "spawnSync /bin/cp ENOBUFS", "ENOBUFS"), /ENOBUFS/],
 ]) {
   const { io, commands } = make(manifests());
   assert.throws(() => install(io), expected);

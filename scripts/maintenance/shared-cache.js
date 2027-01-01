@@ -74,11 +74,14 @@ export function mustSucceed(work) {
   }
 }
 
-/** 共有を諦めて作業ツリーに直に作ってよい失敗か。容量不足は、直に作ると更に書くので不可 */
+/**
+ * 共有を諦めて作業ツリーに直に作ってよい失敗か。容量不足は、直に作ると更に書くので不可。
+ * cp の標準エラーが約1MB を超えると ENOBUFS になって理由が読み切れないので、これも不可
+ */
 export const canFallBack = (error) =>
   !error.noFallback &&
-  error.code !== "ENOSPC" &&
-  !/No space left on device/.test(error.message);
+  !["ENOSPC", "ENOBUFS"].includes(error.code) &&
+  !/No space left on device/.test(`${error.message}\n${error.stderr ?? ""}`);
 
 /** cp -c は複製できないと黙って通常のコピーになるので、先に macOS と同じボリュームを確かめる */
 export const canClone = (from, to, io) =>
