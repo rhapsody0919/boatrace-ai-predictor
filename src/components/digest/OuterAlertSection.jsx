@@ -15,6 +15,7 @@ import TermHintButton from "../race/TermHintButton.jsx";
 import { ValueTag } from "../race/OuterAlertMarks.jsx";
 import "../race/OuterAlertMarks.css";
 import { AlertList, AlertRow } from "./OuterAlertRows.jsx";
+import { AllBoats, hasLiveRecord, LiveSource } from "./OuterAlertLiveRecord.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
 import TodayFold from "./TodayFold";
@@ -24,9 +25,6 @@ import { useMinWidth } from "../../hooks/useMinWidth.js";
 import { useLiveDayAlerts } from "../../hooks/useLiveDayAlerts.js";
 import { alertKey } from "../../pure/outerAlertLiveDay.js";
 import { say } from "../../pure/exhibitionStoryJa.js";
-import { liveRecordRows } from "../../pure/exhibitionStory.js";
-import { LIVE_ALERT_BASE, liveRecordOf } from "../../pure/outerAlertLiveView.js";
-import DatedText from "../race/DatedText.jsx";
 import { isOuterAlertLiveEnabled } from "../../config/featureFlags";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
@@ -46,8 +44,6 @@ import "./OuterAlertSection.css";
 const FIRST_OPEN = 6; // 同じ /today のイン崩れの一覧と同じ件数
 const TOP_OPEN = 3; // トップは締切の近い3件と /today への入口（オーナー 2026-12-10「質問3は b」）
 const MOBILE_PICKS_OPEN = 2; // トップのスマホの AI予想で最初に見せる件数（オーナー 2026-12-25、案A）
-// 全国の全レースの3着内の割合（研究の確認の期 2024-01-01〜2025-12-02、新人の艇を除く。帯の実績と同じ期間）
-const BASE_TOP3 = { 5: "38%", 6: "30%" };
 // 見出しの「?」の中身（仕組みは pure/outerAlertBands.js）。/today は過去の期間と外すレースも添える
 const DETAIL_EXPLANATION = "過去の成績は2024年1月〜2025年12月2日。欠場・中止になったレースは一覧と結果から外します。アラートは全国の全レースの上位約6〜7%に付きます。";
 
@@ -127,13 +123,6 @@ const withName = (it, entries, live) =>
 /** 展示後の判定がある時は、展示後に付いた艇の件数と対になるように「朝のアラート」と書く */
 const countHead = (live) => (live ? "朝のアラート" : "アラート");
 
-/** 一覧の下の成績の版: 展示後にありの行が全部同じ知っている版の時だけ。知らない版や版が混じる時は null（どの行の成績か言えない） */
-function shownVersion(live) {
-  const versions = new Set([...live.on].filter(([, on]) => on).map(([key]) => live.versions.get(key.split(":")[0])));
-  const [version] = versions;
-  return versions.size === 1 && liveRecordOf(version) ? version : null;
-}
-
 /** 朝と展示後だけの艇を、締切順の1つの一覧にする。旗が切れている時・トップは朝の一覧のまま */
 function mergeLive(live, compact, { items, entries, finish }) {
   if (!live || compact || !(live.liveOnlyCount > 0)) return { items, entries, finish, merged: false };
@@ -194,46 +183,6 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
   );
 }
 
-/** 比べる相手: 全国の全レースのその艇番の3着以内 */
-function AllBoats() {
-  return (
-    <>
-      全部の5号艇の3着以内 {BASE_TOP3[5]}・<span className="outer-alert__nw">6号艇 {BASE_TOP3[6]}</span>
-    </>
-  );
-}
-
-/** 展示後の成績と、その期間と条件。展示後にありの行がある時だけ1回 */
-function LiveSource({ live }) {
-  const record = liveRecordOf(shownVersion(live));
-  if (!record) return null;
-  // 期間の行は「新人の艇を除く」の前で折る
-  const [period, rookie] = say({ key: "liveSource" }).split("・新人");
-  return (
-    <>
-      <div className="outer-alert__live-source">
-        <p>{say({ key: "pastLive" })}</p>
-        {/* 艇ごとに1行。数字の塊は折らない */}
-        {[5, 6].map((boat) => {
-          const [mine] = liveRecordRows(record, LIVE_ALERT_BASE, boat);
-          return (
-            <p key={boat}>
-              {boat}号艇 <span className="outer-alert__nw">{say(mine.value)}（{say(mine.count)}）</span>
-            </p>
-          );
-        })}
-      </div>
-      <p className="outer-alert__live-source">
-        <DatedText text={`${period}・`} />
-        <span className="outer-alert__nw">新人{rookie}</span>
-      </p>
-      <p className="outer-alert__live-source">
-        <AllBoats />
-      </p>
-    </>
-  );
-}
-
 /** 朝は付かず展示後に付いた艇。件数と成績は朝のアラートの物なので混ぜない。締切の後は着を出す。トップは入口だけ */
 function LiveOnly({ live, nowHHMM, compact, morningNone }) {
   if (live?.failed) return <InlineFetchError message="展示後のアラートを読み込めませんでした" />;
@@ -248,8 +197,6 @@ function LiveOnly({ live, nowHHMM, compact, morningNone }) {
     </div>
   );
 }
-
-const hasLiveRecord = (live, phase) => live !== null && phase !== "notReady" && liveRecordOf(shownVersion(live)) !== null;
 
 /** 朝の予想の後に、展示後だけの艇と展示後の成績の期間。旗が切れていれば何も出さない */
 function LiveSection({ live, nowHHMM, compact, phase }) {
