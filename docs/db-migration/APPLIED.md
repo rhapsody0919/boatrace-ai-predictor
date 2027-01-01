@@ -284,4 +284,5 @@
 | 244 | 244_slit_course_board_cache.sql | 適用済み（2026-12-22、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/51013027970、sha256: `af184c9f88341792…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | 246 | 246_racer_popularity_record.sql | 適用済み（2027-01-01、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/53099260623、sha256: `23fb9dce57b2e631…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | 247 | 247_race_odds_near.sql | 適用済み（2027-01-01、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/53147271630、sha256: `32619d865f04e843…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
+| 248 | 248_outer_alert_live_anon_read.sql | 適用済み（2027-01-01、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/53147378541、sha256: `eb8b605dddc78710…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | （番号なし） | add-defense-distribution.sql | 適用済み | 列 racer_aggregated_stats.defense_distribution・course_race_counts が存在 |
