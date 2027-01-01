@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures.js";
-import { RACE_ID, serve } from "./outer-alert-live-mock.js";
+import { BEFORE, BEFORE_ID, RACE_ID, serve } from "./outer-alert-live-mock.js";
 
 /**
  * 欠場は結果の前に直前情報で分かる。レース詳細は欠場の艇のアラートを外し、下の表も「欠場」にする。
@@ -31,9 +31,9 @@ test("レース詳細: ほかの艇の欠場では朝のアラートを残す", 
 });
 
 test("レース詳細: 欠場の情報の取得に失敗したら、アラートと表は残して失敗と出す", async ({ page }) => {
-  await serve(page, { live: false });
+  await serve(page, { date: BEFORE, live: false });
   await page.route("**/rest/v1/exhibition_data*", (route) => route.fulfill({ status: 500, json: { message: "boom" } }));
-  await open(page);
+  await page.goto(`/race/${BEFORE_ID}?tab=aiPrediction`);
   await expect(page.getByText("欠場の情報を読み込めませんでした")).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId("oaba-6")).toBeVisible();
 });
