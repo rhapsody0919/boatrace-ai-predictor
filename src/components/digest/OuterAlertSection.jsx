@@ -209,8 +209,10 @@ function NoneMessage({ live }) {
 
 
 /** 朝のアラートが0件の日。全部が欠場で外れた日は件数を出し、「基準を超えた艇がいませんでした」と言わない */
-function NoneBody({ live, dropped }) {
-  if (dropped === 0) return <NoneMessage live={live} />;
+function NoneBody({ live, dropped, compact }) {
+  // トップは展示後に付いた艇を件数に数えないので、朝が0件の日も件数を出して入口の行と対にする
+  const addedOnTop = compact && live?.liveOnlyCount > 0;
+  if (dropped === 0 && !addedOnTop) return <NoneMessage live={live} />;
   return (
     <p className="outer-alert__count">
       <b>{countHead(live)} 0件</b>
@@ -232,7 +234,7 @@ function TodayCard({ compact, mobile = false, dropped, absentFailed = false, ...
         外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${OUTER_ALERT_HELP}${DETAIL_EXPLANATION}` : OUTER_ALERT_HELP}${racerLabelNote()}`} />
       </h2>
       {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
-      {phase === "none" && <NoneBody live={live} dropped={dropped?.total ?? 0} />}
+      {phase === "none" && <NoneBody live={live} dropped={dropped?.total ?? 0} compact={compact} />}
       {(phase === "upcoming" || phase === "closed") && (
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} />
       )}
@@ -269,10 +271,12 @@ function TodayLink({ live = null }) {
   const localize = useLocalizedPath();
   const added = live?.liveOnlyCount ?? 0;
   return (
-    <Link to={localize("/today#outer-alert")} className="outer-alert__more">
-      {added > 0 && <span className="outer-alert__nw">展示後に付いた {added}件・</span>}
-      全件と今日の確定分は「今日のデータ」へ ›
-    </Link>
+    <>
+      {added > 0 && <p className="outer-alert__lead outer-alert__live-source">展示後に付いた {added}件</p>}
+      <Link to={localize("/today#outer-alert")} className="outer-alert__more">
+        全件と今日の確定分は「今日のデータ」へ ›
+      </Link>
+    </>
   );
 }
 
