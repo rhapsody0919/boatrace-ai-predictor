@@ -243,3 +243,25 @@ test("戻る時に前走の順位が5秒より遅ければ、列を出さずに�
   expect(seen.dash).toBe(0);
   expect(seen.stale).toBe(0);
 });
+
+test("再読み込みを押すと、枠はそのままでボタンが読み込み中になり、また失敗すれば元に戻る", async ({ page }) => {
+  await serve(page);
+  let answer;
+  let held = null;
+  await page.route("**/rest/v1/exhibition_data*", async (route) => {
+    await held;
+    await failed(route);
+  });
+  await page.goto(`/race/${RACE_ID}?tab=aiPrediction&outer_live=1`);
+  const box = page.getByTestId("oalv").getByRole("alert");
+  await expect(box).toContainText("欠場の情報を読み込めませんでした", { timeout: 40000 });
+  const before = await box.boundingBox();
+  held = new Promise((resolve) => (answer = resolve));
+  await box.getByRole("button", { name: "再読み込み" }).click();
+  const busy = box.getByRole("button", { name: "読み込み中" });
+  await expect(busy).toBeDisabled({ timeout: 2000 });
+  await expect(busy).toHaveAttribute("aria-busy", "true");
+  expect(await box.boundingBox()).toEqual(before);
+  answer();
+  await expect(box.getByRole("button", { name: "再読み込み" })).toBeEnabled({ timeout: 30000 });
+});
