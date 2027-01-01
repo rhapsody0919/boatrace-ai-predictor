@@ -16,6 +16,16 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  canClone,
+  canFallBack,
+  cloneTree,
+  diskIO,
+  mustSucceed,
+  pruneVersions,
+  publishVersion,
+  sharedRoot,
+} from "./shared-cache.js";
 
 export const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -26,8 +36,17 @@ export const RECORDINGS_DIR = path.join(repoRoot, "e2e", "recordings");
 /** 展開済みの録画がどのポインタ（sha256）から来たかを書いておくファイル */
 export const SOURCE_MARK = path.join(RECORDINGS_DIR, ".source-sha256");
 export const ASSET_NAME = "e2e-recording.zip";
+/**
+ * 手元の macOS では zip と展開した版を作業ツリーの外に1つだけ置き、e2e/recordings/ は
+ * そこからの複製にする。CI と macOS 以外は null（作業ツリーごとに展開する）
+ */
+export const sharedRecordings = (
+  env = process.env,
+  platform = process.platform,
+) => (platform === "darwin" && !env.CI ? sharedRoot("recording", env) : null);
 export const CACHE_DIR =
   process.env.E2E_RECORDING_CACHE ||
+  sharedRecordings() ||
   path.join(repoRoot, "node_modules", ".cache", "boatai-e2e-recording");
 
 export const sha256 = (buffer) =>
@@ -148,11 +167,89 @@ async function downloadRecording(pointer, cached, quiet) {
   renameSync(tmp, cached);
 }
 
+/** 用意した録画がポインタの物かを示す目印を置く */
+const writeMark = (dir, key, io) =>
+  io.write(path.join(dir, path.basename(SOURCE_MARK)), `${key}\n`);
+
+/**
+ * 版の複製と目印を置き場の中で作り、rename で一度に dest へ置く。dest は rename でしか
+ * 変えないので、同じ作業ツリーで同時に走っても、欠けた録画に目印が付くことは無い
+ */
+function placeClone(version, key, dest, shared, io) {
+  const staging = path.join(shared, `${key}.tmp-${io.pid}`);
+  io.removeTree(staging);
+  try {
+    // 古い録画は名前を外してから消す（別の実行が置いた物を、消す途中で巻き込まない）
+    try {
+      io.move(dest, staging);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    io.removeTree(staging);
+    cloneTree(version, staging, io);
+    writeMark(staging, key, io);
+    try {
+      io.move(staging, dest);
+    } catch (error) {
+      if (!["ENOTEMPTY", "EEXIST"].includes(error.code)) throw error;
+      const theirs = io.read(path.join(dest, path.basename(SOURCE_MARK)));
+      if (theirs.trim() === key) return;
+      throw Object.assign(
+        new Error(`${dest} に別の実行が違う録画を置いた。並べて走らせない`),
+        { noFallback: true },
+      );
+    }
+  } finally {
+    io.removeTree(staging);
+  }
+}
+
+const recordingIO = { ...diskIO, write: writeFileSync };
+
+/**
+ * 録画の zip（key はその sha256）を dest に用意して目印を置く（dest の中身は置き換える）。
+ * shared があれば、そこへ1回だけ展開した版を複製する。複製できなければ dest へ直に展開する。
+ * 版の展開の失敗と容量不足はエラーで終える（直に展開すると更に書くだけ）。
+ * 置き場が壊れたと思ったら、そのディレクトリを消すか、CI=1 を付けて目印を消し直に展開し直す
+ */
+export function placeRecording(
+  cached,
+  key,
+  dest,
+  { shared, io = recordingIO },
+) {
+  const unzip = (to) => io.run("unzip", ["-q", cached, "-d", to]);
+  if (shared) {
+    try {
+      io.makeDir(shared);
+      if (canClone(shared, path.dirname(dest), io)) {
+        const version = publishVersion(
+          shared,
+          key,
+          (to) => mustSucceed(() => unzip(to)),
+          io,
+        );
+        placeClone(version, key, dest, shared, io);
+        pruneVersions(shared, key, io);
+        return;
+      }
+    } catch (error) {
+      if (!canFallBack(error)) throw error;
+      io.log(
+        `[e2e recording] 共有の版を複製できないので展開する: ${error.message}`,
+      );
+    }
+  }
+  io.removeTree(dest);
+  io.makeDir(dest);
+  unzip(dest);
+  writeMark(dest, key, io);
+}
+
 function extractRecording(pointer, cached, quiet) {
-  rmSync(RECORDINGS_DIR, { recursive: true, force: true });
-  mkdirSync(RECORDINGS_DIR, { recursive: true });
-  execFileSync("unzip", ["-q", cached, "-d", RECORDINGS_DIR]);
-  writeFileSync(SOURCE_MARK, `${pointer.sha256}\n`);
+  placeRecording(cached, pointer.sha256, RECORDINGS_DIR, {
+    shared: sharedRecordings(),
+  });
   if (!quiet) {
     console.log(
       `[e2e recording] ${pointer.tag}（録画時刻 ${pointer.recordedAt}）を展開しました`,
