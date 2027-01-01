@@ -17,6 +17,7 @@ import {
   deployedSince,
   parseLog,
   pickCandidates,
+  toMarkdown,
 } from "./site-updates-candidates.js";
 
 const KINDS = ["feature", "improvement", "minor"];
@@ -149,6 +150,22 @@ const log = [
 const picked = pickCandidates(parseLog(log), new Set([15])).map((c) => c.pr);
 assert.deepEqual(picked, [10, 16], "画面に触れ、内部の変更でなく、既出でない PR だけ");
 console.log("OK 候補の機械の残す・外す");
+
+// 旗（src/config）・静的な値（src/data・src/utils）だけの PR も拾い、お知らせ自身のデータだけの PR は拾わない
+const commitOf = (...files) => ({ pr: 1, files, subject: "feat: 見本 (#1)", date: "2027-01-01", deploy: null });
+const isPicked = (...files) => pickCandidates([commitOf(...files)], new Set()).length === 1;
+assert.equal(isPicked("src/config/featureFlags.js", "e2e/x.spec.js"), true, "旗だけの PR");
+assert.equal(isPicked("src/data/theoryCatalog.js"), true, "src/data だけの PR");
+assert.equal(isPicked("src/utils/assistTheory.js"), true, "src/utils だけの PR");
+assert.equal(isPicked("src/data/siteUpdates/2027-01.js"), false, "お知らせの月のファイルだけ");
+assert.equal(isPicked("src/data/siteUpdates.js", "src/data/siteUpdatesRecent.js"), false, "お知らせのデータだけ");
+assert.equal(isPicked("src/data/siteUpdates/2027-01.js", "src/data/theoryCatalog.js"), true, "ほかの変更もある");
+const marked = (...files) => toMarkdown([commitOf(...files)]).includes("【旗の PR】");
+assert.equal(marked("src/config/featureFlags.js"), true, "featureFlags.js に印");
+assert.equal(marked("src/config/raceBundleFlag.js"), true, "*Flag.js に印");
+assert.equal(marked("src/config/inCautionPublic.js"), true, "inCautionPublic.js に印");
+assert.equal(marked("src/config/venueRules.js"), false, "旗でない設定には印なし");
+console.log("OK 旗・静的な値の PR を拾い、旗の PR に印を付ける");
 
 // 5. 候補の機械は配備の日で比べる。11/25 の夕方にマージし 11/26 05:48 JST の定時で出た PR を、起点 11/26 で落とさない
 const commits = parseLog(
