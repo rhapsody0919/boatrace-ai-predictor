@@ -3,7 +3,9 @@
  * 判定と期待値は分ける前の verify-scrape-jobs.js と同じ。check などは verify 側の物を受け取る（失敗の数は verify が数える）。
  */
 
-import { windowJobNames, slotDefsFor, SOFT_DEADLINE_MARGIN_SEC } from "../../lib/scrapeJobs/registry.js";
+import { windowJobNames, slotDefsFor, SCRAPE_JOBS, SOFT_DEADLINE_MARGIN_SEC } from "../../lib/scrapeJobs/registry.js";
+import { runScrapeJob } from "../../lib/scrapeJobs/cronWrapper.js";
+import { evaluateJobStates } from "../../lib/scrapeJobs/monitorAlerts.js";
 import { resolveTargetDate } from "../../lib/scrapeJobs/dailyJob.js";
 import { applyZeroRowGuard, isFinalOutcome, truncateError } from "../../lib/scrapeJobs/outcomes.js";
 import { isScrapeSchemaMissingError } from "../../lib/scrapeJobs/schemaErrors.js";
@@ -18,6 +20,7 @@ function scene1() {
       "exhibition",
       "odds",
       "odds_final",
+      "odds_near",
       "pcexpect",
       "pit_reports",
       "pseudo",
@@ -234,10 +237,50 @@ function scene3() {
   );
 }
 
+// odds_near は、mode の行が無い・off の間は外へ取りに行かず、失敗も知らせない（表の適用より配備が先でも同じ）。
+// 入口の関数は同期なので、読み込みの時に回しておく
+async function runNearOdds(row) {
+  const calls = [];
+  const note = (name, value) => async () => {
+    calls.push(name);
+    return value;
+  };
+  const store = new Proxy(
+    { readState: note("readState", { available: true, row }), ensureRow: note("ensureRow"), breakerStore: {} },
+    { get: (target, key) => target[key] ?? note(String(key)) },
+  );
+  const result = await runScrapeJob({
+    job: "odds_near",
+    definition: SCRAPE_JOBS.odds_near,
+    store,
+    handleSlot: note("handleSlot"),
+    politeFetch: note("politeFetch"),
+  });
+  return { result, calls };
+}
+const nearNoRow = await runNearOdds(null);
+const nearOff = await runNearOdds({ job: "odds_near", mode: "off" });
+
+function scene4() {
+  for (const [label, run, calls] of [
+    ["行が無い", nearNoRow, ["readState", "ensureRow"]],
+    ["off", nearOff, ["readState"]],
+  ]) {
+    check(
+      `odds_near: mode の${label}間は取得もスロットも触らず 200`,
+      run.result.status === 200 && run.result.body.skipped === "mode_off" && same(run.calls, calls),
+      show(run),
+    );
+  }
+  const alerts = evaluateJobStates([{ job: "odds_near", mode: "off" }], new Date("2027-01-02T03:00:00Z"));
+  check("odds_near: off の行は監視の知らせを出さない", alerts.length === 0, show(alerts));
+}
+
 /** verify から呼ぶ入口。env は verify 側の束縛（check・same・show・ORIGINAL_TZ） */
 export function runScrapeJobsScenes1(env) {
   ({ check, same, show, ORIGINAL_TZ } = env);
   scene1();
   scene2();
   scene3();
+  scene4();
 }
