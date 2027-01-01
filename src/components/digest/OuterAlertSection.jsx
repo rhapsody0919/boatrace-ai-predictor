@@ -219,7 +219,38 @@ function NoneMessage({ live }) {
   );
 }
 
-function TodayCard({ compact, mobile = false, ...morning }) {
+const SCRATCHED_SHOWN = 3;
+const NO_SCRATCHED = [];
+
+/** 欠場で外した分を場・R・艇で断る。欠場の読みだけが失敗した時は、一覧は残してそう書く */
+function ScratchedNote({ scratched, failed }) {
+  const { t } = useTranslation();
+  const names = scratched.slice(0, SCRATCHED_SHOWN).map((a) => `${t(`venues.${a.venue_code}`)}${a.race_number}R ${a.boat}号艇`);
+  if (scratched.length > SCRATCHED_SHOWN) names.push(`ほか ${scratched.length - SCRATCHED_SHOWN}件`);
+  return (
+    <>
+      {failed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
+      {scratched.length > 0 && (
+        // 一覧の最後の罫線との間を空ける（live-source の上の余白を使う）
+        <p className="outer-alert__lead outer-alert__live-source">
+          欠場で外したアラート {scratched.length}件（{names.join("・")}）
+        </p>
+      )}
+    </>
+  );
+}
+
+/** 朝のアラートが0件の日。全部が欠場で外れた日は件数を出し、「基準を超えた艇がいませんでした」と言わない */
+function NoneBody({ live, scratched }) {
+  if (scratched === 0) return <NoneMessage live={live} />;
+  return (
+    <p className="outer-alert__count">
+      <b>{countHead(live)} 0件</b>
+    </p>
+  );
+}
+
+function TodayCard({ compact, mobile = false, scratched = NO_SCRATCHED, absentFailed = false, ...morning }) {
   const live = useLiveDayAlerts({ detail: !compact });
   const { items, entries, finish, merged } = mergeLive(live, compact, morning);
   const fold = useMobileFold(mobile);
@@ -233,11 +264,12 @@ function TodayCard({ compact, mobile = false, ...morning }) {
         外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${OUTER_ALERT_HELP}${DETAIL_EXPLANATION}` : OUTER_ALERT_HELP}${racerLabelNote()}`} />
       </h2>
       {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
-      {phase === "none" && <NoneMessage live={live} />}
+      {phase === "none" && <NoneBody live={live} scratched={scratched.length} />}
       {(phase === "upcoming" || phase === "closed") && (
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} />
       )}
       <LiveSection live={merged ? { ...live, liveOnlyCount: 0 } : live} {...{ nowHHMM, compact, phase }} />
+      {phase !== "notReady" && <ScratchedNote scratched={scratched} failed={absentFailed} />}
       <NotBuy live={live} phase={phase} />
     </section>
   );
@@ -250,7 +282,7 @@ export function OuterAlertTodayPart() {
   if (data.status === "error") return <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />;
   return (
     <div className="outer-alert">
-      <TodayCard items={data.items} entries={data.entries} finish={data.finish} compact={false} />
+      <TodayCard items={data.items} entries={data.entries} finish={data.finish} scratched={data.scratched} absentFailed={data.absentFailed} compact={false} />
     </div>
   );
 }
@@ -401,6 +433,7 @@ export default function OuterAlertSection({ compact = false }) {
           items={data.items}
           entries={data.entries}
           finish={data.finish}
+          scratched={data.scratched} absentFailed={data.absentFailed}
           compact={compact}
           mobile={mobile}
         />

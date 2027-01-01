@@ -353,6 +353,16 @@ function AllTrifecta({ ranked, res, resRank, rankText, lowFrom, absent }) {
 /** 展示後の予想を出さない時（旗が切れている時）だけ、今の位置に出す */
 const WhenOff = ({ status, children }) => (status === "off" ? children : null);
 
+/** 1号艇の1着の見込み（1号艇が欠場なら出さない）と、欠場の読みの失敗 */
+function TopNotes({ raceId, w1, inCaution, absent, absentFailed, applied }) {
+  return (
+    <>
+      {!absent.has(1) && <OuterAlertOneWin raceId={raceId} ai={edge(w1)} aiWidth={Math.round(w1 * 100)} inCaution={inCaution} live={applied} />}
+      {absentFailed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
+    </>
+  );
+}
+
 // 確定後の結論の1行。結果が無い・組が見つからないときは出さない
 function ResultLine({ res, hit, rankText, total }) {
   if (!res || !hit) return null;
@@ -368,8 +378,9 @@ function ResultLine({ res, hit, rankText, total }) {
 
 export default function OuterAlertPredictionCards({ raceId, raceStartTime = null, players = [], result = null, inCaution = null, weather }) {
   const state = useRaceRow(raceId);
-  const { row, applied, status, closed, live, absent, stage, retry } = useOuterAlertLive({ raceId, raceStartTime, morning: state.row, result });
-  if ([state.status, status].includes("loading")) return null;
+  const { row, applied, status, closed, live, absent, absentFailed, loading, stage, retry } = useOuterAlertLive({ raceId, raceStartTime, morning: state.row, result });
+  // 欠場の読みを待ってから出す（先に出すと、欠場の艇のアラートと数字が出てから消える）
+  if (state.status === "loading" || loading) return null;
   if (state.status === "error")
     return <InlineFetchError message="AI予想の見込みを読み込めませんでした" />;
   // 行が無いレース（朝の関門で止めた日・表がまだ空）は何も出さない
@@ -378,6 +389,7 @@ export default function OuterAlertPredictionCards({ raceId, raceStartTime = null
   const ranked = rankedTrifecta(row.p_trifecta, absent);
   const resAt = res ? ranked.findIndex(({ combo }) => combo.join("-") === res.join("-")) : -1;
   const resRank = resAt + 1;
+  const marked = resAt >= 0 ? res : null;
   // 「0.1%未満」の組は画面で区別できないので、その中の順位は言い切らず「N位以下」（ファン評価 12/14 の P2、札と実際の範囲を合わせる）
   const lowFrom = ranked.findIndex(({ p: q }) => q < 0.0005) + 1;
   const rankText = lowFrom > 0 && resRank >= lowFrom ? `${lowFrom}位以下` : `${resRank}位`;
@@ -389,22 +401,22 @@ export default function OuterAlertPredictionCards({ raceId, raceStartTime = null
     <>
       <OuterAlertLiveCard {...{ raceId, status, closed, live, players, weather, stage, retry }} morning={state.row} alert={badge} />
       {/* PC の一番上: 1号艇の1着の AI の見込みと過去の類似レースの割合（B1、1200px 未満は出さない） */}
-      <OuterAlertOneWin raceId={raceId} ai={edge(w1)} aiWidth={Math.round(w1 * 100)} inCaution={inCaution} live={applied} />
+      <TopNotes {...{ raceId, w1, inCaution, absent, absentFailed, applied }} />
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}
       <ResultLine res={res} hit={ranked[resAt]} rankText={rankText} total={ranked.length} />
       <WhenOff status={status}>{badge}</WhenOff>
       <div className="oapc" id="ai-prediction-finish">
       <FinishRows raceId={raceId} row={row} players={players} after={after} liveBoats={liveBoats} absent={absent} />
       {/* key: 値が朝から展示後に替わったら、選んでいたマスを選び直す */}
-      <FirstSecond key={status} p={row.p_trifecta} res={resAt >= 0 ? res : null} after={after} absent={absent} />
+      <FirstSecond key={status} p={row.p_trifecta} res={marked} after={after} absent={absent} />
       <section className="oapc-card oapc-card--all">
         <h3>
           1着・2着・3着の並び
           <small className="oapc-h3-sub">3連単の{ranked.length}通り</small>
           <ValueTag after={after} absent={absent.size > 0} />
         </h3>
-        <TopTrifecta ranked={ranked} res={resAt >= 0 ? res : null} rankText={rankText} partial={absent.size > 0} />
-        <AllTrifecta ranked={ranked} res={resAt >= 0 ? res : null} resRank={resRank} rankText={rankText} lowFrom={lowFrom} absent={absent} />
+        <TopTrifecta ranked={ranked} res={marked} rankText={rankText} partial={absent.size > 0} />
+        <AllTrifecta ranked={ranked} res={marked} resRank={resRank} rankText={rankText} lowFrom={lowFrom} absent={absent} />
         <p className="oapc-disc">
           AI
           の見込みで、舟券の買い目ではありません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
