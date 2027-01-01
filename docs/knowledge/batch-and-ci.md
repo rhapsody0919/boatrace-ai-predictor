@@ -15,11 +15,15 @@
 
 ## API のキャッシュ
 - 日次バッチの表（accuracy_cache・race_history_cache・outcome_distribution）の API は s-maxage=86400・stale-while-revalidate=3600、本日の races は s-maxage=300・stale-while-revalidate=60。短くすると Supabase の egress が増える。変える前に scripts/verification/verify-cache-config.js を通す。正本は docs/reference/cache-strategy.md（2026-05-28 に短くして戻した、memory cache_strategy_critical）
+- ブラウザの置き場の保存時間は読むときにキーから決めるので、日付の区切りで当日の値が長い扱いに延びうる。置いた時刻でも見る（2026-12-28、PR #5690、src/pure/cacheTtl.js）
 
 ## Vercel
 - 新しいデプロイが失敗すると前回成功した版を配り続ける。1日に多数マージするとビルド回数の上限（retry in 24 hours）に当たり、その間のマージは本番に出ない（2026-09-12 は10時間以上・6PR が未反映）。急がない複数マージは日を分ける（2026-09-12、memory ai_crawler_snapshot_2026_09_01。今のプランの上限は要確認）
 - vercel env rm <名前> preview は Production と共有している変数ごと消す（本番から13個消えた例）。Preview だけ外すときは共有かを先に確かめる（2026-10-06、memory project_ai_multi_venture_ops_2026_10_05）
 - Supabase は Pro で日次のバックアップは7日分。Storage（ML モデルのバケット等）はバックアップの対象外（2026-10-06、memory project_ai_multi_venture_ops_2026_10_05、要確認）
+- `vercel.json` の headers は 404 にも付く。`/assets` の immutable が、無いファイルの 404 に付いた（2026-12-28、PR #5646、本番の curl）
+- Vercel の CDN の鍵は配備の URL を含む。版が混ざるのは、関数が公開のドメインへ HTTP で取りに行ったとき（2026-12-28、PR #5642、vercel.com/docs/caching/cdn-cache/purge）
+- 関数・middleware が自分の `/index.html` を HTTP で取るときは、ビルドで入れた配備 ID と照合してから返す（2026-12-28、PR #5642、12/28 の障害。原因は推測）
 
 ## CI・検証
 - Vite の npm run build は api/ を束ねないので、ビルドが通っても api の import が解決する根拠にならない。存在しないパスの import は verify-relative-imports.js だけが検出した（2026-10-08、memory feedback_codex_patch_intake_checklist、PR #1316）
@@ -111,6 +115,8 @@
 - `process.argv[1]` と `import.meta.url` をそのまま比べると、symlink を通ったパス（`/tmp` 等）では何もせず exit 0 になる。`realpathSync` してから比べる（2027-01-01、PR #5874 の審査で実行して確認）
 - 目印を持つ置き場は、中身と目印を別の場所で作り rename で一度に置く。消してから直に写すと、同時に2つ走ったとき欠けた中身へ目印が付く（2027-01-01、PR #5877 の審査）
 - `execFileSync` は標準エラーが約1MB を超えると ENOBUFS になり、message に元の理由が入らない（2027-01-01、PR #5877 の審査）
+- vite の `cssCodeSplit: false` は CSS の名を `main-*.css` から `style-*.css` に変え、`mainAssetsOf` が null になる（2026-12-28、PR #5678、手元の build）
+- verify の中に `fetch(`・`request(` と `"/api/…"` の文字列が同居すると、`verify-internal-api-callers.js` が落ちる（2026-12-28、PR #5646）
 
 ## E2E
 - 手元で E2E が「30秒で出ない」「goto が時間切れ」になるときは、CI と同じ配り方で回す: `npm run build:e2e` の後に `E2E_SERVE=preview` を付ける（`E2E_REPLAY_STRICT=1`・`VITE_SUPABASE_ANON_KEY=e2e-local-dummy` は build にも付ける）。既定の dev サーバーは負荷の高い手元で1本50秒前後かかる（2026-12-24、load average 110/8コアで `my-race-grid-keep.spec.js` 4本が dev は2本落ちて4.4分、preview は全部通って31秒）

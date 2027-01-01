@@ -17,6 +17,7 @@
 ## 機能を変えたときに古くなるもの
 - HowToUse.jsx・About.jsx・FAQ.jsx の説明は機能の変更に追いつかず、今の UI と食い違ったまま残っていた。UI を変えたら3つを grep して確かめる。/how-to-use は日本語だけのページ（2026-09-28、memory phase_a_content_rollout_2026_09_28、BOA-456）
 - /about の紹介動画（public/videos/about-hero-*.mp4）は grep では古さが分からない。モデル・指標を大きく変えたら ffmpeg -vf fps=1/8 でフレームを抜き出して目で確かめる（2026-08-16 オーナーの指摘、memory promo_video_stale_after_model_change）
+- 開いたままの画面の取り直しで結果が出ると、`RaceTabs` の既定タブが変わって見ているタブが切り替わる。取り直しの後は切り替えない（2026-12-28、PR #5692、src/components/race/RaceTabs.jsx）
 
 ## 会場ガイド
 - Google Maps の埋め込み（API キー不要の形）は1地点だけで、複数地点・経路は X-Frame-Options で塞がれる。会場と観光地の位置関係は Leaflet＋OpenStreetMap（src/components/VenueMap.jsx）で出す。動画は BOATRACE 公式チャンネルの uploads の再生リストを埋め込む（2026-08-10、memory feedback_venue_guide_quality_upgrade）
