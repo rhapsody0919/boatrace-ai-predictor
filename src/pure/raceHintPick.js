@@ -305,19 +305,22 @@ export function pickRaceHints(input, data, sure = () => true) {
   // 風の話が出るレースは、風を問わないいつもの会場の値を出さない
   const windy = sorted.some((c) => c.family === "wind");
   const usable = sorted.filter((c) => !(windy && c.family === "venue"));
-  const { first, counter, rest } = order(usable);
+  // 欠けで線に届く札が無くなっても、全部読めた時に出る①の本人は残す
+  const chosen = fill(order(usable), low && one ? [one] : []);
+  if (one && sure(one)) return todayFirst(chosen);
+  return todayLead(chosen, usable);
+}
+
+// 1枚目と反対の目を置き、残りは種類が重ならない順に枚数まで足す
+function fill({ first, counter, rest }, kept) {
   const chosen = [first, ...(counter ? [counter] : [])];
-  for (const c of rest)
+  for (const c of [...rest, ...kept])
     if (
       chosen.length < PICK_LINES.cards &&
       !chosen.some((q) => q.family === c.family)
     )
       chosen.push(c);
-  // 欠けで線に届く札が無くなっても、全部読めた時に出る①の本人は残す
-  if (low && one && !chosen.includes(one) && chosen.length < PICK_LINES.cards)
-    chosen.push(one);
-  if (one && sure(one)) return todayFirst(chosen);
-  return todayLead(chosen, usable);
+  return chosen;
 }
 
 // ①の本人が言い切れない時は、今日の話を先頭にし、その次に①の本人

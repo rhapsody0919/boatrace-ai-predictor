@@ -81,14 +81,21 @@ function useLossCells(wanted) {
  * 欄の行。status は loading・error・ready。wantLoss は負けた時の内訳を開いたか。
  * partial は、読めなかった材料がある（欠けた材料の札は出ず、1枚目が替わることもある）
  */
+/** 再読み込みを押した時の行。取り直しの返事がそろうまで、この行を出したままにする */
+function useHeldView(key) {
+  const [held, setHeld] = useState(null);
+  return {
+    kept: held?.key === key ? held.view : null,
+    hold: (view) => setHeld(view?.lines.length ? { key, view } : null),
+  };
+}
+
 export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
   const venueCode = raceId.slice(11, 13);
   const players = prediction?.allPlayers ?? NONE;
   const idsKey = players.map((p) => p.racerId).join(",");
   const [attempt, setAttempt] = useState(0);
-  // 再読み込みを押した時の行。取り直しの返事がそろうまで、この行を出したままにする
-  const [held, setHeld] = useState(null);
-  const raceKey = `${raceId}|${idsKey}`;
+  const { kept, hold } = useHeldView(`${raceId}|${idsKey}`);
   const source = useHintSources(raceId, venueCode, idsKey, attempt);
   const course = useSixBoatCourseStats({
     raceDate: raceId.slice(0, 10),
@@ -140,8 +147,8 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
     players,
     prediction,
   ]);
-  const kept = !view && held?.key === raceKey ? held.view : null;
-  const shown = view ?? kept;
+  const held = view ? null : kept;
+  const shown = view ?? held;
   // 欠けがあって札が1枚も無い時は、「当てはまる事が無い」でなく失敗にする
   const status =
     source.error || (view && partial && !view.lines.length)
@@ -151,14 +158,14 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
         : "loading";
   return {
     status,
-    partial: partial || Boolean(kept),
-    retrying: Boolean(kept),
+    partial: partial || Boolean(held),
+    retrying: Boolean(held),
     ...shown,
     lossFailed: loss.failed,
     retryLoss: loss.retry,
     // 読めた材料は控えから返るので、取り直しに行くのは失敗した材料だけ
     retry: () => {
-      setHeld(view?.lines.length ? { key: raceKey, view } : null);
+      hold(view);
       course.reload();
       setAttempt((n) => n + 1);
     },
