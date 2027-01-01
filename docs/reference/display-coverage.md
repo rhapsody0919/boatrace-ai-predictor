@@ -16,7 +16,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | 読んでいる（RPC経由のみ） | 7 |
 | 画面から読んでいない（例外登録あり） | 27 |
 | **画面から読んでいない（例外登録なし＝要判断）** | **54** |
-| 画面から読んでいるが匿名SELECT権限の記述が無い | 3 |
+| 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
 
@@ -138,7 +138,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `nige_second_by_course` | 表 | 094_course_baselines.sql | 画面が直接 | GRANT（094_course_baselines.sql） |  |
 | `outcome_distribution` | 表 | 020_outcome_distribution.sql | API・画面が直接 | GRANT（020_outcome_distribution.sql） |  |
 | `outer_alert_daily` | 表 | 230_outer_alert_tables_and_rpc.sql | 画面が直接 | GRANT（230_outer_alert_tables_and_rpc.sql） |  |
-| `outer_alert_live` | 表 | 243_outer_alert_live.sql | 画面が直接 | 記述なし | 画面が匿名キーで直接読むが GRANT SELECT … TO anon もSELECTポリシーも無い（076以降は明示が必要） |
+| `outer_alert_live` | 表 | 243_outer_alert_live.sql | 画面が直接 | GRANT（248_outer_alert_live_anon_read.sql） |  |
 | `outer_alert_predictions` | 表 | 230_outer_alert_tables_and_rpc.sql | 画面が直接 | GRANT（230_outer_alert_tables_and_rpc.sql） |  |
 | `poirot_predictions` | 表 | 021_poirot_predictions.sql | 画面が直接 | ポリシー（021_poirot_predictions.sql） |  |
 | `predictions` | 表 | 001_schema.sql | 画面が直接 / RPC経由: get_admin_rule_performance(API), get_today_races(API・画面) | ポリシー（001_schema.sql） |  |
