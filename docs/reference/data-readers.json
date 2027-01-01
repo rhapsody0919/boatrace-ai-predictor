@@ -20048,6 +20048,7 @@
         "motor_pretest",
         "odds",
         "odds_final",
+        "odds_near",
         "outcome_distribution_update",
         "outer_alert_dispatch",
         "outer_alert_live",
@@ -20632,6 +20633,7 @@
         "motor_pretest",
         "odds",
         "odds_final",
+        "odds_near",
         "outcome_distribution_update",
         "outer_alert_dispatch",
         "outer_alert_live",
@@ -31168,6 +31170,31 @@
       "writes": {
         "race_odds_final": [
           "scripts/lib/scrapeJobs/finalOddsHandlers.js:144"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "odds_near",
+      "entry": "api/cron/odds-near.js",
+      "reachableFiles": 26,
+      "writes": {
+        "race_odds_near": [
+          "scripts/lib/scrapeJobs/nearOddsHandlers.js:46"
         ],
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
