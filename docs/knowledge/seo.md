@@ -23,6 +23,7 @@
 - ブログの図の既定状態（既定の会場の値・札・figcaption）は、スナップショットが図の読み込みを待つので DOM の文字としてボットに届く。遅延描画（画面に入ってから描く）にすると届かない。切り替え後の値は見えないので、根拠にしたい数字は本文の1行と表に置く（2026-10-20、seo-marketer・system-architect、scripts/generate-ai-snapshots.js の waitForBlogCharts、ADR 0098）
 - 図の切り替えで見せるだけの会場（全会場分）は本文の表にしない。会場別記事・会場ガイドと食い合い、問いから外れる。記事内の1図に Dataset の構造化データは付けない（2026-10-20、seo-marketer）
 - public の静的ファイルは `/blog/{名前}` の1段に置かない。aiCrawlerBots.js の `^\/blog\/([^/]+)$` に合い、ボットにだけ ai-snapshots へ書き換えられる。図の JSON は `/blog-charts/` に置く（2026-10-20、system-architect、src/config/aiCrawlerBots.js）
+- 画面から数字やカードを外したら、その名前を `public/blog` と `src/data/blog-posts` で grep して記事の説明も直す（逃げシミュレーションの2連単と、逃がし率のカードの案内が記事に残っていた）（2026-12-29、PR #5743）
 
 ## インデックスと順位
 - 2026-04〜07 の自然検索の減少（平均掲載順位 6.0→7.5）は、日本語ブログの新規記事が4月以降ほぼ0になった時期と一致した。記事の鮮度を順位の先行指標とし、最新記事から2週間空いたら次の記事の種を探す（2026-07-28、memory boa_pv_plateau_diagnosis_2026_07・feedback_content_cadence_proactive_check）
