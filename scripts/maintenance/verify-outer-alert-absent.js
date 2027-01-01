@@ -1,4 +1,7 @@
-/** 5・6号艇アラート: 直前情報で欠場と分かった艇は、結果の前でもその艇だけ一覧から外し、件数を数える（中止のレースは数えない） */
+#!/usr/bin/env node
+/**
+ * 5・6号艇アラート: 直前情報で欠場と分かった艇は、結果の前でもその艇だけ一覧から外し、件数を数える（中止のレースは数えない）
+ */
 import assert from "node:assert/strict";
 import { countScratchedAlerts, listAlerts } from "../../src/pure/outerAlert.js";
 
