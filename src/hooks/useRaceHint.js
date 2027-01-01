@@ -10,7 +10,20 @@ import { raceHintLines } from "../pure/raceHintText.js";
 
 const NONE = [];
 
-// このレースの値のうち、ほかの部品の hook に無い物。静的な値（約86KB）は束に入れず、ここで読む
+const logError = (error) =>
+  console.error("龍神ヒントの取得エラー:", error?.message ?? String(error));
+
+// 1つの材料の失敗で欄を全部消さない。失敗は null で渡し（その札だけが落ちる）、欄の下で欠けを言う
+const optional = (promise) =>
+  promise.then(
+    (value) => ({ value }),
+    (error) => {
+      logError(error);
+      return { value: null, failed: true };
+    },
+  );
+
+// このレースの値のうち、ほかの部品の hook に無い物。静的な値（約86KB）は束に入れず、ここで読む。無いと欄は出せない
 function useHintSources(raceId, venueCode, idsKey, attempt) {
   const key = `${raceId}|${idsKey}|${attempt}`;
   const [result, setResult] = useState({ key: null });
@@ -18,25 +31,23 @@ function useHintSources(raceId, venueCode, idsKey, attempt) {
     let cancelled = false;
     Promise.all([
       import("../data/raceHint/cells.json"),
-      getRaceEntryOfficialRatesBreakdown(raceId),
-      getRaceFrontTakingByRacer(idsKey.split(","), raceId),
-      getMotorGenerationStart(venueCode, raceId),
+      optional(getRaceEntryOfficialRatesBreakdown(raceId)),
+      optional(getRaceFrontTakingByRacer(idsKey.split(","), raceId)),
+      optional(getMotorGenerationStart(venueCode, raceId)),
     ])
       .then(([cells, entries, front, motorStart]) => {
         if (!cancelled)
           setResult({
             key,
             cells: cells.default,
-            entries,
-            front,
-            motorStart,
+            entries: entries.value,
+            front: front.value,
+            motorStart: motorStart.value,
+            partial: [entries, front, motorStart].some((r) => r.failed),
           });
       })
       .catch((error) => {
-        console.error(
-          "龍神ヒントの取得エラー:",
-          error?.message ?? String(error),
-        );
+        logError(error);
         if (!cancelled) setResult({ key, error });
       });
     return () => {
@@ -67,7 +78,8 @@ function useLossCells(wanted) {
 }
 
 /**
- * 欄の行。status は loading・error・ready。wantLoss は負けた時の内訳を開いたか
+ * 欄の行。status は loading・error・ready。wantLoss は負けた時の内訳を開いたか。
+ * partial は、読めなかった材料がある（欠けた材料の札は出ず、1枚目が替わることもある）
  */
 export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
   const venueCode = raceId.slice(11, 13);
@@ -88,12 +100,13 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
   const records = useRacerRunRecords(flyingIds, raceId);
   const loss = useLossCells(wantLoss);
   const waiting = flyingIds.some((id) => id && records[id] === undefined);
-  const failed =
-    source.error ||
+  const partial = Boolean(
+    source.partial ||
     course.status === "error" ||
-    flyingIds.some((id) => records[id] === null);
+    flyingIds.some((id) => records[id] === null),
+  );
   const view = useMemo(() => {
-    if (!source.cells || course.status !== "ready" || waiting) return null;
+    if (!source.cells || course.status === "loading" || waiting) return null;
     const data = readRaceHint(source.cells, loss.data);
     const input = buildRaceHintInput({
       raceId,
@@ -123,9 +136,16 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
     players,
     prediction,
   ]);
-  const status = failed ? "error" : view ? "ready" : "loading";
+  // 欠けがあって札が1枚も無い時は、「当てはまる事が無い」でなく失敗にする
+  const status =
+    source.error || (view && partial && !view.lines.length)
+      ? "error"
+      : view
+        ? "ready"
+        : "loading";
   return {
     status,
+    partial,
     ...view,
     lossFailed: loss.failed,
     retryLoss: loss.retry,
