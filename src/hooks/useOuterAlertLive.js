@@ -2,7 +2,7 @@
  * AI予想タブの展示後の行（outer_alert_live、ADR-0117）。旗が切れていれば読まない。失敗は「まだ無い」にせず error。
  */
 import { useEffect, useState } from "react";
-import { getOuterAlertLive } from "../services/predictionQueries6.js";
+import { dropExhibitionCardCache, getOuterAlertLive } from "../services/predictionQueries6.js";
 import { getRaceExhibitionBasics } from "../services/raceQueries2.js";
 import { isOuterAlertLiveEnabled } from "../config/featureFlags";
 import { liveMergedRow } from "../pure/outerAlertLiveView.js";
@@ -59,12 +59,21 @@ function useAbsentWhenOff(raceId, enabled) {
   return { boats: own ? state.boats : NONE, loading: !own, failed: own && Boolean(state.failed) };
 }
 
+/** 展示後の行があるのに控えの直前情報が展示の前（体重だけ）なら、控えを捨てて読み直す */
+async function rereadStaleBasics(raceId, live, basics) {
+  if (!live.value || basics.status !== "fulfilled" || basics.value.some((r) => r.time != null)) return basics;
+  dropExhibitionCardCache(raceId);
+  const [again] = await Promise.allSettled([getRaceExhibitionBasics(raceId)]);
+  return again;
+}
+
 /**
- * 展示後の行と、欠場の艇と展示が始まったか（展示の値は控えがあればそれを使う）。
+ * 展示後の行と、直前情報（欠場の艇・展示の値）。直前情報はここで1回だけ読み、カードの表・アラート・見込みが同じ物を使う。
  * 片方の失敗でもう片方を捨てない: 欠場が読めていれば、展示後の行が読めなくても欠場の艇は外す
  */
 async function fetchLive(raceId) {
-  const [live, basics] = await Promise.allSettled([getOuterAlertLive(raceId), getRaceExhibitionBasics(raceId)]);
+  const [live, first] = await Promise.allSettled([getOuterAlertLive(raceId), getRaceExhibitionBasics(raceId)]);
+  const basics = await rereadStaleBasics(raceId, live, first);
   if (live.status === "rejected") console.error("展示後の AI予想を読み込めませんでした:", live.reason);
   if (basics.status === "rejected") console.error("欠場の情報を読み込めませんでした:", basics.reason);
   const rows = basics.value ?? [];
@@ -73,8 +82,15 @@ async function fetchLive(raceId) {
     live: live.value ?? null,
     absent: absentOf(rows),
     absentFailed: basics.status === "rejected",
+    basics: basics.value ?? null,
     started: rows.some((r) => r.time != null || r.st != null),
   };
+}
+
+/** 読み直しで直前情報だけ読めなかった時は、前に読めた欠場と展示の値を残す（欠場の艇が戻らないように） */
+function keepBasics(prev, got) {
+  if (got.basics || prev.raceId !== got.raceId || !prev.basics) return got;
+  return { ...got, basics: prev.basics, absent: prev.absent, started: prev.started, absentFailed: false };
 }
 
 function useLiveFetch(raceId, raceStartTime) {
@@ -87,7 +103,9 @@ function useLiveFetch(raceId, raceStartTime) {
   useEffect(() => {
     if (!enabled) return undefined;
     let alive = true;
-    fetchLive(raceId).then((got) => alive && setState({ raceId, ...got, closed: isClosed(raceId, raceStartTime) }));
+    // 読み直しは直前情報も取り直す
+    if (tick > 0 || retries > 0) dropExhibitionCardCache(raceId);
+    fetchLive(raceId).then((got) => alive && setState((prev) => keepBasics(prev, { raceId, ...got, closed: isClosed(raceId, raceStartTime) })));
     return () => {
       alive = false;
     };
@@ -99,7 +117,7 @@ function useLiveFetch(raceId, raceStartTime) {
 const stageOf = (started, applied) => (!started ? "pre" : applied ? "after" : "wait");
 
 /**
- * @returns {{ absentFailed: boolean, closed: boolean, loading: boolean, row: object|null, applied: boolean, status: "off"|"loading"|"error"|"after"|"waiting"|"none", live: object|null, absent: Set<number>, stage: string, retry: () => void }}
+ * @returns {{ basics: object[]|null, absentFailed: boolean, closed: boolean, loading: boolean, row: object|null, applied: boolean, status: "off"|"loading"|"error"|"after"|"waiting"|"none", live: object|null, absent: Set<number>, stage: string, retry: () => void }}
  *   row は表に使う行（展示後の値が使えれば差し替えた朝の行）。欠場の艇がある時は展示後の値を使わない
  */
 export function useOuterAlertLive({ raceId, raceStartTime, morning, result }) {
@@ -109,7 +127,7 @@ export function useOuterAlertLive({ raceId, raceStartTime, morning, result }) {
   const off = useAbsentWhenOff(raceId, state.status === "off");
   const absent = state.absent ?? off.boats;
   const loading = state.status === "loading" || off.loading;
-  const rest = { closed, loading, absentFailed: Boolean(state.absentFailed || off.failed), row: morning, applied: false, live: null, absent, retry: state.retry };
+  const rest = { closed, loading, basics: state.basics ?? null, absentFailed: Boolean(state.absentFailed || off.failed), row: morning, applied: false, live: null, absent, retry: state.retry };
   if (state.status !== "ok" || !morning) return { ...rest, status: state.status, stage: "wait" };
   const live = absent.size > 0 ? null : state.live;
   const { row, applied } = liveMergedRow(morning, live);

@@ -131,7 +131,7 @@ function helpText({ raceId, weather, live, data }) {
 }
 
 /** children（AI予想と断り）は、PC では右の列の下に置く。展示の値が無い時は1列のまま */
-function Exhibition({ raceId, players, weather, live, closed, data, alert, children }) {
+function Exhibition({ raceId, players, weather, live, closed, data, basics, alert, children }) {
   const oneColumn = (body) => (
     <>
       {body}
@@ -139,11 +139,13 @@ function Exhibition({ raceId, players, weather, live, closed, data, alert, child
       {children}
     </>
   );
+  // 直前情報の失敗は、カードの上の1つの枠に書く
+  if (!basics) return oneColumn(null);
   if (data.status === "error") return oneColumn(<InlineFetchError message="展示の値を読み込めませんでした" onRetry={data.reload} />);
   // 展示の前（体重だけの行がある）と、展示の記録が無いまま締切を過ぎたレース
-  const notice = exhibitionNotice({ basics: data.basics, entryRows: data.entryRows, closed });
+  const notice = exhibitionNotice({ basics, entryRows: data.entryRows, closed });
   if (notice) return oneColumn(<KeyValues rows={[{ label: { key: "time" }, value: { key: notice } }]} />);
-  const input = storyInput({ raceId, players, weather, live, ...data });
+  const input = storyInput({ raceId, players, weather, live, ...data, basics });
   const story = exhibitionStory(input);
   return (
     // 率の表が無ければ、PC でも1列（右の列が空くため）
@@ -166,7 +168,7 @@ function Exhibition({ raceId, players, weather, live, closed, data, alert, child
   );
 }
 
-/** props: raceId, status, closed, morning, live, players, weather（race.weather）, stage（読み込み中の高さ）, retry */
+/** props: raceId, status, closed, morning, live, basics（読めなければ null）, absent, players, weather（race.weather）, stage（読み込み中の高さ）, retry */
 export default function OuterAlertLiveCard(props) {
   if (props.status === "off" || props.status === "loading") return null;
   return <Card {...props} />;
@@ -185,22 +187,31 @@ function Waiting({ stage, alert }) {
   );
 }
 
-function Card({ raceId, status, closed, morning, live, players, weather, stage, retry, alert }) {
+/** 展示後の行と直前情報の読みの失敗は、1つの枠とボタンにまとめる */
+function ReadError({ status, basics, data, retry }) {
+  const retryAll = () => {
+    retry();
+    if (data.status === "error") data.reload();
+  };
+  if (!basics) return <InlineFetchError message="展示後の予想・展示の値・欠場の情報を読み込めませんでした" onRetry={retryAll} />;
+  return status === "error" ? <InlineFetchError message="展示後の予想を読み込めませんでした" onRetry={retry} /> : null;
+}
+
+function Card({ raceId, status, closed, morning, live, basics, absent, players, weather, stage, retry, alert }) {
   const after = status === "after";
-  const data = useExhibitionCardData(raceId, players, after);
+  const data = useExhibitionCardData(raceId, players, after, basics);
   const loading = data.status === "loading";
-  const absent = new Set((data.basics ?? []).filter((r) => r.absent).map((r) => r.boat));
   return (
     <section className="oapc-card oalv" data-testid="oalv" aria-busy={loading}>
       <h3>
         {word("title")}
         <TermHintButton termKey="outerAlertLive" explanation={helpText({ raceId, weather, live: after ? live : null, data })} />
       </h3>
-      {status === "error" && <InlineFetchError message="展示後の予想を読み込めませんでした" onRetry={retry} />}
+      <ReadError {...{ status, basics, data, retry }} />
       {loading ? (
         <Waiting stage={stage} alert={alert} />
       ) : (
-        <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} alert={alert}>
+        <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} basics={basics} alert={alert}>
           <Forecast status={status} morning={morning} live={live} absent={absent} />
           {after && <KeyValues rows={[{ label: { key: "hitRate" }, value: { key: "hitRateNone" } }]} />}
           </Exhibition>
