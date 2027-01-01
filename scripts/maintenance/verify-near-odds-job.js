@@ -8,6 +8,7 @@ import { load } from "cheerio";
 import { parseTrifectaAll } from "../lib/oddsParser.js";
 import { createNearOddsSlotHandler } from "../lib/scrapeJobs/nearOddsHandlers.js";
 import { BreakerOpenError } from "../lib/scrapeJobs/circuitBreaker.js";
+import { cronWiring } from "./verifyData/cronWiring.js";
 
 const warned = [];
 console.warn = (message) => warned.push(String(message));
@@ -202,6 +203,23 @@ await assert.rejects(
   assert.deepEqual(calls, [["race_odds_near", "race_id,minutes_before"]]);
   await assert.rejects(handle(slot, ctx(client({ message: "read" }, null))), /締切の読み取り/);
   await assert.rejects(handle(slot, ctx(client(null, { message: "write" }))), /書き込みに失敗/);
+}
+
+// Cron の口: 他の cron と同じ共通ラッパ（job='odds_near'・このハンドラー）で、認証が無ければ 401
+{
+  const api = await cronWiring(() => import("../../api/cron/odds-near.js"));
+  assert.equal(api.config.maxDuration, 150);
+  assert.equal(api.made.length, 1);
+  assert.equal(api.handler, api.made[0].handler);
+  assert.equal(api.made[0].options.job, "odds_near");
+  assert.equal(String(api.made[0].options.handleSlot), String(createNearOddsSlotHandler()));
+  process.env.CRON_SECRET = "dummy-secret-for-verify";
+  for (const headers of [{}, { authorization: "Bearer wrong" }]) {
+    let status;
+    const res = { status: (code) => ((status = code), res), json: () => res };
+    await api.handler({ headers }, res);
+    assert.equal(status, 401);
+  }
 }
 
 process.stdout.write("verify-near-odds-job: ALL PASS\n");
