@@ -14,7 +14,12 @@ import {
   sharedRoot,
   UNUSED_DAYS,
 } from "./shared-cache.js";
-import { depsKey, installDeps, MANIFESTS } from "./worktree-deps.js";
+import {
+  depsKey,
+  installDeps,
+  invokedDirectly,
+  MANIFESTS,
+} from "./worktree-deps.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = 100 * DAY;
@@ -169,6 +174,52 @@ for (const [over, expected] of [
   assert.match(logs.join("\n"), expected);
   assert.ok(![...files.keys()].some((file) => file.includes(".tmp-")));
 }
+
+// 置き場の npm ci の失敗と容量不足は、作業ツリーで npm ci をせずエラーで終える
+const failOn = (name, message, code) => (seed) => {
+  const fake = fakeIO(seed);
+  const run = fake.io.run;
+  fake.io.run = (command, args, cwd) => {
+    run(command, args, cwd);
+    if (command === name)
+      throw Object.assign(new Error(message), code ? { code } : {});
+  };
+  return fake;
+};
+for (const [make, expected] of [
+  [failOn("npm", "Command failed: npm ci"), /npm ci/],
+  [failOn("/bin/cp", "cp: x: No space left on device"), /No space/],
+  [failOn("/bin/cp", "disk full", "ENOSPC"), /disk full/],
+]) {
+  const { io, commands } = make(manifests());
+  assert.throws(() => install(io), expected);
+  assert.ok(!commands.some((command) => command.at(-1) === `@${REPO}`));
+}
+
+// 複製の間に別の実行が node_modules を置いたら、npm ci で消さない
+{
+  const { io, commands, add } = fakeIO(manifests(), {
+    move: (from) => {
+      if (!from.startsWith(REPO)) return;
+      add(path.join(modules, "theirs"));
+      throw new Error("ENOTEMPTY");
+    },
+  });
+  // 版はもう置き場にある（作業ツリーへの rename の所で、別の実行に先を越される）
+  add(path.join(ROOT, depsKey(REPO, false, io), "node_modules", "pkg"));
+  assert.equal(install(io), "exists");
+  assert.ok(!commands.some(([command]) => command === "npm"));
+  assert.ok(io.exists(path.join(modules, "theirs")));
+}
+
+// symlink を通ったパスで呼ばれても動く
+const realpath = (file) => file.replace("/tmp/", "/private/tmp/");
+assert.equal(invokedDirectly("/tmp/a.js", "/private/tmp/a.js", realpath), true);
+assert.equal(
+  invokedDirectly("/tmp/b.js", "/private/tmp/a.js", realpath),
+  false,
+);
+assert.equal(invokedDirectly(undefined, "/private/tmp/a.js", realpath), false);
 
 // 同時に走った別の実行が先に置いたら、それを使う
 {

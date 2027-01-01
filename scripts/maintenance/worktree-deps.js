@@ -5,17 +5,22 @@
  *   node scripts/maintenance/worktree-deps.js [--ignore-scripts]
  *
  * node_modules が無い作業ツリーでだけ働く（ある物は消さない）。lock・.npmrc・Node の版・入れ方が
- * 同じなら npm ci は共有の置き場で1回だけ。macOS でない・別のボリューム・複製の失敗は普通の npm ci。
+ * 同じなら npm ci は共有の置き場で1回だけ。macOS でない・別のボリューム・置き場に書けない・複製の失敗は
+ * 普通の npm ci。置き場の npm ci の失敗と容量不足はエラーで終える。
+ * 置き場が壊れたと思ったら、その作業ツリーで普通の npm ci。
  * 依存が無い状態で動くので、import は Node の標準と shared-cache.js だけにする
  */
 
 import { createHash } from "node:crypto";
+import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   canClone,
+  canFallBack,
   cloneTree,
   diskIO,
+  mustSucceed,
   pruneVersions,
   publishVersion,
   sharedRoot,
@@ -49,7 +54,7 @@ function cloneFromStore(repo, root, key, npmArgs, io) {
         const from = path.join(repo, name);
         if (io.exists(from)) io.put(from, path.join(partial, name));
       }
-      io.run("npm", npmArgs, partial);
+      mustSucceed(() => io.run("npm", npmArgs, partial));
       for (const name of TOOL_CACHES)
         io.removeTree(path.join(partial, "node_modules", name));
     },
@@ -87,14 +92,28 @@ export function installDeps(
     cloneFromStore(repo, root, depsKey(repo, ignoreScripts, io), npmArgs, io);
     return "cloned";
   } catch (error) {
+    if (!canFallBack(error)) throw error;
+    // 複製の間に別の実行が置いた node_modules を、npm ci（先に消す）で壊さない
+    if (io.exists(target)) {
+      io.log(`node_modules が置かれたので何もしない: ${error.message}`);
+      return "exists";
+    }
     io.log(`複製できないので普通の npm ci を行う: ${error.message}`);
     io.run("npm", npmArgs, repo);
     return "npm-ci";
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const repo = path.resolve(path.dirname(process.argv[1]), "../..");
+/** symlink を通ったパスで呼ばれても同じファイルと分かるように、実体のパスで比べる */
+export const invokedDirectly = (argv1, self, realpath) =>
+  argv1 !== undefined && realpath(argv1) === self;
+
+const self = fileURLToPath(import.meta.url);
+const realpathIfAny = (file) =>
+  existsSync(file) ? realpathSync(file) : path.resolve(file);
+
+if (invokedDirectly(process.argv[1], self, realpathIfAny)) {
+  const repo = path.resolve(path.dirname(self), "../..");
   console.log(
     `worktree-deps: ${installDeps(repo, {
       ignoreScripts: process.argv.includes("--ignore-scripts"),
