@@ -37,12 +37,12 @@ export function dropExhibitionCardCache(raceId) {
 const NO_INFO = () => ({ races: new Map(), absent: new Set(), entries: new Map(), finish: new Map() });
 
 /** 展示後だけの艇のレースの情報・欠場・選手名・着 */
-async function fetchRaceInfo(raceIds) {
+async function fetchRaceInfo(raceIds, { names: withNames = true } = {}) {
   if (raceIds.length === 0) return NO_INFO();
   const [races, timings, entries, results] = await Promise.all([
     fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
     fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", raceIds),
-    fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", raceIds),
+    withNames ? fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", raceIds) : [],
     fetchAllByIn("race_results", "race_id, rank1, rank2, rank3, rank4, rank5, rank6", "race_id", raceIds),
   ]);
   const names = new Map();
@@ -63,14 +63,18 @@ async function fetchRaceInfo(raceIds) {
 
 /** 欠場の艇がいるレース（直前情報の欠場の印は締切の前に分かる）。展示後の値は使わず（レース詳細と同じ）、行には計算なしと書く */
 async function fetchAbsentRaces(raceIds) {
-  if (raceIds.length === 0) return new Set();
+  const absent = new Map();
+  if (raceIds.length === 0) return absent;
   const rows = await fetchAllByIn("exhibition_data", "race_id, boat_number, is_absent", "race_id", raceIds);
-  return new Set(rows.filter((r) => r.is_absent === true).map((r) => r.race_id));
+  for (const r of rows.filter((row) => row.is_absent === true).sort((a, b) => a.boat_number - b.boat_number)) {
+    absent.set(r.race_id, [...(absent.get(r.race_id) ?? []), r.boat_number]);
+  }
+  return absent;
 }
 
 /**
  * その日の一覧の展示後の印と、展示後だけの項目
- * detail が false（トップ）は、展示後だけの艇の中身を読まず件数だけ返す
+ * detail が false（トップ）は、選手名を読まない（件数は /today と同じく中止と欠場を引く）
  * @returns {Promise<{on: Map<string, boolean>, versions: Map<string, string>, liveOnlyCount: number, items: object[], entries: Map, finish: Map}>}
  */
 export async function getOuterAlertLiveDay(date, { detail = true } = {}) {
@@ -83,7 +87,7 @@ export async function getOuterAlertLiveDay(date, { detail = true } = {}) {
   const liveRows = fetched.filter((r) => !noCalc.has(r.race_id));
   const { on, liveOnly } = liveDayOf(predictions, liveRows);
   const versions = new Map(liveRows.map((r) => [r.race_id, r.live_model_version]));
-  const info = detail ? await fetchRaceInfo([...new Set(liveOnly.map((a) => a.race_id))]) : NO_INFO();
+  const info = await fetchRaceInfo([...new Set(liveOnly.map((a) => a.race_id))], { names: detail });
   const items = liveOnlyItems(liveOnly, info.races, info.absent);
-  return { on, noCalc, versions, liveOnlyCount: detail ? items.length : liveOnly.length, items, entries: info.entries, finish: info.finish };
+  return { on, noCalc, versions, liveOnlyCount: items.length, items, entries: info.entries, finish: info.finish };
 }

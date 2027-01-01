@@ -23,19 +23,31 @@ function RowPct({ past }) {
   return text ? <b className="outer-alert__pct">{text}</b> : null;
 }
 
+// 展示後の判定を出している間の実績は、行の左端から左寄せ（右の列の幅では3行に折れる）
+const WIDE_PAST = { gridColumn: "1 / -1", textAlign: "left" };
+
+/** 呼び名は「（…）」を直前の語と一緒に折る（途中で折れない） */
+function PastLabel({ label }) {
+  const [head, tail] = label.split("（");
+  const cut = head.lastIndexOf("の") + 1;
+  return (
+    <>
+      {head.slice(0, cut)}
+      <span className="outer-alert__nw">
+        {head.slice(cut)}（{tail}
+      </span>
+    </>
+  );
+}
+
 /**
  * 展示後の判定を出している間の、展示の前の行の実績。大きい数字は今日のその艇の見込みに読めるので、呼び名と同じ小さい字にする。
  * 呼び名の（）と数字の塊は途中で折らない
  */
 function QuietPast({ label, past }) {
-  const [head, tail] = label.split("（");
-  const cut = head.lastIndexOf("の") + 1; // 「（…）」だけの行にしないよう、直前の語と一緒に折る
   return (
-    <small className="outer-alert__past">
-      {head.slice(0, cut)}
-      <span className="outer-alert__nw">
-        {head.slice(cut)}（{tail}
-      </span>{" "}
+    <small className="outer-alert__past" style={WIDE_PAST}>
+      <PastLabel label={label} />{" "}
       <span className="outer-alert__nw">
         {pct(past.hit, past.n)}（{fmt(past.n)}件中{fmt(past.hit)}件）
       </span>
@@ -61,12 +73,12 @@ function RowFigures({ it, past, result, liveOn, noCalc, label, morning }) {
       {/* 呼び名は行の下の段（右の列に入れると選手名が折れる） */}
       {past && quiet && <QuietPast label={label} past={past} />}
       {past && !quiet && (
-        <small className="outer-alert__past">
-          {label} {result ? pct(past.hit, past.n) : <span className="outer-alert__nw">{fmt(past.n)}件中{fmt(past.hit)}件</span>}
+        <small className="outer-alert__past" style={morning ? WIDE_PAST : undefined}>
+          <PastLabel label={label} /> {result ? pct(past.hit, past.n) : <span className="outer-alert__nw">{fmt(past.n)}件中{fmt(past.hit)}件</span>}
         </small>
       )}
       {liveOn !== null && <OuterAlertMarks morningOn={it.past !== null} liveOn={liveOn} />}
-      {noCalc && <NoCalcMark />}
+      {noCalc && <NoCalcMark boats={noCalc} />}
     </>
   );
 }
@@ -124,7 +136,7 @@ export function AlertList({ items, entries, finish = null, live = null }) {
           result={finish && resultLabel(it, finish)}
           labels={labels.get(`${it.race_id}:${it.boat}`)}
           liveOn={live?.on.get(alertKey(it.race_id, it.boat)) ?? null}
-          noCalc={live?.noCalc.has(it.race_id) ?? false}
+          noCalc={live?.noCalc.has(it.race_id) ? live.noCalc.get(it.race_id) : undefined}
           morning={live !== null}
         />
       ))}

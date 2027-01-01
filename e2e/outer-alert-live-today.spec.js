@@ -113,13 +113,14 @@ test("締切の後は、朝の艇と展示後の艇を合わせて確定の件�
 test("欠場の艇がいるレースの朝の行は、展示後は計算なしと書く", async ({ page }) => {
   await serve(page, { absentBoat: 2 });
   await page.goto("/today?outer_live=1");
-  await expect(today(page).getByTestId("outer-alert-nocalc")).toHaveText("展示後 計算なし（欠場）", { timeout: 30000 });
+  await expect(today(page).getByTestId("outer-alert-nocalc")).toHaveText("計算なし（2号艇が欠場）", { timeout: 30000 });
 });
 
 test("トップは成績の段を出さず、展示後に付いた件数を入口に添える", async ({ page }) => {
   await serve(page);
   await page.goto("/?outer_live=1");
-  await expect(today(page).locator(".outer-alert__more").last()).toContainText("展示後に付いた 1件", { timeout: 30000 });
+  await expect(today(page)).toContainText("展示後に付いた 1件", { timeout: 30000 });
+  await expect(today(page).locator("a.outer-alert__more")).toHaveText("全件と今日の確定分は「今日のデータ」へ ›");
   await expect(today(page)).not.toContainText("過去の展示後アラートの3着以内");
 });
 
@@ -142,7 +143,8 @@ test("朝が0件の日も、トップに /today への入口がある", async ({
   await serve(page, { morningAlert: false });
   await page.goto("/?outer_live=1");
   const link = today(page).locator("a.outer-alert__more");
-  await expect(link).toContainText("展示後に付いた 1件", { timeout: 30000 });
+  await expect(today(page)).toContainText("展示後に付いた 1件", { timeout: 30000 });
+  await expect(today(page)).toContainText("朝のアラート 0件");
   await expect(link).toHaveAttribute("href", "/today#outer-alert");
 });
 
@@ -150,4 +152,14 @@ test("展示後の読みに失敗した時は、そう書く", async ({ page }) 
   await serve(page, { fail: true });
   await page.goto("/today?outer_live=1");
   await expect(today(page)).toContainText("展示後のアラートを読み込めませんでした", { timeout: 30000 });
+});
+
+test("トップの展示後に付いた件数は、中止のレースを引く", async ({ page }) => {
+  await serve(page, { morningAlert: false });
+  await page.route("**/rest/v1/races?*", (route) =>
+    route.fulfill({ json: [{ race_id: RACE_ID, venue_code: 9, race_number: 5, start_time: "23:50:00", cancellation_status: "confirmed" }] }),
+  );
+  await page.goto("/?outer_live=1");
+  await expect(today(page)).toContainText("今日はアラートのレースがありません", { timeout: 30000 });
+  await expect(today(page)).not.toContainText("展示後に付いた");
 });
