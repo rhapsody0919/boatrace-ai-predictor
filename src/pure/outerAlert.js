@@ -37,17 +37,26 @@ function alertsOfRow(row) {
   return out;
 }
 
+/** 直前情報で欠場と分かった艇のアラートの件数（中止のレースは数えない）。一覧から外した分を画面が件数で断る */
+export function countScratchedAlerts({ predictions, races, absentBoats = new Set() }) {
+  return predictions
+    .filter((row) => races.get(row.race_id)?.cancelled === false)
+    .flatMap(alertsOfRow)
+    .filter((a) => absentBoats.has(`${a.race_id}:${a.boat}`)).length;
+}
+
 /**
- * 一覧に出すアラートの項目（締切の早い順）。中止・欠場のレースは外す。
+ * 一覧に出すアラートの項目（締切の早い順）。中止・欠場のレースと、直前情報で欠場と分かった艇は外す。
  * @param {{predictions: object[], races: Map<string, {venue_code:number, race_number:number, start_time:string|null, cancelled:boolean}>,
  *   absentRaceIds: Set<string>}} params
  */
-export function listAlerts({ predictions, races, absentRaceIds }) {
+export function listAlerts({ predictions, races, absentRaceIds, absentBoats = new Set() }) {
   const items = [];
   for (const row of predictions) {
     const race = races.get(row.race_id);
     if (!race || race.cancelled || absentRaceIds.has(row.race_id)) continue;
     for (const a of alertsOfRow(row)) {
+      if (absentBoats.has(`${a.race_id}:${a.boat}`)) continue;
       items.push({
         ...a,
         venue_code: race.venue_code,

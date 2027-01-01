@@ -3,7 +3,7 @@
  */
 import { useEffect, useId, useState } from "react";
 import { getAiPicksDay, getOuterAlertDay } from "../services/predictionQueries5.js";
-import { listAlerts } from "../pure/outerAlert.js";
+import { countScratchedAlerts, listAlerts } from "../pure/outerAlert.js";
 import { listPicks } from "../pure/todayAiPicks.js";
 import { getTodayJST } from "../utils/dateUtils";
 
@@ -18,6 +18,7 @@ export function useTodayAlerts() {
           setState({
             status: "ok",
             items: listAlerts(day),
+            scratched: countScratchedAlerts(day),
             entries: day.entries,
             finish: day.finishByRace,
           }),

@@ -12,6 +12,7 @@ import InlineFetchError from "../InlineFetchError";
 import OuterAlertLiveBadges from "./OuterAlertLiveBadges";
 import { liveAlertOn } from "../../pure/outerAlertLiveView.js";
 import { getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
+import { getRaceExhibitionBasics } from "../../services/raceQueries2.js";
 import { summarizeRecent } from "../../pure/outerAlert.js";
 import {
   alertBoatsOf,
@@ -45,6 +46,38 @@ function useRecent(enabled) {
     };
   }, [enabled]);
   return state;
+}
+
+const NONE = new Set();
+
+/** 直前情報の欠場の艇（締切の前に分かる）。アラートの艇があるレースだけ読む */
+function useScratched(raceId, enabled) {
+  const [state, setState] = useState({ boats: NONE });
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let alive = true;
+    getRaceExhibitionBasics(raceId)
+      .then((rows) => alive && setState({ raceId, boats: new Set(rows.filter((r) => r.absent).map((r) => r.boat)) }))
+      .catch((error) => {
+        console.error("欠場の情報を読み込めませんでした:", error);
+        if (alive) setState({ raceId, boats: NONE, failed: true });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [raceId, enabled]);
+  return state.raceId === raceId ? state : { boats: NONE };
+}
+
+/** 欠場でアラートが全部外れた時は、欄を黙って消さない */
+function Scratched() {
+  return (
+    <section className="oapc-card oaba" data-testid="oaba">
+      <p className="oaba-kv">
+        <span>5・6号艇アラート</span> <b>計算なし（欠場）</b>
+      </p>
+    </section>
+  );
 }
 
 function BoatRow({ boat, past, player }) {
@@ -86,11 +119,14 @@ function liveBoatsOf(row, live, morningBoats) {
 
 export default function OuterAlertBadgeCard({ row, players = [], live = null, absent }) {
   // 欠場の艇のアラートは出さない
-  const boats = alertBoatsOf(row).filter((a) => !absent?.has(a.boat));
+  const morning = alertBoatsOf(row);
+  const scratched = useScratched(row.race_id, morning.length > 0);
+  const boats = morning.filter((a) => !absent?.has(a.boat) && !scratched.boats.has(a.boat));
+  const removed = morning.length - boats.length;
   const liveBoats = liveBoatsOf(row, live, boats);
   const state = useRecent(boats.length > 0 && !liveBoats);
   if (liveBoats) return <OuterAlertLiveBadges boats={liveBoats} players={players} version={live.live_model_version} />;
-  if (boats.length === 0) return null;
+  if (boats.length === 0) return removed > 0 ? <Scratched /> : null;
   const parts =
     state.status === "ok"
       ? boats.flatMap(({ boat }) => {
@@ -112,6 +148,8 @@ export default function OuterAlertBadgeCard({ row, players = [], live = null, ab
       <p className="oaba-note">{PERIOD}の過去レースで計算（新人の艇は除く）</p>
       </div>
       <div className="oaba-side">
+      {removed > 0 && <p className="oaba-note">欠場で外したアラート {removed}件</p>}
+      {scratched.failed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
       {parts.length > 0 && (
         <p className="oaba-note" data-testid="oaba-recent">
           直近30日の全部のアラートの3着以内：{parts.join("・")}
