@@ -11,6 +11,7 @@ import TermHintButton from "./TermHintButton";
 import InlineFetchError from "../InlineFetchError";
 import OuterAlertLiveBadges from "./OuterAlertLiveBadges";
 import { liveAlertOn } from "../../pure/outerAlertLiveView.js";
+import { say } from "../../pure/exhibitionStoryJa.js";
 import { getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
 import { summarizeRecent } from "../../pure/outerAlert.js";
 import {
@@ -58,6 +59,13 @@ function Scratched({ boats }) {
   );
 }
 
+/** 出すアラートが無い時。カードの中は、朝のアラートが無くても欠場の時は欄を消さない（展示後の判定が出せない理由になる） */
+function NoAlert({ morning, absent, inCard }) {
+  const removed = morning.some((a) => absent?.has(a.boat));
+  const gone = removed ? morning.map((a) => a.boat) : inCard ? [...(absent ?? [])] : [];
+  return gone.length > 0 ? <Scratched boats={gone} /> : null;
+}
+
 function BoatRow({ boat, past, player }) {
   const rate = past.hit / past.n;
   return (
@@ -95,7 +103,8 @@ function liveBoatsOf(row, live, morningBoats) {
   });
 }
 
-export default function OuterAlertBadgeCard({ row, players = [], live = null, absent }) {
+/** inCard は展示後の予想のカードの中（旗が入った画面）。副題をカードの中の他の状態とそろえ、欠場で欄を黙って消さない */
+export default function OuterAlertBadgeCard({ row, players = [], live = null, absent, inCard = false }) {
   // 欠場の艇のアラートは出さない
   const morning = alertBoatsOf(row);
   const boats = morning.filter((a) => !absent?.has(a.boat));
@@ -103,7 +112,7 @@ export default function OuterAlertBadgeCard({ row, players = [], live = null, ab
   const liveBoats = liveBoatsOf(row, live, boats);
   const state = useRecent(boats.length > 0 && !liveBoats);
   if (liveBoats) return <OuterAlertLiveBadges boats={liveBoats} players={players} version={live.live_model_version} />;
-  if (boats.length === 0) return removed > 0 ? <Scratched boats={morning.map((a) => a.boat)} /> : null;
+  if (boats.length === 0) return <NoAlert {...{ morning, absent, inCard }} />;
   const parts =
     state.status === "ok"
       ? boats.flatMap(({ boat }) => {
@@ -117,7 +126,7 @@ export default function OuterAlertBadgeCard({ row, players = [], live = null, ab
         このレースのアラート
         <TermHintButton termKey="outerAlertLead" explanation={OUTER_ALERT_HELP} />
       </h3>
-      <p className="oaba-lead">3着以内の見込みが高い5・6号艇</p>
+      <p className="oaba-lead">{inCard ? say({ key: "raceAlertSub" }) : "3着以内の見込みが高い5・6号艇"}</p>
       <div className="oaba-main">
       {boats.map(({ boat, past }) => (
         <BoatRow key={boat} boat={boat} past={past} player={players.find((p) => p.number === boat)} />

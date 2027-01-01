@@ -396,10 +396,11 @@ export default function OuterAlertPredictionCards({ raceId, raceStartTime = null
   const w1 = row.p_win[0];
   const { after, liveBoats } = liveMarks(status, applied, state.row, live);
   // 展示後の予想を出す時は、アラートを展示の表のすぐ下（カードの中）に置く
-  const badge = <OuterAlertBadgeCard row={row} players={players} live={applied ? live : null} absent={absent} />;
+  const alertProps = { row, players, live: applied ? live : null, absent };
+  const badge = <OuterAlertBadgeCard {...alertProps} />;
   return (
     <>
-      <OuterAlertLiveCard {...{ raceId, status, closed, live, players, weather, stage, retry }} morning={state.row} alert={badge} />
+      <OuterAlertLiveCard {...{ raceId, status, closed, live, players, weather, stage, retry }} morning={state.row} alert={<OuterAlertBadgeCard {...alertProps} inCard />} />
       {/* PC の一番上: 1号艇の1着の AI の見込みと過去の類似レースの割合（B1、1200px 未満は出さない） */}
       <TopNotes {...{ raceId, w1, inCaution, absent, absentFailed, applied }} />
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}

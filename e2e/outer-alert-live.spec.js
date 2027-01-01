@@ -62,12 +62,13 @@ test("展示後の行があれば項目名と値のカードと、朝と展示�
   await expect(page.getByTestId("oaba-5")).toContainText("過去の展示後アラートの3着以内73%5,413件中3,940件");
   await expect(page.getByTestId("oaba-5")).toContainText("全部の5号艇の3着以内38%");
   await expect(page.getByTestId("oaba")).toContainText("このレースのアラート");
-  await expect(page.getByTestId("oaba")).toContainText("5・6号艇の3着以内の見込み");
+  await expect(page.getByTestId("oaba")).toContainText("3着以内の見込みで付くアラート");
   await expect(page.getByTestId("oalv-table-tailWindSashi").locator("em")).toHaveText("追い風4m");
   await expect(page.getByTestId("oaba")).toContainText("2024年1月〜2025年12月2日の過去レース・6艇の展示タイムあり");
-  await expect(page.getByTestId("oaba")).toContainText("20歳以上");
+  // 断りはカードのいちばん下に1回
+  await expect(page.getByTestId("oalv").locator(".oalv-disc")).toContainText("20歳以上");
   await page.getByTestId("oaba").getByRole("button").first().click();
-  await expect(page.getByText("買い目ではありません", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("基準以上の艇。買い目ではありません", { exact: false }).first()).toBeVisible();
 });
 
 test("朝も展示後もありの艇にも朝の実績は出さない", async ({ page }) => {

@@ -1,9 +1,12 @@
 /* AI予想タブの「展示後の予想」。外側の箱は .oapc-card（OuterAlertPredictionCards.css） */
 .oalv h4 { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; font-size: var(--font-size-md); }
-/* 読み込み中は、分かっている状態（展示前・計算待ち・展示後）の高さを取る */
-.oalv--wait-pre { min-height: 15rem; }
-.oalv--wait-wait { min-height: 57rem; }
-.oalv--wait-after { min-height: 78rem; }
+/* 読み込み中は、展示の表と率の所だけ、分かっている状態（展示前・計算待ち・展示後）の高さを取る（題とアラートは出す） */
+/* 値は 375px と 1440px の実測（e2e/outer-alert-live-wait.spec.js）。率の表は、過去のレース（2026-12-18〜31 の 2,402R）の 73% が0件なので、0件の高さを取る */
+.oalv-wait-table--pre { min-height: 2.5rem; }
+.oalv-wait-table--wait, .oalv-wait-table--after { min-height: 33rem; }
+.oalv-wait-rest--pre { min-height: 6.5rem; }
+.oalv-wait-rest--wait { min-height: 6rem; }
+.oalv-wait-rest--after { min-height: 7.5rem; }
 .oalv-axis, .oalv-row { display: grid; grid-template-columns: 9.4em minmax(0, 1fr) 3em; column-gap: 10px; align-items: center; }
 .oalv-axis { color: var(--text-secondary); margin-bottom: 8px; }
 .oalv-axis span { font-size: var(--font-size-sm); }
@@ -58,13 +61,25 @@
 .oalv-win--main { font-size: var(--font-size-xl); font-weight: 700; }
 .oalv summary { display: list-item; min-height: 44px; line-height: 44px; font-size: var(--font-size-sm); color: var(--text-secondary); cursor: pointer; }
 /* カードの中のアラート: 枠を重ねず、上の線で区切る */
-.oalv .oapc-card.oaba { display: block; margin: 16px 0 0; padding: 0; border: 0; border-top: 2px solid var(--border-hairline); border-radius: 0; box-shadow: none; background: none; }
+/* 区切りの線はダークでも見える色（--border-hairline はダークで見えない）。1199px 以下は終わりにも引く */
+.oalv .oapc-card.oaba { display: block; margin: 16px 0 0; padding: 0; border: 0; border-top: 2px solid color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); border-radius: 0; box-shadow: none; background: none; }
+.oalv .oapc-card.oaba { padding-bottom: 12px; border-bottom: 2px solid color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); }
+/* 2列の時はアラートが左の列の末尾なので、終わりの線は引かない */
+@media (min-width: 1200px) { .oalv-cols:not(.oalv-cols--one) .oapc-card.oaba { padding-bottom: 0; border-bottom: 0; } }
+/* 縦に積む幅では、艇の間の線を1本にする（項目の下線と次の艇の上の線を重ねない） */
+@media (max-width: 1199px) { .oalv .oaba-row > .oaba-kv:last-child { border-bottom: 0; } }
+/* 上の表の最後の行の下線と重ねない */
+.oalv .oalv-kv:has(+ .oaba) > div:last-child { border-bottom: 0; }
+/* アラートなしの1行は、線から離す */
+.oalv .oaba > .oaba-kv:only-child { margin-top: 12px; border-bottom: 0; }
+.oalv-disc { padding-top: 12px; }
+.oalv .oaba-disc, .oalv .oaba-side:not(:has(.oaba-note, .inline-fetch-error)) { display: none; }
 .oalv .oaba h3 { margin-top: 12px; font-size: var(--font-size-md); }
 .oalv-win--morning { gap: 10px; font-size: var(--font-size-sm); color: var(--text-secondary); }
 
 @media (min-width: 1200px) {
-  .oalv--wait-wait { min-height: 36rem; }
-  .oalv--wait-after { min-height: 49.5rem; }
   .oalv-row, .oalv-axis { grid-template-columns: 11em minmax(0, 1fr) 3em; }
   .oalv-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 1fr); column-gap: 32px; align-items: start; }
+  .oalv-cols--one { display: block; max-width: 720px; }
+  .oalv-wait-table--wait, .oalv-wait-table--after { min-height: 34rem; }
 }
