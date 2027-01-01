@@ -4,15 +4,23 @@
  "kind": "revision",
  "ticket": "article-reads-2027-01-02",
  "paths": [
-  "public/blog/venue-ashiya.md",
-  "src/data/blog-posts/venue-ashiya.json"
+  "public/blog/venue-ashiya-en.md",
+  "public/blog/venue-ashiya-ko.md",
+  "public/blog/venue-ashiya-zh-tw.md",
+  "src/data/blog-posts/en/venue-ashiya.json",
+  "src/data/blog-posts/ko/venue-ashiya.json",
+  "src/data/blog-posts/zh-TW/venue-ashiya.json"
  ],
  "files": {
-  "public/blog/venue-ashiya.md": "e899dad4b6d80136bd188ec59a16aeb2f12bda56283c1adbc43e256fc59ce704",
-  "src/data/blog-posts/venue-ashiya.json": "ab6487172cc8ae95c7673a6cb27e05d3f65ee7db303b5f87aebbe13dfd8d0f9c"
+  "public/blog/venue-ashiya-en.md": "2dc0b1dd58d1ee6fe52e7199fff98408e9abd239e06ea86426074e7e35527a23",
+  "public/blog/venue-ashiya-ko.md": "bd41cd500cd7bc6c4b4a9f04871e8a433a039d0b4499772101aa735b6b7401f1",
+  "public/blog/venue-ashiya-zh-tw.md": "e08c5429a2c53f66583a2fc9ac54e5a18d317ff01550d124470b4307ed0d177d",
+  "src/data/blog-posts/en/venue-ashiya.json": "6804f839c8e34672a44c589699ae6bce15fccabce27c9cff755f12545f4605ed",
+  "src/data/blog-posts/ko/venue-ashiya.json": "4c49cd9e06ba9832cfd2ce2990914d5b18192284fde6876d464b08948edcd2e6",
+  "src/data/blog-posts/zh-TW/venue-ashiya.json": "cf63ea41b14f9ea3f8b291ee106099a841df5209447fdc6fe3eae3d5c0ad664b"
  },
- "content_sha256": "af378d28483e8b2949e498eb8998858874dad49d2d7effedc872678c6c04106f",
- "content_at": "2027-01-02T07:55:39+09:00",
+ "content_sha256": "58165bbe68b95b0623281b9fd6e6da3a73f59f2cbdd37aef21863e3f8bf5ea4c",
+ "content_at": "2027-01-02T08:36:14+09:00",
  "judgement_words": [],
  "reviews": [
   {
@@ -21,9 +29,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "af378d28483e8b2949e498eb8998858874dad49d2d7effedc872678c6c04106f",
+   "reviewed_sha256": "58165bbe68b95b0623281b9fd6e6da3a73f59f2cbdd37aef21863e3f8bf5ea4c",
    "model": "sonnet",
-   "at": "2027-01-02T07:57:00+09:00"
+   "at": "2027-01-02T08:37:28+09:00"
   },
   {
    "role": "wording-editor",
@@ -31,9 +39,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "af378d28483e8b2949e498eb8998858874dad49d2d7effedc872678c6c04106f",
+   "reviewed_sha256": "58165bbe68b95b0623281b9fd6e6da3a73f59f2cbdd37aef21863e3f8bf5ea4c",
    "model": "sonnet",
-   "at": "2027-01-02T07:57:00+09:00"
+   "at": "2027-01-02T08:37:28+09:00"
   },
   {
    "role": "fan",
@@ -41,9 +49,9 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "af378d28483e8b2949e498eb8998858874dad49d2d7effedc872678c6c04106f",
+   "reviewed_sha256": "58165bbe68b95b0623281b9fd6e6da3a73f59f2cbdd37aef21863e3f8bf5ea4c",
    "model": "opus",
-   "at": "2027-01-02T07:57:00+09:00"
+   "at": "2027-01-02T08:37:28+09:00"
   },
   {
    "role": "seo-marketer",
@@ -51,14 +59,14 @@
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "af378d28483e8b2949e498eb8998858874dad49d2d7effedc872678c6c04106f",
+   "reviewed_sha256": "58165bbe68b95b0623281b9fd6e6da3a73f59f2cbdd37aef21863e3f8bf5ea4c",
    "model": "sonnet",
-   "at": "2027-01-02T07:57:00+09:00"
+   "at": "2027-01-02T08:37:28+09:00"
   }
  ],
  "author": {
   "model": "claude-sonnet-5-6",
   "lane": "claude-code-subagent"
  },
- "created_at": "2027-01-02T07:58:00+09:00"
+ "created_at": "2027-01-02T08:37:28+09:00"
 }
