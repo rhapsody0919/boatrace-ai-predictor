@@ -106,19 +106,21 @@ function useLiveFetch(raceId, raceStartTime) {
     let alive = true;
     // 読み直しは直前情報も取り直す
     if (tick > 0 || retries > 0) dropExhibitionCardCache(raceId);
-    fetchLive(raceId).then((got) => alive && setState((prev) => keepBasics(prev, { raceId, ...got, closed: isClosed(raceId, raceStartTime) })));
+    fetchLive(raceId).then((got) => alive && setState((prev) => keepBasics(prev, { raceId, retries, ...got, closed: isClosed(raceId, raceStartTime) })));
     return () => {
       alive = false;
     };
   }, [enabled, raceId, raceStartTime, tick, retries]);
-  return { ...own, retry: () => setRetries((n) => n + 1) };
+  // busy は、押してからその読みが返るまで
+  const busy = own.retries !== undefined && own.retries !== retries;
+  return { ...own, retry: { run: () => setRetries((n) => n + 1), busy } };
 }
 
 /** 読み込み中の高さを決める状態: 展示の前・展示後の値がある・計算待ち */
 const stageOf = (started, applied) => (!started ? "pre" : applied ? "after" : "wait");
 
 /**
- * @returns {{ basics: object[]|null, absentFailed: boolean, closed: boolean, loading: boolean, row: object|null, applied: boolean, status: "off"|"loading"|"error"|"after"|"waiting"|"none", live: object|null, absent: Set<number>, stage: string, retry: () => void }}
+ * @returns {{ basics: object[]|null, absentFailed: boolean, closed: boolean, loading: boolean, row: object|null, applied: boolean, status: "off"|"loading"|"error"|"after"|"waiting"|"none", live: object|null, absent: Set<number>, stage: string, retry: { run: () => void, busy: boolean } }}
  *   row は表に使う行（展示後の値が使えれば差し替えた朝の行）。欠場の艇がある時は展示後の値を使わない
  */
 export function useOuterAlertLive({ raceId, raceStartTime, morning, result }) {
