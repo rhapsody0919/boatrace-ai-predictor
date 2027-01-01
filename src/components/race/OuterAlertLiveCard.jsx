@@ -130,21 +130,38 @@ function helpText({ raceId, weather, live, data }) {
   return keys.map((k) => word(k, { lapLabel, race: Number(raceId.slice(-2)) - 1 })).join("。");
 }
 
+const PART_LABELS = { prevRanks: "前走の順位", entryRows: "展示進入", original: "オリジナル展示" };
+const partNames = (names) => Object.keys(PART_LABELS).filter((n) => names.includes(n)).map((n) => PART_LABELS[n]).join("・");
+
+/** 展示の表に足りない項目。返っていない物は「読み込み中」、失敗だけ失敗と書く */
+function PartNotes({ late, failed, onRetry }) {
+  return (
+    <>
+      {late?.length > 0 && <p className="oalv-cap">{partNames(late)}を読み込み中</p>}
+      {failed?.length > 0 && <InlineFetchError message={`${partNames(failed)}を読み込めませんでした`} onRetry={onRetry} />}
+    </>
+  );
+}
+
 /** children（AI予想と断り）は、PC では右の列の下に置く。展示の値が無い時は1列のまま */
 function Exhibition({ raceId, players, weather, live, closed, data, basics, alert, children }) {
+  const notes = <PartNotes late={data.late} failed={data.failed} onRetry={data.reload} />;
   const oneColumn = (body) => (
     <>
       {body}
+      {basics && notes}
       <Fragment key="alert">{alert}</Fragment>
       {children}
     </>
   );
   // 直前情報の失敗は、カードの上の1つの枠に書く
   if (!basics) return oneColumn(null);
-  if (data.status === "error") return oneColumn(<InlineFetchError message="展示の値を読み込めませんでした" onRetry={data.reload} />);
+  const timeOnly = (value) => oneColumn(<KeyValues rows={[{ label: { key: "time" }, value: { key: value } }]} />);
+  // 展示後の行は展示の値から計算するので、値がまだ届かなくても「発表前」ではない
+  if (live && !closed && !basics.some((r) => r.time != null || r.st != null)) return timeOnly("loading");
   // 展示の前（体重だけの行がある）と、展示の記録が無いまま締切を過ぎたレース
   const notice = exhibitionNotice({ basics, entryRows: data.entryRows, closed });
-  if (notice) return oneColumn(<KeyValues rows={[{ label: { key: "time" }, value: { key: notice } }]} />);
+  if (notice) return timeOnly(notice);
   const input = storyInput({ raceId, players, weather, live, ...data, basics });
   const story = exhibitionStory(input);
   return (
@@ -155,6 +172,7 @@ function Exhibition({ raceId, players, weather, live, closed, data, basics, aler
           <h4>{word("time")}</h4>
           <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} />
           <KeyValues rows={story.facts} />
+          {notes}
         </Fragment>
         <Fragment key="alert">{alert}</Fragment>
       </div>
@@ -188,24 +206,20 @@ function Waiting({ stage, alert }) {
 }
 
 /** 展示後の行と直前情報の読みの失敗は、1つの枠とボタンにまとめる */
-function ReadError({ status, basics, data, retry }) {
-  const retryAll = () => {
-    retry();
-    if (data.status === "error") data.reload();
-  };
-  if (!basics) return <InlineFetchError message="展示後の予想・展示の値・欠場の情報を読み込めませんでした" onRetry={retryAll} />;
+function ReadError({ status, basics, retry }) {
+  if (!basics) return <InlineFetchError message="展示後の予想・展示の値・欠場の情報を読み込めませんでした" onRetry={retry} />;
   return status === "error" ? <InlineFetchError message="展示後の予想を読み込めませんでした" onRetry={retry} /> : null;
 }
 
 /** 展示の値を読み終えるまでは、展示の前の形（発表前・朝の見込み）のまま。欠場は先に反映する */
-const shownOf = (pending, props) =>
-  pending ? { status: "waiting", closed: false, live: null, alert: props.preAlert } : props;
+const shownOf = (hold, props) =>
+  hold ? { status: "waiting", closed: false, live: null, alert: props.preAlert } : props;
 
 function Card(props) {
   const { raceId, morning, basics, absent, players, weather, stage, retry } = props;
   const data = useExhibitionCardData(raceId, players, props.status === "after", basics);
   const loading = data.status === "loading";
-  const { status, closed, live, alert } = shownOf(data.pending, props);
+  const { status, closed, live, alert } = shownOf(data.hold, props);
   const after = status === "after";
   return (
     <section className="oapc-card oalv" data-testid="oalv" aria-busy={loading}>
@@ -213,7 +227,7 @@ function Card(props) {
         {word("title")}
         <TermHintButton termKey="outerAlertLive" explanation={helpText({ raceId, weather, live: after ? live : null, data })} />
       </h3>
-      <ReadError {...{ status: props.status, basics, data, retry }} />
+      <ReadError {...{ status: props.status, basics, retry }} />
       {loading ? (
         <Waiting stage={stage} alert={alert} />
       ) : (

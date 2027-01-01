@@ -1,4 +1,4 @@
-// 展示の前に開いたままで展示の値が入ったら、前の走の順位まで読み終えるまで「発表前」と1着の見込みを残し、1回で差し替える。順位の失敗・遅れでは展示タイムを止めない
+// 展示の前に開いたままで展示の値が入ったら、前の走の順位まで読み終えるまで「発表前」と1着の見込みを残し、1回で差し替える。順位・展示進入・オリジナル展示の失敗と遅れでは展示タイムを止めず、足りない項目だけを書く。展示後の行が先に届いても「発表前」と言わない
 import { test, expect } from "./fixtures.js";
 import { RACE_ID, serve } from "./outer-alert-live-mock.js";
 
@@ -59,16 +59,73 @@ for (const width of [375, 1440]) {
   });
 }
 
-for (const [name, ranks] of [
-  ["失敗", (route) => route.fulfill({ status: 500, json: { message: "boom" } })],
-  ["返らない", () => {}],
+const failed = (route) => route.fulfill({ status: 500, json: { message: "boom" } });
+
+test("順位の読みが失敗しても展示タイムは出て、表の下に失敗を1行書く", async ({ page }) => {
+  const release = await openBeforeExhibition(page, failed);
+  await release();
+  const row = page.getByTestId("oalv-boat-1");
+  await expect(row).toContainText("6.87", { timeout: 30000 });
+  await expect(row.locator(".oalv-cells > span").first()).toHaveText("－");
+  await expect(page.getByTestId("oalv").getByRole("alert")).toContainText("前走の順位を読み込めませんでした");
+});
+
+for (const [name, last, text] of [
+  ["返る", (route) => route.fallback(), null],
+  ["失敗になる", failed, "前走の順位を読み込めませんでした"],
 ]) {
-  test(`順位の読みが${name}でも、展示タイムは出て順位は「－」`, async ({ page }) => {
-    const release = await openBeforeExhibition(page, ranks);
+  test(`順位の読みが遅い間は読み込み中で、失敗と書かない。後から${name}`, async ({ page }) => {
+    let answer;
+    const held = new Promise((resolve) => (answer = resolve));
+    const release = await openBeforeExhibition(page, async (route) => {
+      await held;
+      await last(route);
+    });
     await release();
-    const row = page.getByTestId("oalv-boat-1");
-    await expect(row).toContainText("6.87", { timeout: 30000 });
-    await expect(row.locator(".oalv-cells > span").first()).toHaveText("－");
-    await expect(page.getByTestId("oalv").getByRole("alert")).toHaveCount(0);
+    const card = page.getByTestId("oalv");
+    await expect(page.getByTestId("oalv-boat-1")).toContainText("6.87", { timeout: 30000 });
+    await expect(card).toContainText("前走の順位を読み込み中");
+    await expect(card.getByRole("alert")).toHaveCount(0);
+    answer();
+    await expect(card).not.toContainText("前走の順位を読み込み中", { timeout: 30000 });
+    if (text) await expect(card.getByRole("alert")).toContainText(text);
+    else await expect(card.getByRole("alert")).toHaveCount(0);
   });
 }
+
+for (const [label, pattern] of [
+  ["展示進入", `**/rest/v1/exhibition_data*exhibition_course*race_id=eq.${RACE_ID}*`],
+  ["オリジナル展示", "**/rest/v1/race_original_exhibition*"],
+]) {
+  for (const [name, answer, note] of [
+    ["失敗", failed, "を読み込めませんでした"],
+    ["返らない", () => {}, "を読み込み中"],
+  ]) {
+    test(`${label}の読みが${name}でも展示タイムは出て、${label}だけを書く`, async ({ page }) => {
+      const release = await openBeforeExhibition(page, (route) => route.fallback());
+      await page.route(pattern, answer);
+      await release();
+      await expect(page.getByTestId("oalv-boat-1")).toContainText("6.87", { timeout: 30000 });
+      await expect(page.getByTestId("oalv")).toContainText(`${label}${note}`);
+      await expect(page.getByTestId("oalv")).not.toContainText("発表前");
+      await expect(page.getByTestId("oalv").getByRole("alert")).toHaveCount(name === "失敗" ? 1 : 0);
+    });
+  }
+}
+
+test("展示後の行が展示の値より先に届いた時は、展示は読み込み中で、値が届けば表になる", async ({ page }) => {
+  await serve(page);
+  let released = false;
+  await page.route(`**/rest/v1/exhibition_data*race_id=eq.${RACE_ID}*`, (route) => (released ? route.fallback() : route.fulfill({ json: PRE })));
+  await page.goto(`/race/${RACE_ID}?tab=aiPrediction&outer_live=1`);
+  const card = page.getByTestId("oalv");
+  const forecast = page.getByTestId("oalv-forecast");
+  await expect(card).toContainText("読み込み中", { timeout: 40000 });
+  await expect(card).not.toContainText("発表前");
+  await expect(forecast).toContainText("展示後");
+  released = true;
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByTestId("oalv-boat-1")).toContainText("6.87", { timeout: 30000 });
+  await expect(card).not.toContainText("読み込み中");
+  await expect(forecast).toContainText("展示後");
+});

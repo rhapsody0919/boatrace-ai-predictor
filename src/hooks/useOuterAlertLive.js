@@ -99,7 +99,8 @@ function useLiveFetch(raceId, raceStartTime) {
   const [retries, setRetries] = useState(0);
   // 別のレースの値を一瞬でも出さない
   const own = state.raceId === raceId ? state : { status: enabled ? "loading" : "off" };
-  const tick = useWaitTick(own.status === "ok" && !own.live && !own.closed);
+  // 展示後の行が先に届いた時は、展示の値が入るまで読み直す
+  const tick = useWaitTick(own.status === "ok" && !(own.live && own.started) && !own.closed);
   useEffect(() => {
     if (!enabled) return undefined;
     let alive = true;
