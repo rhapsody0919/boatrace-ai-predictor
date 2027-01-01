@@ -91,7 +91,7 @@ test("旗が切の画面のアラートの断りは残る", async ({ page }) => 
 test("欠場のレースでアラートが無くても、欄を黙って消さない", async ({ page }) => {
   await serve(page, { absentBoat: 2, morningAlert: false });
   await open(page);
-  await expect(card(page).getByTestId("oaba")).toHaveText("5・6号艇アラート 計算なし（欠場）", { timeout: 40000 });
+  await expect(card(page).getByTestId("oaba")).toHaveText("5・6号艇アラート なし（2号艇が欠場）", { timeout: 40000 });
 });
 
 test("副題は、展示後の値がある時と計算待ちで同じ", async ({ page }) => {

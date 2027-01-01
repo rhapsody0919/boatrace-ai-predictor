@@ -160,6 +160,17 @@
 .race-hint__foot {
   margin-top: var(--spacing-2);
 }
+/* 欠けの断りは札より軽く、枠なしの1行と字だけの再読み込み（.race-hint__more の形。押せる大きさは 44px） */
+.race-hint__partial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-3);
+}
+.race-hint__partial .race-hint__more {
+  margin: 0;
+  min-width: var(--spacing-11);
+}
 .race-hint__table--boats :is(th, td):last-child {
   padding-left: var(--spacing-3);
   text-align: left;

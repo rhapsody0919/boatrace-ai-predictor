@@ -561,6 +561,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/racerNews/pendingReview.js` | — | listPending, listAll, hasItemForSourceUrl, addPendingItem, updateStatus ほか3件 |
 | `scripts/lib/racerNews/templates.js` | — | generateGradeAnnouncementNews |
 | `scripts/lib/racerNewsJob.js` | 選手ニュース（B5、racer_news・racer_news_pending）の共通ラッパ向けハンドラー（tasks.md T4b-15-1）。 | runRacerNewsJob |
+| `scripts/lib/racerPopularityRecordJob.js` | 「人気と実際の勝ち数」の日ごとの数（racer_popularity_daily・racer_popularity_days、マイグレーション 246）を数えて… | pickDates, countDay, runRacerPopularityRecordJob, FIRST_DATE, MAX_DAYS ほか1件 |
 | `scripts/lib/racerProfileSync.js` | — | parseArgs, fetchHtmlWithRetry, parseProfileHtml, getProfileUrl, toSeasonStatsRow ほか16件 |
 | `scripts/lib/racerProfileSyncSteps.js` | — | createSyncCounters, createSyncState, populationLogLine, runSyncWorkers, buildSyncSummary ほか1件 |
 | `scripts/lib/racerProfilesJob.js` | 選手プロフィール・期別成績（B6、racer_profiles）の共通ラッパ向けハンドラー（tasks.md T4b-16-1）。 | resolveChunkSize, runRacerProfilesJob, RACER_PROFILES_CHUNK, RACER_PROFILES_CONCURRENCY |
@@ -618,6 +619,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/scrapeJobs/monitorFormat.js` | — | formatAlertMessage, formatDailySummary |
 | `scripts/lib/scrapeJobs/monitorInput.js` | — | collectMonitorInput |
 | `scripts/lib/scrapeJobs/monitorWindowStats.js` | — | livenessCheckable, percentile, computeWindowStats, aggregateByJob, THRESHOLDS ほか3件 |
+| `scripts/lib/scrapeJobs/nearOddsHandlers.js` | 締切2分前と1分前の3連単オッズを取る、Cron の job 'odds_near' のハンドラー（オーナー 2027-01-01）。 | createNearOddsSlotHandler, NEAR_ODDS_TABLE |
 | `scripts/lib/scrapeJobs/oddsDigest.js` | オッズ取得（A3）の shadow で記録する result_digest（scrape_slots.result_digest）の計算。 | computeOddsDigest, ODDS_DIGEST_FULL_KEYS |
 | `scripts/lib/scrapeJobs/oddsHandlers.js` | オッズ取得（A3）の Vercel Cron ハンドラー（共通ラッパ cronWrapper.js に渡す関数の組み立て）。 | parseOddsRaceId, shouldProbeWinFirst, createOddsSlotHandler |
 | `scripts/lib/scrapeJobs/outcomes.js` | スロット・ジョブの結果（outcome）の扱い（純粋関数）。 | isFinalOutcome, truncateError, applyZeroRowGuard, computeRetryAt, FINAL_OUTCOMES ほか2件 |
@@ -963,4 +965,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 914 ファイル / export 4832 件。
+対象 916 ファイル / export 4840 件。

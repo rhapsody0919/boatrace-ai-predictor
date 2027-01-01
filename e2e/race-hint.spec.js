@@ -111,7 +111,7 @@ const PERIODS = [
 }));
 
 // 期別成績の期の終わりを静的な集計の期とそろえるため、録画のレースを期の後の日付に読み替える
-async function openLater(page, periods) {
+async function openLater(page, periods, override) {
   await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
   await page.route("**/rest/v1/racer_period_stats?*", (route) =>
     route.fulfill({ json: periods }),
@@ -134,8 +134,10 @@ async function openLater(page, periods) {
     }
     await route.fulfill({ json });
   });
+  await override?.();
   await page.goto(RACE.replace("2026-09-22", "2026-11-05"));
-  await expect(page.getByTestId("race-hint")).toBeVisible({ timeout: 25000 });
+  if (!override)
+    await expect(page.getByTestId("race-hint")).toBeVisible({ timeout: 25000 });
   return page.getByTestId("race-hint");
 }
 
@@ -149,6 +151,7 @@ test("本人の行は走数を値の側に出し、足す物が無ければ開�
     .first();
   await expect(card).toContainText("（90走）");
   await expect(card.getByRole("button")).toHaveCount(0);
+  await expect(hint.getByRole("alert")).toHaveCount(0);
 });
 
 test("①が負けた時の行は、艇ごとの5行と全部の勝ち方を行き来する", async ({
@@ -163,4 +166,84 @@ test("①が負けた時の行は、艇ごとの5行と全部の勝ち方を行�
   await expect(table.locator("tr.race-hint__named").first()).toBeVisible();
   await hint.getByRole("button", { name: /艇ごと/ }).click();
   await expect(table.locator("tbody tr")).toHaveCount(5);
+});
+
+// 材料の読みは1つずつ失敗させる。F の走の読みが要るように1号艇を F持ちにし、ほかの DB の読みは openLater の控えで返す
+const MATERIALS = [
+  ["F数", "**/rest/v1/race_entries?*f_count*"],
+  ["前付けの回数", "**/rest/v1/rpc/get_racer_front_taking_counts*"],
+  ["モーターの使用開始日", "**/rest/v1/venue_motor_start_dates?*"],
+  ["期別成績", "**/rest/v1/racer_period_stats?*"],
+  ["コースの平均", "**/rest/v1/rpc/get_course_win_rate_baseline*"],
+  ["F持ち選手の走", "**/rest/v1/rpc/get_racer_scoped_race_rows*"],
+];
+
+async function openWithFailure(page, pattern, before) {
+  const laterRows = rows.map((r) => ({ ...r, race_id: "2026-11-05-02-05" }));
+  // 差し替えをやめる時は unroute を使わず、下の控えに落とす
+  let broken = true;
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  // 後に足した route が先に当たる
+  const hint = await openLater(page, PERIODS, async () => {
+    await page.route("**/rest/v1/race_entries?*f_count*", (route) =>
+      route.fulfill({ json: laterRows }),
+    );
+    await page.route(pattern, (route) =>
+      broken ? route.fulfill({ status: 500, json: {} }) : route.fallback(),
+    );
+    // 録画に無い /api は外へ出さず、無い物として返す
+    await page.route("**/api/analogy/**", (route) =>
+      route.fulfill({ status: 404, json: {} }),
+    );
+    await before?.();
+  });
+  return { hint, errors, restore: () => (broken = false) };
+}
+
+for (const width of [375, 1440]) {
+  for (const [name, pattern] of MATERIALS) {
+    test(`${width}px: ${name}が読めなくても、取れた札を欠けの断り付きで出し、開ける`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const { hint, errors, restore } = await openWithFailure(page, pattern);
+      const notice = hint.getByRole("alert");
+      await expect(notice).toContainText("読み込めなかったヒントがあります");
+      const retry = await notice.getByRole("button").boundingBox();
+      expect(Math.min(retry.width, retry.height)).toBeGreaterThanOrEqual(44);
+      const heads = hint.locator("button.race-hint__head");
+      await expect(hint.locator(".race-hint__card").first()).toBeVisible();
+      for (let i = 0; i < (await heads.count()); i++) {
+        await heads.nth(i).click();
+        await expect(hint.locator(".race-hint__detail")).toBeVisible();
+      }
+      expect(errors).toEqual([]);
+      restore();
+      await notice.getByRole("button").click();
+      await expect(hint.locator(".race-hint__card").first()).toBeVisible();
+      await expect(notice).toHaveCount(0);
+    });
+  }
+}
+
+test("欠けがあって札が1枚も無い時は、当てはまる物が無いと言わず、失敗にする", async ({
+  page,
+}) => {
+  // 級が無いと札は作れない
+  await openWithFailure(page, MATERIALS[1][1], () =>
+    page.route("**/api/predictions/2026-11-05*", async (route) => {
+      const url = route.request().url().replace("2026-11-05", "2026-09-22");
+      const json = await (await fetchRecorded(route, { url })).json();
+      for (const race of json.races) race.result = null;
+      const text = JSON.stringify(json, (k, v) =>
+        k === "grade" ? undefined : v,
+      ).replaceAll("2026-09-22", "2026-11-05");
+      await route.fulfill({ body: text, contentType: "application/json" });
+    }),
+  );
+  await expect(
+    page.getByText("龍神ヒントを読み込めませんでした"),
+  ).toBeVisible();
+  await expect(page.getByText("当てはまるヒントなし")).toHaveCount(0);
 });

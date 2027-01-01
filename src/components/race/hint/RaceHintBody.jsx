@@ -61,6 +61,18 @@ export default function RaceHintBody({
           />
         ))}
       </ul>
+      {hint.partial && (
+        <div className="race-hint__sub race-hint__partial" role="alert">
+          読み込めなかったヒントがあります
+          <button
+            type="button"
+            className="race-hint__more"
+            onClick={hint.retry}
+          >
+            再読み込み
+          </button>
+        </div>
+      )}
       <div className="race-hint__foot">
         <p className="race-hint__sub">
           過去の数字です。結果を保証するものではありません

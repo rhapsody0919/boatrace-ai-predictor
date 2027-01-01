@@ -35,12 +35,36 @@ function useWaitTick(waiting) {
   return tick;
 }
 
+const NONE = new Set();
+const absentOf = (basics) => new Set(basics.filter((r) => r.absent).map((r) => r.boat));
+
+/** 旗が切れている間も、欠場の艇は直前情報から読む（締切の前に分かる）。表とアラートの両方がこの1回の値を使う */
+function useAbsentWhenOff(raceId, enabled) {
+  const [state, setState] = useState({});
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let alive = true;
+    getRaceExhibitionBasics(raceId)
+      .then((basics) => alive && setState({ raceId, boats: absentOf(basics) }))
+      .catch((error) => {
+        console.error("欠場の情報を読み込めませんでした:", error);
+        if (alive) setState({ raceId, boats: NONE, failed: true });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [raceId, enabled]);
+  if (!enabled) return { boats: NONE, loading: false, failed: false };
+  const own = state.raceId === raceId;
+  return { boats: own ? state.boats : NONE, loading: !own, failed: own && Boolean(state.failed) };
+}
+
 /** 展示後の行と、欠場の艇と展示が始まったか（展示の値は控えがあればそれを使う） */
 async function fetchLive(raceId) {
   const [live, basics] = await Promise.all([getOuterAlertLive(raceId), getRaceExhibitionBasics(raceId)]);
   return {
     live,
-    absent: new Set(basics.filter((r) => r.absent).map((r) => r.boat)),
+    absent: absentOf(basics),
     started: basics.some((r) => r.time != null || r.st != null),
   };
 }
@@ -72,15 +96,17 @@ function useLiveFetch(raceId, raceStartTime) {
 const stageOf = (started, applied) => (!started ? "pre" : applied ? "after" : "wait");
 
 /**
- * @returns {{ closed: boolean, loading: boolean, row: object|null, applied: boolean, status: "off"|"loading"|"error"|"after"|"waiting"|"none", live: object|null, absent: Set<number>, stage: string, retry: () => void }}
+ * @returns {{ absentFailed: boolean, closed: boolean, loading: boolean, row: object|null, applied: boolean, status: "off"|"loading"|"error"|"after"|"waiting"|"none", live: object|null, absent: Set<number>, stage: string, retry: () => void }}
  *   row は表に使う行（展示後の値が使えれば差し替えた朝の行）。欠場の艇がある時は展示後の値を使わない
  */
 export function useOuterAlertLive({ raceId, raceStartTime, morning, result }) {
   const state = useLiveFetch(raceId, raceStartTime);
   // 朝の値を先に出して後から差し替えると数字が動くので、呼び手は loading の間は何も出さない
   const closed = Boolean(state.closed || result?.finished);
-  const absent = state.absent ?? new Set();
-  const rest = { closed, loading: state.status === "loading", row: morning, applied: false, live: null, absent, retry: state.retry };
+  const off = useAbsentWhenOff(raceId, state.status === "off");
+  const absent = state.absent ?? off.boats;
+  const loading = state.status === "loading" || off.loading;
+  const rest = { closed, loading, absentFailed: off.failed, row: morning, applied: false, live: null, absent, retry: state.retry };
   if (state.status !== "ok" || !morning) return { ...rest, status: state.status, stage: "wait" };
   const live = absent.size > 0 ? null : state.live;
   const { row, applied } = liveMergedRow(morning, live);

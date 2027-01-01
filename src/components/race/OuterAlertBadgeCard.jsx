@@ -48,6 +48,17 @@ function useRecent(enabled) {
   return state;
 }
 
+/** 欠場でアラートが全部外れた時は、欄を黙って消さない */
+function Scratched({ boats }) {
+  return (
+    <section className="oapc-card oaba" data-testid="oaba">
+      <p className="oaba-kv">
+        <span>5・6号艇アラート</span> <b>なし（{boats.join("・")}号艇が欠場）</b>
+      </p>
+    </section>
+  );
+}
+
 function BoatRow({ boat, past, player }) {
   const rate = past.hit / past.n;
   return (
@@ -88,18 +99,15 @@ function liveBoatsOf(row, live, morningBoats) {
 /** inCard は展示後の予想のカードの中（旗が入った画面）。副題をカードの中の他の状態とそろえ、欠場で欄を黙って消さない */
 export default function OuterAlertBadgeCard({ row, players = [], live = null, absent, inCard = false }) {
   // 欠場の艇のアラートは出さない
-  const boats = alertBoatsOf(row).filter((a) => !absent?.has(a.boat));
+  const morning = alertBoatsOf(row);
+  const boats = morning.filter((a) => !absent?.has(a.boat));
+  const removed = morning.length - boats.length;
   const liveBoats = liveBoatsOf(row, live, boats);
   const state = useRecent(boats.length > 0 && !liveBoats);
   if (liveBoats) return <OuterAlertLiveBadges boats={liveBoats} players={players} version={live.live_model_version} />;
-  if (boats.length === 0)
-    return inCard && absent?.size > 0 ? (
-      <section className="oapc-card oaba" data-testid="oaba">
-        <p className="oaba-kv">
-          <span>{say({ key: "noAlert" })}</span> <b>{say({ key: "calcAbsent" })}</b>
-        </p>
-      </section>
-    ) : null;
+  // カードの中は、朝のアラートが無くても欠場の時は欄を消さない（展示後の判定が出せない理由になる）
+  const gone = removed > 0 ? morning.map((a) => a.boat) : inCard ? [...(absent ?? [])] : [];
+  if (boats.length === 0) return gone.length > 0 ? <Scratched boats={gone} /> : null;
   const parts =
     state.status === "ok"
       ? boats.flatMap(({ boat }) => {
@@ -121,6 +129,7 @@ export default function OuterAlertBadgeCard({ row, players = [], live = null, ab
       <p className="oaba-note">{PERIOD}の過去レースで計算（新人の艇は除く）</p>
       </div>
       <div className="oaba-side">
+      {removed > 0 && <p className="oaba-note">欠場で外したアラート {removed}件</p>}
       {parts.length > 0 && (
         <p className="oaba-note" data-testid="oaba-recent">
           直近30日の全部のアラートの3着以内：{parts.join("・")}
