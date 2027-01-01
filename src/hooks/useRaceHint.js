@@ -77,10 +77,6 @@ function useLossCells(wanted) {
   return { ...loss, retry: () => setAttempt((n) => n + 1) };
 }
 
-/**
- * 欄の行。status は loading・error・ready。wantLoss は負けた時の内訳を開いたか。
- * partial は、読めなかった材料がある（欠けた材料の札は出ず、1枚目が替わることもある）
- */
 /** 再読み込みを押した時の行。取り直しの返事がそろうまで、この行を出したままにする */
 function useHeldView(key) {
   const [held, setHeld] = useState(null);
@@ -90,6 +86,10 @@ function useHeldView(key) {
   };
 }
 
+/**
+ * 欄の行。status は loading・error・ready。wantLoss は負けた時の内訳を開いたか。
+ * partial は、読めなかった材料がある（欠けた材料の札は出ず、1枚目が替わることもある）
+ */
 export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
   const venueCode = raceId.slice(11, 13);
   const players = prediction?.allPlayers ?? NONE;
