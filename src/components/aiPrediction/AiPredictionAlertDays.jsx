@@ -11,9 +11,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import { AlertRow } from "../digest/OuterAlertSection.jsx";
+import OuterAlertDroppedNote from "../digest/OuterAlertDroppedNote.jsx";
 import { isOuterAlertLiveEnabled } from "../../config/featureFlags.js";
 import { getOuterAlertDay, getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
-import { alertResultLabel as resultLabel, listAlerts, resultsFromDaily, splitByDeadline } from "../../pure/outerAlert.js";
+import { alertResultLabel as resultLabel, droppedAlerts, listAlerts, resultsFromDaily, splitByDeadline } from "../../pure/outerAlert.js";
 import { shortAlerts } from "../../pure/aiPredictionAlertShort.js";
 import { OUTER_ALERT_BAND_PAST } from "../../pure/outerAlertBands.js";
 import { alertPhase } from "../../pure/outerAlertPhase.js";
@@ -46,7 +47,8 @@ function useAlertDay(date) {
       .then((day) => {
         if (!alive) return;
         const items = listAlerts(day);
-        setState({ status: "ok", items, absentFailed: day.absentFailed, entries: day.entries, finish: day.finishByRace, dropped: alertCount(day.predictions) - items.length });
+        const lost = droppedAlerts(day);
+        setState({ status: "ok", items, absentFailed: day.absentFailed, entries: day.entries, finish: day.finishByRace, lost, dropped: alertCount(day.predictions) - items.length - lost.total });
       })
       .catch((error) => {
         console.error("アラートを読み込めませんでした:", error);
@@ -93,11 +95,12 @@ function TodayBody({ date, day }) {
   const phase = alertPhase({ count: day.items.length, openCount: split.open.length, nowHHMM });
   if (phase === "notReady") return <Wait>今日の予想は朝（8時ごろ）に出ます。昨日の結果は下にあります。</Wait>;
   // 全部が欠場・中止で外れた日に「基準を超えた艇がいませんでした」と言わない
-  if (phase === "none" && day.dropped > 0)
+  if (phase === "none" && day.lost.total + day.dropped > 0)
     return (
       <>
         <p className="ai-pred__lead">アラート 0件</p>
-        <Dropped n={day.dropped} />
+        <OuterAlertDroppedNote dropped={day.lost} />
+        <Dropped n={day.dropped} reason="中止の" />
       </>
     );
   if (phase === "none") return <Wait>今日はアラートのレースがありません（全国の全レースを見て、基準を超えた艇がいませんでした）。</Wait>;
@@ -119,8 +122,8 @@ function TodayBody({ date, day }) {
           />
         ))}
       </ol>
-      <Dropped n={day.dropped} />
-      {day.absentFailed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
+      <OuterAlertDroppedNote dropped={day.lost} failed={day.absentFailed} />
+      <Dropped n={day.dropped} reason="中止の" />
       <p className="ai-pred__note">
         アラートは買い目ではありません。
         <br />

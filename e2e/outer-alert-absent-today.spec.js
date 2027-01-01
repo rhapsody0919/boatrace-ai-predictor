@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures.js";
-import { serve } from "./outer-alert-live-mock.js";
+import { RACE_ID, serve } from "./outer-alert-live-mock.js";
 
 /**
  * 欠場は結果の前に直前情報で分かる。/today は欠場の艇の朝のアラートを外し、どのレースの何号艇かを添えて件数で断る。
@@ -32,4 +32,13 @@ test("/today: 欠場の情報の取得に失敗しても一覧は残し、失敗
   await page.goto("/today");
   await expect(today(page)).toContainText("欠場の情報を読み込めませんでした", { timeout: 30000 });
   await expect(today(page).locator(".outer-alert__row")).toHaveCount(1);
+});
+
+test("/today: ほかの艇の欠場が結果に入ってレースごと外れた分も、件数で断る", async ({ page }) => {
+  await serve(page, { live: false, absentBoat: 2 });
+  await page.route("**/rest/v1/race_start_timings*", (route) => route.fulfill({ json: [{ race_id: RACE_ID, boat_number: 2, finish_mark: "欠" }] }));
+  await page.goto("/today");
+  await expect(today(page)).toContainText("ほかの艇の欠場で外したアラート 1件（津5R 6号艇）", { timeout: 30000 });
+  await expect(today(page).locator(".outer-alert__count b")).toHaveText("アラート 0件");
+  await expect(today(page)).not.toContainText("今日はアラートのレースがありません");
 });
