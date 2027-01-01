@@ -167,13 +167,57 @@ async function downloadRecording(pointer, cached, quiet) {
   renameSync(tmp, cached);
 }
 
+/** 用意した録画がポインタの物かを示す目印を置く */
+const writeMark = (dir, key, io) =>
+  io.write(path.join(dir, path.basename(SOURCE_MARK)), `${key}\n`);
+
 /**
- * 録画の zip を dest に用意する（dest の中身は置き換える）。shared があれば、そこへ1回だけ
- * 展開した版を複製する。複製できなければ dest へ直に展開する。版の展開の失敗と容量不足は
- * エラーで終える（直に展開すると更に書くだけ）。置き場が壊れたと思ったら、そのディレクトリを消すか
- * CI=1 を付けて目印（.source-sha256）を消し、直に展開し直す
+ * 版の複製と目印を置き場の中で作り、rename で一度に dest へ置く。dest は rename でしか
+ * 変えないので、同じ作業ツリーで同時に走っても、欠けた録画に目印が付くことは無い
  */
-export function placeRecording(cached, key, dest, { shared, io = diskIO }) {
+function placeClone(version, key, dest, shared, io) {
+  const staging = path.join(shared, `${key}.tmp-${io.pid}`);
+  io.removeTree(staging);
+  try {
+    // 古い録画は名前を外してから消す（別の実行が置いた物を、消す途中で巻き込まない）
+    try {
+      io.move(dest, staging);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    io.removeTree(staging);
+    cloneTree(version, staging, io);
+    writeMark(staging, key, io);
+    try {
+      io.move(staging, dest);
+    } catch (error) {
+      if (!["ENOTEMPTY", "EEXIST"].includes(error.code)) throw error;
+      const theirs = io.read(path.join(dest, path.basename(SOURCE_MARK)));
+      if (theirs.trim() === key) return;
+      throw Object.assign(
+        new Error(`${dest} に別の実行が違う録画を置いた。並べて走らせない`),
+        { noFallback: true },
+      );
+    }
+  } finally {
+    io.removeTree(staging);
+  }
+}
+
+const recordingIO = { ...diskIO, write: writeFileSync };
+
+/**
+ * 録画の zip（key はその sha256）を dest に用意して目印を置く（dest の中身は置き換える）。
+ * shared があれば、そこへ1回だけ展開した版を複製する。複製できなければ dest へ直に展開する。
+ * 版の展開の失敗と容量不足はエラーで終える（直に展開すると更に書くだけ）。
+ * 置き場が壊れたと思ったら、そのディレクトリを消すか、CI=1 を付けて目印を消し直に展開し直す
+ */
+export function placeRecording(
+  cached,
+  key,
+  dest,
+  { shared, io = recordingIO },
+) {
   const unzip = (to) => io.run("unzip", ["-q", cached, "-d", to]);
   if (shared) {
     try {
@@ -185,8 +229,7 @@ export function placeRecording(cached, key, dest, { shared, io = diskIO }) {
           (to) => mustSucceed(() => unzip(to)),
           io,
         );
-        io.removeTree(dest);
-        cloneTree(version, dest, io);
+        placeClone(version, key, dest, shared, io);
         pruneVersions(shared, key, io);
         return;
       }
@@ -200,13 +243,13 @@ export function placeRecording(cached, key, dest, { shared, io = diskIO }) {
   io.removeTree(dest);
   io.makeDir(dest);
   unzip(dest);
+  writeMark(dest, key, io);
 }
 
 function extractRecording(pointer, cached, quiet) {
   placeRecording(cached, pointer.sha256, RECORDINGS_DIR, {
     shared: sharedRecordings(),
   });
-  writeFileSync(SOURCE_MARK, `${pointer.sha256}\n`);
   if (!quiet) {
     console.log(
       `[e2e recording] ${pointer.tag}（録画時刻 ${pointer.recordedAt}）を展開しました`,
