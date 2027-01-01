@@ -15,7 +15,7 @@ import TermHintButton from "../race/TermHintButton.jsx";
 import { ValueTag } from "../race/OuterAlertMarks.jsx";
 import "../race/OuterAlertMarks.css";
 import { AlertList, AlertRow } from "./OuterAlertRows.jsx";
-import { AllBoats, hasLiveRecord, LiveSource } from "./OuterAlertLiveRecord.jsx";
+import { LiveSource, NotBuy } from "./OuterAlertLiveRecord.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
 import TodayFold from "./TodayFold";
@@ -238,11 +238,7 @@ function TodayCard({ compact, mobile = false, ...morning }) {
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} />
       )}
       <LiveSection live={merged ? { ...live, liveOnlyCount: 0 } : live} {...{ nowHHMM, compact, phase }} />
-      {/* 展示後の成績を出す時は、全部の艇の割合は成績の段に置き、断りと離す */}
-      <p className="outer-alert__notbuy">
-        買い目ではありません。
-        {!hasLiveRecord(live, phase) && <AllBoats />}
-      </p>
+      <NotBuy live={live} phase={phase} />
     </section>
   );
 }

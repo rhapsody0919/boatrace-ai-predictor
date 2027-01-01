@@ -18,7 +18,7 @@ function shownVersion(live) {
 }
 
 /** 比べる相手: 全国の全レースのその艇番の3着以内 */
-export function AllBoats() {
+function AllBoats() {
   return (
     <>
       全部の5号艇の3着以内 {BASE_TOP3[5]}・<span className="outer-alert__nw">6号艇 {BASE_TOP3[6]}</span>
@@ -57,5 +57,13 @@ export function LiveSource({ live }) {
   );
 }
 
-/** 展示後の成績を一覧の下に出すか */
-export const hasLiveRecord = (live, phase) => live !== null && phase !== "notReady" && liveRecordOf(shownVersion(live)) !== null;
+/** カードの下の断り。展示後の成績を出す時は、全部の艇の割合は成績の段に置き、断りと離す */
+export function NotBuy({ live, phase }) {
+  const hasRecord = live !== null && phase !== "notReady" && liveRecordOf(shownVersion(live)) !== null;
+  return (
+    <p className="outer-alert__notbuy">
+      買い目ではありません。
+      {!hasRecord && <AllBoats />}
+    </p>
+  );
+}
