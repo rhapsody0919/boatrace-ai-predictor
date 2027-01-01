@@ -1,4 +1,4 @@
-# Ashiya Boat Race Venue Strategy Guide — With Ryujin Radar Track Record Data
+# Ashiya Boat Race Venue Strategy Guide — Course 1 Wins 60.5%, 4th of 24 Venues
 
 ## Ashiya boat racing venue basics
 
@@ -7,7 +7,7 @@
 | Location | Onga District, Fukuoka Prefecture |
 | Water | **Fresh water (pool-type)** |
 | Character | Course 1 (the innermost entry position) wins more often than the national average |
-| Course 1 win rate | **60.5% (1,401 of 2,316 races), 4th of 24 venues** |
+| Course 1 1st-place rate | **60.5% (1,401 of 2,316 races), 4th of 24 venues** |
 
 ---
 
