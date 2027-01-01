@@ -4,7 +4,7 @@ import { buildImageDimensions } from './scripts/lib/blogImageDimensions.js'
 import { e2eCoverageBuildPlugins } from './scripts/lib/e2eCoverageBuild.js'
 import { shellVersionTags } from './src/pure/shellVersion.js'
 import { localeChunks, localePreloadTags } from './src/pure/localePreload.js'
-import { articleChunks, articlePreloadTags, pagePreloadTags, pageTable } from './src/pure/articlePreload.js'
+import { articleChunks, articlePreloadTags, pagePreloadTags, pageTable, racePredictionsPreloadTag } from './src/pure/articlePreload.js'
 
 // 開発サーバーにはVercelのEdge Function(api/)が無く、/api/*がindex.htmlを返してJSON解析に
 // 失敗し、フロントが本番では使われないフォールバック(Supabase直接クエリ)へ落ちていた。
@@ -51,6 +51,8 @@ const articlePreloadPlugin = {
   transformIndexHtml: (_html, { bundle }) => [
     ...articlePreloadTags(articleChunks(bundle)),
     ...pagePreloadTags(pageTable(bundle)),
+    // 束がある時（build）だけ。dev には入れない
+    ...(bundle ? [racePredictionsPreloadTag()] : []),
   ],
 }
 
