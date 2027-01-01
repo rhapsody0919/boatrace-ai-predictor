@@ -5,7 +5,7 @@ import { BEFORE, BEFORE_ID, RACE_ID, serve } from "./outer-alert-live-mock.js";
 
 test.describe.configure({ timeout: 120_000 });
 
-test("開始日より前のレースは小さい札は今の字で、outer_alert_live を読まない", async ({ page }) => {
+test("旗が切れていれば小さい札は今の字で、outer_alert_live を読まない", async ({ page }) => {
   const asked = await serve(page, { date: BEFORE });
   await page.goto(`/race/${BEFORE_ID}`);
   const badge = page.getByTestId("outer-alert-badge-6").first();
