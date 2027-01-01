@@ -225,7 +225,8 @@ function ScratchedNote({ scratched, failed }) {
     <>
       {failed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
       {scratched.length > 0 && (
-        <p className="outer-alert__lead">
+        // 一覧の最後の罫線との間を空ける（live-source の上の余白を使う）
+        <p className="outer-alert__lead outer-alert__live-source">
           欠場で外したアラート {scratched.length}件（{names.join("・")}）
         </p>
       )}
