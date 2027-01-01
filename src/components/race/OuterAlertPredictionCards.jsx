@@ -353,12 +353,22 @@ function AllTrifecta({ ranked, res, resRank, rankText, lowFrom, absent }) {
 /** 展示後の予想を出さない時（旗が切れている時）だけ、今の位置に出す */
 const WhenOff = ({ status, children }) => (status === "off" ? children : null);
 
-/** 1号艇の1着の見込み（1号艇が欠場なら出さない）と、欠場の読みの失敗 */
-function TopNotes({ raceId, w1, inCaution, absent, absentFailed, applied }) {
+const AbsentError = () => <InlineFetchError message="欠場の情報を読み込めませんでした" />;
+
+/** 展示後の形のカードの中のアラート。欠場の読みの失敗はそのすぐ上に書く */
+const InCardAlert = ({ absentFailed, ...props }) => (
+  <>
+    {absentFailed && <AbsentError />}
+    <OuterAlertBadgeCard {...props} inCard />
+  </>
+);
+
+/** 1号艇の1着の見込み（1号艇が欠場なら出さない）と、欠場の読みの失敗（展示後の形ではカードの中のアラートの上に出す） */
+function TopNotes({ raceId, w1, inCaution, absent, absentFailed, applied, status }) {
   return (
     <>
       {!absent.has(1) && <OuterAlertOneWin raceId={raceId} ai={edge(w1)} aiWidth={Math.round(w1 * 100)} inCaution={inCaution} live={applied} />}
-      {absentFailed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
+      {status === "off" && absentFailed && <AbsentError />}
     </>
   );
 }
@@ -400,9 +410,9 @@ export default function OuterAlertPredictionCards({ raceId, raceStartTime = null
   const badge = <OuterAlertBadgeCard {...alertProps} />;
   return (
     <>
-      <OuterAlertLiveCard {...{ raceId, status, closed, live, players, weather, stage, retry }} morning={state.row} alert={<OuterAlertBadgeCard {...alertProps} inCard />} />
+      <OuterAlertLiveCard {...{ raceId, status, closed, live, players, weather, stage, retry }} morning={state.row} alert={<InCardAlert absentFailed={absentFailed} {...alertProps} />} />
       {/* PC の一番上: 1号艇の1着の AI の見込みと過去の類似レースの割合（B1、1200px 未満は出さない） */}
-      <TopNotes {...{ raceId, w1, inCaution, absent, absentFailed, applied }} />
+      <TopNotes {...{ raceId, w1, inCaution, absent, absentFailed, applied, status }} />
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}
       <ResultLine res={res} hit={ranked[resAt]} rankText={rankText} total={ranked.length} />
       <WhenOff status={status}>{badge}</WhenOff>
