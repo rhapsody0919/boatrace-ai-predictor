@@ -400,7 +400,8 @@ export default function OuterAlertPredictionCards({ raceId, raceStartTime = null
   const badge = <OuterAlertBadgeCard {...alertProps} />;
   return (
     <>
-      <OuterAlertLiveCard {...{ raceId, status, closed, live, basics, absent, players, weather, stage, retry }} morning={state.row} alert={<OuterAlertBadgeCard {...alertProps} inCard />} />
+      <OuterAlertLiveCard {...{ raceId, status, closed, live, basics, absent, players, weather, stage, retry }} morning={state.row} alert={<OuterAlertBadgeCard {...alertProps} inCard />}
+        preAlert={<OuterAlertBadgeCard row={state.row} players={players} live={null} absent={absent} inCard />} />
       {/* PC の一番上: 1号艇の1着の AI の見込みと過去の類似レースの割合（B1、1200px 未満は出さない） */}
       <TopNotes {...{ raceId, w1, inCaution, absent, absentFailed, applied, status }} />
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}

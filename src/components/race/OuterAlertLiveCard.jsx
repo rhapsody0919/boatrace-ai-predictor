@@ -168,7 +168,7 @@ function Exhibition({ raceId, players, weather, live, closed, data, basics, aler
   );
 }
 
-/** props: raceId, status, closed, morning, live, basics（読めなければ null）, absent, players, weather（race.weather）, stage（読み込み中の高さ）, retry */
+/** props: raceId, status, closed, morning, live, basics（読めなければ null）, absent, players, weather（race.weather）, stage（読み込み中の高さ）, retry, alert, preAlert（展示の前の形のアラート） */
 export default function OuterAlertLiveCard(props) {
   if (props.status === "off" || props.status === "loading") return null;
   return <Card {...props} />;
@@ -197,21 +197,27 @@ function ReadError({ status, basics, data, retry }) {
   return status === "error" ? <InlineFetchError message="展示後の予想を読み込めませんでした" onRetry={retry} /> : null;
 }
 
-function Card({ raceId, status, closed, morning, live, basics, absent, players, weather, stage, retry, alert }) {
-  const after = status === "after";
-  const data = useExhibitionCardData(raceId, players, after, basics);
+/** 展示の値を読み終えるまでは、展示の前の形（発表前・朝の見込み）のまま。欠場は先に反映する */
+const shownOf = (pending, props) =>
+  pending ? { status: "waiting", closed: false, live: null, alert: props.preAlert } : props;
+
+function Card(props) {
+  const { raceId, morning, basics, absent, players, weather, stage, retry } = props;
+  const data = useExhibitionCardData(raceId, players, props.status === "after", basics);
   const loading = data.status === "loading";
+  const { status, closed, live, alert } = shownOf(data.pending, props);
+  const after = status === "after";
   return (
     <section className="oapc-card oalv" data-testid="oalv" aria-busy={loading}>
       <h3>
         {word("title")}
         <TermHintButton termKey="outerAlertLive" explanation={helpText({ raceId, weather, live: after ? live : null, data })} />
       </h3>
-      <ReadError {...{ status, basics, data, retry }} />
+      <ReadError {...{ status: props.status, basics, data, retry }} />
       {loading ? (
         <Waiting stage={stage} alert={alert} />
       ) : (
-        <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} basics={basics} alert={alert}>
+        <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} basics={data.basics ?? basics} alert={alert}>
           <Forecast status={status} morning={morning} live={live} absent={absent} />
           {after && <KeyValues rows={[{ label: { key: "hitRate" }, value: { key: "hitRateNone" } }]} />}
           </Exhibition>
