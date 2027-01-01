@@ -1,7 +1,7 @@
 /**
  * 展示後の予想のカードが使う取得（展示の進入・オリジナル展示・今節の前の走の展示タイム順位）。直前情報は useOuterAlertLive が読んだ物を使う。
  * 3つは別々に待ち、1つの失敗・遅れで展示タイムを止めない。失敗は「まだ無い」にせず failed、返っていない物は late に名前を入れる。
- * カードを描く時だけ呼ぶ（旗が切れていればカードごと無い）。
+ * 展示後の予想のカードを出さない間（enabled が false。旗が切れている時を含む）は読まない。
  */
 import { useEffect, useState } from "react";
 import { getMeetExhibitionRunsOfRace } from "../services/meetQueries.js";
@@ -60,13 +60,14 @@ async function fetchCardData(raceId, players, started) {
 }
 
 /** arrived は展示後の行が届いたか。届いた時と読み直しの時に控えを捨てて読み直す */
-export function useExhibitionCardData(raceId, players, arrived, basics) {
+export function useExhibitionCardData(raceId, players, arrived, basics, enabled) {
   const started = Boolean(basics?.some((r) => r.time != null));
   const [state, setState] = useState({ status: "loading" });
   const [retries, setRetries] = useState(0);
   // players は描き直しのたびに別の配列になるので、選手の並びで取り直す
   const key = players.map((p) => `${p.number}:${p.racerId}:${p.motorNumber}`).join(",");
   useEffect(() => {
+    if (!enabled) return undefined;
     let alive = true;
     // 展示が始まった時も、展示の前の控え（進入・まわり足が空）を捨てる
     if (arrived || started || retries > 0) dropExhibitionCardCache(raceId);
@@ -79,9 +80,10 @@ export function useExhibitionCardData(raceId, players, arrived, basics) {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [raceId, key, arrived, retries, started]);
+  }, [raceId, key, arrived, retries, started, enabled]);
   const reload = () => {
-    setState({ status: "loading" });
+    // 表は残し、失敗していた項目はすぐ読み込み中にする
+    setState((prev) => ({ ...prev, late: [...prev.late, ...prev.failed], failed: [] }));
     setRetries((n) => n + 1);
   };
   if (state.raceId !== raceId) return { status: "loading" };
