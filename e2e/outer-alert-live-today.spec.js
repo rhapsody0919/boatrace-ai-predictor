@@ -74,3 +74,20 @@ test("展示の前の行の過去の成績は、大きい数字にせず呼び�
   await expect(row.locator(".outer-alert__past")).toContainText(/過去の朝のアラートの3着以内（見込みが同程度） \d+%（1,961件中1,339件）/, { timeout: 30000 });
   await expect(row.locator(".outer-alert__pct")).toHaveCount(0);
 });
+
+test("欠場のレースは展示後の値を使わず、全部の艇の割合は成績の段に出す", async ({ page }) => {
+  await serve(page, { absentBoat: 2 });
+  const liveRead = page.waitForResponse((r) => r.url().includes("/outer_alert_live"), { timeout: 30000 });
+  await page.goto("/today?outer_live=1");
+  await liveRead;
+  await expect(today(page).locator(".outer-alert__row")).toHaveCount(1, { timeout: 30000 });
+  await page.waitForLoadState("networkidle");
+  await expect(today(page).getByTestId("outer-alert-marks")).toHaveCount(0);
+});
+
+test("展示後の成績を出す時は、全部の艇の割合を断りの行に置かない", async ({ page }) => {
+  await serve(page);
+  await page.goto("/today?outer_live=1");
+  await expect(today(page).locator(".outer-alert__live-source").last()).toContainText("全部の5号艇の3着以内 38%・6号艇 30%", { timeout: 30000 });
+  await expect(today(page).locator(".outer-alert__notbuy")).toHaveText("買い目ではありません。");
+});

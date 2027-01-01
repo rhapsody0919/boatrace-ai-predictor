@@ -61,16 +61,25 @@ async function fetchRaceInfo(raceIds) {
   };
 }
 
+/** 欠場の艇がいるレースの展示後の値は使わない（レース詳細と同じ）。直前情報の欠場の印は締切の前に分かる */
+async function withoutAbsentRaces(liveRows) {
+  if (liveRows.length === 0) return liveRows;
+  const rows = await fetchAllByIn("exhibition_data", "race_id, boat_number, is_absent", "race_id", liveRows.map((r) => r.race_id));
+  const absent = new Set(rows.filter((r) => r.is_absent === true).map((r) => r.race_id));
+  return liveRows.filter((r) => !absent.has(r.race_id));
+}
+
 /**
  * その日の一覧の展示後の印と、展示後だけの項目
  * detail が false（トップ）は、展示後だけの艇の中身を読まず件数だけ返す
  * @returns {Promise<{on: Map<string, boolean>, versions: Map<string, string>, liveOnlyCount: number, items: object[], entries: Map, finish: Map}>}
  */
 export async function getOuterAlertLiveDay(date, { detail = true } = {}) {
-  const [predictions, liveRows] = await Promise.all([
+  const [predictions, fetched] = await Promise.all([
     fetchDay("outer_alert_predictions", "race_id, racer_ids, p_top3_rookie, alert5_band, alert6_band", date),
     fetchDay("outer_alert_live", "race_id, racer_ids, p_top3, live_model_version", date),
   ]);
+  const liveRows = await withoutAbsentRaces(fetched);
   const { on, liveOnly } = liveDayOf(predictions, liveRows);
   const versions = new Map(liveRows.map((r) => [r.race_id, r.live_model_version]));
   const info = detail ? await fetchRaceInfo([...new Set(liveOnly.map((a) => a.race_id))]) : NO_INFO();

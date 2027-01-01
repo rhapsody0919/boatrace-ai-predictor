@@ -194,10 +194,21 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
   );
 }
 
+/** 比べる相手: 全国の全レースのその艇番の3着以内 */
+function AllBoats() {
+  return (
+    <>
+      全部の5号艇の3着以内 {BASE_TOP3[5]}・<span className="outer-alert__nw">6号艇 {BASE_TOP3[6]}</span>
+    </>
+  );
+}
+
 /** 展示後の成績と、その期間と条件。展示後にありの行がある時だけ1回 */
 function LiveSource({ live }) {
   const record = liveRecordOf(shownVersion(live));
   if (!record) return null;
+  // 期間の行は「新人の艇を除く」の前で折る
+  const [period, rookie] = say({ key: "liveSource" }).split("・新人");
   return (
     <>
       <div className="outer-alert__live-source">
@@ -213,7 +224,11 @@ function LiveSource({ live }) {
         })}
       </div>
       <p className="outer-alert__live-source">
-        <DatedText text={say({ key: "liveSource" })} />
+        <DatedText text={`${period}・`} />
+        <span className="outer-alert__nw">新人{rookie}</span>
+      </p>
+      <p className="outer-alert__live-source">
+        <AllBoats />
       </p>
     </>
   );
@@ -233,6 +248,8 @@ function LiveOnly({ live, nowHHMM, compact, morningNone }) {
     </div>
   );
 }
+
+const hasLiveRecord = (live, phase) => live !== null && phase !== "notReady" && liveRecordOf(shownVersion(live)) !== null;
 
 /** 朝の予想の後に、展示後だけの艇と展示後の成績の期間。旗が切れていれば何も出さない */
 function LiveSection({ live, nowHHMM, compact, phase }) {
@@ -274,8 +291,10 @@ function TodayCard({ compact, mobile = false, ...morning }) {
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} />
       )}
       <LiveSection live={merged ? { ...live, liveOnlyCount: 0 } : live} {...{ nowHHMM, compact, phase }} />
+      {/* 展示後の成績を出す時は、全部の艇の割合は成績の段に置き、断りと離す */}
       <p className="outer-alert__notbuy">
-        買い目ではありません。全部の5号艇の3着以内 {BASE_TOP3[5]}・<span className="outer-alert__nw">6号艇 {BASE_TOP3[6]}</span>
+        買い目ではありません。
+        {!hasLiveRecord(live, phase) && <AllBoats />}
       </p>
     </section>
   );
