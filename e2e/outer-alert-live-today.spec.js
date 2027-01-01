@@ -28,6 +28,10 @@ test("朝と展示後だけの艇は締切順の1つの一覧で、率は行に�
   const rows = today(page).locator(".outer-alert__row");
   await expect(rows).toHaveCount(2);
   await expect(liveOnly(page)).toHaveCount(0);
+  // 締切順の1つの一覧（同じレースは艇番の順）
+  await expect(rows.nth(0).getByTestId("outer-alert-boat")).toHaveAttribute("aria-label", "5号艇");
+  await expect(rows.nth(1).getByTestId("outer-alert-boat")).toHaveAttribute("aria-label", "6号艇");
+  await expect(today(page)).toContainText("展示後に外れた 1件");
   await expect(today(page).getByTestId("outer-alert-marks").filter({ hasText: "展示後 なし" })).toHaveCount(1);
   for (const row of await rows.all()) await expect(row).not.toContainText("%");
   await expect(today(page)).not.toContainText("1,961件中1,339件");
@@ -90,4 +94,31 @@ test("展示後の成績を出す時は、全部の艇の割合を断りの行�
   await page.goto("/today?outer_live=1");
   await expect(today(page).locator(".outer-alert__live-source").last()).toContainText("全部の5号艇の3着以内 38%・6号艇 30%", { timeout: 30000 });
   await expect(today(page).locator(".outer-alert__notbuy")).toHaveText("買い目ではありません。");
+});
+
+test("展示の前は「朝のアラート」と書き、外れた件数は出さない", async ({ page }) => {
+  await serve(page, { live: false });
+  await page.goto("/today?outer_live=1");
+  await expect(today(page)).toContainText("朝のアラート 1件", { timeout: 30000 });
+  await expect(today(page)).not.toContainText("展示後に外れた");
+});
+
+test("締切の後は、朝の艇と展示後の艇を合わせて確定の件数を書く", async ({ page }) => {
+  const results = [{ race_id: RACE_ID, rank1: 1, rank2: 5, rank3: 3, rank4: 2, rank5: 4, rank6: 6 }];
+  await serve(page, { startTime: "10:00", results });
+  await page.goto("/today?outer_live=1");
+  await expect(today(page)).toContainText("締切を過ぎた2件のうち、確定 2件中1件", { timeout: 30000 });
+});
+
+test("欠場の艇がいるレースの朝の行は、展示後は計算なしと書く", async ({ page }) => {
+  await serve(page, { absentBoat: 2 });
+  await page.goto("/today?outer_live=1");
+  await expect(today(page).getByTestId("outer-alert-nocalc")).toHaveText("展示後 計算なし（欠場）", { timeout: 30000 });
+});
+
+test("トップは成績の段を出さず、展示後に付いた件数を入口に添える", async ({ page }) => {
+  await serve(page);
+  await page.goto("/?outer_live=1");
+  await expect(today(page).locator(".outer-alert__more").last()).toContainText("展示後に付いた 1件", { timeout: 30000 });
+  await expect(today(page)).not.toContainText("過去の展示後アラートの3着以内");
 });

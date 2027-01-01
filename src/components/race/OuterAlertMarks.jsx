@@ -16,6 +16,15 @@ export function ValueTag({ after, absent = false }) {
   );
 }
 
+/** 欠場の艇がいて展示後を計算しないレースの行 */
+export function NoCalcMark() {
+  return (
+    <span className="oam" data-testid="outer-alert-nocalc">
+      <span>展示後 計算なし（欠場）</span>
+    </span>
+  );
+}
+
 export default function OuterAlertMarks({ morningOn, liveOn }) {
   const marks = alertMarks(morningOn, liveOn);
   if (!marks) return null;

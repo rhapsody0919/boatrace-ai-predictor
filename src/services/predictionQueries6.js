@@ -61,12 +61,11 @@ async function fetchRaceInfo(raceIds) {
   };
 }
 
-/** 欠場の艇がいるレースの展示後の値は使わない（レース詳細と同じ）。直前情報の欠場の印は締切の前に分かる */
-async function withoutAbsentRaces(liveRows) {
-  if (liveRows.length === 0) return liveRows;
-  const rows = await fetchAllByIn("exhibition_data", "race_id, boat_number, is_absent", "race_id", liveRows.map((r) => r.race_id));
-  const absent = new Set(rows.filter((r) => r.is_absent === true).map((r) => r.race_id));
-  return liveRows.filter((r) => !absent.has(r.race_id));
+/** 欠場の艇がいるレース（直前情報の欠場の印は締切の前に分かる）。展示後の値は使わず（レース詳細と同じ）、行には計算なしと書く */
+async function fetchAbsentRaces(raceIds) {
+  if (raceIds.length === 0) return new Set();
+  const rows = await fetchAllByIn("exhibition_data", "race_id, boat_number, is_absent", "race_id", raceIds);
+  return new Set(rows.filter((r) => r.is_absent === true).map((r) => r.race_id));
 }
 
 /**
@@ -79,10 +78,12 @@ export async function getOuterAlertLiveDay(date, { detail = true } = {}) {
     fetchDay("outer_alert_predictions", "race_id, racer_ids, p_top3_rookie, alert5_band, alert6_band", date),
     fetchDay("outer_alert_live", "race_id, racer_ids, p_top3, live_model_version", date),
   ]);
-  const liveRows = await withoutAbsentRaces(fetched);
+  const alerted = predictions.filter((r) => r.alert5_band != null || r.alert6_band != null);
+  const noCalc = await fetchAbsentRaces([...new Set([...alerted, ...fetched].map((r) => r.race_id))]);
+  const liveRows = fetched.filter((r) => !noCalc.has(r.race_id));
   const { on, liveOnly } = liveDayOf(predictions, liveRows);
   const versions = new Map(liveRows.map((r) => [r.race_id, r.live_model_version]));
   const info = detail ? await fetchRaceInfo([...new Set(liveOnly.map((a) => a.race_id))]) : NO_INFO();
   const items = liveOnlyItems(liveOnly, info.races, info.absent);
-  return { on, versions, liveOnlyCount: detail ? items.length : liveOnly.length, items, entries: info.entries, finish: info.finish };
+  return { on, noCalc, versions, liveOnlyCount: detail ? items.length : liveOnly.length, items, entries: info.entries, finish: info.finish };
 }

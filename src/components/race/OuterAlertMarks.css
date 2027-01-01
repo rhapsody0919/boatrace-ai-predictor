@@ -5,3 +5,5 @@
 .oam i { font-style: normal; font-weight: 400; }
 .oam-tag { display: inline-block; margin-left: 6px; border: 1px solid var(--text-secondary); border-radius: 4px; padding: 0 6px; font-size: var(--font-size-sm); font-weight: 700; color: var(--text-secondary); vertical-align: middle; }
 .oam-nw { white-space: nowrap; }
+/* 枠の無い先頭の札は、行の左端に字をそろえる */
+.oam > span:first-child:not(.oam__on) { padding-left: 0; border-left: 0; }

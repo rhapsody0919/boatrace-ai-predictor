@@ -24,7 +24,6 @@ import { useMobileFold, usePicksDay, useTodayAlerts } from "../../hooks/useAiSec
 import { useMinWidth } from "../../hooks/useMinWidth.js";
 import { useLiveDayAlerts } from "../../hooks/useLiveDayAlerts.js";
 import { alertKey } from "../../pure/outerAlertLiveDay.js";
-import { say } from "../../pure/exhibitionStoryJa.js";
 import { isOuterAlertLiveEnabled } from "../../config/featureFlags";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
@@ -137,10 +136,12 @@ function mergeLive(live, compact, { items, entries, finish }) {
 /** 件数と締切前の内訳。展示後に付いた艇を一覧に混ぜた時（mergedMorning が朝の件数）は内訳も添える */
 function CountLine({ items, open, openByBoat, live, mergedMorning }) {
   const merged = mergedMorning !== null;
+  const dropped = items.filter((it) => live?.on.get(alertKey(it.race_id, it.boat)) === false).length;
   return (
     <p className="outer-alert__count">
       <b>{merged ? "アラート" : countHead(live)} {items.length}件</b>
       {merged && <span>（朝 {mergedMorning}・展示後に付いた {items.length - mergedMorning}）</span>}
+      {dropped > 0 && <span>展示後に外れた {dropped}件</span>}
       <span>
         {open.length > 0
           ? `うち締切前 ${open.length}件（5号艇 ${openByBoat[5]}・6号艇 ${openByBoat[6]}）`
@@ -161,7 +162,7 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
         {phase === "upcoming" && <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} live={live} />}
         {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish, live }} />}
       </MobileFold>
-      {compact && <TodayLink />}
+      {compact && <TodayLink live={live} />}
       {!compact && open.length > FIRST_OPEN && (
         <TodayFold minWidth={1200} className="outer-alert__fold" label={`締切前の残り ${open.length - FIRST_OPEN}件`} ariaLabel="締切前の残りのアラート">
           <AlertList items={open.slice(FIRST_OPEN)} entries={entries} live={live} />
@@ -183,28 +184,14 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
   );
 }
 
-/** 朝は付かず展示後に付いた艇。件数と成績は朝のアラートの物なので混ぜない。締切の後は着を出す。トップは入口だけ */
-function LiveOnly({ live, nowHHMM, compact, morningNone }) {
-  if (live?.failed) return <InlineFetchError message="展示後のアラートを読み込めませんでした" />;
-  if (!live || live.liveOnlyCount === 0) return null;
-  if (compact) return morningNone ? <TodayLink /> : null;
-  const { open, closed } = splitByDeadline(live.items, nowHHMM);
-  return (
-    <div data-testid="outer-alert-live-only">
-      <h3 className="outer-alert__live-head">{say({ key: "liveOnlyHead", params: { n: live.liveOnlyCount } })}</h3>
-      {open.length > 0 && <AlertList items={open} entries={live.entries} live={live} />}
-      {closed.length > 0 && <AlertList items={closed} entries={live.entries} finish={live.finish} live={live} />}
-    </div>
-  );
-}
-
-/** 朝の予想の後に、展示後だけの艇と展示後の成績の期間。旗が切れていれば何も出さない */
-function LiveSection({ live, nowHHMM, compact, phase }) {
+/** 展示後の読みの失敗と、展示後だけに付いた艇（/today は一覧に混ぜる。トップは朝が0件の日も入口を出す）と、成績の段 */
+function LiveSection({ live, compact, phase }) {
   if (live === null || phase === "notReady") return null;
   return (
     <>
-      <LiveOnly {...{ live, nowHHMM, compact }} morningNone={phase === "none"} />
-      <LiveSource live={live} />
+      {live.failed && <InlineFetchError message="展示後のアラートを読み込めませんでした" />}
+      {compact && phase === "none" && live.liveOnlyCount > 0 && <TodayLink live={live} />}
+      {!compact && <LiveSource live={live} />}
     </>
   );
 }
@@ -268,9 +255,9 @@ function TodayCard({ compact, mobile = false, scratched = NO_SCRATCHED, absentFa
       {(phase === "upcoming" || phase === "closed") && (
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} />
       )}
-      <LiveSection live={merged ? { ...live, liveOnlyCount: 0 } : live} {...{ nowHHMM, compact, phase }} />
+      <LiveSection {...{ live, compact, phase }} />
       {phase !== "notReady" && <ScratchedNote scratched={scratched} failed={absentFailed} />}
-      <NotBuy live={live} phase={phase} />
+      <NotBuy live={compact ? null : live} phase={phase} />
     </section>
   );
 }
@@ -296,10 +283,13 @@ function Disclaimer() {
   );
 }
 
-function TodayLink() {
+/** added: 展示後に付いた件数（トップは件数の行に数えないので、入口に添える） */
+function TodayLink({ live = null }) {
   const localize = useLocalizedPath();
+  const added = live?.liveOnlyCount ?? 0;
   return (
     <Link to={localize("/today#outer-alert")} className="outer-alert__more">
+      {added > 0 && <span className="outer-alert__nw">展示後に付いた {added}件・</span>}
       全件と今日の確定分は「今日のデータ」へ ›
     </Link>
   );
