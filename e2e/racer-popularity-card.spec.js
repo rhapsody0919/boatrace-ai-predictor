@@ -46,7 +46,7 @@ test.describe("人気と実際の勝ち数（選手ページ）", () => {
     await page.route(RPC, (route) => answer(route, { ...ZERO, period_start: null, period_end: null }));
     await open(page);
     const card = page.getByTestId("racer-popularity-record");
-    await expect(card).toContainText("集計がそろっていないため、出せません", { timeout: 30000 });
+    await expect(card).toContainText("集計前", { timeout: 30000 });
     await expect(card.locator(".popularity-card-bar")).toHaveCount(0);
   });
 
@@ -55,7 +55,7 @@ test.describe("人気と実際の勝ち数（選手ページ）", () => {
       route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ code: "XX000", message: "boom" }) }),
     );
     await open(page);
-    await expect(page.getByText("人気と実際の勝ち数を読み込めませんでした。")).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText("人気と実際: 読み込めませんでした")).toBeVisible({ timeout: 30000 });
   });
 
   test("旗が切の間（?popularity=1 なし）は、読まず何も出さない", async ({ page }) => {

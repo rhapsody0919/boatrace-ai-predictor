@@ -51,7 +51,7 @@ export default function RacerPopularityRecordCard({ racerId }) {
   if (failed) {
     return (
       <div className="popularity-card-error">
-        <InlineFetchError message="人気と実際の勝ち数を読み込めませんでした。" onRetry={reload} />
+        <InlineFetchError message="人気と実際: 読み込めませんでした" onRetry={reload} />
       </div>
     );
   }
@@ -71,7 +71,7 @@ export default function RacerPopularityRecordCard({ racerId }) {
     return (
       <div className="popularity-card" data-testid="racer-popularity-record">
         <h3>人気と実際の勝ち数</h3>
-        <p className="popularity-card-empty">集計がそろっていないため、出せません</p>
+        <p className="popularity-card-empty">集計前</p>
       </div>
     );
   }
