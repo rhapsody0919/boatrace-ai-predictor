@@ -11,6 +11,7 @@
 - オリジナル展示（boatcast_oriten）は1レース1スロット（期限は発走20分前）で、未公開の間は発走6分前まで2分おき、その後1分前・7分後の最大10回。10/18〜10/24 の races では1分あたり最大6件・1日約700〜980回の取得（旧の発走8分前の1回は約130〜200回）。締切8分前に DB にある割合は旧1.2%、新は公開が10分前以前の91%（2026-10-25、registry.js・oritenRows.js の decideNotPublished、race_original_exhibition.source_last_modified の実測）
 - 窓型ジョブの offset を変えると、races-init（朝）が作った旧 offset のスロットと新しい offset のスロットが同じレースに並ぶ。オリジナル展示は createOritenStore の ensureSlots が既存スロットのあるレースを飛ばす（2026-10-25、oritenJob.js）
 - Routine を起動する Vercel の環境変数（*_FIRE_URL・*_FIRE_TOKEN）が未設定でも、fireRoutine は {fired:false, reason:"not_configured"} を返して黙って飛ばす。送られていないのにエラーにならない（2026-09-24、memory claude_account_migration_runbook、api/_lib/snsHubHelpers.js）
+- RPC `outer_alert_racer_history` は朝の最初の10人だけ 2.4〜8.3秒かかり（2026-12-19〜31 の24回、8秒の上限で切れた朝がある）、6回目には 0.8〜2.2秒に下がる。最初は少ない人数で呼ぶ（2026-12-31、PR #5781、outer-alert-morning.yml の記録）
 
 ## API のキャッシュ
 - 日次バッチの表（accuracy_cache・race_history_cache・outcome_distribution）の API は s-maxage=86400・stale-while-revalidate=3600、本日の races は s-maxage=300・stale-while-revalidate=60。短くすると Supabase の egress が増える。変える前に scripts/verification/verify-cache-config.js を通す。正本は docs/reference/cache-strategy.md（2026-05-28 に短くして戻した、memory cache_strategy_critical）
@@ -100,6 +101,16 @@
 - 廃止を複数PRに分ける場合は参照ファイル一覧を固定し、減る向きだけ許す検査を置く。verify-legacy-prediction-readers.js は列名を見るため、model_id の値やJSONキーの読み手は別に点検する（2026-10-28、PR #2044）。
 - ファイル数上限のある依頼は、実装前に翻訳・試験・verify台帳登録まで含めて必要ファイル数を見積もる。4言語の文言に新規verifyと登録を足すと6ファイルになる（2026-10-28、BOA-1192、run-verify-registry.js）。
 - PGliteの時刻固定はJSのDateだけでなくSQLの now() もassertする。BOA-1211の使用版ではDB作成前の mock.timers.enable({apis:['Date'],now}) がSQLにも効き、created_at の順を試す箇所は時計を進める必要があった（2026-10-31、verify-sns-send-runner.js・verify-sns-metrics-runner.js）。
+- 画面の選び方を変えるときは、同じ材料を読むボット向けのモデルも同じ純関数を通す（2026-12-29、PR #5702、src/pure/featuredRacePick.js）
+- 人に返る HTML の形を変える PR は、日中の照合の条件も同じ週に直す（2026-12-29、PR #5701、12/27〜28 の照合の失敗）
+- 依頼の文を語で見分けるフックは、入れる前に過去の記録で当たりの中身を見る。試験は `bash <path>` でなく直に起動して設定のパスの実在も見る（実行権の欠けは本番で黙って素通しになる）（2026-12-29、PR #5708 の審査）
+- GitHub の job が時間切れの後の後始末まで終わらないと、ログが残らず `/actions/jobs/<id>/logs` が 404 になる（2026-12-30、PR #5755、run 52654126237）
+- プロセスごとに名前を変える一時ファイルは、消す処理を同じ変更に入れる。無いと全作業ツリーで積み上がる（E2E の再生用コピーで 4,327本・83.7GB、2027-01-01 の実測、PR #5867）
+- `npm ci` は最初に `node_modules` を消す。退避して走らせる前に、別の実行が置いた物が無いかを見直す（2027-01-01、PR #5874 の審査）
+- 作業ツリーの `node_modules` には、ほかの場所を指す symlink が45個ある。まとめて消す・移す前に、指している先と指されている側を見る（2027-01-01、PR #5874 の審査の実測）
+- `process.argv[1]` と `import.meta.url` をそのまま比べると、symlink を通ったパス（`/tmp` 等）では何もせず exit 0 になる。`realpathSync` してから比べる（2027-01-01、PR #5874 の審査で実行して確認）
+- 目印を持つ置き場は、中身と目印を別の場所で作り rename で一度に置く。消してから直に写すと、同時に2つ走ったとき欠けた中身へ目印が付く（2027-01-01、PR #5877 の審査）
+- `execFileSync` は標準エラーが約1MB を超えると ENOBUFS になり、message に元の理由が入らない（2027-01-01、PR #5877 の審査）
 
 ## E2E
 - 手元で E2E が「30秒で出ない」「goto が時間切れ」になるときは、CI と同じ配り方で回す: `npm run build:e2e` の後に `E2E_SERVE=preview` を付ける（`E2E_REPLAY_STRICT=1`・`VITE_SUPABASE_ANON_KEY=e2e-local-dummy` は build にも付ける）。既定の dev サーバーは負荷の高い手元で1本50秒前後かかる（2026-12-24、load average 110/8コアで `my-race-grid-keep.spec.js` 4本が dev は2本落ちて4.4分、preview は全部通って31秒）
@@ -180,3 +191,6 @@
 - 2026-11-06、ゼロベース再設計 v3.3（オーナー決定 D2）で review.yml（AI 審査・承認の App）と scripts/review/・scripts/lib/reviewPr.js を外した。上の 2026-10-20 の審査の関門・月の上限の4行は過去の記録。差分の形の検査（symlink・submodule・LFS・バイナリ・.gitattributes・299ファイル・20万字）は verify-pr-shape.js（scripts/lib/prShape.js）に移り、必須の check の verify で落ちる。gate と違い、先頭の印が拡張子と合う png・jpg・gif・webp・wav・mp4・woff2・ttf・gz の追加と変更は通す（verify は必須なので、同じ線だとモックとブログの画像が入らない）。空のファイルの追加・中身を変えない実行権の変更も通し、消したファイルの本文は上限に数えない。LFS は行の頭のポインタだけを落とす（gate は本文のどこかに URL があれば落とし、この検査の試験を変える PR まで止まった）
 - 2026-11-06、claude/** の Preview を止めた（#2304）ので、Quality Gates の verify の job の最後で PR ごとに `npm run build`（VERCEL_ENV=preview、記事・選手のスナップショットは作らない）を回す（.github/workflows/quality-gates.yml）
 - 棚卸し・台帳の文書（節を含む）は、文書の頭か節の頭（見出しの直後）に `<!-- inventory: what=何を数えたか; key=行のキー; as-of=YYYY-MM-DD -->` を1行置く。索引 docs/reference/inventory-index.md は生成物で、新しい棚卸しを始める前に引く。PR で足した md・節の名や見出しが棚卸し・台帳に当たるのに印が無ければ verify-inventory-index.js が落とす（2026-11-30、system-architect、同じ棚卸しの作り直しが2回）。
+- 受け口を後から差し替えると、前の画面が出した要求も新しい受け口の数に入る。本数は落ち着いた値からの差で見て、時計を差し替えていても応答は実時間で待つ（2026-12-29、PR #5703、e2e/race-detail-resume-refresh.spec.js）
+- 画面の要素は後から足される。`goto` の直後の `count()`・`evaluate()` は本文の要素（ヘッダの h1 は目印にならない）を待ってから読み、位置は読み込み枠が消えてから控え、表の列番号は見出しと行を同じ `evaluate` で読む（2026-12-29〜2027-01-01、PR #5729・#5847・#5889）
+- `page.clock.fastForward` の前に、時刻で切れるキャッシュに入る取得の完了を待つ（2026-12-29、PR #5729、run 52530248794）
