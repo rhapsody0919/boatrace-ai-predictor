@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures.js";
-import { RACE_ID, serve } from "./outer-alert-live-mock.js";
+import { BEFORE, RACE_ID, serve } from "./outer-alert-live-mock.js";
 
-/** /today の5・6号艇アラートの一覧の、朝と展示後の印（旗は切ってあり、?outer_live=1 で内部確認する） */
+/** /today の5・6号艇アラートの一覧の、朝と展示後の印（?outer_live=1 は旗が切の間の内部確認） */
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -9,7 +9,7 @@ const today = (page) => page.getByTestId("outer-alert-today");
 const liveOnly = (page) => page.getByTestId("outer-alert-live-only");
 
 test("旗が切れていれば outer_alert_live を読まず、一覧は今のまま", async ({ page }) => {
-  const asked = await serve(page);
+  const asked = await serve(page, { date: BEFORE });
   await page.goto("/today");
   await expect(today(page)).toContainText("アラート 1件", { timeout: 30000 });
   await expect(today(page)).toContainText("過去のアラートの3着以内（見込みが同程度）");
@@ -62,11 +62,12 @@ test("朝のアラートが0件でも、展示後だけがあれば「ありま�
 });
 
 test("AI予想ページのアラートの行は、旗が入ると「朝」を付ける", async ({ page }) => {
-  await serve(page);
+  await serve(page, { date: BEFORE });
   await page.goto("/ai-prediction");
   const list = page.getByTestId("ai-pred-today-list");
   await expect(list.getByRole("listitem")).toHaveCount(1, { timeout: 30000 });
   await expect(list.getByTestId("value-tag")).toHaveCount(0);
+  await serve(page);
   await page.goto("/ai-prediction?outer_live=1");
   await expect(list.getByTestId("value-tag")).toHaveText("朝", { timeout: 30000 });
 });
@@ -166,7 +167,7 @@ test("トップの展示後に付いた件数は、中止のレースを引く",
 
 test("旗が切の時の過去の成績は、360px で2行のまま", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await serve(page);
+  await serve(page, { date: BEFORE });
   await page.goto("/today");
   const past = today(page).locator(".outer-alert__past");
   await expect(past).toContainText("1,961件中1,339件", { timeout: 30000 });

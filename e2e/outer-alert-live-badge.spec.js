@@ -1,13 +1,13 @@
 import { test, expect } from "./fixtures.js";
-import { RACE_ID, serve } from "./outer-alert-live-mock.js";
+import { BEFORE, BEFORE_ID, RACE_ID, serve } from "./outer-alert-live-mock.js";
 
 /** 見出しの小さい札は、展示後の値を出す旗が入った時だけ「朝の」アラートと書く */
 
 test.describe.configure({ timeout: 120_000 });
 
 test("旗が切れていれば小さい札は今の字で、outer_alert_live を読まない", async ({ page }) => {
-  const asked = await serve(page);
-  await page.goto(`/race/${RACE_ID}`);
+  const asked = await serve(page, { date: BEFORE });
+  await page.goto(`/race/${BEFORE_ID}`);
   const badge = page.getByTestId("outer-alert-badge-6").first();
   await expect(badge).toHaveText("!6号艇アラート", { timeout: 30000 });
   expect(asked).toEqual([]);
