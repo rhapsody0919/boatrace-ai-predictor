@@ -18,7 +18,7 @@ const win1 = (page) => page.getByTestId("oapc-finish").locator(".oapc-row").firs
 const tag = (page) => page.getByTestId("oapc-finish").getByTestId("value-tag");
 const comeBack = (page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 
-test("開始日より前は outer_alert_live を読まず、今のまま", async ({ page }) => {
+test("旗が切れていれば outer_alert_live を読まず、今のまま", async ({ page }) => {
   const asked = await serve(page, { date: BEFORE });
   await openTab(page, BEFORE_ID, "");
   await expect(win1(page)).toHaveText("60%", { timeout: 30000 });
@@ -167,7 +167,7 @@ test("並びは展示の表 → このレースのアラート → 率の小さ�
   expect(await after(page, at("oalv-table-tailWindSashi"), at("oalv-forecast"))).toBe(true);
 });
 
-test("開始日より前は、アラートはカードの中に移らず、着順の見込みのすぐ前のまま", async ({ page }) => {
+test("旗が切れていれば、アラートはカードの中に移らず、着順の見込みのすぐ前のまま", async ({ page }) => {
   await serve(page, { date: BEFORE });
   await openTab(page, BEFORE_ID, "");
   await expect(page.getByTestId("oaba")).toBeVisible({ timeout: 30000 });

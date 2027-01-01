@@ -1,7 +1,7 @@
 /**
  * 展示後の予想の spec と layout の spec が使う、取得の差し替え（本番の値ではなく試験の値）。
  */
-// DATE は画面の開始日（OUTER_ALERT_LIVE_FROM）より後、BEFORE は前。旗の値に依らず、BEFORE のレースは展示後の値を読まない
+// DATE は画面の開始日（OUTER_ALERT_LIVE_FROM）より後、BEFORE は前。旗の値に依らず、BEFORE のレースは展示後の値を読まない（名前が「旗が切」の試験は BEFORE で見る）
 export const DATE = "2027-01-10";
 export const BEFORE = "2026-12-30";
 const raceIdOf = (date) => `${date}-09-05`;

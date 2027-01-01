@@ -8,7 +8,7 @@ test.describe.configure({ timeout: 120_000 });
 const today = (page) => page.getByTestId("outer-alert-today");
 const liveOnly = (page) => page.getByTestId("outer-alert-live-only");
 
-test("開始日より前は outer_alert_live を読まず、一覧は今のまま", async ({ page }) => {
+test("旗が切れていれば outer_alert_live を読まず、一覧は今のまま", async ({ page }) => {
   const asked = await serve(page, { date: BEFORE });
   await page.goto("/today");
   await expect(today(page)).toContainText("アラート 1件", { timeout: 30000 });
@@ -165,7 +165,7 @@ test("トップの展示後に付いた件数は、中止のレースを引く",
   await expect(today(page)).not.toContainText("展示後に付いた");
 });
 
-test("開始日より前の過去の成績は、360px で2行のまま", async ({ page }) => {
+test("旗が切の時の過去の成績は、360px で2行のまま", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await serve(page, { date: BEFORE });
   await page.goto("/today");

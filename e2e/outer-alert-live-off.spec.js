@@ -41,7 +41,7 @@ const open = async (page, result = null) => {
   await expect(page.getByTestId("oapc-finish")).toBeVisible({ timeout: 60000 });
 };
 
-test("開始日より前は outer_alert_live を読まず、展示後の表示も出さない", async ({ page }) => {
+test("旗が切れていれば outer_alert_live を読まず、展示後の表示も出さない", async ({ page }) => {
   const asked = [];
   page.on("request", (r) => r.url().includes("outer_alert_live") && asked.push(r.url()));
   const none = async () => {
