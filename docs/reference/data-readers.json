@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4166,
-    "filesWithAccess": 395,
-    "tableReaders": 1153,
-    "tableWriters": 229,
+    "sourceFiles": 4170,
+    "filesWithAccess": 396,
+    "tableReaders": 1157,
+    "tableWriters": 230,
     "rpcCallers": 72,
     "nameMentions": 367,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 45,
+    "notInSnapshot": 46,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 94
@@ -7703,6 +7703,12 @@
           "columns": []
         },
         {
+          "ref": "scripts/lib/racerPopularityRecordJob.js:79",
+          "op": "select",
+          "via": "helper:read",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/racerProfileSync.js:343",
           "op": "select",
           "via": "client",
@@ -10285,6 +10291,12 @@
           "columns": []
         },
         {
+          "ref": "scripts/lib/racerPopularityRecordJob.js:77",
+          "op": "select",
+          "via": "helper:read",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/scrapeJobs/finalOddsHandlers.js:129",
           "op": "select",
           "via": "client",
@@ -11765,6 +11777,12 @@
           "columns": [
             "race_id"
           ]
+        },
+        {
+          "ref": "scripts/lib/racerPopularityRecordJob.js:78",
+          "op": "select",
+          "via": "helper:read",
+          "columns": []
         },
         {
           "ref": "scripts/lib/racerStRankingJob.js:77",
@@ -13857,6 +13875,12 @@
           "ref": "scripts/lib/raceResultPersist.js:124",
           "op": "select",
           "via": "helper:upsertChangedRows",
+          "columns": []
+        },
+        {
+          "ref": "scripts/lib/racerPopularityRecordJob.js:80",
+          "op": "select",
+          "via": "helper:read",
           "columns": []
         },
         {
@@ -32502,6 +32526,13 @@
         "scripts/lib/racerCareerDb.js:118",
         "scripts/lib/racerCareerJob.js:177",
         "scripts/lib/racerCareerJob.js:226"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "racer_popularity_daily",
+      "refs": [
+        "scripts/lib/racerPopularityRecordJob.js:90"
       ]
     },
     {
