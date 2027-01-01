@@ -79,7 +79,7 @@ test("断りはカードのいちばん下に1回（読み込み中の後も見�
   await expect(card(page).locator(":scope > :last-child")).toContainText("20歳以上");
 });
 
-test("開始日より前の画面のアラートの断りは残る", async ({ page }) => {
+test("旗が切の画面のアラートの断りは残る", async ({ page }) => {
   await serve(page, { date: BEFORE });
   await page.goto(`/race/${BEFORE_ID}?tab=aiPrediction`);
   const disc = page.getByTestId("oaba").locator(".oaba-disc");
