@@ -391,8 +391,10 @@ function TodayAiPicks({ data, compact, mobile }) {
 
 /** compact: トップ用（締切の近い3件と /today への入口）。/today は全件 */
 export default function OuterAlertSection({ compact = false }) {
-  const data = useTodayAlerts();
+  const alerts = useTodayAlerts();
   const picks = usePicksDay();
+  // 同じ欠場の読みの失敗は、上の AI予想の節に書いた時は繰り返さない
+  const data = picks.absentFailed ? { ...alerts, absentFailed: false } : alerts;
   const wide = useMinWidth(1200);
   const mobile = compact && !wide; // 畳むのはトップのスマホだけ
   // 2枚（アラート・新人）と断りは、AI予想の取得が済んでから出す。先に出すと、後から入るAI予想の節に押し下げられる（トップの CLS）
