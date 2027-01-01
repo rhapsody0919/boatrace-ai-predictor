@@ -37,17 +37,17 @@ const count = () => asked.splice(0).length;
 // 対象でない画面では何も始めない
 startEarlyFetch(null, globalThis);
 assert.equal(count(), 0);
-assert.equal(takeEarlyFetch(HREF, answer), null);
+assert.equal(takeEarlyFetch(HREF, answer, globalThis), null);
 
 // 先に始めた分を画面の取得が引き取り、要求は全部で1回。2度目は自分で取る
 startEarlyFetch(HREF, globalThis);
 assert.equal((await getPredictions(DATE, { light: true })).fetchFailed, true);
 assert.equal(count(), 1);
-assert.equal(takeEarlyFetch(HREF, answer), null, "引き取るのは1度だけ");
+assert.equal(takeEarlyFetch(HREF, answer, globalThis), null, "引き取るのは1度だけ");
 
 // URL が違えば引き取らない
 startEarlyFetch(HREF, globalThis);
-assert.equal(takeEarlyFetch("/api/predictions/2026-01-03?light=true", answer), null);
+assert.equal(takeEarlyFetch("/api/predictions/2026-01-03?light=true", answer, globalThis), null);
 count();
 delete globalThis.__boataiEarlyFetch;
 

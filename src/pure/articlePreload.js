@@ -95,7 +95,7 @@ export function startEarlyFetch(href, win) {
 }
 
 /** 先に始めた同じ URL の取得を1度だけ引き取る。無ければ null。先の取得が失敗していれば retry で取り直す */
-export function takeEarlyFetch(href, retry, win = globalThis) {
+export function takeEarlyFetch(href, retry, win) {
   const early = win.__boataiEarlyFetch;
   if (early?.href !== href) return null;
   delete win.__boataiEarlyFetch;

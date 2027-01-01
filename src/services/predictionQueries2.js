@@ -189,7 +189,7 @@ export async function getPredictions(date, { light = false } = {}) {
       try {
         const url = `${EDGE_API_BASE}/api/predictions/${date}${lightParam}`;
         // レースの画面を直に開いた時は head の script が先に取り始めている（src/pure/articlePreload.js）
-        const edgeResponse = await (takeEarlyFetch(url, (u) => fetch(u)) ?? fetch(url));
+        const edgeResponse = await (takeEarlyFetch(url, (u) => fetch(u), globalThis) ?? fetch(url));
         if (edgeResponse.ok) {
           fetchVenueRatesOnce();
           const edgeData = await edgeResponse.json();
