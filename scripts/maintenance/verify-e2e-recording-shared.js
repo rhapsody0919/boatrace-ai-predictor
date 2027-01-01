@@ -92,6 +92,23 @@ for (const [over, shared] of [
   assert.match(logs[0], /ENOSPC/);
 }
 
+// 版の展開の失敗と容量不足は、作業ツリーへ展開せずエラーで終える
+for (const [failing, message] of [
+  ["unzip", "Command failed: unzip"],
+  ["/bin/cp", "cp: x: No space left on device"],
+]) {
+  const { io, commands } = fakeIO();
+  const run = io.run;
+  io.run = (command, args) => {
+    run(command, args);
+    if (command === failing) throw new Error(message);
+  };
+  assert.throws(() => place(io), new RegExp(message));
+  assert.ok(
+    !commands().some((call) => call.at(-1) === DEST && call[0] === "unzip"),
+  );
+}
+
 assert.equal(sharedRecordings({ CI: "true" }, "darwin"), null);
 assert.equal(sharedRecordings({}, "linux"), null);
 assert.equal(

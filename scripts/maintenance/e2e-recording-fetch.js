@@ -18,8 +18,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   canClone,
+  canFallBack,
   cloneTree,
   diskIO,
+  mustSucceed,
   pruneVersions,
   publishVersion,
   sharedRoot,
@@ -167,7 +169,9 @@ async function downloadRecording(pointer, cached, quiet) {
 
 /**
  * 録画の zip を dest に用意する（dest の中身は置き換える）。shared があれば、そこへ1回だけ
- * 展開した版を複製する。複製できなければ dest へ直に展開する
+ * 展開した版を複製する。複製できなければ dest へ直に展開する。版の展開の失敗と容量不足は
+ * エラーで終える（直に展開すると更に書くだけ）。置き場が壊れたと思ったら、そのディレクトリを消すか
+ * CI=1 を付けて目印（.source-sha256）を消し、直に展開し直す
  */
 export function placeRecording(cached, key, dest, { shared, io = diskIO }) {
   const unzip = (to) => io.run("unzip", ["-q", cached, "-d", to]);
@@ -175,13 +179,19 @@ export function placeRecording(cached, key, dest, { shared, io = diskIO }) {
     try {
       io.makeDir(shared);
       if (canClone(shared, path.dirname(dest), io)) {
-        const version = publishVersion(shared, key, unzip, io);
+        const version = publishVersion(
+          shared,
+          key,
+          (to) => mustSucceed(() => unzip(to)),
+          io,
+        );
         io.removeTree(dest);
         cloneTree(version, dest, io);
         pruneVersions(shared, key, io);
         return;
       }
     } catch (error) {
+      if (!canFallBack(error)) throw error;
       io.log(
         `[e2e recording] 共有の版を複製できないので展開する: ${error.message}`,
       );

@@ -47,8 +47,12 @@ export const diskIO = {
   makeDir: (dir) => mkdirSync(dir, { recursive: true }),
   move: (from, to) => renameSync(from, to),
   removeTree: (target) => rmSync(target, { recursive: true, force: true }),
+  // cp の失敗の理由（容量不足か）を読むため、cp の標準エラーだけは受け取る
   run: (command, args, cwd) =>
-    execFileSync(command, args, { cwd, stdio: "inherit" }),
+    execFileSync(command, args, {
+      cwd,
+      stdio: ["inherit", "inherit", command === "/bin/cp" ? "pipe" : "inherit"],
+    }),
   isAlive: (pid) => {
     try {
       process.kill(pid, 0);
@@ -59,6 +63,22 @@ export const diskIO = {
   },
   log: (line) => console.warn(line),
 };
+
+/** 版を作る処理。失敗は退避しない（作業ツリーで同じ物を作り直しても直らない） */
+export function mustSucceed(work) {
+  try {
+    work();
+  } catch (error) {
+    error.noFallback = true;
+    throw error;
+  }
+}
+
+/** 共有を諦めて作業ツリーに直に作ってよい失敗か。容量不足は、直に作ると更に書くので不可 */
+export const canFallBack = (error) =>
+  !error.noFallback &&
+  error.code !== "ENOSPC" &&
+  !/No space left on device/.test(error.message);
 
 /** cp -c は複製できないと黙って通常のコピーになるので、先に macOS と同じボリュームを確かめる */
 export const canClone = (from, to, io) =>
