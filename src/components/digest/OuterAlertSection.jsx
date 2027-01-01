@@ -272,7 +272,7 @@ function TodayLink({ live = null }) {
   const added = live?.liveOnlyCount ?? 0;
   return (
     <>
-      {added > 0 && <p className="outer-alert__lead">展示後に付いた {added}件</p>}
+      {added > 0 && <p className="outer-alert__lead outer-alert__live-source">展示後に付いた {added}件</p>}
       <Link to={localize("/today#outer-alert")} className="outer-alert__more">
         全件と今日の確定分は「今日のデータ」へ ›
       </Link>
