@@ -37,16 +37,20 @@ function alertsOfRow(row) {
   return out;
 }
 
-/** 直前情報で欠場と分かった艇のアラート（中止のレースは数えない）。一覧から外した分を画面が場・R・艇で断る */
-export function scratchedAlerts({ predictions, races, absentBoats = new Set() }) {
-  return predictions
-    .filter((row) => races.get(row.race_id)?.cancelled === false)
-    .flatMap(alertsOfRow)
-    .filter((a) => absentBoats.has(`${a.race_id}:${a.boat}`))
-    .map((a) => {
-      const { venue_code, race_number } = races.get(a.race_id);
-      return { venue_code, race_number, boat: a.boat };
-    });
+/**
+ * 欠場で一覧から外したアラート（中止のレースは数えない）。画面が場・R・艇で断る。
+ * own は欠場の艇そのもの（直前情報）、race は結果の「欠」でレースごと外した分（ほかの艇の欠場）
+ */
+export function droppedAlerts({ predictions, races, absentRaceIds = new Set(), absentBoats = new Set() }) {
+  const own = [];
+  const race = [];
+  for (const a of predictions.filter((row) => races.get(row.race_id)?.cancelled === false).flatMap(alertsOfRow)) {
+    const to = absentBoats.has(`${a.race_id}:${a.boat}`) ? own : absentRaceIds.has(a.race_id) ? race : null;
+    if (!to) continue;
+    const { venue_code, race_number } = races.get(a.race_id);
+    to.push({ venue_code, race_number, boat: a.boat });
+  }
+  return { own, race, total: own.length + race.length };
 }
 
 /**
