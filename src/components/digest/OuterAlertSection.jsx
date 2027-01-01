@@ -223,6 +223,12 @@ function NoneBody({ live, dropped, cancelled, compact }) {
   );
 }
 
+/** 欠場・中止で全部外した日は、朝の時刻でも「朝に出ます」と言わない */
+function todayPhase({ dropped, cancelled, ...at }) {
+  if (at.count === 0 && (dropped?.total ?? 0) + cancelled > 0) return "none";
+  return alertPhase(at);
+}
+
 function TodayCard({ compact, mobile = false, dropped, cancelled = 0, absentFailed = false, ...morning }) {
   const live = useLiveDayAlerts({ detail: !compact });
   const { items, entries, finish, merged } = mergeLive(live, compact, morning);
@@ -230,9 +236,7 @@ function TodayCard({ compact, mobile = false, dropped, cancelled = 0, absentFail
   const nowHHMM = getNowHHMMJST();
   const split = splitByDeadline(items, nowHHMM);
   const done = judgeAlerts(split.closed, finish);
-  // 外した理由がある日は、朝の時刻でも「朝に出ます」と言わない
-  const removed = items.length === 0 && (dropped?.total ?? 0) + cancelled > 0;
-  const phase = removed ? "none" : alertPhase({ count: items.length, openCount: split.open.length, nowHHMM });
+  const phase = todayPhase({ count: items.length, openCount: split.open.length, nowHHMM, dropped, cancelled });
   return (
     <section className="outer-alert__card" data-testid="outer-alert-today">
       <h2>
