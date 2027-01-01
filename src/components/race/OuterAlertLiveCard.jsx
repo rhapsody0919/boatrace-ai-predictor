@@ -10,7 +10,6 @@ import TermHintButton from "./TermHintButton";
 import InlineFetchError from "../InlineFetchError";
 import ExhibitionBoatTable from "./ExhibitionBoatTable";
 import DatedText from "./DatedText";
-import { useExhibitionCardData } from "../../hooks/useExhibitionCardData.js";
 import { calcRow, exhibitionStory } from "../../pure/exhibitionStory.js";
 import { exhibitionNotice, lapLabelOf, storyInput, weatherOfLive, weatherOfRace } from "../../pure/exhibitionStoryInput.js";
 import { say } from "../../pure/exhibitionStoryJa.js";
@@ -130,7 +129,7 @@ function helpText({ raceId, weather, live, data }) {
   return keys.map((k) => word(k, { lapLabel, race: Number(raceId.slice(-2)) - 1 })).join("。");
 }
 
-const PART_LABELS = { prevRanks: "前走の順位", entryRows: "展示進入", original: "オリジナル展示" };
+const PART_LABELS = { entryRows: "展示進入", original: "オリジナル展示", prevRanks: "前走・前々走の順位" };
 const partNames = (names) => Object.keys(PART_LABELS).filter((n) => names.includes(n)).map((n) => PART_LABELS[n]).join("・");
 
 /** 展示の表に足りない項目。返っていない物は「読み込み中」、失敗だけ失敗と書く */
@@ -170,7 +169,7 @@ function Exhibition({ raceId, players, weather, live, closed, data, basics, aler
       <div>
         <Fragment key="table">
           <h4>{word("time")}</h4>
-          <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} />
+          <ExhibitionBoatTable boats={story.boats} lapLabel={input.lapLabel} measured={story.measured} hasPrev={![...data.late, ...data.failed].includes("prevRanks")} />
           <KeyValues rows={story.facts} />
           {notes}
         </Fragment>
@@ -186,7 +185,7 @@ function Exhibition({ raceId, players, weather, live, closed, data, basics, aler
   );
 }
 
-/** props: raceId, status, closed, morning, live, basics（読めなければ null）, absent, players, weather（race.weather）, stage（読み込み中の高さ）, retry, alert, preAlert（展示の前の形のアラート） */
+/** props: raceId, status, closed, morning, live, basics（読めなければ null）, absent, players, weather（race.weather）, stage（読み込み中の高さ）, retry, alert, data（useExhibitionCardData） */
 export default function OuterAlertLiveCard(props) {
   if (props.status === "off" || props.status === "loading") return null;
   return <Card {...props} />;
@@ -211,15 +210,9 @@ function ReadError({ status, basics, retry }) {
   return status === "error" ? <InlineFetchError message="展示後の予想を読み込めませんでした" onRetry={retry} /> : null;
 }
 
-/** 展示の値を読み終えるまでは、展示の前の形（発表前・朝の見込み）のまま。欠場は先に反映する */
-const shownOf = (hold, props) =>
-  hold ? { status: "waiting", closed: false, live: null, alert: props.preAlert } : props;
-
 function Card(props) {
-  const { raceId, morning, basics, absent, players, weather, stage, retry } = props;
-  const data = useExhibitionCardData(raceId, players, props.status === "after", basics);
+  const { raceId, status, closed, live, morning, basics, absent, players, weather, stage, retry, alert, data } = props;
   const loading = data.status === "loading";
-  const { status, closed, live, alert } = shownOf(data.hold, props);
   const after = status === "after";
   return (
     <section className="oapc-card oalv" data-testid="oalv" aria-busy={loading}>
@@ -227,11 +220,11 @@ function Card(props) {
         {word("title")}
         <TermHintButton termKey="outerAlertLive" explanation={helpText({ raceId, weather, live: after ? live : null, data })} />
       </h3>
-      <ReadError {...{ status: props.status, basics, retry }} />
+      <ReadError {...{ status, basics, retry }} />
       {loading ? (
         <Waiting stage={stage} alert={alert} />
       ) : (
-        <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} basics={data.basics ?? basics} alert={alert}>
+        <Exhibition raceId={raceId} players={players} weather={weather} live={after ? live : null} closed={closed} data={data} basics={basics} alert={alert}>
           <Forecast status={status} morning={morning} live={live} absent={absent} />
           {after && <KeyValues rows={[{ label: { key: "hitRate" }, value: { key: "hitRateNone" } }]} />}
           </Exhibition>

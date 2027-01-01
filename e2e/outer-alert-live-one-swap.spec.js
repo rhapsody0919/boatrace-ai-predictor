@@ -66,13 +66,14 @@ test("順位の読みが失敗しても展示タイムは出て、表の下に�
   await release();
   const row = page.getByTestId("oalv-boat-1");
   await expect(row).toContainText("6.87", { timeout: 30000 });
-  await expect(row.locator(".oalv-cells > span").first()).toHaveText("－");
-  await expect(page.getByTestId("oalv").getByRole("alert")).toContainText("前走の順位を読み込めませんでした");
+  await expect(row.locator(".oalv-cells > span").first()).toHaveText("");
+  await expect(page.getByTestId("oalv").locator(".oalv-cells--head")).not.toContainText("前走");
+  await expect(page.getByTestId("oalv").getByRole("alert")).toContainText("前走・前々走の順位を読み込めませんでした");
 });
 
 for (const [name, last, text] of [
   ["返る", (route) => route.fallback(), null],
-  ["失敗になる", failed, "前走の順位を読み込めませんでした"],
+  ["失敗になる", failed, "前走・前々走の順位を読み込めませんでした"],
 ]) {
   test(`順位の読みが遅い間は読み込み中で、失敗と書かない。後から${name}`, async ({ page }) => {
     let answer;
@@ -84,10 +85,10 @@ for (const [name, last, text] of [
     await release();
     const card = page.getByTestId("oalv");
     await expect(page.getByTestId("oalv-boat-1")).toContainText("6.87", { timeout: 30000 });
-    await expect(card).toContainText("前走の順位を読み込み中");
+    await expect(card).toContainText("前走・前々走の順位を読み込み中");
     await expect(card.getByRole("alert")).toHaveCount(0);
     answer();
-    await expect(card).not.toContainText("前走の順位を読み込み中", { timeout: 30000 });
+    await expect(card).not.toContainText("前走・前々走の順位を読み込み中", { timeout: 30000 });
     if (text) await expect(card.getByRole("alert")).toContainText(text);
     else await expect(card.getByRole("alert")).toHaveCount(0);
   });
@@ -128,4 +129,65 @@ test("展示後の行が展示の値より先に届いた時は、展示は読�
   await expect(page.getByTestId("oalv-boat-1")).toContainText("6.87", { timeout: 30000 });
   await expect(card).not.toContainText("読み込み中");
   await expect(forecast).toContainText("展示後");
+});
+
+test("前走の順位の列が後から増えても、艇の行の高さは変わらない", async ({ page }) => {
+  let answer;
+  const held = new Promise((resolve) => (answer = resolve));
+  const release = await openBeforeExhibition(page, async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await release();
+  const row = page.getByTestId("oalv-boat-1");
+  const head = page.getByTestId("oalv").locator(".oalv-cells--head");
+  await expect(row).toContainText("6.87", { timeout: 30000 });
+  await expect(head).not.toContainText("前走");
+  const height = async () => (await row.boundingBox()).height;
+  const before = await height();
+  answer();
+  await expect(head).toContainText("前々走", { timeout: 30000 });
+  expect(await height()).toBe(before);
+});
+
+test("再読み込みを押すと、失敗の文はすぐ消えて読み込み中になり、表は残る", async ({ page }) => {
+  let retried = false;
+  const release = await openBeforeExhibition(page, (route) => (retried ? undefined : failed(route)));
+  await page.route("**/rest/v1/exhibition_data*exhibition_course*race_id=eq." + RACE_ID + "*", (route) => (retried ? undefined : failed(route)));
+  await release();
+  const card = page.getByTestId("oalv");
+  await expect(card.getByRole("alert")).toContainText("展示進入・前走・前々走の順位を読み込めませんでした", { timeout: 30000 });
+  retried = true;
+  await card.getByRole("button", { name: "再読み込み" }).click();
+  await expect(card).toContainText("展示進入・前走・前々走の順位を読み込み中", { timeout: 2000 });
+  await expect(card.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByTestId("oalv-boat-1")).toContainText("6.87");
+});
+
+test("着順の見込みの「展示後」は、カードの見込みと同じ時に替わる", async ({ page }) => {
+  let answer;
+  const held = new Promise((resolve) => (answer = resolve));
+  await serve(page);
+  let released = false;
+  const gate = (pattern, body) => page.route(pattern, (route) => (released ? route.fallback() : route.fulfill({ json: body })));
+  await gate(`**/rest/v1/exhibition_data*race_id=eq.${RACE_ID}*`, PRE);
+  await gate("**/rest/v1/outer_alert_live*", []);
+  await page.route("**/rest/v1/exhibition_data*2027-01-09-09-02*", async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto(`/race/${RACE_ID}?tab=aiPrediction&outer_live=1`);
+  const card = page.getByTestId("oalv");
+  const finish = page.getByTestId("oapc-finish");
+  await expect(card).toContainText("発表前", { timeout: 40000 });
+  const asked = page.waitForRequest((r) => r.url().includes("2027-01-09-09-02") && r.url().includes("exhibition_data"));
+  released = true;
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await asked;
+  await page.waitForTimeout(800);
+  await expect(page.getByTestId("oalv-forecast")).toContainText("朝の予想");
+  await expect(finish.locator("h3")).not.toContainText("展示後");
+  answer();
+  await expect(page.getByTestId("oalv-boat-1")).toContainText("6.87", { timeout: 30000 });
+  await expect(finish.locator("h3")).toContainText("展示後");
 });

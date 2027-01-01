@@ -24,7 +24,7 @@ function Rank({ rank, tied }) {
   );
 }
 
-function BoatLine({ boat, min, measured, hasMawari }) {
+function BoatLine({ boat, min, measured, hasMawari, hasPrev }) {
   const x = boat.time == null ? null : (1 - Math.min(boat.time - min, SPAN_SEC) / SPAN_SEC) * 100;
   return (
     <li className="oalv-row" data-testid={`oalv-boat-${boat.boat}`}>
@@ -39,12 +39,8 @@ function BoatLine({ boat, min, measured, hasMawari }) {
       <span className="oalv-sec">{boat.absent ? word("absent") : (boat.time?.toFixed(2) ?? "－")}</span>
       {!boat.absent && (
         <span className={cellsClass(measured)}>
-          <span>
-            <Rank {...boat.prevRanks[0]} />
-          </span>
-          <span>
-            <Rank {...boat.prevRanks[1]} />
-          </span>
+          <span>{hasPrev && <Rank {...boat.prevRanks[0]} />}</span>
+          <span>{hasPrev && <Rank {...boat.prevRanks[1]} />}</span>
           <b>
             <Rank rank={boat.rank} tied={boat.tied} />
           </b>
@@ -60,7 +56,8 @@ function BoatLine({ boat, min, measured, hasMawari }) {
   );
 }
 
-export default function ExhibitionBoatTable({ boats, lapLabel, measured }) {
+/** hasPrev は前走の順位が読めたか。読めていない間は、前々走・前走の見出しも値も出さない（「－」は走っていない意味） */
+export default function ExhibitionBoatTable({ boats, lapLabel, measured, hasPrev }) {
   const min = Math.min(...boats.filter((b) => b.time != null).map((b) => b.time));
   // まわり足を出さない場は、項目名も値も出さない（列の幅はそのまま）
   const hasMawari = boats.some((b) => b.mawariRank != null);
@@ -84,15 +81,15 @@ export default function ExhibitionBoatTable({ boats, lapLabel, measured }) {
             {lapLabel}の順位
           </span>
         )}
-        <span>{word("runBefore")}</span>
-        <span>{word("runLast")}</span>
+        <span>{hasPrev && word("runBefore")}</span>
+        <span>{hasPrev && word("runLast")}</span>
         <span>{word("runNow")}</span>
         {measured && <span>{hasMawari && word("mawariHead")}</span>}
         {measured && <span>{lapLabel}</span>}
       </div>
       <ul className="oalv-boats">
         {boats.map((boat) => (
-          <BoatLine key={boat.boat} boat={boat} min={min} measured={measured} hasMawari={hasMawari} />
+          <BoatLine key={boat.boat} {...{ boat, min, measured, hasMawari, hasPrev }} />
         ))}
       </ul>
     </>
