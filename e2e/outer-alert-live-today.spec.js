@@ -62,11 +62,12 @@ test("朝のアラートが0件でも、展示後だけがあれば「ありま�
 });
 
 test("AI予想ページのアラートの行は、旗が入ると「朝」を付ける", async ({ page }) => {
-  await serve(page);
+  await serve(page, { date: BEFORE });
   await page.goto("/ai-prediction");
   const list = page.getByTestId("ai-pred-today-list");
   await expect(list.getByRole("listitem")).toHaveCount(1, { timeout: 30000 });
   await expect(list.getByTestId("value-tag")).toHaveCount(0);
+  await serve(page);
   await page.goto("/ai-prediction?outer_live=1");
   await expect(list.getByTestId("value-tag")).toHaveText("朝", { timeout: 30000 });
 });
