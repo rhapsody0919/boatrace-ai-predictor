@@ -243,6 +243,14 @@
       "schedule": "10 21 * * *"
     },
     {
+      "path": "/api/cron/racer-popularity-record",
+      "schedule": "20 23 * * *"
+    },
+    {
+      "path": "/api/cron/racer-popularity-record",
+      "schedule": "40 3 * * *"
+    },
+    {
       "path": "/api/cron/slit-course-daily",
       "schedule": "50 22,3 * * *"
     },
@@ -361,6 +369,10 @@
     {
       "path": "/api/cron/outer-alert-live",
       "schedule": "*/2 21-23,0-14 * * *"
+    },
+    {
+      "path": "/api/cron/odds-near",
+      "schedule": "* 22-23,0-14 * * *"
     }
   ],
   "functions": {

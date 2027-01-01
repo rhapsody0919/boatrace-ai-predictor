@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4178,
+    "sourceFiles": 4180,
     "filesWithAccess": 396,
     "tableReaders": 1160,
     "tableWriters": 230,
@@ -1739,7 +1739,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/predictionQueries6.js:67",
+          "ref": "src/services/predictionQueries6.js:68",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -20048,6 +20048,7 @@
         "motor_pretest",
         "odds",
         "odds_final",
+        "odds_near",
         "outcome_distribution_update",
         "outer_alert_dispatch",
         "outer_alert_live",
@@ -20067,6 +20068,7 @@
         "racer_career_main",
         "racer_course_technique_stats",
         "racer_news",
+        "racer_popularity_record",
         "racer_profiles",
         "racer_recent_form",
         "racer_st_ranking",
@@ -20631,6 +20633,7 @@
         "motor_pretest",
         "odds",
         "odds_final",
+        "odds_near",
         "outcome_distribution_update",
         "outer_alert_dispatch",
         "outer_alert_live",
@@ -20650,6 +20653,7 @@
         "racer_career_main",
         "racer_course_technique_stats",
         "racer_news",
+        "racer_popularity_record",
         "racer_profiles",
         "racer_recent_form",
         "racer_st_ranking",
@@ -31185,6 +31189,31 @@
       }
     },
     {
+      "job": "odds_near",
+      "entry": "api/cron/odds-near.js",
+      "reachableFiles": 26,
+      "writes": {
+        "race_odds_near": [
+          "scripts/lib/scrapeJobs/nearOddsHandlers.js:46"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "outcome_distribution_update",
       "entry": "api/cron/outcome-distribution-update.js",
       "reachableFiles": 28,
@@ -31677,6 +31706,31 @@
         "racer_news_pending": [
           "scripts/lib/racerNews/pendingReview.js:162",
           "scripts/lib/racerNews/pendingReview.js:179"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "racer_popularity_record",
+      "entry": "api/cron/racer-popularity-record.js",
+      "reachableFiles": 35,
+      "writes": {
+        "racer_popularity_daily": [
+          "scripts/lib/racerPopularityRecordJob.js:90"
         ],
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",

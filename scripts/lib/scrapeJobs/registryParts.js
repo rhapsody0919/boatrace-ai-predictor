@@ -126,6 +126,9 @@ export const BACKFILL_JOB_DEFS = Object.freeze({
 
 // DB の中の集計で外部サイトへの通信の無い daily の job（registry.js の SCRAPE_JOBS に展開する。大きさの上限のため移した）
 export const DB_AGG_JOB_DEFS = Object.freeze({
+  // 「人気と実際の勝ち数」の選手×日の数（racer_popularity_daily、マイグレーション 246）。外部サイトへの通信は無い。実装: scripts/lib/racerPopularityRecordJob.js
+  racer_popularity_record: { kind: "daily", targetTimeJst: "08:20", leaseSec: 300, maxDurationSec: 300 },
+
   // 選手ページの回収率の全国の基準（racer_boat_return_baseline、docs/design/racer-return-baseline/db-draft.md）。
   // 外部サイトへの通信は無く、数えるのは SQL 側（RPC compute_racer_boat_return_baseline）。730日の窓を月ごとに約25回呼ぶ。
   // 1回の所要時間は未検証（適用前に1か月分を EXPLAIN ANALYZE で測る）。実装: scripts/lib/racerBoatReturnBaselineJob.js
@@ -162,6 +165,13 @@ export const VENUE_SITE_JOB_DEFS = Object.freeze({
     hosts: ["www.boatrace-tokuyama.jp", "www.boatrace-mikuni.jp"],
     breakerUrls: ["https://www.boatrace-tokuyama.jp/modules/yosou/syussou.php", "https://www.boatrace-mikuni.jp/modules/yosou/group-syussou.php"],
   },
+});
+
+// 締切2分前・1分前の3連単オッズ（race_odds_near。オーナー 2027-01-01）。-3 が2分前、-2 が1分前で、ハンドラーが起動の次の分の頭まで
+// 待ってから取る。同じ起動のスロットは同じ瞬間を待つので concurrency＝claimLimit。slotSecEstimate は待ち最大65秒＋取得。
+// 実装: scripts/lib/scrapeJobs/nearOddsHandlers.js、api/cron/odds-near.js
+export const NEAR_ODDS_JOB_DEFS = Object.freeze({
+  odds_near: { kind: "window", fetchPaths: ["/owpc/pc/race/odds3t"], offsets: [-3, -2], graceMin: 2, retrySec: 60, leaseSec: 100, claimLimit: 12, concurrency: 12, slotSecEstimate: 80, maxDurationSec: 150, hosts: ["boatrace.jp"] },
 });
 
 // 配備の前の全件 E2E を定時の60分前に起こす（scripts/lib/releasePreE2e.js、design e2e-selected-scope 4章 C2）。
