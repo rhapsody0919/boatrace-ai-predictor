@@ -182,6 +182,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerOfficialPeriodStats.js` | — | periodLabel, periodAppliedLabel, periodRangeLabel, buildPeriodRows, buildCourseRows ほか8件 |
 | `src/pure/racerPageHead.js` | 選手ページ（/racer/:id）の head の値（title・description・canonical）。人の画面（src/pages/RacerProf… | periodSentence, racerPageMeta |
 | `src/pure/racerPopularityRecord.js` | 「人気と実際の勝ち数」の計算（純関数）。締切時の3連単オッズから艇ごとの1着・3着内の確率を出し、 | racePopularityRecord, sumByRacer, POPULARITY_GAMMA, POPULARITY_RULE_VERSION |
+| `src/pure/racerPopularityView.js` | 「人気と実際の勝ち数」の画面の形。RPC get_racer_popularity_record の応答（列の名前）を知るのはここだけ。 | toPopularityView, POPULARITY_ROW_HINTS, POPULARITY_CARD_HINT, shortPeriod, longPeriod |
 | `src/pure/racerRank.js` | 選手ページの「全選手の中の順位」の計算（純関数。オーナー承認 2026-12-16、案A。docs/design/racer-rank-view/）。 | entryFromPeriodRow, listedEntries, rankOf, rankInterval, WIN_SD_PER_RUN ほか2件 |
 | `src/pure/racerRankView.js` | 選手ページの「全選手の中の順位」の画面用の組み立て（純関数。承認 2026-12-16 の案A）。 | axisPos, buildRankView, DIST_BINS |
 | `src/pure/racerRawBody.js` | 選手ページの生の HTML の本文。取得の間に合わない読み手に、名前・級・公式成績を残すための短い形で、 | racerRawBodyHtml |
@@ -939,6 +940,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/racerQueries13.js` | — | getRacerRunsTables |
 | `src/services/racerQueries14.js` | /my の「この1週間に水神祭を迎えた新人」の取得（領域: racer）。 | getSuijinsaiWeek |
 | `src/services/racerQueries15.js` | — | fetchRacerEntriesSince, getRacerEntryKeys, getRacerEntryKeysWithin, getRacerRaceRows, getRacerResultRows |
+| `src/services/racerQueries16.js` | — | getRacerPopularityRows |
 | `src/services/racerQueries2.js` | — | getRacerVenueStats, getRacerScopedRaceStats, getRacerRaceHistory |
 | `src/services/racerQueries3.js` | — | getRacerBoatReturnRate, getStDeviationTrend, getExhibitionTimeTrend, getTodaysRacerFormRanking, getRaceTrifectaPayouts |
 | `src/services/racerQueries4.js` | — | getRacerPeriodStats, getRacerAccidentRecords, fetchRacerScopedRunsOrNull, fetchRacerFrontTakingCountsOrNull |
@@ -965,4 +967,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 916 ファイル / export 4843 件。
+対象 918 ファイル / export 4849 件。

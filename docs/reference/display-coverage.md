@@ -13,18 +13,18 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 |---|---|
 | テーブル・ビューの定義 | 148 |
 | 読んでいる（テーブルを直接） | 60 |
-| 読んでいる（RPC経由のみ） | 7 |
+| 読んでいる（RPC経由のみ） | 9 |
 | 画面から読んでいない（例外登録あり） | 27 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **54** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **52** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
 
 「匿名SELECT権限の記述が無い」は、**画面（`src/`）が匿名キーで直接読んでいるのに** `GRANT SELECT … TO anon` もSELECTポリシーもマイグレーションに無いもの。076（BOA-370）が新規テーブルの既定権限を剥奪したため、**076以降に定義されたテーブル**に限って見る。`api/` のEdge Functions経由の読み取りと、RPC経由（`SECURITY DEFINER` がありうる）は対象外。
 
-画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_rate_baseline` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_runs` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `get_waku_nari_baseline` / `import_sns_preview_bundle`
+画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_rate_baseline` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_popularity_record` / `get_racer_runs` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `get_waku_nari_baseline` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（54件）
+## 要判断: 画面から読んでいない（例外登録なし）（52件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -54,8 +54,6 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `racer_career_meta` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `racer_championships` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `racer_course_stats` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
-| `racer_popularity_daily` | 表 | 246_racer_popularity_record.sql | なし | GRANT（246_racer_popularity_record.sql） |  |
-| `racer_popularity_days` | 表 | 246_racer_popularity_record.sql | なし | GRANT（246_racer_popularity_record.sql） |  |
 | `racer_series_points_by_table` | 表 | 225_racer_series_points_by_table.sql | なし | GRANT（225_racer_series_points_by_table.sql） |  |
 | `racer_series_points_daily` | 表 | 192_racer_series_points_daily.sql | なし | GRANT（192_racer_series_points_daily.sql） |  |
 | `racer_sex` | 表 | 214_racer_sex.sql | なし | ポリシー（241_article_ro_readonly_role.sql） |  |
@@ -115,7 +113,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `v_todays_recommendations` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するビュー。scripts/ にも読み手が無い（廃止候補） |
 | `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | ポリシー（241_article_ro_readonly_role.sql） | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
 
-## 画面から読んでいる（67件）
+## 画面から読んでいる（69件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -158,6 +156,8 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `racer_grade_cache` | 表 | 054_racer_grade_cache_table.sql | 画面が直接 | GRANT（054_racer_grade_cache_table.sql） |  |
 | `racer_news` | 表 | 036_create_racer_news.sql | 画面が直接 | ポリシー（036_create_racer_news.sql） |  |
 | `racer_period_stats` | 表 | 083_racer_period_stats.sql | 画面が直接 / RPC経由: get_course_win_rate_baseline(画面) | GRANT（095_phase_a_numeric_public_read.sql） |  |
+| `racer_popularity_daily` | 表 | 246_racer_popularity_record.sql | RPC経由: get_racer_popularity_record(画面) | GRANT（246_racer_popularity_record.sql） |  |
+| `racer_popularity_days` | 表 | 246_racer_popularity_record.sql | RPC経由: get_racer_popularity_record(画面) | GRANT（246_racer_popularity_record.sql） |  |
 | `racer_profiles` | 表 | 035_create_racer_profiles.sql | 画面が直接 | ポリシー（035_create_racer_profiles.sql） |  |
 | `racer_recent_form` | 表 | 239_racer_recent_form.sql | 画面が直接 | GRANT（239_racer_recent_form.sql） |  |
 | `racer_series_points` | 表 | 064_racer_series_points.sql | 画面が直接 | ポリシー（076_enable_rls_on_public_tables.sql） |  |

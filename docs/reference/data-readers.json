@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4180,
-    "filesWithAccess": 396,
+    "sourceFiles": 4184,
+    "filesWithAccess": 397,
     "tableReaders": 1160,
     "tableWriters": 230,
-    "rpcCallers": 72,
+    "rpcCallers": 73,
     "nameMentions": 367,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 46,
+    "notInSnapshot": 47,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 94
@@ -32397,6 +32397,13 @@
       "name": "get_racer_front_taking_counts",
       "refs": [
         "src/services/racerQueries4.js:212"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "get_racer_popularity_record",
+      "refs": [
+        "src/services/racerQueries16.js:15"
       ]
     },
     {
