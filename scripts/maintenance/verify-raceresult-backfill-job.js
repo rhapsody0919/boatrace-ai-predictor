@@ -127,3 +127,20 @@ test("1起動は始めから240秒を過ぎたら新しい1件を始めない", 
   await h.run();
   assert.equal(h.calls.urls.length, 24);
 });
+
+const stoppedAlerts = (res) => res.report.alerts.filter((a) => a.key === "stopped_night");
+
+test("窓の外では stopped_night の知らせを出さない（止めた夜が無く、nightId も null）", async () => {
+  // JST 2027-01-02 03:30 は racer_profiles の朝で窓に入らない
+  const h = harness({ now: new Date("2027-01-01T18:30:00Z"), targets: ONE });
+  const res = await h.run();
+  assert.equal(res.report.skipped, "outside_window");
+  assert.deepEqual(stoppedAlerts(res), []);
+});
+
+test("止めた夜の窓の中では stopped_night の知らせを出す", async () => {
+  const h = harness({ cursor: at("2026-09-18", { stoppedNight: "2026-12-10" }), targets: ONE });
+  const res = await h.run();
+  assert.equal(res.report.skipped, "stopped_tonight");
+  assert.equal(stoppedAlerts(res).length, 1);
+});
