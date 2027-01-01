@@ -163,3 +163,18 @@ test("トップの展示後に付いた件数は、中止のレースを引く",
   await expect(today(page)).toContainText("今日はアラートのレースがありません", { timeout: 30000 });
   await expect(today(page)).not.toContainText("展示後に付いた");
 });
+
+test("旗が切の時の過去の成績は、360px で2行のまま", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await serve(page);
+  await page.goto("/today");
+  const past = today(page).locator(".outer-alert__past");
+  await expect(past).toContainText("1,961件中1,339件", { timeout: 30000 });
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await past.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top / 4))).size;
+  });
+  expect(lines).toBe(2);
+});

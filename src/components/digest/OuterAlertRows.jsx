@@ -74,7 +74,7 @@ function RowFigures({ it, past, result, liveOn, noCalc, label, morning }) {
       {past && quiet && <QuietPast label={label} past={past} />}
       {past && !quiet && (
         <small className="outer-alert__past" style={morning ? WIDE_PAST : undefined}>
-          <PastLabel label={label} /> {result ? pct(past.hit, past.n) : <span className="outer-alert__nw">{fmt(past.n)}件中{fmt(past.hit)}件</span>}
+          {morning ? <PastLabel label={label} /> : label} {result ? pct(past.hit, past.n) : <span className="outer-alert__nw">{fmt(past.n)}件中{fmt(past.hit)}件</span>}
         </small>
       )}
       {liveOn !== null && <OuterAlertMarks morningOn={it.past !== null} liveOn={liveOn} />}

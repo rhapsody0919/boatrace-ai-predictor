@@ -19,7 +19,7 @@ export function ValueTag({ after, absent = false }) {
 /** 欠場の艇がいて展示後を計算しないレースの行 */
 export function NoCalcMark({ boats }) {
   return (
-    <span className="oam" data-testid="outer-alert-nocalc">
+    <span className="oam" data-testid="outer-alert-nocalc" style={{ gridColumn: "1 / -1" }}>
       <span>計算なし（{boats.join("・")}号艇が欠場）</span>
     </span>
   );
