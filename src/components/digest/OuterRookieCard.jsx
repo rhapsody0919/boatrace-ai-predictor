@@ -17,7 +17,7 @@ import TodayFold from "./TodayFold";
 import MobileFold from "./MobileFold.jsx";
 import { useMobileFold } from "../../hooks/useAiSectionData.js";
 import { getRookiesToday } from "../../services/predictionQueries5.js";
-import { listRookiesClosed, listRookiesToday } from "../../pure/outerAlertRookieToday.js";
+import { countRookiesNotOpen, listRookiesClosed, listRookiesToday } from "../../pure/outerAlertRookieToday.js";
 import { rookiePhase } from "../../pure/outerAlertPhase.js";
 import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
 
@@ -40,7 +40,8 @@ function useRookies() {
         const now = getNowHHMMJST();
         const items = listRookiesToday(rows, races, entriesByRacer, now, monthlyAvg, today);
         const closed = listRookiesClosed(rows, races, entriesByRacer, now, monthlyAvg, today, finishByRace);
-        if (alive) setState({ status: "ok", total: rows.length, items, closed });
+        const notOpen = countRookiesNotOpen(rows, races, items, closed);
+        if (alive) setState({ status: "ok", total: rows.length, items, closed, notOpen });
       })
       .catch((error) => {
         console.error("今日走る新人を読み込めませんでした:", error);
@@ -176,7 +177,12 @@ export default function OuterRookieCard({ compact = false, mobile = false }) {
     );
   }
   if (data.status === "error") return <InlineFetchError message="今日走る新人を読み込めませんでした" />;
-  const { items: open, closed, total } = data;
+  const { items: open, closed, total, notOpen } = data;
+  // 締切前でない人の内訳。0の区分は出さない
+  const rest = [["締切後", notOpen.closed], ["中止", notOpen.cancelled], ["ほか", notOpen.other]]
+    .filter(([, n]) => n > 0)
+    .map(([label, n]) => `・${label} ${n}人`)
+    .join("");
   // 締切前の行を上、締切を過ぎた走を下（着つき）。オーナー 2026-12-15「締め切りすぎた後も結果を表示」
   const items = [...open, ...closed.map((it, i) => ({ ...it, firstClosed: i === 0 }))];
   const phase = rookiePhase({ total, openCount: open.length, nowHHMM: getNowHHMMJST() });
@@ -191,7 +197,7 @@ export default function OuterRookieCard({ compact = false, mobile = false }) {
         </p>
       ) : (
         <p className="outer-alert__lead">
-          記録上のデビューから2年以内の選手（今日 {total}人、うち締切前 {open.length}人）
+          記録上のデビューから2年以内の選手（今日 {total}人、うち締切前 {open.length}人{rest}）
         </p>
       )}
       {phase === "notReady" ? null : items.length === 0 ? (

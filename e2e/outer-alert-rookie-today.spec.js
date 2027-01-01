@@ -100,6 +100,14 @@ test("?outer=1 で締切の近い順の3人と残りの畳み・図・断り", a
   await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます");
 });
 
+test("見出しは締切前・締切後・中止の人数を分けて出す（足すと今日の人数）", async ({ page }) => {
+  await serve(page);
+  const races = RACE_ROWS.map((r) => (r.race_id === rid(3, 4) ? { ...r, cancellation_status: "confirmed" } : r));
+  await page.route("**/rest/v1/races?*", (route) => route.fulfill({ json: races }));
+  await page.goto("/today");
+  await expect(page.getByTestId("outer-rookie-today")).toContainText("（今日 6人、うち締切前 4人・締切後 1人・中止 1人）", { timeout: 30000 });
+});
+
 test("確定した走は着順を出す（締切前の下に、新しい締切から）", async ({ page }) => {
   await serve(page, { results: [{ race_id: rid(7, 1), rank1: 2, rank2: 5, rank3: 1, rank4: 3, rank5: 4, rank6: 6 }] });
   await page.goto("/today");
