@@ -39,6 +39,7 @@
 - 2026-08 時点で直近30日のアクティブユーザーの約48%がリピーター、新規の翌週の定着率は約13%。リピーターは /hit-races・/accuracy をよく見る（2026-08-19、memory boatai_rebrand_investigation_2026_08_19）
 - 定点観測は戦略文書に書いた本来の KPI と照合する。X の KPI はサイト送客（docs/operation/x-operations-playbook.md）なのに、/x-growth-report が X の中の指標だけを見ていた（2026-09-05、memory x_growth_report_evolution_2026_09、PR #530）
 - sns_strategy_insights に登録するのは型・題材・投稿時間帯のように次の生成に効く知見だけ。操作の手順の改善は入れない（2026-09-06、memory x_growth_report_evolution_2026_09）
+- Chromium は 304 の確かめで `encodedBodySize` を 0 と返す。キャッシュかの判定を「transferSize > encodedBodySize」だけにすると取り違える（2026-12-28、PR #5677、手元の vite preview で実測）
 
 ## 目標と収益（実数は hq）
 - 集客・SEO・SNS の施策は PV の伸びへの効き方で順位を付ける（2026-10-13 オーナー確認）。PV の目標の数字と基準の実数はhq の非公開の記録にある（2026-11-06 オーナー決定。公開のリポジトリに置かない）

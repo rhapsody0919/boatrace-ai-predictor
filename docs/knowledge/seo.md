@@ -12,6 +12,8 @@
 - ボット向け HTML の対象パスを足すときは src/config/aiCrawlerBots.js の resolveSnapshotPath と middleware.js の matcher の2か所に要る。matcher に無いと SPA の殻が返る。ローカルの build は通るので、本番 URL に scripts/verification/verify-ai-snapshots.js を当てて確かめる（2026-09-25、memory technical_middleware_matcher_must_match_snapshot_paths、PR #832）
 - ボット向けスナップショットの生成は、ローカルで全件成功しても Vercel のビルドでは失敗しうる（Chromium と共有ライブラリが無い。Vercel では @sparticuz/chromium に分岐）（2026-09-15、memory ai_crawler_snapshot_2026_09_01、scripts/generate-ai-snapshots.js）
 - SSR（Next.js 等）への移行は、数万ページ規模のプログラマティック SEO を具体的に検討する段階まで見送り（2026-08-05 ユーザー合意、memory boa_growth_strategy_decision_2026_08。方針が今も有効かは要確認）
+- `isSearchIndexed` は ja に無条件で true を返すので、ja の特定の URL を外すときに sitemap の throw の守りは効かない（2026-12-28、PR #5649、src/config/languages.js）
+- Google の公開 URL のテストでは、選手ページの多数の取得は少しずつしか進まず、残りが約55秒で失敗した（1回の観測、/racer/4061）（2026-12-28、PR #5640）
 
 ## ブログ
 - ブログの FAQ の構造化データは src/utils/blogFaqSchema.js、記事ページの出力は src/pages/BlogPost.jsx（2026-10-12、コードで確認）
@@ -24,6 +26,9 @@
 - 図の切り替えで見せるだけの会場（全会場分）は本文の表にしない。会場別記事・会場ガイドと食い合い、問いから外れる。記事内の1図に Dataset の構造化データは付けない（2026-10-20、seo-marketer）
 - public の静的ファイルは `/blog/{名前}` の1段に置かない。aiCrawlerBots.js の `^\/blog\/([^/]+)$` に合い、ボットにだけ ai-snapshots へ書き換えられる。図の JSON は `/blog-charts/` に置く（2026-10-20、system-architect、src/config/aiCrawlerBots.js）
 - 画面から数字やカードを外したら、その名前を `public/blog` と `src/data/blog-posts` で grep して記事の説明も直す（逃げシミュレーションの2連単と、逃がし率のカードの案内が記事に残っていた）（2026-12-29、PR #5743）
+- 記事への導線は一覧の関数だけではない。`getVenueGuidePath` と `ContentHubVenueSection` は `/blog/venue-{id}` を直に組み立てる（2026-12-28、PR #5649、コードで確認）
+- sitemap のブログは `public/blog/*.md` の走査、画面は `src/data/blog-posts/*.json`。JSON の無い md は sitemap に載ったまま「記事が見つかりません」になる（2026-12-28、PR #5649、monthly-report-202603）
+- 画面の見方を案内する記事は、書く前に `src/data/siteUpdates/` の直近分と部品の言語別の出し分けを照らす（逃がし率のカードは 12/27 に日本語から外れていた）（2026-12-28、PR #5637）
 
 ## インデックスと順位
 - 2026-04〜07 の自然検索の減少（平均掲載順位 6.0→7.5）は、日本語ブログの新規記事が4月以降ほぼ0になった時期と一致した。記事の鮮度を順位の先行指標とし、最新記事から2週間空いたら次の記事の種を探す（2026-07-28、memory boa_pv_plateau_diagnosis_2026_07・feedback_content_cadence_proactive_check）
