@@ -21,6 +21,10 @@ while [[ "$s" < "$TO" ]]; do
   IN="race_id>='$s' and g.race_id<'$e'"
   q "select o.race_id r, o.window_min w, t.* from race_odds o join races g using(race_id), $SUMS where g.$IN and o.window_min is not null and o.trifecta_all is not null" "win-$s.json"
   q "select o.race_id r, 99 w, t.* from race_odds_final o join races g using(race_id), $SUMS where g.$IN and o.trifecta_all is not null" "fin-$s.json"
+  # 取得の秒（今の締切から）と、3連単120通りのオッズ（組のキーの順。combos.py が使う）
+  SEC="round(extract(epoch from (o.captured_at-((g.race_date+g.start_time) at time zone 'Asia/Tokyo')))) sc"
+  q "select o.race_id r, o.window_min w, $SEC from race_odds o join races g using(race_id) where g.$IN and o.window_min in (-30,-10,-5,0) and o.trifecta_all is not null" "sec-$s.json"
+  q "select o.race_id r, o.window_min w, $SEC, (select string_agg(coalesce(nullif(value,''),'0'),',' order by key collate \"C\") from jsonb_each_text(o.trifecta_all)) o from race_odds o join races g using(race_id) where g.$IN and o.window_min in (-10,-5,0) and o.trifecta_all is not null" "cmb-$s.json"
   # 着・払戻（race_results.payout_trifecta は3連複。3連単は race_payouts の 3tan を使う）
   q "select x.race_id r, rank1 a, rank2 b, rank3 c, is_cancelled ic, is_no_race nr, refund_boats rf, payout_win pw, (select string_agg(concat_ws(':',boat_number,grade,coalesce(is_absent,false)),'|' order by boat_number) from race_entries e where e.race_id=x.race_id) e from race_results x join races g using(race_id) where g.$IN" "res-$s.json"
   q "select g.race_id r, (select string_agg(combination||':'||payout,'|') from race_payouts p where p.race_id=g.race_id and bet_type='place') pl from races g where g.$IN" "crs-$s.json"
