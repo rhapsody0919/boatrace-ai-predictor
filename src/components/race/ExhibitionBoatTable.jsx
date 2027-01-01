@@ -24,7 +24,7 @@ function Rank({ rank, tied }) {
   );
 }
 
-function BoatLine({ boat, min, measured, hasMawari, hasPrev }) {
+function BoatLine({ boat, min, measured, hasMawari, hasLap, hasPrev }) {
   const x = boat.time == null ? null : (1 - Math.min(boat.time - min, SPAN_SEC) / SPAN_SEC) * 100;
   return (
     <li className="oalv-row" data-testid={`oalv-boat-${boat.boat}`}>
@@ -45,11 +45,7 @@ function BoatLine({ boat, min, measured, hasMawari, hasPrev }) {
             <Rank rank={boat.rank} tied={boat.tied} />
           </b>
           {measured && <span>{hasMawari && <Rank rank={boat.mawariRank} tied={boat.mawariTied} />}</span>}
-          {measured && (
-            <span>
-              <Rank rank={boat.lapRank} tied={boat.lapTied} />
-            </span>
-          )}
+          {measured && <span>{hasLap && <Rank rank={boat.lapRank} tied={boat.lapTied} />}</span>}
         </span>
       )}
     </li>
@@ -59,8 +55,9 @@ function BoatLine({ boat, min, measured, hasMawari, hasPrev }) {
 /** hasPrev は前走の順位が読めたか。読めていない間は、前々走・前走の見出しも値も出さない（「－」は走っていない意味） */
 export default function ExhibitionBoatTable({ boats, lapLabel, measured, hasPrev }) {
   const min = Math.min(...boats.filter((b) => b.time != null).map((b) => b.time));
-  // まわり足を出さない場は、項目名も値も出さない（列の幅はそのまま）
+  // 公表の無い項目（まわり足か一周の無い場・日）は、項目名も値も出さない（列の幅はそのまま）
   const hasMawari = boats.some((b) => b.mawariRank != null);
+  const hasLap = boats.some((b) => b.lapRank != null);
   return (
     <>
       <div className="oalv-axis" aria-hidden="true">
@@ -75,21 +72,22 @@ export default function ExhibitionBoatTable({ boats, lapLabel, measured, hasPrev
         <span className="oalv-cells__group">{word("meetHead")}</span>
         {measured && (
           <span className="oalv-cells__group oalv-cells__group--measured">
-            {hasMawari && `${word("mawariHead")}・`}
+            {hasMawari && word("mawariHead")}
+            {hasMawari && hasLap && "・"}
             {/* 折るのは「・」の後だけ。「の順位」だけを次の行に落とさない */}
             <wbr />
-            {lapLabel}の順位
+            {hasLap && lapLabel}の順位
           </span>
         )}
         <span>{hasPrev && word("runBefore")}</span>
         <span>{hasPrev && word("runLast")}</span>
         <span>{word("runNow")}</span>
         {measured && <span>{hasMawari && word("mawariHead")}</span>}
-        {measured && <span>{lapLabel}</span>}
+        {measured && <span>{hasLap && lapLabel}</span>}
       </div>
       <ul className="oalv-boats">
         {boats.map((boat) => (
-          <BoatLine key={boat.boat} {...{ boat, min, measured, hasMawari, hasPrev }} />
+          <BoatLine key={boat.boat} {...{ boat, min, measured, hasMawari, hasLap, hasPrev }} />
         ))}
       </ul>
     </>
