@@ -40,7 +40,7 @@ async function openTable(page, query = "?popularity=1") {
   return table;
 }
 const rowsOf = (table) => table.locator("tbody tr").filter({ hasText: "人気どおり" });
-const BAND = "「人気と実際」の行を読み込めませんでした。";
+const BAND = "人気と実際: 読み込めませんでした";
 
 test.describe("人気と実際の勝ち数", () => {
   for (const width of [375, 1440]) {
@@ -92,7 +92,7 @@ test.describe("人気と実際の勝ち数", () => {
   test("集計の行が無いときは行を出さず、読めないのとは別の文を出す", async ({ page }) => {
     await page.route(RPC, uncounted);
     const table = await openTable(page);
-    await expect(page.getByText("「人気と実際」の行は、集計がそろっていないため出せません。")).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText("人気と実際: 集計前")).toBeVisible({ timeout: 30000 });
     await expect(rowsOf(table)).toHaveCount(0);
     await expect(page.getByText(BAND)).toHaveCount(0);
   });

@@ -5,6 +5,7 @@
 import { useTranslation } from "react-i18next";
 import InlineFetchError from "../InlineFetchError";
 import { useRacerPopularityRecord } from "../../hooks/useRacerPopularityRecord.js";
+import { hasPopularityPeriod } from "../../pure/racerPopularityPeriod.js";
 import { POPULARITY_ROW_HINTS, longPeriod, shortPeriod } from "../../pure/racerPopularityView.js";
 import "./popularityRecordRow.css";
 
@@ -21,20 +22,22 @@ const expectedNote = (
 );
 
 /**
- * 出走表に足す行と、読めない・集計の行が無いときの帯（2つは分けて出す）。旗が切の間は何も読まず何も出さない。レース詳細の日本語の画面だけ（/my には出さない）。レースの日の前日までを足す
+ * 出走表に足す行と、読めない・集計前の帯（2つは分けて出す）。旗が切の間と、期間の外（集計の始まりより前）のレースは
+ * 何も読まず何も出さない。レース詳細の日本語の画面だけ（/my には出さない）。レースの日の前日までを足す
  */
 export function usePopularityRows({ players, raceId, mine }) {
   const { i18n } = useTranslation();
+  const date = raceId?.slice(0, 10);
   const { view, failed, reload } = useRacerPopularityRecord(
-    mine || i18n.language !== "ja" ? [] : players.map((p) => p.racerId),
-    raceId?.slice(0, 10),
+    mine || i18n.language !== "ja" || !hasPopularityPeriod(date) ? [] : players.map((p) => p.racerId),
+    date,
   );
   return {
     rows: buildPopularityRows(view),
     band: failed ? (
-      <InlineFetchError message="「人気と実際」の行を読み込めませんでした。" onRetry={reload} />
+      <InlineFetchError message="人気と実際: 読み込めませんでした" onRetry={reload} />
     ) : (
-      view?.counted === false && <p className="drt-note">「人気と実際」の行は、集計がそろっていないため出せません。</p>
+      view?.counted === false && <p className="drt-note">人気と実際: 集計前</p>
     ),
   };
 }
