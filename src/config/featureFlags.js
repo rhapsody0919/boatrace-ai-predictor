@@ -41,11 +41,14 @@ export const OUTER_ALERT_PREVIEW_KEY = "boatai-user:outer-alert-preview";
 export const OUTER_ALERT_LIVE_PUBLIC = true;
 // 本番に出る日の翌日以降の日付にする（出る前の締切のレースに、後から展示後の値を出さない）
 export const OUTER_ALERT_LIVE_FROM = "2027-01-03";
+// 内部確認（?outer_live=1）だけは、公開の前の開催中のレースも見られるようにする（公開していない人には効かない）
+const OUTER_ALERT_LIVE_PREVIEW_FROM = "2026-12-25";
 export const OUTER_ALERT_LIVE_PREVIEW_KEY = "boatai-user:outer-alert-live-preview";
 
 export function isOuterAlertLiveEnabled(raceId) {
   const preview = readPreviewFlag("outer_live", OUTER_ALERT_LIVE_PREVIEW_KEY);
-  return (OUTER_ALERT_LIVE_PUBLIC || preview) && String(raceId).slice(0, 10) >= OUTER_ALERT_LIVE_FROM;
+  const from = preview ? OUTER_ALERT_LIVE_PREVIEW_FROM : OUTER_ALERT_LIVE_FROM;
+  return (OUTER_ALERT_LIVE_PUBLIC || preview) && String(raceId).slice(0, 10) >= from;
 }
 
 /** URL のクエリ queryName（"1" で覚える・"0" で忘れる）と localStorage の storageKey で、内部確認の印を読む */
