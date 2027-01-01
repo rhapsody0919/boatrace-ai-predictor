@@ -122,3 +122,32 @@ test("トップは成績の段を出さず、展示後に付いた件数を入�
   await expect(today(page).locator(".outer-alert__more").last()).toContainText("展示後に付いた 1件", { timeout: 30000 });
   await expect(today(page)).not.toContainText("過去の展示後アラートの3着以内");
 });
+
+test("展示の前の行には、欠場の表示を出さない", async ({ page }) => {
+  await serve(page, { live: false, exhibition: false });
+  await page.goto("/today?outer_live=1");
+  await expect(today(page).locator(".outer-alert__row")).toHaveCount(1, { timeout: 30000 });
+  await page.waitForLoadState("networkidle");
+  await expect(today(page).getByTestId("outer-alert-nocalc")).toHaveCount(0);
+  await expect(today(page)).not.toContainText("欠場");
+});
+
+test("トップは全部の艇の割合を出す", async ({ page }) => {
+  await serve(page);
+  await page.goto("/?outer_live=1");
+  await expect(today(page).locator(".outer-alert__notbuy")).toContainText("全部の5号艇の3着以内 38%・6号艇 30%", { timeout: 30000 });
+});
+
+test("朝が0件の日も、トップに /today への入口がある", async ({ page }) => {
+  await serve(page, { morningAlert: false });
+  await page.goto("/?outer_live=1");
+  const link = today(page).locator("a.outer-alert__more");
+  await expect(link).toContainText("展示後に付いた 1件", { timeout: 30000 });
+  await expect(link).toHaveAttribute("href", "/today#outer-alert");
+});
+
+test("展示後の読みに失敗した時は、そう書く", async ({ page }) => {
+  await serve(page, { fail: true });
+  await page.goto("/today?outer_live=1");
+  await expect(today(page)).toContainText("展示後のアラートを読み込めませんでした", { timeout: 30000 });
+});
