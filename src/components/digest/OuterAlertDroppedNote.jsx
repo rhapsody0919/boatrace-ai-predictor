@@ -15,7 +15,7 @@ function Line({ head, items }) {
   if (items.length > SHOWN) names.push(`ほか ${items.length - SHOWN}件`);
   return (
     // 一覧の最後の罫線との間を空ける
-    <p className="outer-alert__lead" style={{ marginTop: "0.75rem" }}>
+    <p className="outer-alert__live-source" style={{ marginTop: "0.75rem" }}>
       {head} {items.length}件（
       {names.map((name, i) => (
         <Fragment key={name}>
