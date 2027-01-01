@@ -48,7 +48,7 @@ function report(env, run, extra = {}) {
   const until = new Date(env.ctx.now().getTime() + DAY_MS).toISOString();
   const alerts = [
     extra.selfStopped && { key: "self_stopped", text: `結果の気象の取り直しが自分を off にしました（再開はオーナー）: ${extra.selfStopped}`, until },
-    cursor.stoppedNight === win.nightId && { key: "stopped_night", text: `結果の気象の取り直しを ${cursor.stoppedNight} の夜は止めました（${cursor.stopReason ?? "429・503・ブレーカー"}）`, until },
+    cursor.stoppedNight && cursor.stoppedNight === win.nightId && { key: "stopped_night", text: `結果の気象の取り直しを ${cursor.stoppedNight} の夜は止めました（${cursor.stopReason ?? "429・503・ブレーカー"}）`, until },
   ].filter(Boolean);
   const ramp = cursor.ramp ? { ...cursor.ramp, cap: base.nightlyCapOf(cursor.ramp, P) } : null;
   return { rowsWritten: run?.rowsWritten ?? 0, rowsParsed: run?.done ?? 0, report: { ...(run ?? {}), date: cursor.date, ramp, ...extra, alerts }, cursor };
