@@ -72,7 +72,7 @@ function RowFigures({ it, past, result, liveOn, noCalc, label, morning }) {
 }
 
 /** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
-export function AlertRow({ it, entries, result = null, labels = [], liveOn = null, noCalc = false, morning = false, morningTag = false }) {
+export function AlertRow({ it, entries, result = null, labels = [], liveOn = null, noCalc, morning = false, morningTag = false }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const tab = result ? "result" : "aiPrediction";
