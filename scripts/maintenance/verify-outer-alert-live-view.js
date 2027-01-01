@@ -7,7 +7,7 @@ import { LIVE_ALERT_BASE, LIVE_ALERT_LINES, LIVE_ALERT_RECORD, LIVE_ALERT_LINES_
 import { exhibitionNotice, meetRanksOf, storyInput, weatherOfLive, weatherOfRace } from "../../src/pure/exhibitionStoryInput.js";
 import { LATE_COLS } from "../../src/pure/outerAlertLiveFeatures.js";
 import { alertKey, liveDayOf, liveOnlyItems } from "../../src/pure/outerAlertLiveDay.js";
-import { OUTER_ALERT_LIVE_FROM, isOuterAlertLiveEnabled } from "../../src/config/featureFlags.js";
+import { OUTER_ALERT_LIVE_FROM, OUTER_ALERT_LIVE_PUBLIC, isOuterAlertLiveEnabled } from "../../src/config/featureFlags.js";
 import { rankedTrifecta } from "../../src/pure/outerAlertTrifecta.js";
 
 // 展示後の線は朝の manifest とは別に持つ。見込み（0〜1）で、5号艇と6号艇の両方
@@ -109,7 +109,7 @@ assert.equal(exhibitionNotice({ basics: [{ boat: 1, time: 6.8, st: null, absent:
 assert.equal(exhibitionNotice({ basics: weightOnly, entryRows: [{ exhibition_course: 1 }], closed: false }), null, "進入があれば展示の後");
 assert.equal(exhibitionNotice({ basics: [{ boat: 1, time: null, st: 0.1, absent: true }], entryRows: [], closed: false }), "notYet", "欠場の艇は見ない");
 
-// 旗が切れている間は、展示後の値を読む条件が立たず、欠場が無ければ3連単は120通りのまま
+// 開始日より前は、旗の値に依らず展示後の値を読む条件が立たず、欠場が無ければ3連単は120通りのまま
 assert.equal(isOuterAlertLiveEnabled("2026-12-31-01-01"), false);
 assert.equal(rankedTrifecta(Array(120).fill(1 / 120)).length, 120);
 assert.equal(rankedTrifecta(Array(120).fill(1 / 120), new Set([4])).length, 60);
@@ -124,6 +124,6 @@ assert.equal(isOuterAlertLiveEnabled("2026-01-01-01-01"), false);
 visit("");
 assert.equal(isOuterAlertLiveEnabled(`${OUTER_ALERT_LIVE_FROM}-01-01`), true);
 visit("?outer_live=0");
-assert.equal(isOuterAlertLiveEnabled(`${OUTER_ALERT_LIVE_FROM}-01-01`), false);
+assert.equal(isOuterAlertLiveEnabled(`${OUTER_ALERT_LIVE_FROM}-01-01`), OUTER_ALERT_LIVE_PUBLIC);
 
 console.log("verify-outer-alert-live-view: OK");

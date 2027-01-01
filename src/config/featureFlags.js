@@ -35,11 +35,12 @@ export const MY_ARM_UNTIL = "2027-01-21";
 export const OUTER_ALERT_PUBLIC = true;
 export const OUTER_ALERT_PREVIEW_KEY = "boatai-user:outer-alert-preview";
 
-// 展示の後に計算し直した AI 予想（outer_alert_live）を画面に出すか（ADR-0117「画面」）。anon の読み取りの権限と、
-// 前向きの判定の後に true にする。内部確認は ?outer_live=1。OUTER_ALERT_LIVE_FROM より前のレースは今のまま（締切の時に出していた値を残す）
-export const OUTER_ALERT_LIVE_PUBLIC = false;
-// 旗を入れる PR で、本番に出る日の翌日以降の日付に直す（出る前の締切のレースに、後から展示後の値を出さない）
-export const OUTER_ALERT_LIVE_FROM = "2026-12-25";
+// 展示の後に計算し直した AI 予想（outer_alert_live）を画面に出すか（ADR-0117「画面」）。anon の読み取りの権限
+// （マイグレーション 248）が本番に当たっていることが前提。戻すときは false にするだけ（?outer_live=1 の内部確認は残る）。
+// OUTER_ALERT_LIVE_FROM より前のレースは今のまま（締切の時に出していた値を残す）
+export const OUTER_ALERT_LIVE_PUBLIC = true;
+// 本番に出る日の翌日以降の日付にする（出る前の締切のレースに、後から展示後の値を出さない）
+export const OUTER_ALERT_LIVE_FROM = "2027-01-03";
 export const OUTER_ALERT_LIVE_PREVIEW_KEY = "boatai-user:outer-alert-live-preview";
 
 export function isOuterAlertLiveEnabled(raceId) {
