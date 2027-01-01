@@ -51,6 +51,15 @@ export function isOuterAlertLiveEnabled(raceId) {
   return (OUTER_ALERT_LIVE_PUBLIC || preview) && String(raceId).slice(0, 10) >= from;
 }
 
+// 「人気と実際の勝ち数」（出走表の下の2行と選手ページの札。docs/design/racer-popularity-record/）。集計の Cron を動かして
+// 行がそろうまで false。内部確認は ?popularity=1
+export const RACER_POPULARITY_PUBLIC = false;
+export const RACER_POPULARITY_PREVIEW_KEY = "boatai-user:racer-popularity-preview";
+export function isRacerPopularityEnabled() {
+  const preview = readPreviewFlag("popularity", RACER_POPULARITY_PREVIEW_KEY);
+  return RACER_POPULARITY_PUBLIC || preview;
+}
+
 /** URL のクエリ queryName（"1" で覚える・"0" で忘れる）と localStorage の storageKey で、内部確認の印を読む */
 function readPreviewFlag(queryName, storageKey) {
   try {
