@@ -209,7 +209,12 @@ for (const width of [375, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const { hint, errors, restore } = await openWithFailure(page, pattern);
       const notice = hint.getByRole("alert");
-      await expect(notice).toContainText("読み込めなかったヒントがあります");
+      // 本人の成績が抜けた時は、何が抜けたかを言う
+      await expect(notice).toContainText(
+        /期別成績|コースの平均/.test(name)
+          ? "選手本人の成績を読み込めませんでした"
+          : "読み込めなかったヒントがあります",
+      );
       const retry = await notice.getByRole("button").boundingBox();
       expect(Math.min(retry.width, retry.height)).toBeGreaterThanOrEqual(44);
       const heads = hint.locator("button.race-hint__head");
@@ -246,4 +251,121 @@ test("欠けがあって札が1枚も無い時は、当てはまる物が無い�
     page.getByText("龍神ヒントを読み込めませんでした"),
   ).toBeVisible();
   await expect(page.getByText("当てはまるヒントなし")).toHaveCount(0);
+});
+
+// 1号艇の級と2号艇の級を替える。F持ちの札が、見出しにする線に届かない大きさになる組み合わせ
+const grades = (page) => () =>
+  page.route("**/api/predictions/2026-11-05*", async (route) => {
+    const url = route.request().url().replace("2026-11-05", "2026-09-22");
+    const json = await (await fetchRecorded(route, { url })).json();
+    for (const race of json.races) race.result = null;
+    const text = JSON.stringify(json, (k, v) =>
+      v?.grade && (v.number === 1 || v.number === 2)
+        ? { ...v, grade: v.number === 1 ? "A2" : "B2" }
+        : v,
+    ).replaceAll("2026-09-22", "2026-11-05");
+    await route.fulfill({ body: text, contentType: "application/json" });
+  });
+
+for (const index of [3, 4]) {
+  test(`${MATERIALS[index][0]}が読めなくても、F持ちの札は残る`, async ({
+    page,
+  }) => {
+    const { hint } = await openWithFailure(
+      page,
+      MATERIALS[index][1],
+      grades(page),
+    );
+    await expect(hint.getByRole("alert")).toBeVisible();
+    await expect(hint.locator(".race-hint__card").first()).toContainText(
+      "F持ち",
+    );
+  });
+}
+
+for (const width of [375, 768, 1440]) {
+  test(`${width}px: 2つ読めない時の再読み込みは、札を残して失敗した物だけ取り直す`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    let broken = true;
+    let release;
+    const gate = new Promise((resolve) => (release = resolve));
+    // 前付けの回数と期別成績の2つ
+    const { hint, errors } = await openWithFailure(
+      page,
+      MATERIALS[1][1],
+      async () => {
+        await page.route(MATERIALS[3][1], async (route) => {
+          if (broken) return route.fulfill({ status: 500, json: {} });
+          await gate;
+          return route.fallback();
+        });
+      },
+    );
+    const notice = hint.getByRole("alert");
+    const cards = hint.locator(".race-hint__card");
+    await expect(notice).toBeVisible();
+    const before = await cards.allInnerTexts();
+    const asked = [];
+    page.on("request", (r) => asked.push(r.url()));
+    broken = false;
+    await notice.getByRole("button").click();
+    await expect(notice).toHaveText("読み込み中");
+    expect(await cards.allInnerTexts()).toEqual(before);
+    release();
+    await expect
+      .poll(() => asked.some((u) => u.includes("front_taking_counts")))
+      .toBe(true);
+    expect(
+      asked.filter((u) =>
+        /venue_motor_start_dates|get_course_win_rate_baseline|race_entries\?.*f_count/.test(
+          u,
+        ),
+      ),
+    ).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("F持ち選手の走だけが欠けた時の再読み込みは、返事が来るまで読み込み中のまま", async ({
+  page,
+}) => {
+  const pattern = MATERIALS[5][1];
+  const { hint, restore } = await openWithFailure(page, pattern);
+  const notice = hint.getByRole("alert");
+  await expect(notice).toBeVisible();
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  await page.route(pattern, async (route) => {
+    await gate;
+    return route.fallback();
+  });
+  restore();
+  await notice.getByRole("button").click();
+  // すぐ「再読み込み」に戻らないことを、間を置いて見る
+  await page.waitForTimeout(1000);
+  await expect(notice).toHaveText("読み込み中");
+  release();
+  await expect(notice).toHaveCount(0);
+});
+
+test("開いた札は、取り直して並びが替わっても同じ種類のまま", async ({
+  page,
+}) => {
+  const { hint, restore } = await openWithFailure(
+    page,
+    MATERIALS[3][1],
+    grades(page),
+  );
+  const cards = hint.locator(".race-hint__card");
+  await expect(cards.first()).toContainText("F持ち");
+  await cards.first().locator("button.race-hint__head").click();
+  restore();
+  await hint.getByRole("alert").getByRole("button").click();
+  await expect(hint.getByRole("alert")).toHaveCount(0);
+  await expect(cards.first()).not.toContainText("F持ち");
+  await expect(
+    cards.filter({ has: page.locator(".race-hint__detail") }),
+  ).toContainText("F持ち");
 });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getRaceEntryOfficialRatesBreakdown } from "../services/raceQueries.js";
 import { getRaceFrontTakingByRacer } from "../services/racerQueries6.js";
 import { getMotorGenerationStart } from "../services/motorQueries.js";
@@ -77,6 +77,15 @@ function useLossCells(wanted) {
   return { ...loss, retry: () => setAttempt((n) => n + 1) };
 }
 
+/** 再読み込みを押した時の行。取り直しの返事がそろうまで、この行を出したままにする */
+function useHeldView(key) {
+  const [held, setHeld] = useState(null);
+  return {
+    kept: held?.key === key ? held.view : null,
+    hold: (view) => setHeld(view?.lines.length ? { key, view } : null),
+  };
+}
+
 /**
  * 欄の行。status は loading・error・ready。wantLoss は負けた時の内訳を開いたか。
  * partial は、読めなかった材料がある（欠けた材料の札は出ず、1枚目が替わることもある）
@@ -86,7 +95,7 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
   const players = prediction?.allPlayers ?? NONE;
   const idsKey = players.map((p) => p.racerId).join(",");
   const [attempt, setAttempt] = useState(0);
-  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  const { kept, hold } = useHeldView(`${raceId}|${idsKey}`);
   const source = useHintSources(raceId, venueCode, idsKey, attempt);
   const course = useSixBoatCourseStats({
     raceDate: raceId.slice(0, 10),
@@ -97,7 +106,7 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
     .filter((e) => e.f_count > 0)
     .map((e) => players.find((p) => Number(p.number) === e.boat_number))
     .map((p) => p?.racerId);
-  const records = useRacerRunRecords(flyingIds, raceId);
+  const records = useRacerRunRecords(flyingIds, raceId, attempt);
   const loss = useLossCells(wantLoss);
   const waiting = flyingIds.some((id) => id && records[id] === undefined);
   const partial = Boolean(
@@ -123,12 +132,13 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
     return {
       input,
       meta: data.cells.meta,
-      lines: input ? raceHintLines(input, data) : NONE,
+      lines: input ? raceHintLines({ ...input, partial }, data) : NONE,
     };
   }, [
     source,
     course,
     waiting,
+    partial,
     loss.data,
     records,
     raceId,
@@ -136,22 +146,28 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
     players,
     prediction,
   ]);
+  const held = view ? null : kept;
+  const shown = view ?? held;
   // 欠けがあって札が1枚も無い時は、「当てはまる事が無い」でなく失敗にする
   const status =
     source.error || (view && partial && !view.lines.length)
       ? "error"
-      : view
+      : shown
         ? "ready"
         : "loading";
   return {
     status,
-    partial,
-    ...view,
+    partial: partial || Boolean(held),
+    retrying: Boolean(held),
+    lostPerson: course.status === "error",
+    ...shown,
     lossFailed: loss.failed,
     retryLoss: loss.retry,
+    // 読めた材料は控えから返るので、取り直しに行くのは失敗した材料だけ
     retry: () => {
+      hold(view);
       course.reload();
-      retry();
+      setAttempt((n) => n + 1);
     },
   };
 }

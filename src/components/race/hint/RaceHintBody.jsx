@@ -31,9 +31,10 @@ export default function RaceHintBody({
         <p className="race-hint__sub">当てはまるヒントなし</p>
       </section>
     );
-  const toggle = (i) => {
-    setOpen(open === i ? null : i);
-    if (hint.lines[i].family === "loss") setWantLoss(true);
+  // 開いている札は種類で覚える（取り直すと札の並びが替わる）
+  const toggle = (family) => {
+    setOpen(open === family ? null : family);
+    if (family === "loss") setWantLoss(true);
   };
   return (
     <section
@@ -52,10 +53,10 @@ export default function RaceHintBody({
             input={hint.input}
             meta={hint.meta}
             raceDate={raceId.slice(0, 10)}
-            open={open === i}
+            open={open === line.family}
             brief={i === 2}
             plain={line.even && line.boats[0] === 1 && hint.lines.length === 1}
-            onToggle={() => toggle(i)}
+            onToggle={() => toggle(line.family)}
             lossFailed={hint.lossFailed}
             onRetryLoss={hint.retryLoss}
           />
@@ -63,13 +64,17 @@ export default function RaceHintBody({
       </ul>
       {hint.partial && (
         <div className="race-hint__sub race-hint__partial" role="alert">
-          読み込めなかったヒントがあります
+          {!hint.retrying &&
+            (hint.lostPerson
+              ? "選手本人の成績を読み込めませんでした"
+              : "読み込めなかったヒントがあります")}
           <button
             type="button"
             className="race-hint__more"
             onClick={hint.retry}
+            disabled={hint.retrying}
           >
-            再読み込み
+            {hint.retrying ? "読み込み中" : "再読み込み"}
           </button>
         </div>
       )}
