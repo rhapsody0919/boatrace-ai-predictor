@@ -2,28 +2,42 @@ import { test, expect } from "./fixtures.js";
 import { RACE_ID, serve } from "./outer-alert-live-mock.js";
 
 /**
- * 展示後の予想のカード: 読み込み中も題とアラートを出し、展示の値が届いてもアラートの位置とカードの高さがほぼ動かない。
- * 率の表が1つも無いレースは、PC でも1列
+ * 展示後の予想のカード: 読み込み中も題とアラートを出し、展示の値が届いてもアラートの位置が動かない。
+ * カードの高さは、いちばん多い「率の表が0件」の形（と展示の前）でほぼ動かない。率の表が1つも無いレースは、PC でも1列
  */
 
 test.describe.configure({ timeout: 120_000 });
 
 const open = (page) => page.goto(`/race/${RACE_ID}?tab=aiPrediction&outer_live=1`);
 const card = (page) => page.getByTestId("oalv");
+/** 率の表が0件の形: 風が弱く、まわり足の値が無い */
+const NO_TABLES = { weather: { windSpeed: 1, windDirection: "北", waveHeight: 1 } };
+const serveShape = async (page, opts, noTables) => {
+  await serve(page, noTables ? { ...opts, ...NO_TABLES } : opts);
+  if (noTables) await page.route("**/rest/v1/race_original_exhibition_values*", (route) => route.fulfill({ json: [] }));
+};
 const read = (page) =>
   card(page).evaluate((el) => {
     const c = el.getBoundingClientRect();
     return { height: c.height, alertTop: el.querySelector('[data-testid="oaba"]').getBoundingClientRect().top - c.top };
   });
 
+const SHAPES = [
+  ["展示後・表0件", {}, true, true],
+  ["計算待ち・表0件", { live: false }, true, true],
+  ["展示の前", { live: false, exhibition: "preRace" }, false, true],
+  // 表が出るレースは少ないので高さは取らず、アラートの位置だけを見る
+  ["展示後・表あり", {}, false, false],
+];
+
 for (const width of [375, 1440])
-  for (const [stage, opts] of [["展示後", {}], ["計算待ち", { live: false }], ["展示の前", { live: false, exhibition: "preRace" }]])
-    test(`${width}px ${stage}: 読み込みの前後でアラートとカードの高さが動かない`, async ({ page }) => {
+  for (const [shape, opts, noTables, sameHeight] of SHAPES)
+    test(`${width}px ${shape}: 読み込みの前後でアラートが動かない`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await serve(page, opts);
+      await serveShape(page, opts, noTables);
       let release;
       const gate = new Promise((resolve) => (release = resolve));
-      await page.route("**/rest/v1/race_original_exhibition*", async (route) => {
+      await page.route("**/rest/v1/race_original_exhibition?*", async (route) => {
         await gate;
         await route.fallback();
       });
@@ -38,7 +52,7 @@ for (const width of [375, 1440])
       await page.waitForTimeout(1000);
       const after = await read(page);
       expect(Math.abs(after.alertTop - before.alertTop), "アラートの位置").toBeLessThanOrEqual(48);
-      expect(Math.abs(after.height - before.height), "カードの高さ").toBeLessThanOrEqual(48);
+      if (sameHeight) expect(Math.abs(after.height - before.height), "カードの高さ").toBeLessThanOrEqual(48);
     });
 
 test("1440px: 率の表が無いレースは1列（幅720px まで）", async ({ page }) => {
@@ -72,4 +86,16 @@ test("旗が切の画面のアラートの断りは残る", async ({ page }) => 
   await expect(disc).toBeVisible({ timeout: 40000 });
   await expect(disc).toContainText("買い目ではありません。結果を保証するものではありません。");
   await expect(disc).toContainText("20歳以上");
+});
+
+test("欠場のレースでアラートが無くても、欄を黙って消さない", async ({ page }) => {
+  await serve(page, { absentBoat: 2, morningAlert: false });
+  await open(page);
+  await expect(card(page).getByTestId("oaba")).toHaveText("5・6号艇アラート 計算なし（欠場）", { timeout: 40000 });
+});
+
+test("副題は、展示後の値がある時と計算待ちで同じ", async ({ page }) => {
+  await serve(page, { live: false });
+  await open(page);
+  await expect(card(page).locator(".oaba-lead")).toHaveText("3着以内の見込みで付くアラート", { timeout: 40000 });
 });

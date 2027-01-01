@@ -175,7 +175,7 @@ export default function OuterAlertLiveCard(props) {
 /** 読み込み中: アラートはそのまま出し、展示の表と率の所だけ高さを取る（stage は展示の前・計算待ち・展示後） */
 function Waiting({ stage, alert }) {
   return (
-    <div className={stage === "pre" ? undefined : "oalv-cols"}>
+    <div className={stage === "pre" ? undefined : "oalv-cols oalv-cols--one"}>
       <div>
         <div key="table" className={`oalv-wait-table--${stage}`} />
         <Fragment key="alert">{alert}</Fragment>

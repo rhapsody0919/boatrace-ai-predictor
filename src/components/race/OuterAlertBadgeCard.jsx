@@ -11,6 +11,7 @@ import TermHintButton from "./TermHintButton";
 import InlineFetchError from "../InlineFetchError";
 import OuterAlertLiveBadges from "./OuterAlertLiveBadges";
 import { liveAlertOn } from "../../pure/outerAlertLiveView.js";
+import { say } from "../../pure/exhibitionStoryJa.js";
 import { getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
 import { summarizeRecent } from "../../pure/outerAlert.js";
 import {
@@ -84,13 +85,21 @@ function liveBoatsOf(row, live, morningBoats) {
   });
 }
 
-export default function OuterAlertBadgeCard({ row, players = [], live = null, absent }) {
+/** inCard は展示後の予想のカードの中（旗が入った画面）。副題をカードの中の他の状態とそろえ、欠場で欄を黙って消さない */
+export default function OuterAlertBadgeCard({ row, players = [], live = null, absent, inCard = false }) {
   // 欠場の艇のアラートは出さない
   const boats = alertBoatsOf(row).filter((a) => !absent?.has(a.boat));
   const liveBoats = liveBoatsOf(row, live, boats);
   const state = useRecent(boats.length > 0 && !liveBoats);
   if (liveBoats) return <OuterAlertLiveBadges boats={liveBoats} players={players} version={live.live_model_version} />;
-  if (boats.length === 0) return null;
+  if (boats.length === 0)
+    return inCard && absent?.size > 0 ? (
+      <section className="oapc-card oaba" data-testid="oaba">
+        <p className="oaba-kv">
+          <span>{say({ key: "noAlert" })}</span> <b>{say({ key: "calcAbsent" })}</b>
+        </p>
+      </section>
+    ) : null;
   const parts =
     state.status === "ok"
       ? boats.flatMap(({ boat }) => {
@@ -104,7 +113,7 @@ export default function OuterAlertBadgeCard({ row, players = [], live = null, ab
         このレースのアラート
         <TermHintButton termKey="outerAlertLead" explanation={OUTER_ALERT_HELP} />
       </h3>
-      <p className="oaba-lead">3着以内の見込みが高い5・6号艇</p>
+      <p className="oaba-lead">{inCard ? say({ key: "raceAlertSub" }) : "3着以内の見込みが高い5・6号艇"}</p>
       <div className="oaba-main">
       {boats.map(({ boat, past }) => (
         <BoatRow key={boat} boat={boat} past={past} player={players.find((p) => p.number === boat)} />
