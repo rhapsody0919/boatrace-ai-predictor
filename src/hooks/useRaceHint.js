@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getRaceEntryOfficialRatesBreakdown } from "../services/raceQueries.js";
 import { getRaceFrontTakingByRacer } from "../services/racerQueries6.js";
 import { getMotorGenerationStart } from "../services/motorQueries.js";
@@ -86,7 +86,9 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
   const players = prediction?.allPlayers ?? NONE;
   const idsKey = players.map((p) => p.racerId).join(",");
   const [attempt, setAttempt] = useState(0);
-  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  // 再読み込みを押した時の行。取り直しの返事がそろうまで、この行を出したままにする
+  const [held, setHeld] = useState(null);
+  const raceKey = `${raceId}|${idsKey}`;
   const source = useHintSources(raceId, venueCode, idsKey, attempt);
   const course = useSixBoatCourseStats({
     raceDate: raceId.slice(0, 10),
@@ -119,6 +121,7 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
       windSpeed: prediction?.weather?.windSpeed,
       motorStart: source.motorStart,
       meta: data.cells.meta,
+      partial,
     });
     return {
       input,
@@ -129,6 +132,7 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
     source,
     course,
     waiting,
+    partial,
     loss.data,
     records,
     raceId,
@@ -136,22 +140,27 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
     players,
     prediction,
   ]);
+  const kept = !view && held?.key === raceKey ? held.view : null;
+  const shown = view ?? kept;
   // 欠けがあって札が1枚も無い時は、「当てはまる事が無い」でなく失敗にする
   const status =
     source.error || (view && partial && !view.lines.length)
       ? "error"
-      : view
+      : shown
         ? "ready"
         : "loading";
   return {
     status,
-    partial,
-    ...view,
+    partial: partial || Boolean(kept),
+    retrying: Boolean(kept),
+    ...shown,
     lossFailed: loss.failed,
     retryLoss: loss.retry,
+    // 読めた材料は控えから返るので、取り直しに行くのは失敗した材料だけ
     retry: () => {
+      setHeld(view?.lines.length ? { key: raceKey, view } : null);
       course.reload();
-      retry();
+      setAttempt((n) => n + 1);
     },
   };
 }

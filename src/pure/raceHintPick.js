@@ -293,12 +293,14 @@ export function pickRaceHints(input, data, sure = () => true) {
   const sorted = big
     .filter((c) => !(hasFront && c.family === "venue"))
     .sort(bySize);
-  if (!sorted.length || Math.abs(sorted[0].score) < PICK_LINES.entry) {
+  const one = all.find((c) => c.family === "person1");
+  const low = !sorted.length || Math.abs(sorted[0].score) < PICK_LINES.entry;
+  // 読めなかった材料がある時は、見出しにする線に届く札が落ちただけかもしれないので、取れた札は消さない
+  if (low && !(input.partial && sorted.length)) {
     // ①の本人の値が無く、少ない集計しか残らない時は、会場の①の1着率を出す
-    const one =
-      all.find((c) => c.family === "person1") ??
-      (all.some(isThin) ? all.find((c) => c.family === "venue") : null);
-    return one ? [{ ...one, fallback: true }] : [];
+    const last =
+      one ?? (all.some(isThin) ? all.find((c) => c.family === "venue") : null);
+    return last ? [{ ...last, fallback: true }] : [];
   }
   // 風の話が出るレースは、風を問わないいつもの会場の値を出さない
   const windy = sorted.some((c) => c.family === "wind");
@@ -311,7 +313,9 @@ export function pickRaceHints(input, data, sure = () => true) {
       !chosen.some((q) => q.family === c.family)
     )
       chosen.push(c);
-  const one = all.find((c) => c.family === "person1");
+  // 欠けで線に届く札が無くなっても、全部読めた時に出る①の本人は残す
+  if (low && one && !chosen.includes(one) && chosen.length < PICK_LINES.cards)
+    chosen.push(one);
   if (one && sure(one)) return todayFirst(chosen);
   return todayLead(chosen, usable);
 }

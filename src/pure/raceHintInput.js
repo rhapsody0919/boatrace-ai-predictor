@@ -39,6 +39,7 @@ export function buildRaceHintInput({
   windSpeed,
   motorStart,
   meta,
+  partial = false,
 }) {
   const byBoat = [1, 2, 3, 4, 5, 6].map((no) =>
     (players ?? []).find((p) => Number(p.number) === no),
@@ -69,6 +70,7 @@ export function buildRaceHintInput({
     venueName,
     windSpeed: windSpeed ?? null,
     motorFresh: age < SWAP_DAYS,
+    partial,
     boats,
   };
 }

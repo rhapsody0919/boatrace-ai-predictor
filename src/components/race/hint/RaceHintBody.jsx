@@ -63,13 +63,14 @@ export default function RaceHintBody({
       </ul>
       {hint.partial && (
         <div className="race-hint__sub race-hint__partial" role="alert">
-          読み込めなかったヒントがあります
+          {!hint.retrying && "読み込めなかったヒントがあります"}
           <button
             type="button"
             className="race-hint__more"
             onClick={hint.retry}
+            disabled={hint.retrying}
           >
-            再読み込み
+            {hint.retrying ? "読み込み中" : "再読み込み"}
           </button>
         </div>
       )}

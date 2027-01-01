@@ -247,3 +247,78 @@ test("欠けがあって札が1枚も無い時は、当てはまる物が無い�
   ).toBeVisible();
   await expect(page.getByText("当てはまるヒントなし")).toHaveCount(0);
 });
+
+// 1号艇の級と2号艇の級を替える。F持ちの札が、見出しにする線に届かない大きさになる組み合わせ
+const grades = (page) => () =>
+  page.route("**/api/predictions/2026-11-05*", async (route) => {
+    const url = route.request().url().replace("2026-11-05", "2026-09-22");
+    const json = await (await fetchRecorded(route, { url })).json();
+    for (const race of json.races) race.result = null;
+    const text = JSON.stringify(json, (k, v) =>
+      v?.grade && (v.number === 1 || v.number === 2)
+        ? { ...v, grade: v.number === 1 ? "A2" : "B2" }
+        : v,
+    ).replaceAll("2026-09-22", "2026-11-05");
+    await route.fulfill({ body: text, contentType: "application/json" });
+  });
+
+for (const index of [3, 4]) {
+  test(`${MATERIALS[index][0]}が読めなくても、F持ちの札は残る`, async ({
+    page,
+  }) => {
+    const { hint } = await openWithFailure(
+      page,
+      MATERIALS[index][1],
+      grades(page),
+    );
+    await expect(hint.getByRole("alert")).toBeVisible();
+    await expect(hint.locator(".race-hint__card").first()).toContainText(
+      "F持ち",
+    );
+  });
+}
+
+for (const width of [375, 768, 1440]) {
+  test(`${width}px: 2つ読めない時の再読み込みは、札を残して失敗した物だけ取り直す`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    let broken = true;
+    let release;
+    const gate = new Promise((resolve) => (release = resolve));
+    // 前付けの回数と期別成績の2つ
+    const { hint, errors } = await openWithFailure(
+      page,
+      MATERIALS[1][1],
+      async () => {
+        await page.route(MATERIALS[3][1], async (route) => {
+          if (broken) return route.fulfill({ status: 500, json: {} });
+          await gate;
+          return route.fallback();
+        });
+      },
+    );
+    const notice = hint.getByRole("alert");
+    const cards = hint.locator(".race-hint__card");
+    await expect(notice).toBeVisible();
+    const before = await cards.allInnerTexts();
+    const asked = [];
+    page.on("request", (r) => asked.push(r.url()));
+    broken = false;
+    await notice.getByRole("button").click();
+    await expect(notice).toHaveText("読み込み中");
+    expect(await cards.allInnerTexts()).toEqual(before);
+    release();
+    await expect
+      .poll(() => asked.some((u) => u.includes("front_taking_counts")))
+      .toBe(true);
+    expect(
+      asked.filter((u) =>
+        /venue_motor_start_dates|get_course_win_rate_baseline|race_entries\?.*f_count/.test(
+          u,
+        ),
+      ),
+    ).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
