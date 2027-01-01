@@ -9,25 +9,21 @@ import { NEAR_ODDS_TABLE } from "../lib/scrapeJobs/nearOddsHandlers.js";
 
 // 番号は付け直しがあるので、名前で1つ探す
 const DIR = new URL("../../docs/db-migration/", import.meta.url);
-const FILES = readdirSync(DIR).filter((f) => /^\d{3}_race_odds_near\.sql$/.test(f));
-assert.equal(FILES.length, 1, "docs/db-migration の *_race_odds_near.sql は1本");
-const SQL = readFileSync(new URL(FILES[0], DIR), "utf8");
-
-// Supabase の既定（新しい表は anon にも ALL）を再現し、REVOKE で外れることを見る
-const ROLES = [
-  "CREATE ROLE anon",
-  "CREATE ROLE authenticated",
-  "CREATE ROLE service_role BYPASSRLS",
-  "GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role",
-  "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role",
-];
+const [FILE, ...EXTRA] = readdirSync(DIR).filter((name) => name.endsWith("_race_odds_near.sql"));
+assert.ok(FILE && EXTRA.length === 0, "docs/db-migration の *_race_odds_near.sql は1本");
+const SQL = readFileSync(new URL(FILE, DIR), "utf8");
 const apply = (db) => db.exec(`BEGIN;\n${SQL}\nCOMMIT;`);
-const boot = async () => {
+
+/** 表を当てた DB。Supabase の既定（新しい表は anon にも ALL）を先に再現し、REVOKE で外れることを見る */
+async function boot() {
   const db = new PGlite();
-  await db.exec(ROLES.join("; "));
+  await db.exec(`
+    CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
+    GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;`);
   await apply(db);
   return db;
-};
+}
 /** 書き手の upsert と同じ列。上書きは列名 → 値 */
 const put = (db, over = {}) => {
   const row = {
