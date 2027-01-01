@@ -361,6 +361,10 @@
     {
       "path": "/api/cron/outer-alert-live",
       "schedule": "*/2 21-23,0-14 * * *"
+    },
+    {
+      "path": "/api/cron/odds-near",
+      "schedule": "* 22-23,0-14 * * *"
     }
   ],
   "functions": {
