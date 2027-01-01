@@ -1,0 +1,9 @@
+/* データ出走表の「人気と実際」の2行（popularityRecordRow.jsx）。 pc: 変えない（出走表の行で、幅と字の段は表と design-tokens に従う） */
+
+/* 左の項目名の下の補足は表の下限の字で詰め、行を高くしない */
+.drt-label-note .popularity-row-note {
+  display: block;
+  margin-top: -2px;
+  font-size: var(--font-size-table-min);
+  line-height: 1.35;
+}
