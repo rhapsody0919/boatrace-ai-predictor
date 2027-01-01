@@ -11,11 +11,11 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 | 区分 | 件数 |
 |---|---|
-| テーブル・ビューの定義 | 145 |
+| テーブル・ビューの定義 | 147 |
 | 読んでいる（テーブルを直接） | 60 |
 | 読んでいる（RPC経由のみ） | 7 |
 | 画面から読んでいない（例外登録あり） | 27 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **51** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **53** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 3 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
@@ -24,7 +24,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_rate_baseline` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_runs` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `get_waku_nari_baseline` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（51件）
+## 要判断: 画面から読んでいない（例外登録なし）（53件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -53,6 +53,8 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `racer_career_meta` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `racer_championships` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `racer_course_stats` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
+| `racer_popularity_daily` | 表 | 246_racer_popularity_record.sql | なし | GRANT（246_racer_popularity_record.sql） |  |
+| `racer_popularity_days` | 表 | 246_racer_popularity_record.sql | なし | GRANT（246_racer_popularity_record.sql） |  |
 | `racer_series_points_by_table` | 表 | 225_racer_series_points_by_table.sql | なし | GRANT（225_racer_series_points_by_table.sql） |  |
 | `racer_series_points_daily` | 表 | 192_racer_series_points_daily.sql | なし | GRANT（192_racer_series_points_daily.sql） |  |
 | `racer_sex` | 表 | 214_racer_sex.sql | なし | ポリシー（241_article_ro_readonly_role.sql） |  |
