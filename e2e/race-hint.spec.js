@@ -209,7 +209,12 @@ for (const width of [375, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const { hint, errors, restore } = await openWithFailure(page, pattern);
       const notice = hint.getByRole("alert");
-      await expect(notice).toContainText("読み込めなかったヒントがあります");
+      // 本人の成績が抜けた時は、何が抜けたかを言う
+      await expect(notice).toContainText(
+        /期別成績|コースの平均/.test(name)
+          ? "選手本人の成績を読み込めませんでした"
+          : "読み込めなかったヒントがあります",
+      );
       const retry = await notice.getByRole("button").boundingBox();
       expect(Math.min(retry.width, retry.height)).toBeGreaterThanOrEqual(44);
       const heads = hint.locator("button.race-hint__head");
@@ -322,3 +327,45 @@ for (const width of [375, 768, 1440]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("F持ち選手の走だけが欠けた時の再読み込みは、返事が来るまで読み込み中のまま", async ({
+  page,
+}) => {
+  const pattern = MATERIALS[5][1];
+  const { hint, restore } = await openWithFailure(page, pattern);
+  const notice = hint.getByRole("alert");
+  await expect(notice).toBeVisible();
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  await page.route(pattern, async (route) => {
+    await gate;
+    return route.fallback();
+  });
+  restore();
+  await notice.getByRole("button").click();
+  // すぐ「再読み込み」に戻らないことを、間を置いて見る
+  await page.waitForTimeout(1000);
+  await expect(notice).toHaveText("読み込み中");
+  release();
+  await expect(notice).toHaveCount(0);
+});
+
+test("開いた札は、取り直して並びが替わっても同じ種類のまま", async ({
+  page,
+}) => {
+  const { hint, restore } = await openWithFailure(
+    page,
+    MATERIALS[3][1],
+    grades(page),
+  );
+  const cards = hint.locator(".race-hint__card");
+  await expect(cards.first()).toContainText("F持ち");
+  await cards.first().locator("button.race-hint__head").click();
+  restore();
+  await hint.getByRole("alert").getByRole("button").click();
+  await expect(hint.getByRole("alert")).toHaveCount(0);
+  await expect(cards.first()).not.toContainText("F持ち");
+  await expect(
+    cards.filter({ has: page.locator(".race-hint__detail") }),
+  ).toContainText("F持ち");
+});

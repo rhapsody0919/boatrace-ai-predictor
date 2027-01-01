@@ -106,7 +106,7 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
     .filter((e) => e.f_count > 0)
     .map((e) => players.find((p) => Number(p.number) === e.boat_number))
     .map((p) => p?.racerId);
-  const records = useRacerRunRecords(flyingIds, raceId);
+  const records = useRacerRunRecords(flyingIds, raceId, attempt);
   const loss = useLossCells(wantLoss);
   const waiting = flyingIds.some((id) => id && records[id] === undefined);
   const partial = Boolean(
@@ -128,12 +128,11 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
       windSpeed: prediction?.weather?.windSpeed,
       motorStart: source.motorStart,
       meta: data.cells.meta,
-      partial,
     });
     return {
       input,
       meta: data.cells.meta,
-      lines: input ? raceHintLines(input, data) : NONE,
+      lines: input ? raceHintLines({ ...input, partial }, data) : NONE,
     };
   }, [
     source,
@@ -160,6 +159,7 @@ export function useRaceHint({ raceId, venueName, prediction, wantLoss }) {
     status,
     partial: partial || Boolean(held),
     retrying: Boolean(held),
+    lostPerson: course.status === "error",
     ...shown,
     lossFailed: loss.failed,
     retryLoss: loss.retry,
