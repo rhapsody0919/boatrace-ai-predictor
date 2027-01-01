@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures.js";
-import { RACE_ID, serve } from "./outer-alert-live-mock.js";
+import { BEFORE, BEFORE_ID, RACE_ID, serve } from "./outer-alert-live-mock.js";
 
 /**
  * 展示後の予想のカード: 読み込み中も題とアラートを出し、展示の値が届いてもアラートの位置が動かない。
@@ -80,8 +80,8 @@ test("断りはカードのいちばん下に1回（読み込み中の後も見�
 });
 
 test("旗が切の画面のアラートの断りは残る", async ({ page }) => {
-  await serve(page, {});
-  await page.goto(`/race/${RACE_ID}?tab=aiPrediction`);
+  await serve(page, { date: BEFORE });
+  await page.goto(`/race/${BEFORE_ID}?tab=aiPrediction`);
   const disc = page.getByTestId("oaba").locator(".oaba-disc");
   await expect(disc).toBeVisible({ timeout: 40000 });
   await expect(disc).toContainText("買い目ではありません。結果を保証するものではありません。");
