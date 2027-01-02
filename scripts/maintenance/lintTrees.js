@@ -56,7 +56,7 @@ export const SIZE_EXCEPTIONS_PATH = "scripts/maintenance/size-exceptions.json";
 const isFixture = (p) => p.split("/").includes("__fixtures__");
 
 /** sha の木の file を JSON で読む。木に無いときだけ null（表を足す PR）。ほかの失敗は throw して赤にする */
-function readJsonAt(cwd, sha, file) {
+export function readJsonAt(cwd, sha, file) {
   const has = spawnSync("git", ["cat-file", "-e", `${sha}:${file}`], { cwd }).status === 0;
   if (!has) {
     gitOut(cwd, "rev-parse", "--verify", `${sha}^{commit}`); // sha そのものが読めないなら throw
