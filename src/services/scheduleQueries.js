@@ -11,8 +11,9 @@ import { makeRace } from "../pure/raceModel.js";
 import {
   CACHE_TTL,
   EDGE_API_BASE,
-  PAST_RACE_CACHE_TTL,
   fetchVenueWinRateMap,
+  PAST_RACE_CACHE_TTL,
+  requireRows,
   withCache,
 } from "./core.js";
 
@@ -91,7 +92,8 @@ export async function fetchSeriesOfDate(venueCode, date) {
   // makeMeet の必須の列（venue_code・total_days・class_code・kind）は select の末尾に足した（前の4列はボットの2か所
   // api/_lib/botRace.js・botPage.js と同じ並びのまま）。不変条件の破れ（RangeError）は reject になり、呼び手
   // （RaceNumberStrip・VenueMeetBanner）の catch で取得失敗として扱う（「節なし」にしない）
-  const latest = data?.[0] ? makeMeet(data[0]) : null;
+  const [row] = requireRows(data, "race_series");
+  const latest = row ? makeMeet(row) : null;
   return seriesCoveringDate(latest, date);
 }
 

@@ -2,7 +2,7 @@
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
 import { supabase } from "./supabaseClient.js";
-import { fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
+import { fetchAllByIn, isPermissionDeniedError, requireRows, withCache } from "./core.js";
 import { buildOutcomeBoard, buildTechniqueBoard } from "../pure/allVenuesBoard.js";
 
 /**
@@ -290,7 +290,7 @@ export async function getTideStationDays(stationCode, date) {
     .gte("tide_date", date)
     .order("tide_date")
     .limit(2);
-  return data ?? [];
+  return requireRows(data, "tide_station_daily");
 }
 
 /**
@@ -322,12 +322,13 @@ export async function fetchVenueDayConditions(venueCode, date) {
     .select("race_id")
     .eq("race_date", date)
     .eq("venue_code", venueCode);
-  if (!races || races.length === 0) return [];
+  if (requireRows(races, "races").length === 0) return [];
   const rows = await fetchAllByIn(
     "race_conditions",
     "race_id, wind_direction, wind_speed, wave_height, weather_observed_at",
     "race_id",
     races.map((r) => r.race_id),
+    { strict: true },
   );
   return rows
     .map((r) => ({

@@ -7,7 +7,7 @@ import {
   nationalWinRateByBoat,
   groupWinningTechniqueRows,
 } from "../utils/venuePlaceRates.js";
-import { EDGE_API_BASE, withCache } from "./core.js";
+import { EDGE_API_BASE, requireRows, withCache } from "./core.js";
 import { makeVenue } from "../pure/venueModel.js";
 
 /**
@@ -219,7 +219,7 @@ export async function fetchOutcomeDistribution(venueCode) {
     .order("first_boat")
     .order("count_90days", { ascending: false });
 
-  if (!data || data.length === 0) {
+  if (requireRows(data, "outcome_distribution").length === 0) {
     return emptyOutcomeDistribution(venueCode);
   }
 
@@ -257,7 +257,7 @@ export async function fetchWinningTechniqueStats(venueCode) {
     .order("boat_number")
     .order("percentage", { ascending: false });
 
-  if (!data || data.length === 0) {
+  if (requireRows(data, "winning_technique_stats").length === 0) {
     return emptyWinningTechniqueStats(venueCode);
   }
 
