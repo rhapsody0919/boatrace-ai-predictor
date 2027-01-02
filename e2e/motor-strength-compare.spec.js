@@ -149,7 +149,7 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
     );
     await page.route(
       /\/rest\/v1\/venue_motor_stats\?select=scraped_date&/,
-      (route) => route.fulfill({ json: { scraped_date: "2026-09-27" } }),
+      (route) => route.fulfill({ json: [{ scraped_date: "2026-09-27" }] }),
     );
     await page.route(
       /\/rest\/v1\/venue_motor_stats\?.*scraped_date=eq\.2026-09-27/,
