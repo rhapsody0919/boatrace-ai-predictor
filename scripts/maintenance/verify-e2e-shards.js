@@ -4,13 +4,15 @@
  * 外部ネットワーク・Playwright の実行には触らない。
  *
  * 守るもの: 分け方の正本が1つ（両ワークフローが e2e/shards.json から matrix を作る）、最後の組が
- * 上に書いた spec をちょうど除く、分け方の誤り（rest の位置・実在しない spec）を落とす。
+ * 上に書いた spec をちょうど除く、分け方の誤り（rest の位置・実在しない spec）を落とす。spread では、どの spec も
+ * ちょうど1組に入り、新しい spec が1つの組に溜まらない。
  */
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  hashedShard,
   listSpecFiles,
   loadShards,
   selectedShardArgs,
@@ -221,6 +223,86 @@ if (config) {
     validateShards(config, listSpecFiles()),
     [],
   );
+  const files = listSpecFiles();
+  check(
+    "今の分け方は spread（新しい spec が1つの組に溜まらない）",
+    config.spread,
+    true,
+  );
+  check(
+    "今の spec はどれもちょうど1組に入る（acceptance/ は除く）",
+    shardArgs(config, files)
+      .flatMap((a) => a.args.split(" "))
+      .sort(),
+    files
+      .filter((f) => !f.startsWith("acceptance/"))
+      .map((f) => `e2e/${f}`)
+      .sort(),
+  );
+}
+
+// --- spread: 名指しの無い spec を決まった形で散らす ---
+{
+  const spread = {
+    spread: true,
+    shards: [{ specs: ["heavy.spec.js"] }, {}, {}, {}, {}, {}, {}, {}],
+  };
+  const added = Array.from({ length: 200 }, (_, i) => `new-${i}.spec.js`);
+  const all = ["heavy.spec.js", "layout/x-layout.spec.js", ...added];
+  const groups = (files) =>
+    shardArgs(spread, files).map((a) =>
+      a.args.split(" ").map((p) => p.replace(/^e2e\//, "")),
+    );
+  const out = groups([...all, "acceptance/a.spec.js"]);
+  check(
+    "どの spec もちょうど1組に入る（acceptance/ は除く）",
+    out.flat().sort(),
+    [...all].sort(),
+  );
+  check(
+    "新しい spec はどの組にも入る（1つの組に溜まらない）",
+    out.map((g) => g.some((f) => f.startsWith("new-"))),
+    Array(8).fill(true),
+  );
+  const fewer = groups(all.filter((f) => f !== "new-0.spec.js"));
+  check(
+    "spec の増減で、ほかの spec の組は変わらない",
+    out.map((g) => g.filter((f) => f !== "new-0.spec.js")),
+    fewer,
+  );
+  check(
+    "ハッシュはパスだけで決まる（回をまたいで同じ）",
+    [hashedShard("smoke/home.spec.js", 8), hashedShard("a.spec.js", 8)],
+    [1, 5],
+  );
+  check(
+    "選んだ spec だけでも、全件のときと同じ組に入る",
+    selectedShardArgs(spread, ["new-1.spec.js", "heavy.spec.js"]).map(
+      (a) => a.shard,
+    ),
+    [...new Set([1, hashedShard("new-1.spec.js", 8) + 1])].sort(),
+  );
+  let threw = false;
+  try {
+    groups(["heavy.spec.js"]);
+  } catch {
+    threw = true;
+  }
+  check("空の組は例外（引数なしで全件を走らせない）", threw, true);
+  for (const [label, shard] of [
+    ["rest", { rest: true }],
+    ["projects", { projects: ["smoke"] }],
+    ["同じ spec の2回の名指し", { specs: ["heavy.spec.js"] }],
+    ["実在しない spec", { specs: ["gone.spec.js"] }],
+  ]) {
+    check(
+      `spread で ${label} を落とす`,
+      validateShards({ spread: true, shards: [spread.shards[0], shard] }, [
+        "heavy.spec.js",
+      ]).length > 0,
+      true,
+    );
+  }
 }
 
 // --- 分け方の正本は1つ（ワークフローに matrix を手で書かない） ---
