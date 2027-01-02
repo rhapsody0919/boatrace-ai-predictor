@@ -55,6 +55,7 @@ import DailyShortcuts from "../components/digest/DailyShortcuts";
 import { isInCautionEnabled, isOuterAlertEnabled } from "../config/featureFlags";
 import OuterAlertSection from "../components/digest/OuterAlertSection";
 import { useDigestResultLines } from "../components/digest/useDigestResultLines";
+import { useHydrated } from "../hooks/useHydrated.js";
 import "./MorningDataDigest.css";
 import AdSlot from "../components/AdSlot";
 
@@ -95,21 +96,23 @@ function formatJaDate(dateStr) {
   return `${m}月${d}日（${weekday}）`;
 }
 
-function DigestHeader({ date, day, isToday, morningCounts }) {
+function DigestHeader({ date, day, isToday, morningCounts, fromUrl }) {
+  // 指定の無い日付は端末の今日。サーバーの今日と違い得るので、hydrate の後に出す（行の高さは空白で保つ）
+  const dated = useHydrated() || fromUrl;
   return (
     <header className="morning-digest__header">
       <h1 className="morning-digest__title" data-testid="morning-digest-title">
         {H1}
       </h1>
       <p className="morning-digest__date">
-        {formatJaDate(date)}
+        {dated ? formatJaDate(date) : "\u00a0"}
         {day && (
           <>
             {"　"}
             {day.venue_count}会場 {day.race_count}レース{morningCounts && "（朝の時点）"}
           </>
         )}
-        {!isToday && (
+        {dated && !isToday && (
           <span className="morning-digest__past-badge">過去日</span>
         )}
       </p>
@@ -338,7 +341,7 @@ function MorningDataDigest() {
             { name: "本日のデータ一覧", url: "/today" },
           ]}
         />
-        <DigestHeader date={date} day={headerDay} isToday={isToday} morningCounts={morningCounts} />
+        <DigestHeader date={date} day={headerDay} isToday={isToday} morningCounts={morningCounts} fromUrl={date === dateParam} />
         {/* 近道は今日の物（今日の結果・本日の分析）なので、過去日には出さない（ファン評価2周目） */}
         {isToday && <DailyShortcuts />}
         {/* 外枠が絡みやすいレース（outer-boats-alert FR-1）。今日だけ、新しい節は ja だけ */}
