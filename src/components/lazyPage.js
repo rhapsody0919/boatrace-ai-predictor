@@ -12,6 +12,8 @@ const markWaiting = (step) => {
 };
 
 export const loadChunk = (load) => {
+  // サーバー（SSR・build の時の HTML 化）には印を付ける <html> も読み直すページも無い
+  if (typeof window === "undefined") return load();
   markWaiting(1);
   const startPath = window.location.pathname;
   return load().catch((cause) => {
