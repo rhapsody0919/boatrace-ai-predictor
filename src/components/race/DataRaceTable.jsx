@@ -19,6 +19,7 @@ import { useSixBoatCourseStats } from "../../hooks/useSixBoatCourseStats";
 import { useRacerRunRecords } from "../../hooks/useRacerRunRecords";
 import { useNigashiBaseline } from "../../hooks/useNigashiBaseline";
 import { buildNigeRows } from "./nigeRows.jsx";
+import { usePopularityRows } from "./popularityRecordRow.jsx";
 import { buildBasicIndicatorRows } from "./raceIndicators";
 import { trackEvent } from "../../utils/analytics";
 import TermHintButton from "./TermHintButton";
@@ -169,6 +170,7 @@ function RowLabel({ row, deepLink }) {
       termKey={row.hintKey ?? row.key}
       values={row.hintValues}
       period={row.hintPeriod}
+      explanation={row.hintExplanation}
     />
   );
   return (
@@ -271,6 +273,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
   );
   const nigashiBaseline = useNigashiBaseline();
   const alertBoats = useOuterAlertBoats(raceId);
+  const popularity = usePopularityRows({ players, raceId, mine });
   if (players.length === 0) return null;
 
   const deepLink = (tab) =>
@@ -309,7 +312,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
     // F の札が出る行。読めていない時は「F が無い」と読まれないように見出しに添える
     .map((row) => (row.key === "winRate" ? { ...row, aside: <FlyingRowsOff raceId={raceId} /> } : row));
   // /my の出走表にはボートの行を出さない（依頼の範囲はレース詳細と一覧のカード）
-  const shown = rowsFor(mine ? rows.filter((row) => row.key !== "boat") : rows);
+  const shown = [...rowsFor(mine ? rows.filter((row) => row.key !== "boat") : rows), ...popularity.rows];
 
   return (
     <div className="data-race-table" id={mine ? undefined : "data-race-table"}>
@@ -332,6 +335,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
         />
       </div>
 
+      {popularity.band}
       {/* 画面に残すのは「結果を保証しない」の断りだけ。期間・出所は行の札、当地の差の読み方は当地の行の「?」 */}
       <p className="drt-note">{t("dataTable.tableDisclaimer")}</p>
       {!mine && <GuideLinks deepLink={deepLink} />}
