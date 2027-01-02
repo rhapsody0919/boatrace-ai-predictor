@@ -14,15 +14,20 @@ const check = (label, ok, detail = "") => {
   if (!ok) failed += 1;
 };
 
-const vite = await createServer({ appType: "custom", logLevel: "error", server: { middlewareMode: true, hmr: false, watch: null } });
+process.env.VITE_SUPABASE_URL = "http://127.0.0.1:1";
+process.env.VITE_SUPABASE_ANON_KEY = "dummy";
+// envDir は無い場所にする（手元の .env を読まない）
+const vite = await createServer({ appType: "custom", envDir: "scripts/maintenance/no-env", logLevel: "error", server: { middlewareMode: true, hmr: false, watch: null } });
 try {
   const React = await import("react");
   const { renderToString } = await import("react-dom/server");
+  // パスは src/ から書く（どの製品のファイルを守る verify かを guard-weakening が読む）
+  const load = (path) => vite.ssrLoadModule(`/${path}`);
   // ここまで window・document・localStorage を置かない（サーバーと同じ）
-  const i18n = (await vite.ssrLoadModule("/src/i18n.js")).default;
+  const i18n = (await load("src/i18n.js")).default;
   check("i18n.js を document の無い所で読める", i18n.t("nav.predictions") !== "nav.predictions");
-  const LocaleLoadError = (await vite.ssrLoadModule("/src/components/LocaleLoadError.jsx")).default;
-  const { useTheme } = await vite.ssrLoadModule("/src/hooks/useTheme.js");
+  const LocaleLoadError = (await load("src/components/LocaleLoadError.jsx")).default;
+  const { useTheme } = await load("src/hooks/useTheme.js");
   const Theme = () => React.createElement("i", null, String(useTheme()[0]));
   const app = React.createElement(React.Fragment, null, React.createElement(LocaleLoadError, { pathname: "/" }), React.createElement(Theme));
   const html = renderToString(app);
