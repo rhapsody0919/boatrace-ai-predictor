@@ -78,7 +78,8 @@
  * @typedef {object} MorningMaterial
  * @property {string} date 今日
  * @property {string} sendAt 送る時刻
- * @property {number} racesTotal 今日のレースの数（notes.inCaution.racesTotal）
+ * @property {number} racesTotal 朝の一覧を作った時の今日のレースの数（notes.inCaution.racesTotal。中止を含む）
+ * @property {number} [racesLive] 中止が確定したレースを除いた今日のレースの数（races と同じ条件。画像の「〜R中」）
  * @property {MorningRace[]} races
  * @property {MorningAlert[]} alerts 今日のアラートの全件（送る時刻より前の締切も含む）
  * @property {MorningRookie[]} rookies 今日走る新人の全員
@@ -96,6 +97,17 @@ export function topCaution(material) {
     (best, r) => (!best || r.pct > best.pct || (r.pct === best.pct && r.start < best.start) ? r : best),
     null,
   );
+}
+
+/**
+ * 崩れやすさの1位と同じ割合のレース（1位を含む、締切が早い順）。画像の早見表に並ぶ数と合わせるので、締切を過ぎたレースも入れる。1位が無ければ空
+ */
+export function topTies(material) {
+  const top = topCaution(material);
+  if (!top) return [];
+  return material.races
+    .filter((r) => r.pct === top.pct)
+    .sort((a, b) => a.start.localeCompare(b.start) || (b === top) - (a === top) || a.race_id.localeCompare(b.race_id));
 }
 
 /** 「崩れやすい」（level=high）の数 */

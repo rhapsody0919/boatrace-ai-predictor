@@ -53,7 +53,7 @@ export function alertBoatOf(boats) {
 export function sheetViewOf(material, { venueName }) {
   return {
     ...shortDate(material.date),
-    racesTotal: material.racesTotal,
+    racesTotal: material.racesLive ?? material.racesTotal,
     highCount: highCount(material.races),
     venues: groupByVenue(material.races).map(({ venue, rows }) => ({
       name: venueName(venue),

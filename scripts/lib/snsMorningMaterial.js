@@ -3,7 +3,7 @@
  * 読み取りだけ（service_role の PostgREST、snsSendRunner.js の createPostgrestReader）。失敗は投げる（次の5分でやり直す）。
  * 材料がそろわない（朝の一覧が未公開・今日のアラートの行が無い・昨日の要約が今朝の物でない）ときは { ready: false, reason } を返す
  *
- * - 崩れやすさは朝の一覧の notes.inCaution（/today と同じ値。昨日の分も朝の値のまま残る）
+ * - 崩れやすさは朝の一覧の notes.inCaution（/today と同じ値。昨日の分も朝の値のまま残る）。締切だけは races の今の時刻（一覧の start_time は生成の後の変更を含まない）
  * - 昨日のアラートの結果は outer_alert_daily の race_date=昨日 の alerts（07:40 の GHA が今朝書く。pos が着、excluded が数えない印）
  * - 昨日の1号艇の着は race_results（数えるのは src/pure/aiPredictionFavList.js の isCountedResult と同じ）
  * - 優勝戦は race_conditions.race_stage と race_series.kind（races.race_grade は QC シリーズが G1 で入るので使わない）
@@ -94,8 +94,8 @@ export async function loadMorningMaterial(db, { date, sendAt }) {
   return {
     ready: true,
     material: {
-      date, sendAt, racesTotal: ic.racesTotal,
-      races: ic.races.filter((r) => live(r.race_id)).map((r) => ({ race_id: r.race_id, venue: r.venue_code, rno: r.race_number, start: hm(r.start_time), pct: r.pct, level: r.level, alertBoats: alertBoats.get(r.race_id) ?? [] })),
+      date, sendAt, racesTotal: ic.racesTotal, racesLive: races.filter((r) => live(r.race_id)).length,
+      races: ic.races.filter((r) => live(r.race_id)).map((r) => ({ ...place(r.race_id), pct: r.pct, level: r.level, alertBoats: alertBoats.get(r.race_id) ?? [] })),
       alerts, rookies,
       yesterday: await loadYesterday(db, yday, daily),
       finals: await loadFinals(db, { date, finalIds, place, entry, preds }),
