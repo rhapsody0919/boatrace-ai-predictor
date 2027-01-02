@@ -6,6 +6,7 @@
  * 知らせ（トースト）は body へ出すので、サーバーでは描かず、hydrate の後に出る。DB・.env は要らない。
  * 使い方: node scripts/maintenance/verify-ssr-safe-buttons.js
  */
+import { mock } from "node:test";
 import { createServer } from "vite";
 
 let failed = 0;
@@ -15,16 +16,7 @@ const check = (label, ok, detail = "") => {
 };
 
 // 時計は固定する（レースの日付で出し分ける部品が、回す時刻で変わらないように）
-const RealDate = Date;
-const NOW = new RealDate("2027-01-02T12:00:00+09:00").getTime();
-globalThis.Date = class extends RealDate {
-  constructor(...args) {
-    super(...(args.length ? args : [NOW]));
-  }
-  static now() {
-    return NOW;
-  }
-};
+mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-01-02T12:00:00+09:00") });
 process.env.VITE_SUPABASE_URL = "http://127.0.0.1:1";
 process.env.VITE_SUPABASE_ANON_KEY = "dummy";
 // envDir は無い場所にする（手元の .env を読まない）
