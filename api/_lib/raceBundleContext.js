@@ -17,6 +17,7 @@ const READ_RPCS = new Set([
   "get_race_technique_profile",
   "get_racer_accident_records",
   "get_racer_front_taking_counts",
+  "get_racer_popularity_record",
   "get_racer_scoped_race_rows",
 ]);
 const MAX_CONCURRENT = 12; // 目安、根拠なし。1本目の同じ段の読み（約10本）が待たない数

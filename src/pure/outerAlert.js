@@ -53,6 +53,11 @@ export function droppedAlerts({ predictions, races, absentRaceIds = new Set(), a
   return { own, race, total: own.length + race.length };
 }
 
+/** 中止のレースに付いていたアラートの数。全部が中止の日に「基準を超えた艇がいません」と言わないために数える */
+export function cancelledAlertCount({ predictions, races }) {
+  return predictions.filter((row) => races.get(row.race_id)?.cancelled === true).flatMap(alertsOfRow).length;
+}
+
 /**
  * 一覧に出すアラートの項目（締切の早い順）。中止・欠場のレースと、直前情報で欠場と分かった艇は外す。
  * @param {{predictions: object[], races: Map<string, {venue_code:number, race_number:number, start_time:string|null, cancelled:boolean}>,

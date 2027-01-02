@@ -80,7 +80,7 @@ Using Ryujin Radar's analysis data, here are all 24 venues ranked by **lane-1 wi
 #### #3: Ashiya (Fukuoka) — lane-1 win rate **61.5%**
 
 **Character:**
-- Salt water, calm conditions
+- Fresh water, calm conditions
 - A short distance to the first turn mark
 - Lane 1 is favored, but lane 4 can also be worth targeting depending on the motor
 

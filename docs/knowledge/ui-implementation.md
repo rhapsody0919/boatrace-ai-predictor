@@ -6,15 +6,18 @@
 - トップ（/）の実体は App.jsx ではなく src/pages/VenueGridPage.jsx。トップを調べるときは src/AppRouter.jsx の path="/" から見る（2026-09-01、memory cls_mobile_fix_2026_09_01、PR #467）
 - 分析ツールの部品を embedded で埋め込むとき、部品の前提（「本日開催中」の一覧からの自動選択）が埋め込み先で成り立つか確かめる。過去日のレースで無関係なレースへ黙って切り替わっていた（2026-08-31、memory race_detail_analysis_tool_integration_2026_08、PR #435）
 - レース詳細の基本情報・枠別・今節タブは艇番（player.number）で艇を識別し、選んだ艇を PredictionPanel の boatFocus で共有する。モータ情報タブだけ motor_number 基準で共有に乗っていない。タブ等の状態は URL に同期していない（2026-09-28、memory race_detail_shared_boat_selection_2026_09_28、PR #899、要確認）
+- 塊を待つ控えに押せる部品を置くと、差し替わりで開いた状態が消える。控えは `inert` にする（2026-12-30、PR #5763、i18n の spec で再現）
 
 ## CLS
 - 読み込み中に高さの違う画面へ丸ごと差し替えない。本物と同じ CSS クラスのスケルトン（VenueGridSkeleton）で場所を取る（2026-09-01、memory cls_mobile_fix_2026_09_01、PR #467）
 - 画像は実寸の width/height で場所を取る（会場は src/data/venueImageDimensions.js、ブログはビルドの時に作る表）。一律の aspect-ratio: 16/9 はブログ画像121枚中57枚で文字が切れて撤回した。ブログ画像の表は 2026-10-20 からビルドの時に画像のヘッダーから作る（vite.config.js の仮想モジュール、scripts/lib/blogImageDimensions.js、BOA-908）ので、手で直さない（2026-09-09、memory cls_mobile_followup_2026_09_09、PR #614）
 - preload="none" の video は height か aspect-ratio を指定する（poster の読み込みで高さが変わる）。CLS を調べるときは先に git log で過去の対策が撤回されていないか見る（2026-09-09、memory cls_mobile_followup_2026_09_09、PR #614）
+- CSS の link の後ろの inline script は、本文の解析を CSS の到着まで止める。build のプラグインで head に足すときは `head-prepend` にする（2026-12-31、PR #5795、scripts/maintenance/verify-article-preload.js）
 
 ## 機能を変えたときに古くなるもの
 - HowToUse.jsx・About.jsx・FAQ.jsx の説明は機能の変更に追いつかず、今の UI と食い違ったまま残っていた。UI を変えたら3つを grep して確かめる。/how-to-use は日本語だけのページ（2026-09-28、memory phase_a_content_rollout_2026_09_28、BOA-456）
 - /about の紹介動画（public/videos/about-hero-*.mp4）は grep では古さが分からない。モデル・指標を大きく変えたら ffmpeg -vf fps=1/8 でフレームを抜き出して目で確かめる（2026-08-16 オーナーの指摘、memory promo_video_stale_after_model_change）
+- 開いたままの画面の取り直しで結果が出ると、`RaceTabs` の既定タブが変わって見ているタブが切り替わる。取り直しの後は切り替えない（2026-12-28、PR #5692、src/components/race/RaceTabs.jsx）
 
 ## 会場ガイド
 - Google Maps の埋め込み（API キー不要の形）は1地点だけで、複数地点・経路は X-Frame-Options で塞がれる。会場と観光地の位置関係は Leaflet＋OpenStreetMap（src/components/VenueMap.jsx）で出す。動画は BOATRACE 公式チャンネルの uploads の再生リストを埋め込む（2026-08-10、memory feedback_venue_guide_quality_upgrade）

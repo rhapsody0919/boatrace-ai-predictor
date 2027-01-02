@@ -79,7 +79,8 @@ export const SITE_MAKING = [
 ## 候補の機械（`scripts/maintenance/site-updates-candidates.js`）
 
 - `git log origin/master --merges` ではなく、`--first-parent` の各 commit の題と変えたファイル（`--name-only`）を読む（squash マージのため）
-- 残す: 変えたファイルに `src/pages/`・`src/components/`・`src/hooks/`・`src/locales/ja/` を含む
+- 残す: 変えたファイルに `src/pages/`・`src/components/`・`src/hooks/`・`src/locales/ja/`・`src/config/`・`src/data/`・`src/utils/` を含む。お知らせ自身のデータ（`src/data/siteUpdates.js`・`siteUpdatesRecent.js`・`siteUpdates/`）は数えない
+- 印: `src/config/` の旗のファイル（`featureFlags.js`・`inCautionPublic.js`・`*Flag.js`）を変えた PR は「旗の PR」と出す（公開の日は旗で決まる）
 - 外す: 題が `refactor`・`リファクタ`・`test`・`e2e`・`ci:`・`chore`・`docs`・`content:`・`sns`・`admin`・`機能フラグの裏` を含む（大文字と小文字を区別しない）、または PR 番号が `SITE_UPDATES[].prs` にある。「揺れ」は外さない（画面の揺れの直しは載せうる）
 - 起点: 引数 `--since`、無ければデータの最新の日付。git には `YYYY-MM-DDT00:00:00+09:00` で渡す（手元の TZ に依らない）。git log はマージの日で起点の7日前から読み、各 PR を初めて含んだ本番の success の配備（`gh api` の deployments）の JST の日が起点以降の物と、未配備の物を残す（2026-11-26。マージの翌朝の定時で出た PR を落としていた）
 - 回す前に `git fetch origin master` を案内する（手元の origin/master を読むため）

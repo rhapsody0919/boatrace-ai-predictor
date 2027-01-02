@@ -93,9 +93,8 @@ function TodayBody({ date, day }) {
   const nowHHMM = getNowHHMMJST();
   const split = splitByDeadline(day.items, nowHHMM);
   const phase = alertPhase({ count: day.items.length, openCount: split.open.length, nowHHMM });
-  if (phase === "notReady") return <Wait>今日の予想は朝（8時ごろ）に出ます。昨日の結果は下にあります。</Wait>;
-  // 全部が欠場・中止で外れた日に「基準を超えた艇がいませんでした」と言わない
-  if (phase === "none" && day.lost.total + day.dropped > 0)
+  // 全部が欠場・中止で外れた日は、朝の時刻でも「朝に出ます」「基準を超えた艇がいませんでした」と言わない
+  if (day.items.length === 0 && day.lost.total + day.dropped > 0)
     return (
       <>
         <p className="ai-pred__lead">アラート 0件</p>
@@ -103,6 +102,7 @@ function TodayBody({ date, day }) {
         <Dropped n={day.dropped} reason="中止の" />
       </>
     );
+  if (phase === "notReady") return <Wait>今日の予想は朝（8時ごろ）に出ます。昨日の結果は下にあります。</Wait>;
   if (phase === "none") return <Wait>今日はアラートのレースがありません（全国の全レースを見て、基準を超えた艇がいませんでした）。</Wait>;
   const closedIds = new Set(split.closed.map((it) => `${it.race_id}-${it.boat}`));
   const shown = shortAlerts(split);

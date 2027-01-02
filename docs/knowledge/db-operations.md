@@ -40,6 +40,9 @@
 - transition_sns_x_send に足した新しい操作を古い DB に送ると、YouTube の分岐を素通りして transition_sns_send_139 の「不正な操作です」で落ちる。コードを先に出しても壊れない根拠になる（2026-10-27、system-architect、182:307）
 - verify-rpc-key-regression は `'値',` の形の文字列をキーとして集めるので、CASE の ELSE などで値の後ろに `,` が無くなると「消えた」と出る。元の文の形を残して後から上書きする（2026-10-27、BOA-1164、186）
 - 2分ごとに繰り返す理由を残す表は、UNIQUE と PostgREST の `on_conflict` ＋ `Prefer: resolution=ignore-duplicates` で初出だけを書く。同じ理由の繰り返しは行を書かず WAL を増やさない（2026-10-31、system-architect、BOA-1201・191 の sns_send_events）
+- db-apply の run の「成功」は、頼んだファイルが当たった証拠にならない（reconcile の run は `DB_APPLY_DRY_RUN` が "true" の間は当てずに知らせるだけ）。run の mode と対象のファイルを見て、表は `to_regclass`、権限は `has_table_privilege` で本番を読んで確かめる（2027-01-02、.github/workflows/db-apply.yml の inputs.mode・DB_APPLY_DRY_RUN、PR #5881 の確認の SQL）
+- 後から作り直せない記録の表は races への外部キーを付けない。races の作り直しの CASCADE で値が消える。参照の確かめは書き手と見張りで行う（docs/design/outer-boats-alert/plan.md の決定）
+- cron の行が無い job は `scrape_job_state` の行もできず、監視に出ない。台帳に job を足したら、行の有無を `verify-scrape-monitor.js` が見る（2026-12-31、PR #5769）
 
 ## 画面からの読み取り
 - 画面から Supabase を読むのは src/services/supabaseClient.js の1つの入口だけ。.throwOnError() が既定で、失敗を「データなし」に化けさせない（BOA-359、.claude/rules/frontend-data-fetch.md）
@@ -55,6 +58,7 @@
 
 - SNS の送信（承認・claim・runner・通知・容量）に関する知見は [sns-send-ops.md](sns-send-ops.md) へ移動（2026-10-18）
 - 複数 bundle の下書きを limit だけでまとめて読むと、取得の打切りが素材の本数不備に化ける。対象日の抽出前の上限と下書き集合の完全性を別に確認し、超過を不合格素材として確定しない（2026-10-14、2026-10-14-plan-review-20261014-01.md）
+- races から race_conditions・race_results への PostgREST の埋め込みは、race_id が PK なので1対1で、配列でなくオブジェクトか null（2026-12-28、PR #5635）
 
 ## 点検での見落としを防ぐ知見
 - 本番操作待ちの引継ぎと後続PRのマージは時点を分け、マージだけで表生成・公開への切替・データ削除の完了を推定しない。（2026-10-13、2026-10-13-plan-1517.md）

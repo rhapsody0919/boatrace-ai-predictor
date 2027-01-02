@@ -6,10 +6,11 @@
  * 確かめること:
  *   - 並びは次の締切の近い順（%の大きい順にしない）。締切を過ぎた・中止・艇の無いレースは次のレースに数えない。今日の分を走り終えた新人は出さない
  *   - デビューからの期間は暦の月で「1年2か月」「7か月」「1年」、1か月未満は日数。最初の走の日が今日より後なら RangeError
+ *   - 見出しの内訳は締切前と足して全員になる。中止に数えるのは全レースが中止と分かる人だけで、読めないレースは「ほか」
  *   - 直近6か月は古い順で年をまたぐ。走の無い月の割合は null（0% にしない）。平均は新人全体の同じ月
  */
 import assert from "node:assert/strict";
-import { debutSpan, lastMonths, listRookiesToday, monthlySeries } from "../../src/pure/outerAlertRookieToday.js";
+import { countRookiesNotOpen, debutSpan, lastMonths, listRookiesClosed, listRookiesToday, monthlySeries } from "../../src/pure/outerAlertRookieToday.js";
 
 // 期間
 assert.equal(debutSpan("2025-10-03", "2026-12-12"), "1年2か月");
@@ -74,5 +75,21 @@ assert.equal(items[0].runs, 40);
 
 // 今日でない（nowHHMM=null）は締切で落とさない
 assert.equal(listRookiesToday([row(5104, ["D-past"])], races, entriesByRacer, null, [], "2026-12-12").length, 1);
+
+// 見出しの内訳
+const all = [
+  row(5101, ["A-past", "A-next"]), // 締切前
+  row(5104, ["D-past"]), // 締切後
+  row(5105, ["B-cancel"]), // 中止
+  row(5106, ["B-cancel", "D-past"]), // 中止と締切後 → 締切後
+  row(5107, ["B-cancel", "no-such-race"]), // 読めないレース → ほか
+  row(5108, []), // レースが無い → ほか（中止にしない）
+];
+const byRacer = new Map([...entriesByRacer, [5105, ent([["B-cancel", 1]])], [5106, ent([["B-cancel", 2], ["D-past", 2]])]]);
+const open = listRookiesToday(all, races, byRacer, "12:00", [], "2026-12-12");
+const closed = listRookiesClosed(all, races, byRacer, "12:00", [], "2026-12-12", new Map());
+const notOpen = countRookiesNotOpen(all, races, open, closed);
+assert.deepEqual(notOpen, { closed: 2, cancelled: 1, other: 2 });
+assert.equal(open.length + notOpen.closed + notOpen.cancelled + notOpen.other, all.length);
 
 console.log("verify-outer-alert-rookie-today: ok");

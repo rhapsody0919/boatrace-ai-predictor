@@ -2,6 +2,8 @@
  * 直に開いた画面の塊を先読みする。記事を直に開いた時、markdown の描画の塊を本体の JS と同時に取り始める（index.html の head に入れる script）。
  * 塊は BlogPost が動いてから頼むので、先読みが無いと本体の後の1段になる（ADR-0123 の追記）。
  */
+import { TODAY_CACHE_TTL } from "./cacheTtl.js";
+
 const BODY_MODULE = /\/components\/blog\/ArticleBody\.jsx$/;
 
 /** build の束（rollup の bundle）から、モジュールの塊とその静的な依存の URL（入口の塊は除く）。塊が無い build では空 */
@@ -74,3 +76,48 @@ export function pageHrefs(table, pathname) {
 }
 
 export const pagePreloadTags = (table) => (table.length === 0 ? [] : preloadTags(pageHrefs, table));
+
+/**
+ * レースの画面を直に開いた時は、見出しを描くのに要る軽い版の全レースを本体の JS と同時に取り始め、画面の取得へ手渡す。
+ * <link rel="preload"> は使わない（WebKit は fetch() で使い回さず、同じ取得が2回飛ぶ）。
+ * URL は src/services/predictionQueries2.js の getPredictions({ light: true }) と同じ字にする
+ */
+export function racePredictionsHref(pathname) {
+  const hit = /^(?:\/(?:en|zh-TW|ko))?\/race\/(\d{4}-\d{2}-\d{2})-\d{2}-\d{2}\/?$/.exec(pathname);
+  return hit ? `/api/predictions/${hit[1]}?light=true` : null;
+}
+
+// head の script にこの2つの関数の文のまま入れるので、外の物を読まない
+export function startEarlyFetch(href, win) {
+  if (!href) return;
+  // 端末の保存が有効なら、画面は取りに行かないので始めない。時間は src/pure/cacheTtl.js の cacheTtlMs と同じ（検査が照らす）
+  try {
+    var date = href.slice(17, 27);
+    var saved = String(win.localStorage.getItem("boatai:predictions-light-" + date));
+    var at = Number((/"timestamp":(\d+)\}$/.exec(saved.slice(-40)) || [])[1]);
+    var jst = function (ms) { return new Date(ms + 32400000).toISOString().slice(0, 10); };
+    if (at && Date.now() - at < (date >= jst(at) && date <= jst(Date.now()) ? 60000 : 1800000)) return;
+  } catch {
+    // 保存を読めない端末では始める
+  }
+  var res = win.fetch(href);
+  // 引き取る前に失敗しても unhandledrejection にしない（失敗は引き取る側が res から受け取る）
+  res.catch(function () {});
+  win.__boataiEarlyFetch = { href: href, res: res, at: Date.now() };
+}
+
+/** 先に始めた同じ URL の取得を1度だけ引き取る。無ければ null。先の取得が失敗していれば retry で取り直す */
+export function takeEarlyFetch(href, retry, win, now = Date.now()) {
+  const early = win.__boataiEarlyFetch;
+  if (early?.href !== href) return null;
+  delete win.__boataiEarlyFetch;
+  // 当日の値を保存から使い回す時間より古い返事は捨てる。短くすると遅い回線（本体の受け取りが長い）で2回取る
+  if (now - early.at > TODAY_CACHE_TTL) return null;
+  return early.res.catch(() => retry(href));
+}
+
+export const racePredictionsPreloadTag = () => ({
+  tag: "script",
+  children: `(${startEarlyFetch})((${racePredictionsHref})(location.pathname),window)`,
+  injectTo: "head-prepend",
+});

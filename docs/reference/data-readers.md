@@ -10,16 +10,16 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4180 |
-| 読み書きのあるファイル | 396 |
-| 表の読み手（箇所） | 1160 |
+| 読んだファイル | 4188 |
+| 読み書きのあるファイル | 397 |
+| 表の読み手（箇所） | 1161 |
 | 表の書き手（箇所） | 230 |
-| RPC の呼び手（箇所） | 72 |
+| RPC の呼び手（箇所） | 73 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 367 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
-| コードが使うのに写しに無い名前 | 46 |
+| コードが使うのに写しに無い名前 | 47 |
 | 名前が式で拾えなかった箇所 | 40 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 94 |
@@ -86,7 +86,7 @@
 | [racer_period_stats](#t-racer_period_stats) | table | anon 可 | 11 | 0 | data_health_racer_period_stats, data_health_table_rows |  |  |  |
 | [racer_profiles](#t-racer_profiles) | table | anon 可 | 21 | 3 | data_health_table_rows |  | racer_profiles |  |
 | [racer_series_points](#t-racer_series_points) | table | anon 可 | 5 | 1 | data_health_nightly_freshness, data_health_table_rows |  | point_rank |  |
-| [races](#t-races) | table | anon 可 | 174 | 18 | claim_scrape_slots, claim_scrape_slots_by_offset, compute_nige_second_by_course ほか24 |  | exhibition, kfile_sync, race_info ほか4 |  |
+| [races](#t-races) | table | anon 可 | 175 | 18 | claim_scrape_slots, claim_scrape_slots_by_offset, compute_nige_second_by_course ほか24 |  | exhibition, kfile_sync, race_info ほか4 |  |
 | [raw_snapshots](#t-raw_snapshots) | table | service だけ | 0 | 1 |  |  | fan_period |  |
 | [rule_applications](#t-rule_applications) | table | service だけ | 1 | 2 |  |  |  |  |
 | [scrape_job_state](#t-scrape_job_state) | table | service だけ | 15 | 15 |  | scrape_breaker_open | analogy_dispatch_morning, analogy_dispatch_train, analogy_v16_exhibition ほか65 |  |
@@ -266,7 +266,7 @@
 | racer_career_main | api/cron/racer-career-main.js | 32 | racer_career_meta, scrape_job_state, scrape_slots |
 | racer_course_technique_stats | api/cron/racer-course-technique-stats.js | 26 | racer_course_technique_stats, scrape_job_state, scrape_slots, venue_course_technique_baseline |
 | racer_news | api/cron/racer-news.js | 28 | racer_news, racer_news_pending, scrape_job_state, scrape_slots |
-| racer_popularity_record | api/cron/racer-popularity-record.js | 35 | racer_popularity_daily, scrape_job_state, scrape_slots |
+| racer_popularity_record | api/cron/racer-popularity-record.js | 36 | racer_popularity_daily, scrape_job_state, scrape_slots |
 | racer_profiles | api/cron/racer-profiles.js | 27 | racer_profiles, scrape_job_state, scrape_slots |
 | racer_recent_form | api/cron/racer-recent-form.js | 40 | scrape_job_state, scrape_slots |
 | racer_st_ranking | api/cron/racer-st-ranking.js | 39 | scrape_job_state, scrape_slots |
@@ -922,7 +922,7 @@
   - `scripts/lib/racelistBackfill/io.js:104` select [?, race_id]
   - `scripts/lib/racelistBackfillRows.js:127` select [race_id]
   - `scripts/lib/racerFlyingAdjust.js:72` select(helper:fetchAll)
-  - `scripts/lib/racerPopularityRecordJob.js:79` select(helper:read)
+  - `scripts/lib/racerPopularityRecordJob.js:80` select(helper:read)
   - `scripts/lib/racerProfileSync.js:343` select [boat_number, race_id, racer_id]
   - `scripts/lib/racerStStats.js:140` select(helper:fetchAll)
   - `scripts/lib/sns/todayDigestStatus.js:37` rest(rest) [boat_number, is_absent, race_id]
@@ -975,7 +975,7 @@
   - `scripts/maintenance/verifyData/unchanged-rows-scenes-3.js:95` select(helper:upsertChangedRows)
   - `scripts/ml/export-inference-data.js:111` select(helper:fetchByRaceIds)
   - `scripts/ml/export-training-data.js:191` select(helper:fetchAll)
-  - `scripts/ml/outer_alert/export.js:106` select(helper:fetchAll)
+  - `scripts/ml/outer_alert/export.js:121` select(helper:fetchAll)
   - `scripts/sns/pushSetsuKiryokuShortStore.js:119` rest(rest) [is_absent, race_id]
   - `scripts/sns/rank-data.js:78` select(helper:readAllIn)
   - `scripts/sns/rankDataMotor.js:58` select(helper:readAllIn)
@@ -1121,7 +1121,7 @@
 - 取得のジョブ: odds_final
 - 読み手（4）: 
   - `scripts/analysis/check-win-odds-vs-final.js:50` select(helper:fetchAll)
-  - `scripts/lib/racerPopularityRecordJob.js:77` select(helper:read)
+  - `scripts/lib/racerPopularityRecordJob.js:78` select(helper:read)
   - `scripts/lib/scrapeJobs/finalOddsHandlers.js:129` select [?, race_id]
   - `src/services/raceQueries3.js:32` select [captured_at, exacta_all, place_all, quinella_all, race_id, trifecta_all, trio_all, wide_all, win_all]
 - 書き手（1）: 
@@ -1279,7 +1279,7 @@
   - `scripts/lib/raceResultPersist.js:104` select(helper:upsertChangedRows)
   - `scripts/lib/raceResultRun.js:131` select [payout_win, race_id, winning_technique]
   - `scripts/lib/raceStatusJob.js:108` select [race_id]
-  - `scripts/lib/racerPopularityRecordJob.js:78` select(helper:read)
+  - `scripts/lib/racerPopularityRecordJob.js:79` select(helper:read)
   - `scripts/lib/racerStRankingJob.js:77` select(helper:countOf)
   - `scripts/lib/slitCourseDailyJob.js:38` select [race_id]
   - `scripts/maintenance/audit-missing-results.js:73` select(helper:fetchAll)
@@ -1418,7 +1418,7 @@
   - `scripts/lib/kfileSync.js:43` select [?, boat_number, race_id]
   - `scripts/lib/pageHtmlPurge.js:53` select [finish_mark, race_id]
   - `scripts/lib/raceResultPersist.js:124` select(helper:upsertChangedRows)
-  - `scripts/lib/racerPopularityRecordJob.js:80` select(helper:read)
+  - `scripts/lib/racerPopularityRecordJob.js:81` select(helper:read)
   - `scripts/lib/racerStStats.js:165` select(helper:fetchAll)
   - `scripts/maintenance/audit-race-result-anomalies.js:107` select(helper:fetchAll)
   - `scripts/maintenance/backfill-disqualified-finish-marks.js:48` select(helper:fetchAll)
@@ -1566,7 +1566,7 @@
   - `scripts/maintenance/verify-race-bundle-context.js:124` rest(rest) [branch, name, racer_id, slow] （検査）
   - `scripts/maintenance/verify-race-bundle-limits.js:87` select [branch, name, racer_id] （検査）
   - `scripts/maintenance/verifyData/sns-x-delete-scenes-1.js:70` rest(rest)
-  - `scripts/ml/outer_alert/export.js:85` select(helper:fetchAll)
+  - `scripts/ml/outer_alert/export.js:86` select(helper:fetchAll)
   - `scripts/sns/delete-x-post.js:129` rest(rest) [name, racer_id]
   - `src/services/motorQueries4.js:176` select [name, racer_id]
   - `src/services/motorQueries9.js:31` select [grade_at_scrape, racer_id]
@@ -1601,7 +1601,7 @@
 - 本体で読む RPC: claim_scrape_slots, claim_scrape_slots_by_offset, compute_nige_second_by_course, compute_racer_course_technique_stats, compute_st_course_baseline, compute_today_course_win_stats, compute_venue_course_entry_baseline, compute_venue_course_technique_baseline, data_health_cancellation_with_result, data_health_coverage, data_health_entries_duplicates, data_health_monthly_result, data_health_morning_freshness, data_health_nightly_freshness, data_health_pit_reports, data_health_pre_race_fields, data_health_race_series, data_health_racer_period_stats, data_health_table_rows, ensure_scrape_slots, get_predictions_by_date, get_predictions_by_date_light, get_race_history_summary, get_today_races, update_venue_stats
 - 取得のジョブ: exhibition, kfile_sync, race_info, race_status, races_init, result, result_catchup
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/analogy-finder-fr2-holdout.py:340`, `scripts/analysis/analogy-finder-fr2-strat/features_prod.py:169`, `scripts/analysis/analogy-finder-fr2-strat/features_prod.py:348`, `scripts/analysis/analogy-finder-fr2-strat/features_prod.py:354`, `scripts/analysis/analogy-finder-phase-m/build_dataset.py:127`, `scripts/analysis/analogy-finder-phase-m/build_dataset.py:280`, `scripts/analysis/analogy-finder-phase-m/build_dataset.py:294`, `scripts/analysis/analogy-finder-phase-m/md3_odds.py:94`, `scripts/analysis/analogy-finder-phase-m/md3_odds_v2.py:235`, `scripts/analysis/analogy-finder-t1/t1_1_stage_rule.py:263`, `scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:74`, `scripts/analysis/analogy-finder-t1/t1_2_series_runs.py:133`, `scripts/analysis/analogy-finder-t1/t1_2_series_runs.py:157`, `scripts/analysis/analogy-finder-t1/t1_2_series_runs.py:159`, `scripts/analysis/analogy-finder-t1/t1_4_hint_threshold.py:108`, `scripts/analysis/analogy-finder-t1/t1_5_boat1_exhibition.py:112`, `scripts/analysis/analogy-finder-t1/t1_5_boat1_exhibition.py:173`, `scripts/analysis/analogy-finder-t1/t1_5_boat1_exhibition.py:198`, `scripts/analysis/analogy-finder-v16/t2_4_rerank_agreement.py:88`, `scripts/analysis/boa845-axis-place/build_pool.py:47`, `scripts/analysis/boa845-axis-place/common.py:98`, `scripts/analysis/boa845-axis-place/common.py:105`, `scripts/analysis/boa845-axis-place/common.py:110`, `scripts/analysis/boa845-axis-place/display.py:58`, `scripts/analysis/boa845-axis-place/mark_rule.py:82`, `scripts/analysis/boa845-axis-place/today_counts.py:42`, `scripts/analysis/comment-ashi-rank/fit-gamagori.py:164`, `scripts/analysis/comment-ashi-rank/fit-llm-rank.py:65`, `scripts/analysis/comment-ashi-rank/fit-llm-rank.py:96`, `scripts/analysis/comment-ashi-rank/fit-multivenue.py:169`, `scripts/analysis/exhibition-rank-first-place.py:43`, `scripts/analysis/exhibition-rank-first-place.py:54`, `scripts/analysis/exhibition-rank-first-place.py:54`, `scripts/analysis/gold-best-of-six/load_kb.py:19`, `scripts/analysis/gold-best-of-six/load_kb.py:23`, `scripts/analysis/gold-best-of-six/prep.py:151`, `scripts/analysis/in-collapse-caution/round1/fetch_delta.mjs:6`, `scripts/analysis/in-collapse-caution/round2/c2_rebuild.py:25`, `scripts/analysis/in-collapse-caution/round3/c2_round3.py:29`, `scripts/analysis/in-collapse-caution/round4/sparse_cells.py:29`, `scripts/analysis/in-collapse-caution/round4/sparse_cells.py:56`, `scripts/analysis/k-course-st-rest-days/load_kb.py:14`, `scripts/analysis/k-course-st-rest-days/load_kb.py:18`, `scripts/analysis/motor-exhibit-mismatch/analyze.py:84`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:11`, `scripts/analysis/motor-exhibit-mismatch/load_kb.py:15`, `scripts/analysis/motor-exhibit-mismatch/prep.py:66`, `scripts/analysis/motor-exhibit-mismatch/report.py:4`, `scripts/analysis/motor-exhibit-mismatch/report.py:4`, `scripts/analysis/original-exhibition/analyze.py:87`, `scripts/analysis/original-exhibition/analyze.py:92`, `scripts/analysis/original-exhibition/analyze.py:93`, `scripts/analysis/original-exhibition/analyze.py:105`, `scripts/analysis/original-exhibition/analyze2.py:11`, `scripts/analysis/original-exhibition/analyze4.py:86`, `scripts/analysis/original-exhibition/analyze4.py:100`, `scripts/analysis/original-exhibition/analyze4.py:141`, `scripts/analysis/original-exhibition/analyze4.py:152`, `scripts/analysis/original-exhibition/analyze4.py:165`, `scripts/analysis/original-exhibition/build.py:6`, `scripts/analysis/original-exhibition/forecast-slit.py:24`, `scripts/analysis/original-exhibition/forecast-slit.py:27`, `scripts/analysis/past-rate-check/label-threshold.py:142`, `scripts/analysis/past-rate-check/label-threshold.py:443`, `scripts/analysis/past-rate-check/slit-pattern-rates.py:76`, `scripts/analysis/past-rate-check/slit-pattern-rates.py:90`, `scripts/analysis/st-consideration-effect/analyze_st.py:17`, `scripts/analysis/st-consideration-effect/analyze_st.py:33`, `scripts/analysis/st-consideration-effect/extra_given_avgst.py:18`, `scripts/analysis/st-consideration-effect/prep_st.py:63`, `scripts/analysis/stage1-condition-search/alert_band_daily.py:31`, `scripts/analysis/stage1-condition-search/exh_alert.py:43`, `scripts/analysis/stage1-condition-search/hitrate.py:95`, `scripts/analysis/stage1-condition-search/joshi_m.py:81`, `scripts/analysis/stage1-condition-search/m2_roi.py:85`, `scripts/analysis/stage1-condition-search/register.py:39`, `scripts/analysis/stage1-condition-search/remeasure_m.py:51`, `scripts/analysis/stage1-condition-search/rookie_growth.py:128`, `scripts/analysis/stage1-condition-search/stage1b_a_model.py:50`, `scripts/analysis/stage1-condition-search/stage1c_gate.py:31`, `scripts/analysis/stage1-condition-search/stage1c_odds.py:66`, `scripts/analysis/stage1-condition-search/stage1c_odds.py:74`, `scripts/analysis/stage1-condition-search/stage1c_odds.py:124`, `scripts/analysis/stage1-condition-search/verify_m_eval.py:52`, `scripts/analysis/stage1-condition-search/verify_m_groups.py:71`, `scripts/analysis/stage1-condition-search/zb2_eval.py:77`, `scripts/analysis/wall-course23/extract-runs.py:25`, `scripts/analysis/wall-course23/extract-runs.py:29`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:25`, `scripts/analysis/x-axes-sashi-makuri/extract-runs.py:29`, `scripts/maintenance/delete-phantom-races.js:89`, `scripts/ml/analogy/b1_win_s_vs_f.py:114`, `scripts/ml/analogy/features.py:303`, `scripts/ml/analogy/features.py:540`, `scripts/ml/analogy/features.py:546`, `scripts/ml/analogy/make_treeshap_testdata.py:219`, `scripts/ml/analogy/perrace.py:159`, `scripts/ml/analogy/tests/test_in_caution_bands.py:100`, `scripts/ml/analogy/tests/test_perrace.py:110`, `scripts/ml/analogy/tests/test_v16_pool.py:107`, `scripts/ml/analogy/tests/test_v16_scenario.py:56`, `scripts/ml/analogy/tests/test_v16_scenario.py:59`, `scripts/ml/analogy/tests/test_v16_scenario.py:64`, `scripts/ml/analogy/v16_history.py:53`, `scripts/ml/analogy/v16_morning.py:318`, `scripts/ml/analogy/v16_morning.py:402`, `scripts/ml/analogy/v16_pool.py:74`, `scripts/ml/analogy/v16_scenario.py:69`, `scripts/ml/outer_alert/features.py:113`, `scripts/ml/outer_alert/predict.py:43`, `scripts/ml/outer_alert/predict.py:58`, `scripts/ml/outer_alert/predict.py:58`, `scripts/ml/outer_alert/predict.py:199`, `scripts/ml/outer_alert/predict.py:200`, `scripts/ml/outer_alert/predict.py:203`, `scripts/ml/outer_alert/predict.py:243`, `scripts/ml/outer_alert/tests/test_predict.py:174`, `scripts/ml/outer_alert/tests/test_predict.py:178`
-- 読み手（174）: 
+- 読み手（175）: 
   - `api/_lib/analogyV16.js:26` rest(rest) [race_date, race_id, start_time, venue_code]
   - `api/_lib/pageHtmlData.js:64` rest(rest) [cancellation_status, race_grade, race_id, race_number, start_time, venue_code]
   - `api/_lib/racerEntryExhibition.js:196` rest(rest) [cancellation_status, race_date, race_id, start_time]
@@ -1740,6 +1740,7 @@
   - `scripts/maintenance/verifyData/unchanged-rows-scenes-2.js:193` select(helper:filterUnchangedRows)
   - `scripts/ml/export-inference-data.js:80` select(helper:fetchAll)
   - `scripts/ml/export-training-data.js:186` select(helper:fetchAll)
+  - `scripts/ml/outer_alert/export.js:108` select(helper:fetchAll)
   - `scripts/sns/pushFinalsImageStore.js:71` rest(rest) [cancellation_status, race_date, race_grade, race_id, race_number, start_time]
   - `scripts/sns/pushFinalsImageStore.js:77` rest(rest) [race_date, race_grade, race_id, race_number, start_time]
   - `scripts/sns/pushFullPictureStore.js:43` rest(rest) [cancellation_status, race_date, race_id, start_time]
@@ -2506,6 +2507,7 @@
 - rpc `get_course_win_rate_baseline`: `src/services/venueQueries.js:355`
 - rpc `get_motor_power_sums`: `src/services/motorQueries2.js:175`
 - rpc `get_racer_front_taking_counts`: `src/services/racerQueries4.js:212`
+- rpc `get_racer_popularity_record`: `src/services/racerQueries16.js:15`
 - rpc `get_racer_runs`: `src/services/racerQueries13.js:19`
 - rpc `get_racer_scoped_race_rows`: `src/services/racerQueries4.js:183`
 - rpc `get_slit_course_board`: `src/services/venueQueries3.js:306`
@@ -2527,7 +2529,7 @@
 - table `race_odds_near`: `scripts/lib/scrapeJobs/nearOddsHandlers.js:46`
 - table `race_result_weather`: `scripts/lib/raceresultBackfill/io.js:38`, `scripts/lib/raceresultBackfill/io.js:47`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
-- table `racer_popularity_daily`: `scripts/lib/racerPopularityRecordJob.js:90`
+- table `racer_popularity_daily`: `scripts/lib/racerPopularityRecordJob.js:91`
 - table `racer_recent_form`: `src/services/racerQueries9.js:83`
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
 - table `racer_st_ranking`: `src/services/racerQueries9.js:64`

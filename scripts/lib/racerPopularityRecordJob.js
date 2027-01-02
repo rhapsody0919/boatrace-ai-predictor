@@ -6,12 +6,13 @@
  * - 1レースも数えられない日は judgeEmptyDay が分ける（良い数を0で上書きしない・恒久の欠け1日で止まらない）
  * - live の回の後で、最後に数えた日が2日以上前なら last_report.alerts に出す（画面の期間の終わりが黙って止まらないように）
  */
+import { POPULARITY_FIRST_DATE } from "../../src/pure/racerPopularityPeriod.js";
 import { fetchAll } from "./supabaseClient.js";
 import { diffRows, NUMERIC_SCALES, upsertChangedRows } from "./unchangedRows.js";
 import { addDaysIso } from "../../src/pure/racerHistoryWindow.js";
 import { POPULARITY_RULE_VERSION, racePopularityRecord, sumByRacer } from "../../src/pure/racerPopularityRecord.js";
 
-export const FIRST_DATE = "2026-09-29";
+export const FIRST_DATE = POPULARITY_FIRST_DATE;
 export const MAX_DAYS = 365;
 const CATCH_UP_DAYS = 14;
 const RECOUNT_DAYS = 7;

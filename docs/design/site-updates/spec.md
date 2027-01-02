@@ -27,7 +27,7 @@
 | R4 | 「今つくっている物」 | 必須 | 0〜3件。0件なら枠ごと出さない。時期を書かない。4件以上は verify が赤 |
 | R5 | ja のトップの帯 | 必須 | ja のトップ（`/`）だけ。直近14日（JST の暦日で、今日を含め14日）の `feature`・`improvement` のうち最新1件。帯を押すと `/updates` へ。×で閉じるとその件の id を端末に覚え、次に新しい件が載るまで出ない。14日を過ぎたら出ない |
 | R6 | メニューの項目と NEW | 必須 | ja のときだけ「更新のお知らせ」。直近7日に `feature`・`improvement` があれば項目に NEW、☰ に赤い点。既読は覚えない（ブログの7日の NEW と同じ決まり） |
-| R7 | 候補を出す機械 | 必須 | `node scripts/maintenance/site-updates-candidates.js [--since YYYY-MM-DD]` が、origin/master のマージのうち画面に触れた物（`src/pages`・`src/components`・`src/hooks`・`src/locales/ja`）を Markdown の一覧で出す。既にデータの `prs` にある PR、題がリファクタ・試験・CI・SNS・管理画面・機能フラグの裏の物は外す。既定の起点はデータの最新の日付。読むだけで、何も書かない |
+| R7 | 候補を出す機械 | 必須 | `node scripts/maintenance/site-updates-candidates.js [--since YYYY-MM-DD]` が、origin/master のマージのうちファンに見える場所に触れた物（`src/pages`・`src/components`・`src/hooks`・`src/locales/ja`・`src/config`・`src/data`・`src/utils`。お知らせ自身のデータは除く）を Markdown の一覧で出し、旗のファイルを変えた PR には「旗の PR」の印を付ける。既にデータの `prs` にある PR、題がリファクタ・試験・CI・SNS・管理画面・機能フラグの裏の物は外す。既定の起点はデータの最新の日付。読むだけで、何も書かない |
 | R8 | データの検査 | 必須 | `verify-site-updates.js`（tier ci）: id の重複なし・日付が `YYYY-MM-DD`・種別が3種のどれか・見出し40字以内・本文90字以内・`path` が `/` で始まる・`blogId` が実在・禁止語なし・`making` が3件以内・並びが日付の新しい順。今日より先の日付は verify では見ない（tier ci は今の時刻に依存しない）。代わりに画面・帯・NEW は今日までの件だけを出す |
 | R9 | 断り | 必須 | ページの末尾に「投票は日本国内に住む20歳以上だけ」の断り（新しい案内のページ、AGENTS.md） |
 | R10 | 初めの中身 | 必須 | 2026-10-01 以降に出たファンに見える変更を、窓口が候補から選んで入れる（目安 10〜15件、根拠なし）。300行の線のため、10月下旬以降の10件を最初の PR に、10月上旬の残りを次のデータだけの PR に分ける |

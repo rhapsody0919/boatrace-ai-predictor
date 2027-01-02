@@ -12,6 +12,7 @@
 - 新しいモーターの最初の開催では、公式の出走表のモーター2連率・3連率は全艇0。2節目の初日から入り、節の途中は固定。全会場で同じ（2026-10-11、BOA-830、常滑 2026-10-06 入れ替えで確認）
 - 公式が0の間は艇ごとに自前の値で補う（0走→「まだ走っていません」、2着以内0回→「0%（N走）」、それ以外は自前の2連率に印）。6会場の2〜4節目で公式と自前の値はほぼ一致（2026-10-11、BOA-830 のユーザー決定）
 - 会場サイトのモーター成績（venue_motor_stats）は stats_period_end が節の途中で止まる会場がある（びわこ・唐津・大村）。画面の注記の日付は取得日でなく stats_period_end を出す（2026-10-03、memory boa428_motor_strength_compare_handoff_2026_10_03、BOA-428、docs/design/motor-strength-compare/）
+- 本体の表は、モーターの入れ替え直後の2連率が 0.00 でなく空の会場がある（2025-12〜2026-01）。0.00 だけで入れ替えを検出すると見落とす（2026-12-29、PR #5720、手元の書き出しを data-accuracy-verifier が数え直した）
 
 ## 平均ST
 - 定義は5つ。平均ST（公式）=racer_period_stats.avg_st・2桁／平均ST(30走)=v16 st_mean30・前日までの30走・F/L 除外・3走以上・3桁／平均ST（このコース・直近30走）=v16 course_st.course_filled・枠なりでその枠の直近30走・5走未満は直近30走で補う／平均ST（{会場}・直近30走）=v16 course_st.venue／選手ページの直近30走=racer_aggregated_stats.avg_st_last_30（v16 と同じ窓、当日を含むかだけ違う）（2026-10-10、docs/design/avg-st-definition/mock/APPROVED.md「名前と値の正本」）
@@ -29,6 +30,7 @@
 - racer_series_points は 2026-09-16 以降の SG・G1 の7節（358行）だけ。今節の得点率は一般戦では出せない（2026-10-28、data-scientist、本番の読み取り）
 - QC の節の種別の原文は年で変わる（QC優勝戦・QC順位決定・賞女順位決定・賞金女王決定・シリーズ優勝）。本体の races.race_grade は QC シリーズのレースも G1 で入るので、QC と QC シリーズの格はレースごとに分ける（2026-10-31、本番の読み取り、docs/design/racer-period-stats/plan.md §14.4）
 - race_series の class_code が Lady・Rookie・Takumi・Venus の節は grade が NULL で、races.race_grade も 2026-02 より前は NULL。kb と 2026-02 以降の races の値から、Lady・Takumi は G3、Rookie・Venus は ippan に写せる（2026-10-31、system-architect、本番の読み取り）
+- 公式の期別成績のコース別の進入数は S0・L0 を数えない。進入コースが分かる全走で数えた値と並べると、全走で数えた側が 0.3pt 以下の範囲で低く出る（2026-12-29、PR #5721、data-accuracy-verifier が fan2604 の実レコード12人と照合）
 
 ## 率の桁
 - 2連率・3連率は公式と同じ小数2桁で持つ。朝の初期化（generate-predictions）が1桁に丸めていたのを直した。過去の118レースは取り直さない（2026-10-11、BOA-829、PR #1388、オーケストレーター判断）
@@ -49,6 +51,10 @@
 - 過去日の開催場一覧（race/index）には中止・順延の会場が半年後も残り、その日の結果・出走表ページは「データがありません」になる。一覧に会場が無ければ順延ではなく開催が無かった（2026-09-28、memory project_data_foundation_orchestration_2026_09_19、BOA-468、scripts/maintenance/audit-missing-results.js）
 - 順延の日は公式の締切時刻が仮の値になる（2026-09-21 戸田・江戸川7〜12R）。締切時刻を突き合わせるときは中止・順延の会場を外す（2026-09-21、memory project_data_foundation_orchestration_2026_09_19）
 - cancellation_status を生の文字列で比べるコードは verify-race-cancellation-usage.js が CI で落とす（2026-09-28、memory feedback_run_verify_ci_last_and_dont_edit_during、BOA-418）
+- 欠場は締切の約1時間前に `exhibition_data.is_absent` で分かる。`race_start_timings` の「欠」は締切の後。2026-10〜12 の結果「欠」176艇のうち174艇は締切前に入っていた（行ができたのは締切の59分前が中央値）（2027-01-01、PR #5880、本番の読み取り）
+- `race_conditions.race_labels` の「安定板使用」は 2026-09-21〜12-28 の昼まで付け忘れがある。この期間の `{}` を「安定板なし」と数えない（2026-12-31、PR #5830、docs/design/past-data-backfill/weather-racelist-backfill.md §10）
+- 2026-09-20 以前の `race_labels`・`race_distance_m` は列の追加（9/21）の後に入れた値で、当日の記録ではない（2026-12-31、PR #5830、docs/db-migration/APPLIED.md）
+- `race_distance_m` は締切60分前の値。2026年10〜11月は776の会場・日のうち39で、同じ日に距離が混ざる（当日の変更かは未検証）（2026-12-31、PR #5830 の審査）
 
 ## 会場
 - 会場の水質・干満差の正本は BOAT RACE 公式の場データ（boatrace.jp/owpc/pc/data/stadium?jcd=01〜24、「2026/06/30現在」、2026-10-12 照合）。写しは src/data/venueWaterProfiles.js、固定は verify-venue-water-profiles.js。venues.water_type の初期データは7会場で誤っていた（152で修正）。海水・汽水でも干満差なしの会場がある（蒲郡・常滑・津）ので、潮の有無を水質から推定しない（2026-10-12）
@@ -110,6 +116,8 @@
 - 波高は江戸川だけ5cm刻み。波で分ける比べは江戸川を別にする（2026-12-31）
 - `run_facts` の `finish_mark` の「転・落・沈・妨」が入るのはほぼ2026-09から（2025年は13件、2026年3〜8月に約50件）。全期間の失格は `finish_code` の S0〜S2 で数える（年0.80〜0.89%。S0・S1はエンストを含み、S0は選手の責任外）（2026-12-31）
 - 締切の約5分前は、41%のレースで単勝オッズの付いていない艇がある（2026-09-29〜12-30の約13,000R）（2026-12-31）
+- 3連単の総票数と組ごとの票数は、120通りのオッズから逆算できる（オッズ＝0.75×総票数÷組の票数の切り捨て。15,368R中15,336Rで決まる）。決まらない32Rは総票数200万票以上の大きいレースに偏る。1票に決まる組は86〜73%で、残りは幅がある。公式のページに組ごとの票数は、見た範囲では見つからない（2027-01-02、2026-09-21〜12-31、scripts/analysis/odds-movement/votes.py）
+- 逆算した3連単の総票数×100円は、締切10分前・5分前・約38秒後で中央値331万・604万・1,732万円、平均743万・1,243万・2,930万円。平均は大きいレースに引かれるので中央値と並べる。約38秒後は途中の値で、最終の売上ではない（2027-01-02、15,336R、data/analysis/odds-movement/votes.json） <!-- public-ok: 公開のオッズから計算した舟券の額 -->
 
 ## 記事の集計の数え方（article_ro で書き手が自分で集計するときの正本、2026-12-18）
 書き手が SQL で数える前に読む。ここに無い数え方を作らない。作るときは先にここへ足す。
