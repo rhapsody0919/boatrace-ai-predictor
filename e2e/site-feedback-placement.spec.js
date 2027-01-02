@@ -156,6 +156,11 @@ test.describe("スマホの幅（375px）", () => {
     const inline = page.getByTestId("site-feedback-inline");
     await expect(inline).toHaveText("ご意見・ご要望を送る");
     await expect(button(page)).toBeHidden();
+    // 読み進めても、少し戻っても、浮くボタンは出ない（前は戻ると現れた）
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect(button(page)).toBeHidden();
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect(button(page)).toBeHidden();
     // 末尾まで送る（中身が後から伸びるので、下部ナビの上に収まるまで繰り返す）
     await expect
       .poll(async () => {
