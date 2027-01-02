@@ -232,7 +232,7 @@ function todayPhase({ dropped, cancelled, ...at }) {
   return alertPhase(at);
 }
 
-function TodayCard({ compact, mobile = false, dropped, cancelled = 0, absentFailed = false, absentNoted = false, ...morning }) {
+function TodayCard({ compact, mobile = false, dropped, cancelled = 0, absentFailed = false, absentNoted, ...morning }) {
   const live = useLiveDayAlerts({ detail: !compact });
   const { items, entries, finish, merged } = mergeLive(live, compact, morning);
   const fold = useMobileFold(mobile);
