@@ -7,11 +7,11 @@
  */
 import { createServer } from "vite";
 
-let failed = 0;
-const check = (label, ok, detail = "") => {
-  console.log(`${ok ? "OK  " : "FAIL"} ${label}${ok || !detail ? "" : ` — ${detail}`}`);
-  if (!ok) failed += 1;
-};
+const failures = [];
+function check(label, ok, detail = "") {
+  if (!ok) failures.push(label);
+  console.log([ok ? "OK  " : "FAIL", label, ok ? "" : detail].join(" ").trimEnd());
+}
 const rejects = (promise) => promise.then(() => false, () => true);
 
 process.env.VITE_SUPABASE_URL = "http://127.0.0.1:1";
@@ -85,4 +85,4 @@ try {
 } finally {
   await vite.close();
 }
-process.exit(failed ? 1 : 0);
+process.exit(failures.length ? 1 : 0);
