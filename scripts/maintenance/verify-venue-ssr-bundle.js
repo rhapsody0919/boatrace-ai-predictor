@@ -13,10 +13,10 @@ import { build, resolveConfig } from "vite";
 
 Object.assign(process.env, { NODE_ENV: "production", TZ: "UTC", VITE_SUPABASE_URL: "http://127.0.0.1:1", VITE_SUPABASE_ANON_KEY: "dummy" });
 
-// 束の設定は会場の入口だけ。記事の --ssr の build（prerenderArticles.js）の出力の名は変えない
+// 束の設定は会場の入口だけで、ほかの --ssr の build には当てない（記事の HTML 化そのものは verify-prerender-articles.js が見る）
 const outputOf = async (ssr) => (await resolveConfig({ logLevel: "silent", envDir: "scripts/maintenance/no-env", build: { ssr } }, "build")).build.rollupOptions.output;
 assert.equal((await outputOf("src/venueSsr/entry.jsx")).entryFileNames, "venue.mjs");
-assert.equal((await outputOf("src/entry-prerender.jsx")).entryFileNames, undefined, "記事の束の名が変わる");
+assert.equal((await outputOf(true)).entryFileNames, undefined, "会場の入口でない --ssr の build の出力の名が変わる");
 
 const out = "node_modules/.cache/verify-venue-ssr-bundle";
 const built = await build({ logLevel: "silent", envDir: "scripts/maintenance/no-env", build: { ssr: "src/venueSsr/entry.jsx", outDir: out, emptyOutDir: true } });
