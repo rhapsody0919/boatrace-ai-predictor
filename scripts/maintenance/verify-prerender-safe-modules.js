@@ -48,6 +48,14 @@ try {
   });
   check("保存した値がある端末で hydrate しても食い違わない", errors.length === 0, errors.join(" / "));
   check("hydrate の後は保存した値を読む", root.textContent === "dark", root.textContent);
+
+  // hydrate の後に訳の取得が失敗したら、その言語の一言を出し、閉じると消える
+  const { setLocaleError } = await load("src/components/withLocale.js");
+  const alert = () => root.querySelector('[role="alert"]');
+  await React.act(async () => setLocaleError("en"));
+  check("訳の失敗の後は、その言語の一言と再試行を出す", alert()?.lang === "en" && alert().textContent.includes("Retry"), root.innerHTML);
+  await React.act(async () => alert()?.querySelector('[aria-label="Close"]')?.click());
+  check("閉じると一言が消える", alert() === null, root.innerHTML);
 } finally {
   await vite.close();
 }
