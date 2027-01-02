@@ -14,6 +14,17 @@ const check = (label, ok, detail = "") => {
   if (!ok) failed += 1;
 };
 
+// 時計は固定する（レースの日付で出し分ける部品が、回す時刻で変わらないように）
+const RealDate = Date;
+const NOW = new RealDate("2027-01-02T12:00:00+09:00").getTime();
+globalThis.Date = class extends RealDate {
+  constructor(...args) {
+    super(...(args.length ? args : [NOW]));
+  }
+  static now() {
+    return NOW;
+  }
+};
 process.env.VITE_SUPABASE_URL = "http://127.0.0.1:1";
 process.env.VITE_SUPABASE_ANON_KEY = "dummy";
 // envDir は無い場所にする（手元の .env を読まない）
