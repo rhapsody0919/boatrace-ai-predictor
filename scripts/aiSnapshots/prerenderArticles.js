@@ -62,22 +62,22 @@ async function writePage(distDir, id, page) {
 }
 
 /**
- * savePage は書き先を替える時に渡す（検査はファイルを書かずに受け取る）
+ * savePage は書き先を、template は外枠を替える時に渡す（検査はファイルを書かず、配られた外枠を使う）
  * @returns {Promise<{ written: string[], failed: { id: string, message: string }[] }>}
  */
-export async function prerenderArticles({ value, distDir = "dist", publicDir = "public", ssrDir = "dist-ssr", savePage = writePage }) {
+export async function prerenderArticles({ value, distDir = "dist", publicDir = "public", ssrDir = "dist-ssr", savePage = writePage, template }) {
   const result = { written: [], failed: [] };
   if (prerenderIds(value, ["all"]).length === 0) return result;
 
   const { articleIds, isNoindex, renderArticle } = await buildEntry(ssrDir);
-  const template = await readFile(path.join(distDir, "index.html"), "utf8");
+  const shell = template ?? (await readFile(path.join(distDir, "index.html"), "utf8"));
   await withPublicFetch(publicDir, async () => {
     // 材料の置き場が1つなので1本ずつ描く
     for (const id of prerenderIds(value, articleIds)) {
       try {
         if (!articleIds.includes(id)) throw new Error("一覧に無い記事");
         const content = await readFile(path.join(publicDir, "blog", `${id}.md`), "utf8");
-        const page = articlePage(template, id, await renderArticle({ id, content }), { noindex: isNoindex(id) });
+        const page = articlePage(shell, id, await renderArticle({ id, content }), { noindex: isNoindex(id) });
         await savePage(distDir, id, page);
         result.written.push(id);
       } catch (error) {

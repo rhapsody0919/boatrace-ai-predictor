@@ -1,5 +1,5 @@
 import { StrictMode, lazy, Suspense } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './styles/cssOrder.js'
 import './styles/design-tokens.css'
@@ -7,6 +7,7 @@ import './index.css'
 import './styles/indicators.css'
 import { prepareUrlLocale } from './i18n'
 import AppRouter from './AppRouter.jsx'
+import { prepareArticle, prerenderedArticleId } from './components/blog/prepareArticle.js'
 import { installOnePendingPush } from './components/onePendingPush.js'
 import { initTrackingIfConsented, recordFirstDay, recordMyArm, recordPerfTiming } from './utils/analytics'
 import { pageViewPath } from './utils/raceUrlState'
@@ -37,16 +38,24 @@ if (snsCapture) {
 
   installOnePendingPush();
 
-  const render = () =>
-    createRoot(document.getElementById('root')).render(
-      <StrictMode>
-        <BrowserRouter>
-          <AppRouter />
-        </BrowserRouter>
-      </StrictMode>,
-    )
+  const root = document.getElementById('root')
+  const app = (
+    <StrictMode>
+      <BrowserRouter>
+        <AppRouter />
+      </BrowserRouter>
+    </StrictMode>
+  )
+  const render = () => createRoot(root).render(app)
+  // build の時に本文を入れた記事は、材料がそろってから引き継ぐ。そろわなければ描かず、静的な本文を残す（docs/adr/0125）
+  const articleId = prerenderedArticleId(root.dataset.prerender, window.location.pathname)
   // /en/ 等は訳が揃ってから描く（先に描くと ja の字が出る）
   const localeReady = prepareUrlLocale(window.location.pathname)
-  if (localeReady) localeReady.finally(render)
+  if (articleId)
+    prepareArticle(articleId).then(
+      () => hydrateRoot(root, app),
+      (error) => console.error('記事の材料がそろわないので静的な本文のまま出す:', error),
+    )
+  else if (localeReady) localeReady.finally(render)
   else render()
 }
