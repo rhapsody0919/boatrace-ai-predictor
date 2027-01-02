@@ -35,7 +35,7 @@ async function fetchAlertRows(date) {
 /**
  * 直前情報で欠場と分かった艇の行。読めなければ null（呼び手は一覧・札を出したままにし、失敗した結果を控えに残さない）
  */
-async function fetchAbsentRows(raceIds) {
+export async function fetchAbsentRows(raceIds) {
   if (raceIds.length === 0) return [];
   try {
     const rows = await fetchAllByIn("exhibition_data", "race_id, boat_number, is_absent", "race_id", raceIds);

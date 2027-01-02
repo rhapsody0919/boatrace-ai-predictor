@@ -11,8 +11,10 @@ import { argmaxBoat } from "./outerAlertTrifecta.js";
 
 /** 画面（OuterAlertSection）と生の HTML の本文（rawBody.js）が同じ文字・同じ件数を読む。片方だけ直して食い違わないよう、ここに1つだけ置く */
 export const PICKS_HEADING = "今日の AI予想";
-export const PICKS_LEAD =
-  "朝の出走表から計算した1着の見込み（艇番の順・枠はいちばん高い艇）・締切の近い順。欠場・中止のレースは出しません";
+const PICKS_LEAD_HEAD = "朝の出走表から計算した1着の見込み（艇番の順・枠はいちばん高い艇）・締切の近い順。";
+export const PICKS_LEAD = `${PICKS_LEAD_HEAD}欠場・中止のレースは出しません`;
+/** 欠場の読みに失敗している間は、欠場の艇がいるレースが一覧に残るので、中止についてだけ言う */
+export const PICKS_LEAD_ABSENT_UNKNOWN = `${PICKS_LEAD_HEAD}中止のレースは出しません`;
 export const PICKS_MORE_LINK = "AI予想の仕組みを見る ›";
 /** 予想が0件のときの文（朝の生成の前・後。画面と生の本文が同じ文を使う） */
 export const PICKS_BEFORE_READY = "今日の予想は朝（8時ごろ）に出ます。";

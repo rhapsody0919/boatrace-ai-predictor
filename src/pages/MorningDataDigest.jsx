@@ -251,14 +251,20 @@ function useFeaturedPick(rawView, isToday) {
   return { lines, featured: lines.liveRow(picked?.row ?? null), waitingRow: picked === null ? morningPick : null };
 }
 
+/** 取得の失敗。今の締切と中止も取れていない当日は、出している値がいつの物かも書く */
+function ResultsError({ error, morningValues }) {
+  if (!error) return null;
+  return <InlineFetchError message={`紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください${morningValues ? "（締切と中止は朝の時点のもの）" : ""}`} />;
+}
+
 function GeneratedDigest({ view: rawView, t, isToday }) {
   const { day } = rawView;
   const { lines, featured, waitingRow } = useFeaturedPick(rawView, isToday);
-  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveLists, error } = lines;
+  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveLists, live, error } = lines;
   const { sections, nigashiList, nigashiCourse3 } = liveLists;
   return (
     <>
-      {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
+      <ResultsError error={error} morningValues={isToday && !live} />
 
       {featured && <FeaturedRaceCard row={featured} resultLine={resultLine("featured", featured)} />}
       {waitingRow && (

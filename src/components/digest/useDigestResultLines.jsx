@@ -75,5 +75,5 @@ export function useDigestResultLines(view, isToday) {
   /** イン崩れ注意度の一覧の「うち確定 m件」。取得前・失敗は null */
   const cautionConfirmed = (races) =>
     ready ? races.filter((r) => cautionResult(r)?.state === "finished").length : null;
-  return { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveRow, liveLists, isCancelledNow, loaded, error };
+  return { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveRow, liveLists, isCancelledNow, live, loaded, error };
 }
