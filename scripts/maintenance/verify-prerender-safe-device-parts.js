@@ -36,10 +36,11 @@ try {
   const { renderToString } = await import("react-dom/server");
   const { MemoryRouter } = await import("react-router-dom");
   // 訳の初期化は入れない（文言でなくクラスで確かめるので、訳はキーのままでよい）
-  const load = async (path) => (await vite.ssrLoadModule(path)).default;
-  const Header = await load("/src/components/Header.jsx");
-  const CookieConsent = await load("/src/components/CookieConsent.jsx");
-  const AdSlot = await load("/src/components/AdSlot.jsx");
+  // パスは src/ から書く（どの製品のファイルを守る verify かを guard-weakening が読む）
+  const load = async (path) => (await vite.ssrLoadModule(`/${path}`)).default;
+  const Header = await load("src/components/Header.jsx");
+  const CookieConsent = await load("src/components/CookieConsent.jsx");
+  const AdSlot = await load("src/components/AdSlot.jsx");
   const app = h(MemoryRouter, null, h(Header), h(AdSlot, { placement: "articleEnd" }), h(CookieConsent));
   // ここまで window・document・localStorage を置かない（サーバーと同じ）
   const html = renderToString(app);
