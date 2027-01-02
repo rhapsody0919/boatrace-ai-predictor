@@ -14,8 +14,20 @@ import { pathToFileURL } from "node:url";
 import { SITE_UPDATES } from "../../src/data/siteUpdates.js";
 import { getDaysAgoJST } from "../../src/pure/jstDate.js";
 
-// 画面に触れたとみなす場所
-const UI_PATHS = ["src/pages/", "src/components/", "src/hooks/", "src/locales/ja/"];
+// ファンに見える変更とみなす場所（旗は src/config、静的な値と文は src/data・src/utils）
+const UI_PATHS = [
+  "src/pages/",
+  "src/components/",
+  "src/hooks/",
+  "src/locales/ja/",
+  "src/config/",
+  "src/data/",
+  "src/utils/",
+];
+// お知らせ自身のデータ。これだけを足した PR は候補にしない
+const OWN_DATA = /^src\/data\/siteUpdates(Recent\.js$|\.js$|\/)/;
+// 公開の旗を置くファイル。触れた PR は、本番に出た日と公開の日が違いうる
+const FLAG_FILE = /^src\/config\/(featureFlags|inCautionPublic|\w+Flag)\.js$/;
 // 題にあれば外す（大文字と小文字を区別しない）。「揺れ」「見た目は変えない」は画面の直しもあるので外さない
 const SKIP_WORDS =
   /refactor|リファクタ|test|e2e|^ci[:(]|^chore|^docs|^content[:(]|sns|admin|機能フラグの裏|振る舞いは変えない|付け替え|noindex|\bRA\d+/i;
@@ -44,7 +56,7 @@ export function pickCandidates(commits, knownPrs) {
       c.pr !== null &&
       !knownPrs.has(c.pr) &&
       !SKIP_WORDS.test(c.subject) &&
-      c.files.some((f) => UI_PATHS.some((p) => f.startsWith(p))),
+      c.files.some((f) => !OWN_DATA.test(f) && UI_PATHS.some((p) => f.startsWith(p))),
   );
 }
 
@@ -69,7 +81,8 @@ export const toMarkdown = (list) =>
     : list
         .map((c) => {
           const at = c.deploy ? `本番 ${c.deploy.date}（配備 ${c.deploy.id}）` : "未配備";
-          return `- ${at} マージ ${c.date} #${c.pr} ${c.subject}`;
+          const flag = c.files.some((f) => FLAG_FILE.test(f)) ? "【旗の PR】公開の日は旗を確かめる " : "";
+          return `- ${at} マージ ${c.date} #${c.pr} ${flag}${c.subject}`;
         })
         .join("\n");
 
