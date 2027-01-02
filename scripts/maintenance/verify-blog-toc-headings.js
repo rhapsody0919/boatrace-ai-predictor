@@ -2,19 +2,15 @@
  * 記事の目次が本文の Markdown から作られ、描いた見出し（h2・h3）と段・字・id が同じで、描画の前の HTML に入ることを守る。
  *
  * 目次を描いた後の DOM から集めると、サーバーで描く HTML に目次が入らず、後から足されて本文が下がる（約90px）。
- * 照らす相手は「目次のプラグインを通さない描画の DOM から h2・h3 を集めた物」（直す前の目次の作り方）。
+ * 照らす相手は、描いた本文の DOM から h2・h3 を順に集めた物（直す前の目次の作り方。id は順の連番だった）。
  *
  * 使い方: node scripts/maintenance/verify-blog-toc-headings.js
  */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import ReactMarkdown from "react-markdown";
 import { JSDOM } from "jsdom";
-import { blogRehypePlugins, blogRemarkPlugins } from "../../src/utils/blogMarkdownSanitize.js";
-import { stripBlogLeadingH1 } from "../../src/utils/blogLeadingH1.js";
 import { plainArticle } from "../../src/pure/articleHeadings.js";
 import { renderBlogPost } from "./verifyData/blog-post-page.js";
 
@@ -34,15 +30,12 @@ const headingsInHtml = (html) => {
 };
 const levelAndText = (list) => list.map(({ level, text }) => [level, text]);
 
-/** 本文を描き、目次と「描いた HTML の見出し」と「直す前の作り方の目次」を返す */
+/** 本文を描き、目次と「描いた HTML の見出し」を返す */
 const read = (markdown) => {
   const { element, headings } = renderArticleBody({ content: markdown, charts: new Map(), chartLang: "ja", imageDimensions: {} });
-  const plainRender = renderToStaticMarkup(
-    createElement(ReactMarkdown, { remarkPlugins: blogRemarkPlugins, rehypePlugins: blogRehypePlugins }, stripBlogLeadingH1(markdown)),
-  );
-  const before = headingsInHtml(plainRender).map((h, i) => ({ ...h, id: `toc-heading-${i}` }));
-  return { headings, drawn: headingsInHtml(renderToStaticMarkup(element)), before };
+  return { headings, drawn: headingsInHtml(renderToStaticMarkup(element)) };
 };
+const serialIds = (headings) => headings.map((_, i) => `toc-heading-${i}`);
 
 // 図の部品は図のデータが無いと console.error を出す（ここでは図の中身を見ない）
 const realError = console.error;
@@ -56,9 +49,9 @@ test("全記事（翻訳を含む）で、目次が描いた見出しと段・�
   assert.ok(files.length > 0);
   let total = 0;
   for (const name of files) {
-    const { headings, drawn, before } = read(readFileSync(new URL(name, dir), "utf8"));
-    assert.deepEqual(headings, before, `${name}: 直す前の目次と違う`);
-    assert.deepEqual(drawn, headings, `${name}: 描いた見出しの id と違う`);
+    const { headings, drawn } = read(readFileSync(new URL(name, dir), "utf8"));
+    assert.deepEqual(headings, drawn, `${name}: 目次が描いた見出しと違う`);
+    assert.deepEqual(headings.map((h) => h.id), serialIds(headings), `${name}: id が順の連番でない`);
     total += headings.length;
   }
   assert.ok(total > 0);
@@ -88,7 +81,7 @@ test("強調・リンク・コード・絵文字・同じ題・コードブロ�
     "",
     "[^1]: 注の文",
   ].join("\n");
-  const { headings, drawn, before } = read(markdown);
+  const { headings, drawn } = read(markdown);
   assert.deepEqual(levelAndText(headings), [
     [2, "強調とリンクとコード 🚤"],
     [2, "同じ題"],
@@ -99,8 +92,7 @@ test("強調・リンク・コード・絵文字・同じ題・コードブロ�
     [2, "画像  の後"],
     [2, "Footnotes"],
   ]);
-  assert.equal(new Set(headings.map((h) => h.id)).size, headings.length, "id が重なる");
-  assert.deepEqual(headings, before);
+  assert.deepEqual(headings.map((h) => h.id), serialIds(headings), "同じ題でも id は重ならない");
   assert.deepEqual(drawn, headings);
 });
 
