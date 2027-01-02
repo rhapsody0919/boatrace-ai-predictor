@@ -35,7 +35,7 @@ import {
   pct,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
-import { ADULT_NOTE, filterPicks, pickLineTail, pickVerdict, PICKS_BEFORE_READY, PICKS_HEADING, PICKS_LEAD, PICKS_NONE, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
+import { ADULT_NOTE, emptyPicksText, filterPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import { trackEvent } from "../../utils/analytics.js";
 import { OUTER_ALERT_HELP } from "../../pure/outerAlertBands.js";
@@ -384,7 +384,7 @@ function TodayAiPicks({ data, compact, mobile }) {
       {data.absentFailed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
       {data.status === "loading" && <div aria-busy="true" className="ai-picks__wait" />}
       {data.status === "ok" && items.length === 0 && (
-        <p className="outer-alert__empty" data-testid="ai-picks-empty">{data.predicted === 0 && isBeforeReady(nowHHMM) ? PICKS_BEFORE_READY : PICKS_NONE}</p>
+        <p className="outer-alert__empty" data-testid="ai-picks-empty">{emptyPicksText(data, isBeforeReady(nowHHMM))}</p>
       )}
       {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} allInDom={!compact} first={mobile ? MOBILE_PICKS_OPEN : PICKS_TOP_OPEN} />}
       {data.status !== "loading" && (

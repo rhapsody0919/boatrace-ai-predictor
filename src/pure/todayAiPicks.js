@@ -17,6 +17,18 @@ export const PICKS_MORE_LINK = "AI予想の仕組みを見る ›";
 /** 予想が0件のときの文（朝の生成の前・後。画面と生の本文が同じ文を使う） */
 export const PICKS_BEFORE_READY = "今日の予想は朝（8時ごろ）に出ます。";
 export const PICKS_NONE = "今日の AI予想が出ているレースはありません。";
+export const PICKS_ALL_REMOVED = "今日の AI予想のレースは、すべて中止か、欠場の艇がいるレースです。";
+
+/** 予想の行があり、その全部が中止か欠場で外れたか */
+export function allPicksRemoved({ predictions, races, absentRaceIds }) {
+  return predictions.length > 0 && predictions.every((p) => races.get(p.race_id)?.cancelled === true || absentRaceIds.has(p.race_id));
+}
+
+/** 一覧が0件の時の文。予想の行がまだ無い朝だけ「朝に出ます」 */
+export function emptyPicksText({ predicted, allRemoved }, beforeReady) {
+  if (allRemoved) return PICKS_ALL_REMOVED;
+  return predicted === 0 && beforeReady ? PICKS_BEFORE_READY : PICKS_NONE;
+}
 /** 投票できる人の断り（画面の Disclaimer と生の本文が同じ文を使う） */
 export const ADULT_NOTE = "舟券の投票は、日本国内に住む20歳以上の方だけができます。";
 /** 最初に見せる件数（4件目から畳む。トップも /today も） */
