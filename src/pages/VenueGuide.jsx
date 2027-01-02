@@ -2,6 +2,7 @@
  * VenueGuide - 会場別ビジターガイドの共通コンポーネント（BOA-134）
  * 一覧・詳細のJSX構造を言語非依存にし、lang/guides/copyで言語別ページを組み立てる
  */
+import { Suspense } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSocialMeta } from "../hooks/useSocialMeta";
@@ -12,12 +13,26 @@ import {
   VenueListStructuredData,
   VenueDetailStructuredData,
 } from "../components/VenueStructuredData";
-import VenueMap from "../components/VenueMap";
+import { lazyPage } from "../components/lazyPage.js";
+import { useHydrated } from "../hooks/useHydrated.js";
 import { VENUE_IMAGE_DIMENSIONS } from "../data/venueImageDimensions";
 import "./EnglishGuide.css";
 import "./EnglishVenueGuide.css";
 
 const SITE_URL = "https://www.boat-ai.jp";
+
+// leaflet は読み込み時に window を読むので、地図はブラウザでだけ読み込む。待つ間は同じ大きさの空の枠
+const VenueMap = lazyPage(() => import("../components/VenueMap.jsx"));
+const MAP_PLACEHOLDER = <div className="evg-map" />;
+
+function DeferredVenueMap(props) {
+  if (!useHydrated()) return MAP_PLACEHOLDER;
+  return (
+    <Suspense fallback={MAP_PLACEHOLDER}>
+      <VenueMap {...props} />
+    </Suspense>
+  );
+}
 
 // 会場カード（一覧・地域ハブページ共通、BOA-136）
 export function VenueCard({ venue, to, nightRaceBadge }) {
@@ -167,7 +182,7 @@ function VenueAccessSection({ copy, venue }) {
       {venue.lat && venue.lng && (
         <>
           <p className="evg-map-label">{copy.multiMapLabel}</p>
-          <VenueMap
+          <DeferredVenueMap
             venue={venue}
             venueLabel={venue.name}
             attractions={venue.nearbyAttractions}
