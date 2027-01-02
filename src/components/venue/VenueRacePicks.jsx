@@ -11,9 +11,7 @@ import { useHydrated } from "../../hooks/useHydrated";
 import BoatBadge from "../race/BoatBadge";
 import TermHintButton from "../race/TermHintButton";
 import InlineFetchError from "../InlineFetchError";
-import { getAiPicksDay } from "../../services/predictionQueries5.js";
-import { venuePicksOf } from "../../pure/todayAiPicks.js";
-import { useHydrationSeed } from "../../hooks/useHydrationSeed.js";
+import { venuePicksRead } from "../../services/predictionQueries5.js";
 import "./VenueRacePicks.css";
 
 const EXPLANATION =
@@ -23,20 +21,19 @@ const NONE_TEXT = "このレースの AI の1着の見込みは出ていませ�
 const ABSENT_TEXT = "欠場の艇がいるため、AI の1着の見込みは出していません。";
 const CACHE_MS = 5 * 60 * 1000;
 
-const indexPicks = ({ items, absent }) => ({ byRace: new Map(items.map((it) => [it.race_id, it])), absent: new Set(absent) });
-
 // 同じ会場の同じ日の取得は、1ページの12レースで1回だけ。5分で捨てる（取得に失敗した分はすぐ捨てて次で取り直す）
 const venueCache = new Map();
-function loadVenueDay(prefix) {
-  const hit = venueCache.get(prefix);
+function loadVenueDay(args) {
+  const key = venuePicksRead.key(args);
+  const hit = venueCache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.promise;
-  const promise = getAiPicksDay(prefix.slice(0, 10), { venueCode: Number(prefix.slice(11)) }).then((day) => {
+  const promise = venuePicksRead.load(args).then(({ items, absent, absentFailed }) => {
     // 欠場を読めなかった時の値は残さず、次で取り直す
-    if (day.absentFailed) venueCache.delete(prefix);
-    return indexPicks(venuePicksOf(day));
+    if (absentFailed) venueCache.delete(key);
+    return { byRace: new Map(items.map((it) => [it.race_id, it])), absent: new Set(absent) };
   });
-  venueCache.set(prefix, { at: Date.now(), promise });
-  promise.catch(() => venueCache.delete(prefix));
+  venueCache.set(key, { at: Date.now(), promise });
+  promise.catch(() => venueCache.delete(key));
   return promise;
 }
 
@@ -47,26 +44,21 @@ function firstOfVenue(byRace, raceId) {
 }
 
 // 見込みの無いレースの欄は、読み終えた時に画面の中か上にあれば高さを保つ（keep）。画面より下なら消す。欠場で出さないレースは理由を読めるように残す
-const pickState = ({ byRace, absent }, raceId, keepEmpty) => {
-  const pick = byRace.get(raceId) ?? null;
-  const gone = absent.has(raceId);
-  return { status: "ok", pick, keep: !pick && (gone || keepEmpty()), gone, isFirst: firstOfVenue(byRace, raceId) === raceId };
-};
-
 function usePick(raceId, boxRef) {
-  const seeded = useHydrationSeed()?.picks;
-  // 種のある HTML では、見込みの無いレースの欄も高さを残す（画面より下かは、サーバーには分からない）
-  const [state, setState] = useState(() => (seeded ? pickState(indexPicks(seeded), raceId, () => true) : { status: "loading" }));
+  const [state, setState] = useState({ status: "loading" });
   useEffect(() => {
     let alive = true;
-    loadVenueDay(raceId.slice(0, 13))
-      .then((day) => {
-        if (alive) setState(pickState(day, raceId, () => boxRef.current?.getBoundingClientRect().top < window.innerHeight));
+    loadVenueDay({ date: raceId.slice(0, 10), venueCode: Number(raceId.slice(11, 13)) })
+      .then(({ byRace, absent }) => {
+        if (!alive) return;
+        const pick = byRace.get(raceId) ?? null;
+        const gone = absent.has(raceId);
+        const keep = !pick && (gone || boxRef.current?.getBoundingClientRect().top < window.innerHeight);
+        setState({ status: "ok", pick, keep, gone, isFirst: firstOfVenue(byRace, raceId) === raceId });
       })
       .catch((error) => {
         console.error("AI の1着の見込みを読み込めませんでした:", error);
-        // 種で出した値は消さない（読めた値がある欄を失敗の表示にしない）
-        if (alive) setState((prev) => (prev.status === "ok" ? prev : { status: "error" }));
+        if (alive) setState({ status: "error" });
       });
     return () => {
       alive = false;
