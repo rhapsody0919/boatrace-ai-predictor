@@ -190,8 +190,8 @@ const need = (ok, type) => {
 function tieLead(cx, sendAt) {
   const { ties } = cx;
   const line = (shown) => {
-    const allMorning = ties.every((r) => shown.includes(r) === r.start < "12:00");
-    const prefix = shown.length === ties.length ? "" : allMorning ? "午前は" : "締切が早いのは";
+    const allMorning = ties.every((r) => shown.includes(r) === (r.start < "12:00"));
+    const prefix = shown.length === ties.length ? "" : allMorning ? "午前は" : "まずは";
     return TEXT.lead1tie({ count: ties.length, prefix, names: shown.map((r) => `${cx.raceOf(r)}（${hm(r.start)}締切）`).join("と") });
   };
   const two = ties.filter((r) => isAfter(r.start, sendAt)).slice(0, 2);
