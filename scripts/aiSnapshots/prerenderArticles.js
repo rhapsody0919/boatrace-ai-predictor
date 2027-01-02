@@ -8,6 +8,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { articleHead } from "./articleHead.js";
 
 const ROOT_TAG = '<div id="root"></div>';
 // <head> の無い描画では、React は上へ上げる要素を出力の頭に並べる
@@ -20,12 +21,14 @@ export function prerenderIds(value, allIds) {
   return text.split(",").map((id) => id.trim()).filter(Boolean);
 }
 
-/** 外枠に本文を入れる。本文の箱が無い（読み込み中・失敗の画面）・外枠に #root が無い時は throw */
-export function articlePage(template, id, rendered) {
-  const body = rendered.replace(HOISTED, "");
+/** 外枠に head と本文を入れる。本文の箱が無い（読み込み中・失敗の画面）・外枠に #root が無い時は throw */
+export function articlePage(template, id, rendered, options) {
+  const hoisted = rendered.match(HOISTED)[0];
+  const body = rendered.slice(hoisted.length);
   if (!body.includes('class="blog-post-content"')) throw new Error("描いた HTML に本文の箱が無い");
   if (!template.includes(ROOT_TAG)) throw new Error("外枠に空の #root が無い");
-  return template.replace(ROOT_TAG, () => `<div id="root" data-prerender="/blog/${id}">${body}</div>`);
+  const shell = articleHead(template, hoisted, rendered, options);
+  return shell.replace(ROOT_TAG, () => `<div id="root" data-prerender="/blog/${id}">${body}</div>`);
 }
 
 /** 画面が相対の URL で取る物（図の JSON）を public から返す fetch にして、run を実行する */
@@ -66,7 +69,7 @@ export async function prerenderArticles({ value, distDir = "dist", publicDir = "
   const result = { written: [], failed: [] };
   if (prerenderIds(value, ["all"]).length === 0) return result;
 
-  const { articleIds, renderArticle } = await buildEntry(ssrDir);
+  const { articleIds, isNoindex, renderArticle } = await buildEntry(ssrDir);
   const template = await readFile(path.join(distDir, "index.html"), "utf8");
   await withPublicFetch(publicDir, async () => {
     // 材料の置き場が1つなので1本ずつ描く
@@ -74,7 +77,7 @@ export async function prerenderArticles({ value, distDir = "dist", publicDir = "
       try {
         if (!articleIds.includes(id)) throw new Error("一覧に無い記事");
         const content = await readFile(path.join(publicDir, "blog", `${id}.md`), "utf8");
-        const page = articlePage(template, id, await renderArticle({ id, content }));
+        const page = articlePage(template, id, await renderArticle({ id, content }), { noindex: isNoindex(id) });
         await savePage(distDir, id, page);
         result.written.push(id);
       } catch (error) {
