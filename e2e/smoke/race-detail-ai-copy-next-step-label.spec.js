@@ -46,4 +46,13 @@ test.describe("AI用にコピー: 案内の見出し", () => {
       },
     ]);
   });
+
+  test("結果が確定したレースは「結果つきの出走表」", async ({ page }) => {
+    await page.goto("/races/2026-08-11");
+    await page.locator(".venue-grid-card--open").first().click();
+    await page.locator(".race-card .predict-btn").first().click();
+    await page.getByRole("button", { name: "AI用に結果つきでコピー" }).click();
+    await page.getByRole("button", { name: "結果つきでコピー", exact: true }).click();
+    await expect(title(page)).toHaveText("「結果つきの出走表」をコピーしました", { timeout: 30000 });
+  });
 });
