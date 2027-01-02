@@ -406,6 +406,10 @@
       "regions": ["syd1"],
       "includeFiles": "src/locales/ja/common.json"
     },
+    "api/page-html/venue/*.js": {
+      "regions": ["syd1"],
+      "includeFiles": "{src/locales/ja/common.json,ssr/dist/**}"
+    },
     "api/page-html/**/*.js": {
       "regions": ["syd1"],
       "includeFiles": "src/locales/ja/common.json"
