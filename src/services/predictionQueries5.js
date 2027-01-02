@@ -106,7 +106,7 @@ export async function getOuterAlertDay(date) {
 }
 
 /**
- * その日のアラートのある艇 [[race_id, [5, 6のうち帯のある艇]], …]（Map にしない: 下のキャッシュが JSON）。レース詳細の札・一覧の行の札用に、予測の行だけを1回で読む
+ * その日のアラートのある艇。byRace は [[race_id, [5, 6のうち帯のある艇]], …]（Map にしない: 下のキャッシュが JSON）、absentFailed は欠場を読めなかった印。レース詳細の札・一覧の行の札用に、予測の行だけを1回で読む
  * （行ごとに別の要求を飛ばさない）。AI予想タブの頭の札と同じ判定（alertBoatsOf）で、直前情報で欠場の艇は外す＝タブの中身と同じ艇に出る（中止は外さない）。
  * @param {string} date JST の YYYY-MM-DD
  */
@@ -114,7 +114,7 @@ export function getOuterAlertBoatsDay(date) {
   // 欠場を読めなかった時の札（欠場の艇にも付く）は、5分の控えに残さない
   let absentFailed = false;
   return withCache(
-    `outer-alert-boats-day-${date}`,
+    `outer-alert-boats-day-v2-${date}`,
     async () => {
       // 帯のある行だけを .or で絞らず、その日の帯の列だけ読んで画面側で絞る（1日約200行・列は3つ。偽の Supabase の試験が .or を持たない）
       const { data } = await supabase
@@ -124,17 +124,18 @@ export function getOuterAlertBoatsDay(date) {
         .order("race_id");
       const rows = assertNotCut(data ?? [], `outer_alert_predictions(${date}, 帯)`);
       // withCache は localStorage に JSON で残し、リロード後は復元した値を返す。Map は JSON で壊れる（{} になる）ので、
-      // 配列 [[race_id, 艇番の配列], …] で返し、Map にするのは呼び手（useOuterAlertBoats）
+      // 配列 [[race_id, 艇番の配列], …] で返し、Map にするのは呼び手（useOuterAlertDay）
       const alerted = rows.filter((r) => alertBoatsOf(r).length > 0);
       const absentRows = await fetchAbsentRows(alerted.map((r) => r.race_id));
       absentFailed = absentRows === null;
       const absent = new Set((absentRows ?? []).map((r) => `${r.race_id}:${r.boat_number}`));
-      return alerted.flatMap((r) => {
+      const byRace = alerted.flatMap((r) => {
         const boats = alertBoatsOf(r)
           .map((a) => a.boat)
           .filter((boat) => !absent.has(`${r.race_id}:${boat}`));
         return boats.length > 0 ? [[r.race_id, boats]] : [];
       });
+      return { byRace, absentFailed };
     },
     5 * 60 * 1000,
     () => !absentFailed,

@@ -32,7 +32,8 @@ import {
 import { buildMainTabs } from "./PredictionPanelTabs";
 import { useIsExhibited } from "../../hooks/useExhibitionCourseRows.js";
 import PredictionPanelBody from "./PredictionPanelBody";
-import { useOuterAlertBoats } from "../../hooks/useOuterAlertBoats";
+import { useOuterAlert } from "../../hooks/useOuterAlertBoats";
+import InlineFetchError from "../InlineFetchError";
 
 // データ出走表・枠番傾向・分析ツール群（レース前の予想材料）を隠すタブ。
 // 結果/直前情報/モータ情報/AI予想の各タブは、それぞれのタブ内で同種の情報を
@@ -55,6 +56,13 @@ const PRE_RACE_TOOLS_HIDDEN_TABS = [
   // 会場タブは枠番別傾向をタブの中に持つ（オーナー 2026-12-15）。下に出走表・枠番傾向を重ねない
   "venue",
 ];
+
+// 札が欠場の艇にも付き得ることを知らせる。AI予想タブは節が自分で出すので重ねない
+function AbsentNote({ failed, tab }) {
+  if (!failed || tab === "aiPrediction") return null;
+  // i18n-allow: ja だけ（札は ja のときだけ出る）
+  return <InlineFetchError message="欠場の情報を読み込めませんでした" />;
+}
 
 function PredictionPanel({
   prediction,
@@ -85,7 +93,7 @@ function PredictionPanel({
   const { sixBoatPeriod, setSixBoatPeriod } = useSixBoatPeriod(analysisRaceId);
   const aiCopy = useAiCopyToast({ analysisRaceId });
   const exhibited = useIsExhibited(analysisRaceId);
-  const outerAlertBoats = useOuterAlertBoats(analysisRaceId);
+  const { boats: outerAlertBoats, absentFailed } = useOuterAlert(analysisRaceId);
 
   if (!prediction && !isAnalyzing) return null;
 
@@ -151,7 +159,7 @@ function PredictionPanel({
       ? { ...tab, badge: t("raceTabs.exhibitedBadge") }
       : tab,
   );
-  return <PredictionPanelBody c={{ ...ctx, tabs }} />;
+  return <><AbsentNote failed={absentFailed} tab={activeMainTab} /><PredictionPanelBody c={{ ...ctx, tabs }} /></>;
 }
 
 export default PredictionPanel;
