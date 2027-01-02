@@ -10,6 +10,7 @@ import {
 } from "../../utils/raceListDisplay";
 import { DEADLINE_STATUS } from "../../utils/raceDeadlineStatus";
 import RaceCardDataTable from "./RaceCardDataTable";
+import { useHydrated } from "../../hooks/useHydrated";
 import RaceDeadlineCountdown from "./RaceDeadlineCountdown";
 import RaceCardBadges from "./RaceCardBadges";
 import { deriveRaceCardState, aiTabHref } from "./RaceCardState";
@@ -44,7 +45,8 @@ export function RaceCardInfo({ race, deadlineStatus }) {
 function RaceCard({ race, raceHref, nowHHMM = null, linkRacerNames = false }) {
   const { t } = useTranslation();
   const racePrediction = race.rawData;
-  const s = deriveRaceCardState(race, nowHHMM);
+  const hydrated = useHydrated();
+  const s = deriveRaceCardState(race, nowHHMM, hydrated ? new Date() : null);
   const { inCaution } = s;
 
   return (

@@ -14,6 +14,7 @@ import VenueRacePicks from "./VenueRacePicks";
 import { deriveRaceCardState, aiTabHref } from "../race/RaceCardState";
 import { trackEvent } from "../../utils/analytics";
 import { cautionClickEvent } from "../../utils/cautionEvents";
+import { useHydrated } from "../../hooks/useHydrated";
 import "./VenueRaceBlock.css";
 
 // 結果の1行「結果 4-2-1 まくり 3連単 ¥8,450」。不成立・着順が無いときは出さない
@@ -47,7 +48,8 @@ const OfficialLabels = ({ labels }) =>
 export default function VenueRaceBlock({ race, raceHref, nowHHMM }) {
   const { t, i18n } = useTranslation();
   const rp = race.rawData;
-  const s = deriveRaceCardState(race, nowHHMM);
+  const hydrated = useHydrated();
+  const s = deriveRaceCardState(race, nowHHMM, hydrated ? new Date() : null);
   const stage = raceStageLabel(rp?.raceStage, t, i18n.resolvedLanguage);
   const finished = Boolean(s.result?.finished);
   const badgeState =

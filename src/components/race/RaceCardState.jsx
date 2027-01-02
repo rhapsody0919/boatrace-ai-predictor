@@ -25,7 +25,8 @@ const outcomeFlags = (result) => {
   };
 };
 
-export function deriveRaceCardState(race, nowHHMM) {
+/** now が null は「今が分からない」（サーバーの描画と hydrate の1回目）。受付の状態を決めない */
+export function deriveRaceCardState(race, nowHHMM, now = new Date()) {
   const racePrediction = race.rawData;
   const result = racePrediction?.result;
   const status = getRaceStatus({ startTime: race.startTime, result }, nowHHMM);
@@ -34,9 +35,10 @@ export function deriveRaceCardState(race, nowHHMM) {
   const isCancelled = isRaceCancelled(racePrediction);
   // 締切ステータスのライブ表示（BOA-243）。中止確定レースは既存の中止表示を
   // 優先し、この新バッジ・カウントダウンは出さない（FR3）
-  const deadlineStatus = isCancelled
-    ? null
-    : getDeadlineStatus(race.id, race.startTime, new Date());
+  const deadlineStatus =
+    isCancelled || !now
+      ? null
+      : getDeadlineStatus(race.id, race.startTime, now);
   // BOA-822: 旧指数の札と展開予測の的中/外れをやめ、イン崩れ注意度の段の札と割合にする。
   // 左の色線は崩れやすい・堅めだけ（真ん中の段は札の枠線だけ。承認モック mock/2-lists-375.png）
   // 中止確定のレースは段の札・色線を出さない（ホームの上位と同じく外す。PR #1602 レビュー）
