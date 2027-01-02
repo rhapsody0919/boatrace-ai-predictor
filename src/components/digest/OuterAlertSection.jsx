@@ -156,7 +156,7 @@ function CountLine({ items, open, openByBoat, live, mergedMorning, unremoved = f
 }
 
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
-function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold, live, mergedMorning = null, unremoved = false }) {
+function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold, live, mergedMorning = null, unremoved }) {
   return (
     <>
       <CountLine {...{ items, open, openByBoat, live, mergedMorning, unremoved }} />
