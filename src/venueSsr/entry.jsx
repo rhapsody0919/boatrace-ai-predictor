@@ -1,4 +1,4 @@
-// 会場ページをサーバーで描く束の入口（docs/adr/0126）。`vite build --ssr` で dist-ssr/venue.mjs にし、会場の関数だけが読む。
+// 会場ページをサーバーで描く束の入口（docs/adr/0126）。`vite build --ssr` で ssr/dist/venue.mjs にし、会場の関数だけが読む。
 // いまは画面をそのまま描くだけ（データの種は無いので、中身は読み込み中の枠）。関数の返す物には使っていない
 import { StrictMode } from "react";
 import { prerender } from "react-dom/static";

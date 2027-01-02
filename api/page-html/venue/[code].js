@@ -7,7 +7,10 @@ const respond = createPageHtmlHandler("venue");
 
 // SSR の束（docs/adr/0126）がこの関数に入って読めるかを、本番で先に確かめる。1つのインスタンスで1回だけ、
 // 応答を返した後に読み、有無と ms だけをログに出す。失敗しても応答は変わらない。描画に使い始めたら消す
-export function createBundleProbe({ load = () => import("../../../dist-ssr/venue.mjs"), log = (line) => console.log(line) } = {}) {
+// 束は build の生成物で lint の時には無いので、パスは実行の時に組む（関数への同梱は vercel.json の includeFiles）
+const loadBundle = () => import(new URL("../../../ssr/dist/venue.mjs", import.meta.url).href);
+
+export function createBundleProbe({ load = loadBundle, log = (line) => console.log(line) } = {}) {
   let done = false;
   return async () => {
     if (done) return;
