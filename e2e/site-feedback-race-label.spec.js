@@ -11,6 +11,16 @@ for (const [prefix, label] of [["", "ご意見"], ["/en", "Feedback"], ["/zh-TW"
     const nav = page.locator(".race-bottom-nav");
     await expect(nav).toBeVisible({ timeout: 25000 });
     await expect(button(page)).toHaveText(label);
+    // 落ちたときに理由（読み進めて隠れた・表示なし・大きさ0）が読めるように、状態ごと待つ
+    await expect
+      .poll(() =>
+        button(page).evaluate((b) => {
+          const label = b.querySelector(".site-fb-btn-label");
+          const { visibility, display } = getComputedStyle(b);
+          return { visibility, display, className: b.className, scrollY: window.scrollY, labelBox: label.getBoundingClientRect().width > 0 };
+        }),
+      )
+      .toMatchObject({ visibility: "visible", labelBox: true });
     await expect(button(page).locator(".site-fb-btn-label")).toBeVisible();
     await expect.poll(async () => (await button(page).boundingBox()).width).toBeLessThanOrEqual(24);
     const [b, n] = [await button(page).boundingBox(), await nav.boundingBox()];
