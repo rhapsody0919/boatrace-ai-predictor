@@ -1,7 +1,7 @@
 import { useDigestResults } from "../../hooks/useDigestResults";
 import { getNowHHMMJST } from "../../utils/dateUtils";
 import { judgeDigestRow, resultOf, tallyJudged } from "../../pure/digestResultJudge.js";
-import { readInCautionNotes } from "../../pure/todayInCautionNotes.js";
+import { readInCautionNotes, withLiveRaces } from "../../pure/todayInCautionNotes.js";
 import DigestResultLine from "./DigestResultLine";
 
 /** イン崩れ注意度の対象レース。形の不正は欄の側が失敗として出すので、ここでは対象なしにするだけ（RangeError だけ） */
@@ -23,10 +23,12 @@ export function useDigestResultLines(view, isToday) {
   const rows = [...(sections.nige ?? []), ...(sections.makuri ?? []), ...nigashiList, ...nigashiCourse3, ...(featured ? [featured] : [])];
   // 結果の取得は /today 全体で1回（イン崩れ注意度のレースも同じ取得に入れる）。過去日は結果待ちが残っても引き直さない
   const ids = [...rows, ...cautionRaces(day)].map((r) => r.race_id);
-  const { results, cancelledRaceIds, error, loaded } = useDigestResults(ids, true, isToday);
+  const { results, cancelledRaceIds, startTimes, error, loaded } = useDigestResults(ids, true, isToday);
   const nowHHMM = getNowHHMMJST();
   const hadData = results.size > 0 || cancelledRaceIds.size > 0;
   const ready = loaded && (error == null || hadData);
+  // 注意度の欄と注目レースに使う朝の行。当日は今の締切と中止を当てる。取得前・失敗・過去日は朝の値のまま
+  const liveDay = ready && isToday ? withLiveRaces(day, { startTimes, cancelledRaceIds }) : day;
   /** 節の頭の「確定 m件」。取得前・失敗は null（件数を出さない） */
   const confirmedOf = (section, sectionRows) =>
     ready
@@ -63,5 +65,5 @@ export function useDigestResultLines(view, isToday) {
   /** イン崩れ注意度の一覧の「うち確定 m件」。取得前・失敗は null */
   const cautionConfirmed = (races) =>
     ready ? races.filter((r) => cautionResult(r)?.state === "finished").length : null;
-  return { resultLine, confirmedOf, cautionResult, cautionConfirmed, error };
+  return { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, loaded, error };
 }

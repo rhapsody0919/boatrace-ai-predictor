@@ -99,6 +99,30 @@ export function readInCautionNotes(notes) {
   return Object.freeze({ ...ic, races: Object.freeze(ic.races.map((r) => Object.freeze({ ...r }))) });
 }
 
+/**
+ * 朝に写した注意度の行へ、後で変わった締切と中止を当てる（/today の当日だけ）。段・割合は朝の値のまま。
+ * 中止のレースは一覧・会場の数・「何レース中何レース」の両方から外す（トップの TodaysVolatilityHighlights と同じ）。
+ * 注意度の無いレースの中止はこの行からは分からないので、racesTotal に残る。欄が無い・形が不正な日は day をそのまま返す
+ * @template {{notes?: unknown}|null} D
+ * @param {D} day morning_digest_days の行
+ * @param {{startTimes: Map<string, string>, cancelledRaceIds: Set<string>}} live 今の races の締切（無いレースは朝の値）と中止
+ * @returns {D}
+ */
+export function withLiveRaces(day, { startTimes, cancelledRaceIds }) {
+  let ic = null;
+  try {
+    ic = readInCautionNotes(day?.notes);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error; // 形の不正は欄の側が失敗として出す
+  }
+  if (ic === null) return day;
+  const races = ic.races
+    .filter((r) => !cancelledRaceIds.has(r.race_id))
+    .map((r) => ({ ...r, start_time: startTimes.get(r.race_id) ?? r.start_time }));
+  const racesTotal = ic.racesTotal - (ic.races.length - races.length);
+  return { ...day, notes: { ...day.notes, inCaution: { ...ic, racesTotal, counted: races.length, races } } };
+}
+
 const byStartTime = (a, b) =>
   String(a.start_time ?? "99").localeCompare(String(b.start_time ?? "99")) ||
   a.venue_code - b.venue_code;

@@ -230,24 +230,32 @@ function NotesSection({ day }) {
   );
 }
 
-/** 注目レースは画面を開いた時刻で1回選ぶ（開いている間に入れ替えない）。選び方は featuredRowOf */
+/**
+ * 注目レースは画面を開いた時に1回選ぶ（開いている間に入れ替えない）。選び方は featuredRowOf。
+ * 当日は今の締切と中止が届いてから選ぶ。届くまでは朝の値で選んだカードを見せずに置いて高さを取り、届かなければ（取得の失敗）朝の値で選ぶ
+ */
 const zOfMakuri = (r) => computeZScore({ rate: r.metric_value, expected: r.metric_expected, n: r.sample_size });
 
 function GeneratedDigest({ view: rawView, t, isToday }) {
-  const [featured] = useState(() =>
-    featuredRowOf(rawView, { enabled: isInCautionEnabled(), nowHHMM: isToday ? getNowHHMMJST() : null, zOf: zOfMakuri }),
-  );
-  const view = { ...rawView, featured };
-  const { sections, day, nigashiList, nigashiCourse3 } = view;
-  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, error } = useDigestResultLines(view, isToday);
+  const pickFeatured = (fromDay) =>
+    featuredRowOf({ ...rawView, day: fromDay }, { enabled: isInCautionEnabled(), nowHHMM: isToday ? getNowHHMMJST() : null, zOf: zOfMakuri });
+  const [morningPick] = useState(() => pickFeatured(rawView.day));
+  const [picked, setPicked] = useState(isToday ? null : { row: morningPick });
+  const { sections, day, nigashiList, nigashiCourse3 } = rawView;
+  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, loaded, error } = useDigestResultLines({ ...rawView, featured: morningPick }, isToday);
+  if (picked === null && loaded) setPicked({ row: pickFeatured(liveDay) });
+  const featured = picked?.row ?? null;
   return (
     <>
       {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
 
       {featured && <FeaturedRaceCard row={featured} resultLine={resultLine("featured", featured)} />}
+      {picked === null && morningPick && (
+        <div style={{ visibility: "hidden" }} aria-hidden="true"><FeaturedRaceCard row={morningPick} resultLine={resultLine("featured", morningPick)} /></div>
+      )}
 
       {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
-      {isInCautionEnabled() && day && <TodayInCaution day={day} resultOf={cautionResult} confirmedOf={cautionConfirmed} />}
+      {isInCautionEnabled() && day && <TodayInCaution day={liveDay} resultOf={cautionResult} confirmedOf={cautionConfirmed} />}
 
       {/* 途中の広告は注意度の一覧を読み終えた後、選手の節の前の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
       <AdSlot placement="todayMid" />
