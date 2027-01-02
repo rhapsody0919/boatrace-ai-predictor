@@ -314,6 +314,32 @@ export function getSlitCourseBoard(cls, days) {
 // numeric の列は PostgREST の設定で文字列で来ることがあるので数に直す（空・数でない物は null）
 const toNumber = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
+/** この日の直前情報の取得の本体（控えを持たない。失敗は throw） */
+export async function fetchVenueDayConditions(venueCode, date) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { data: races } = await supabase
+    .from("races")
+    .select("race_id")
+    .eq("race_date", date)
+    .eq("venue_code", venueCode);
+  if (!races || races.length === 0) return [];
+  const rows = await fetchAllByIn(
+    "race_conditions",
+    "race_id, wind_direction, wind_speed, wave_height, weather_observed_at",
+    "race_id",
+    races.map((r) => r.race_id),
+  );
+  return rows
+    .map((r) => ({
+      raceNumber: Number(r.race_id.slice(-2)),
+      windDirection: r.wind_direction ?? null,
+      windSpeed: toNumber(r.wind_speed),
+      waveHeight: toNumber(r.wave_height),
+      observedAt: r.weather_observed_at ?? null,
+    }))
+    .sort((a, b) => a.raceNumber - b.raceNumber);
+}
+
 /**
  * 会場×日の直前情報の気象（race_conditions、1レース1行）。会場ページの「この日の水面傾向」の「今」の段と 1R〜12R の帯が使う
  * （会場の特徴のレーン、オーナー承認 2026-12-05）。最後の観測を選ぶのは src/pure/latestVenueCondition.js。
@@ -323,30 +349,7 @@ const toNumber = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? 
 export function getVenueDayConditions(venueCode, date) {
   return withCache(
     `venue-day-conditions-v1-${venueCode}-${date}`,
-    async () => {
-      if (!supabase) throw new Error("Supabase client not initialized");
-      const { data: races } = await supabase
-        .from("races")
-        .select("race_id")
-        .eq("race_date", date)
-        .eq("venue_code", venueCode);
-      if (!races || races.length === 0) return [];
-      const rows = await fetchAllByIn(
-        "race_conditions",
-        "race_id, wind_direction, wind_speed, wave_height, weather_observed_at",
-        "race_id",
-        races.map((r) => r.race_id),
-      );
-      return rows
-        .map((r) => ({
-          raceNumber: Number(r.race_id.slice(-2)),
-          windDirection: r.wind_direction ?? null,
-          windSpeed: toNumber(r.wind_speed),
-          waveHeight: toNumber(r.wave_height),
-          observedAt: r.weather_observed_at ?? null,
-        }))
-        .sort((a, b) => a.raceNumber - b.raceNumber);
-    },
+    () => fetchVenueDayConditions(venueCode, date),
     2 * 60 * 1000,
   );
 }
