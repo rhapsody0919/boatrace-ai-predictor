@@ -43,7 +43,8 @@ globalThis.fetch = async (input) => {
   }
   throw new Error(`想定外の通信: ${url}`);
 };
-const { default: handler } = await import("../../api/bot-page/today.js");
+const { default: handler, config } = await import("../../api/bot-page/today.js");
+assert.equal(config.maxDuration, 15, "読みを足しても関数の上限は15秒のまま（読みの時間切れは api/_lib で8秒・3秒）");
 
 async function open(reply) {
   racesReply = reply;
