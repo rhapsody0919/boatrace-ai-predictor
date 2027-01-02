@@ -23,9 +23,12 @@ const rows = {
 };
 let nulled = "";
 let everyEmpty = false;
+const urls = [];
 const reply = (input) => {
-  const table = /rest\/v1\/(\w+)/.exec(decodeURIComponent(String(input?.url ?? input)))?.[1];
+  const url = decodeURIComponent(String(input?.url ?? input));
+  const table = /rest\/v1\/(\w+)/.exec(url)?.[1];
   if (!table) return new Response("{}", { status: 404 });
+  urls.push(url);
   const body = table === nulled ? null : everyEmpty ? [] : (rows[table] ?? []);
   return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
 };
@@ -69,7 +72,28 @@ for (const [name, read, tables] of reads) {
   everyEmpty = true;
   expect(`${name}: 0件は失敗にしない`, await read().then(() => true, () => false));
 }
+// 読めた時の値と、読む範囲（会場・日付・列）は変えていない
+nulled = "";
 everyEmpty = false;
+const summary = await fetchVenueDaySummary(5, day);
+expect("この日の結果: 本数と逃げの率を数える", summary.raceCount === 1 && summary.payoutCount === 1 && summary.avgPayout === 900 && summary.nigeRate === 100);
+everyEmpty = true;
+expect("出目分布: 0件でも空の分布の形を返す", (await fetchOutcomeDistribution(5)) != null);
+const emptyError = await fetchVenueDaySummary(5, day).then((r) => r.raceCount === 0, () => false);
+expect("この日の結果: 0件は0本", emptyError);
+everyEmpty = false;
+nulled = "races";
+expect("この日の結果: 失敗の文に表の名前を出す", await fetchVenueDaySummary(5, day).then(() => false, (e) => e.message.includes("races")));
+nulled = "";
+urls.length = 0;
+await getTideStationDays("TK", day);
+await fetchSeriesOfDate(5, day);
+await getAiPicksDay(day, { venueCode: 5 });
+const asked = (table, part) => urls.some((u) => u.includes(`/${table}?`) && u.includes(part));
+expect("潮: その観測点を読む", asked("tide_station_daily", "station_code=eq.TK"));
+expect("節: 節の組み立てに要る列を読む", asked("race_series", "total_days,class_code,kind&"));
+expect("AI の見込み: その日の分を読む", asked("outer_alert_predictions", `race_date=eq.${day}`));
+expect("AI の見込み: レースは race_id で引く", asked("races", "race_id=in."));
 nulled = "exhibition_data";
 const picks = await venuePicksRead.load({ date: day, venueCode: 5 });
 expect("欠場の読みの本文が null なら、欠場なしにせず印を付ける", picks.absentFailed === true);
