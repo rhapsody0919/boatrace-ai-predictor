@@ -79,6 +79,10 @@ export function useSixBoatPeriod(analysisRaceId) {
  * 箱の中の思考アシストへの1行（BOA-832、2026-10-11 ユーザー選択）は ja・フラグありのとき。
  * 移っても表示の選択は残さない（上部の切り替えとは違う）。履歴に積むので戻るでレース詳細へ
  */
+// 次のコピーを始めるボタン。押したら前の「コピーしました」は消す（取っている間に残ると、新しい文が入ったと読める）
+const COPY_BUTTONS =
+  ".ai-copy-card, .ai-copy-btn-chip, .ai-copy-banner__bets-copy, .ai-copy-btn-inline, .ai-copy-banner__batch-btn, .ai-copy-result button:not([aria-expanded])";
+
 export function useAiCopyToast({ analysisRaceId, i18n, navigate }) {
   const { toast: aiCopyToast, showToast, hide: hideAiCopyToast } = useToast();
   const [notice, setNotice] = useState(null);
@@ -89,6 +93,7 @@ export function useAiCopyToast({ analysisRaceId, i18n, navigate }) {
     const remember = (e) => {
       const button = e.target.closest?.("button");
       if (button && !button.closest(".ai-copy-next")) openerRef.current = button;
+      if (button?.matches(COPY_BUTTONS)) setNotice(null);
     };
     document.addEventListener("click", remember, true);
     return () => document.removeEventListener("click", remember, true);
