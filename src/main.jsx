@@ -1,12 +1,15 @@
 import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { QueryClientProvider } from '@tanstack/react-query'
 import './styles/cssOrder.js'
 import './styles/design-tokens.css'
 import './index.css'
 import './styles/indicators.css'
 import { prepareUrlLocale } from './i18n'
 import AppRouter from './AppRouter.jsx'
+import { createAppQueryClient, refreshOnClearCache } from './config/queryClient.js'
+import { onClearCache } from './services/cacheQueries.js'
 import { dropArticleHead, prepareArticle, prerenderedArticleId } from './components/blog/prepareArticle.js'
 import { installOnePendingPush } from './components/onePendingPush.js'
 import { initTrackingIfConsented, recordFirstDay, recordMyArm, recordPerfTiming } from './utils/analytics'
@@ -39,11 +42,16 @@ if (snsCapture) {
   installOnePendingPush();
 
   const root = document.getElementById('root')
+  // 読みの控え（TanStack Query）はタブに1つ
+  const queryClient = createAppQueryClient()
+  refreshOnClearCache(queryClient, onClearCache)
   const app = (
     <StrictMode>
-      <BrowserRouter>
-        <AppRouter />
-      </BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <AppRouter />
+        </BrowserRouter>
+      </QueryClientProvider>
     </StrictMode>
   )
   const render = () => createRoot(root).render(app)
