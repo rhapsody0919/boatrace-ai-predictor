@@ -9,6 +9,7 @@ import { raceStageLabel } from "../../constants/raceStageConfig";
 import { meetRateHidden } from "../../pure/seriesPoints.js";
 import { EXCLUDED_LABEL_KEY, rankInBorder } from "./RaceMeetTabModel";
 import RaceMeetTabSparks from "./RaceMeetTabSparks";
+import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "./TermHintButton";
 import { rowsDateRange } from "../../pure/meetTrendRows.js";
 
@@ -213,6 +214,7 @@ function DetailBody({ m }) {
   const { t, records, meet, isCancelled } = m;
   if (records === undefined)
     return <p className="rmt-loading">{t("basicInfo.loading")}</p>;
+  if (records === null) return <InlineFetchError />;
   if (meet.length === 0)
     return (
       <p className="rmt-empty">

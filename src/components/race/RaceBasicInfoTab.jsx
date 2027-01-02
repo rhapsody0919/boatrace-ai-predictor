@@ -59,6 +59,7 @@ import {
   dayDistribution,
   withDayScale,
 } from "../../pure/dayEntrantStats.js";
+import InlineFetchError from "../InlineFetchError";
 import "./RaceBasicInfoTab.css";
 
 // 推移の線の下の段（選んだ艇の節ごとのモーター、レーン B の after B）の走。選ぶ艇は推移（BasicInfoTrend）と
@@ -197,14 +198,11 @@ function useBasicInfoSources({
   // 過去のレースを開いたとき、そのレース自身と後日の走がバー・得意会場・条件別に入り、
   // 結果を知った状態の数字になっていた。取得前（undefined）・失敗（null）はそのまま返す
   const recordsOf = (racerId) => {
-    const records = scopedStatsByRacer[racerId];
+    const records = failedRacers.has(racerId) ? null : scopedStatsByRacer[racerId];
     return Array.isArray(records)
       ? recordsBeforeRace(records, raceId)
       : records;
   };
-  // 推移は取得の失敗（null）を「記録が足りない」と分けて出す
-  const trendRecordsOf = (racerId) =>
-    failedRacers.has(racerId) ? null : recordsOf(racerId);
   // 「直近3ヶ月・直近1ヶ月」の起点もレースの日にそろえる（当日のレースは今日と同じ）
   const periodAnchor = raceId
     ? new Date(`${raceId.slice(0, 10)}T12:00:00+09:00`)
@@ -215,7 +213,7 @@ function useBasicInfoSources({
     selectedTrendRuns({
       trend,
       sortedPlayers,
-      recordsOf: trendRecordsOf,
+      recordsOf,
       expandedBoat,
     }),
   );
@@ -232,9 +230,9 @@ function useBasicInfoSources({
     accidentRangeLabel,
     retryAccident,
     scopedStatsByRacer,
+    failedRacers,
     currentMeetFlyingBoats,
     recordsOf,
-    trendRecordsOf,
     raceDate,
     periodAnchor,
     currentTermFrom,
@@ -297,6 +295,7 @@ function BasicInfoBarBlock({ row, shared }) {
           expandedView={expandedViewCtl.expandedView}
           setExpandedView={expandedViewCtl.setExpandedView}
           rawRecords={scopedStatsByRacer[player?.racerId]}
+          historyFailed={recordsOf(player?.racerId) === null}
           records={recordsOf(player?.racerId)}
           accident={accident}
           accidentFailed={src.accidentRecords === null}
@@ -447,6 +446,8 @@ function RaceBasicInfoTab({
         needsOwnAggregation={needsOwnAggregation}
         src={src}
       />
+      {/* 自社集計の棒は出走履歴から作る。取得の失敗を「データなし」だけにしない */}
+      {needsOwnAggregation && src.failedRacers.size > 0 && <InlineFetchError />}
       <NowBars values={values} shared={shared} scale={scale} src={src} />
 
       <TrendSection
@@ -477,7 +478,7 @@ function TrendSection({ filters, venueCode, sortedPlayers, ...rest }) {
         grade={grade}
         venueCode={venueCode}
         sortedPlayers={sortedPlayers}
-        recordsOf={src.trendRecordsOf}
+        recordsOf={src.recordsOf}
         selectedBoat={trendBoat ?? expandedBoat}
         onSelectBoat={setTrendBoat}
         winRate={winRateOf(src)}

@@ -25,6 +25,7 @@ export default function ExpandedPanel({
   setExpandedView,
   rawRecords,
   records,
+  historyFailed,
   accident,
   accidentFailed,
   accidentRangeLabel,
@@ -64,31 +65,38 @@ export default function ExpandedPanel({
         ))}
       </div>
 
-      {expandedView === "trend" && (
-        <TrendView records={rawRecords} raceId={raceId} boat={boat} />
-      )}
-      {expandedView === "venue" && (
-        <VenueRankingView
-          records={records}
-          metric={metric}
-          venueCode={venueCode}
-        />
-      )}
-      {expandedView === "conditions" && (
-        <ConditionsView
-          records={records}
-          raceId={raceId}
-          venueCode={venueCode}
-          metric={metric}
-          boat={boat}
-          racerId={player?.racerId}
-          needsOwnAggregation={needsOwnAggregation}
-          nowRow={nowRow}
-          periodStats={periodStats}
-          periodFailed={periodFailed}
-          onRetryPeriod={onRetryPeriod}
-          onSelectTop3={() => setMetric("top3Rate")}
-        />
+      {/* 出走履歴の取得に失敗した選手は「データがありません」を出さず、失敗と出す */}
+      {historyFailed ? (
+        <InlineFetchError />
+      ) : (
+        <>
+          {expandedView === "trend" && (
+            <TrendView records={rawRecords} raceId={raceId} boat={boat} />
+          )}
+          {expandedView === "venue" && (
+            <VenueRankingView
+              records={records}
+              metric={metric}
+              venueCode={venueCode}
+            />
+          )}
+          {expandedView === "conditions" && (
+            <ConditionsView
+              records={records}
+              raceId={raceId}
+              venueCode={venueCode}
+              metric={metric}
+              boat={boat}
+              racerId={player?.racerId}
+              needsOwnAggregation={needsOwnAggregation}
+              nowRow={nowRow}
+              periodStats={periodStats}
+              periodFailed={periodFailed}
+              onRetryPeriod={onRetryPeriod}
+              onSelectTop3={() => setMetric("top3Rate")}
+            />
+          )}
+        </>
       )}
     </div>
   );
