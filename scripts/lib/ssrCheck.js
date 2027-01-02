@@ -51,7 +51,7 @@ function prepare() {
 }
 const newRunner = (vite) => createServerModuleRunner(vite.environments.ssr, { hmr: false });
 const firstLine = (error) => String(error?.message ?? error).split("\n")[0].slice(0, 160);
-const locate = (error) => /\/(src\/[^\s():?]+)[^\s()]*?:(\d+):\d+/.exec(error?.stack ?? "")?.slice(1).join(":") ?? null;
+const locate = (error) => String(error?.stack ?? "").split("\n").filter((line) => !line.includes("node_modules")).map((line) => /\/(src\/[^\s():?]+)[^\s()]*?:(\d+):\d+/.exec(line)).find(Boolean)?.slice(1).join(":") ?? /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(error?.stack ?? "")?.[1] ?? null;
 const framesOf = (stack) => [...String(stack ?? "").matchAll(/at (\w+) \([^)\n]*?\/(src\/[^:?)]+)/g)].slice(0, 3).map(([, name, file]) => `${name}(${file})`);
 const uniqueBy = (list, key) => [...new Map(list.map((item) => [key(item), item])).values()];
 
