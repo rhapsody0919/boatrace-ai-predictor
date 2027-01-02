@@ -908,7 +908,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/analogyService.js` | アナロジー・ファインダー（BOA-271）のデータ取得。 | getAnalogyContribution, getRaceSt30, getAnalogyFacts, getAnalogyLayer, getAnalogySimilar ほか2件 |
 | `src/services/bundleQueries.js` | — | openRaceBundle, bundleFetch, closeRaceBundle |
 | `src/services/cacheQueries.js` | — | abandonRequest, withCache, clearCache, setRequestScope, inflightFor ほか2件 |
-| `src/services/core.js` | — | chunkArray, fetchAllByIn, isPastRace, fetchVenueWinRateMap, isPermissionDeniedError ほか3件 |
+| `src/services/core.js` | — | chunkArray, fetchAllByIn, isPastRace, fetchVenueWinRates, fetchVenueWinRateMap ほか4件 |
 | `src/services/currentMeetEntries.js` | 選手の今節の走（同じ会場・同じモーター）を特定する取得（BOA-861）。 | fetchCurrentMeetRaceEntries |
 | `src/services/fetchAllPages.js` | .range() のページを、短いページが返るまで読み続けて全件を返す（BOA-1051）。 | fetchAllPages, fetchAllInChunks |
 | `src/services/liveOddsService.js` | オッズのライブ取得（BOA-487）。/api/odds/live を呼ぶ。 | fetchLiveOdds, LIVE_PAGE_OF_BET_TYPE, LiveOddsError |
@@ -930,7 +930,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/mycroftService.js` | マイクロフト予想 データ取得サービス | venueName, getMycroftModelInfo, getMycroftPredictions |
 | `src/services/poirotService.js` | — | getPoirotPredictions |
 | `src/services/predictionQueries.js` | — | buildFetchFailedPredictions, buildRaceResult, generateReasoning, VENUE_NAMES |
-| `src/services/predictionQueries2.js` | — | getPredictions |
+| `src/services/predictionQueries2.js` | — | fetchPredictions, getPredictions |
 | `src/services/predictionQueries3.js` | — | getAccuracy, getUnifiedModelAccuracy |
 | `src/services/predictionQueries4.js` | — | getUnifiedVolatilityAccuracy, getInCautionAccuracy, getUnifiedTrifectaReference |
 | `src/services/predictionQueries5.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の取得。docs/design/outer-boats-alert/plan.md §5。 | fetchAbsentRows, finishMapOf, getOuterAlertDay, getOuterAlertBoatsDay, getAiPicksDay ほか6件 |
@@ -938,7 +938,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/raceQueries.js` | — | raceOddsCacheTtl, getRaceWinnerCourses, abandonRaceEntryOfficialRatesBreakdown, getRaceEntryOfficialRatesBreakdown, getRaceRacerFormBreakdown ほか2件 |
 | `src/services/raceQueries2.js` | — | getRaceExhibitionTimeBreakdown, getRaceEntryWeights, getRaceExhibitionBasics, getRaceRacerStats, getRaceOfficialAvgSt ほか1件 |
 | `src/services/raceQueries3.js` | — | getRaceFinalOdds, getRaceEntriesDetail, getRaceResultSummary, getRaceRacerBoatReturnRate, getRaceTechniqueProfileBreakdown |
-| `src/services/raceQueries4.js` | — | getRaceStartTimings, getRacePitReport, getRaceOriginalExhibition, getRaceEntryRacers, getRaceEntryLabelFacts ほか1件 |
+| `src/services/raceQueries4.js` | — | getRaceStartTimings, getRacePitReport, getRaceOriginalExhibition, getRaceEntryRacers, getRaceEntryLabelFacts ほか2件 |
 | `src/services/racerQueries.js` | — | getRacerLatestRow, getRacerFormTrend, getRacerFormSummary, getRacerTechniqueProfile, getRacerAggregatedStats ほか5件 |
 | `src/services/racerQueries10.js` | — | getExhibitionReliabilityRuns |
 | `src/services/racerQueries11.js` | — | getAllRacersPeriodStatsForRank, getAllRacersTermStatsForRank, RANK_PERIOD_COLUMNS, RANK_TERM_COLUMNS |
@@ -973,4 +973,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 924 ファイル / export 4881 件。
+対象 924 ファイル / export 4884 件。
