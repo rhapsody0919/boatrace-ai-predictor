@@ -7,7 +7,12 @@
  */
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { nodeSrcSpecifiers } from "./e2eSelect.js";
+import {
+  changedLocaleKeys,
+  cssChange,
+  cssClasses,
+  nodeSrcSpecifiers,
+} from "./e2eSelect.js";
 import {
   codeFiles,
   fsIo,
@@ -45,6 +50,38 @@ function resolveFromSpec(root, specAbs, specifier, io) {
 }
 
 /**
+ * 差分の中身から作る材料: 足したファイル・訳の変えたキー・CSS の変えた規則
+ * @param {string[]} changed
+ * @param {{ base: (file: string) => string | null, head: (file: string) => string | null }} read 無いファイルは null
+ */
+export function gatherDiffInputs(changed, read) {
+  const added = [];
+  const localeKeys = {};
+  const cssChanges = {};
+  for (const file of changed) {
+    const [before, after] = [read.base(file), read.head(file)];
+    if (before === null && after !== null) added.push(file);
+    if (/^src\/locales\/.+\.json$/.test(file))
+      localeKeys[file] = changedLocaleKeys(before, after);
+    if (/^src\/.+\.css$/.test(file))
+      cssChanges[file] = cssChange(before, after);
+  }
+  return { added, localeKeys, cssChanges };
+}
+
+/** src の CSS から、クラス → それをセレクタに持つファイル */
+function cssOwnersOf(root) {
+  const owners = {};
+  for (const f of readdirSync(path.join(root, "src"), { recursive: true })) {
+    const file = `src/${String(f).split(path.sep).join("/")}`;
+    if (!file.endsWith(".css")) continue;
+    for (const c of cssClasses(fsIo.read(path.join(root, file))))
+      (owners[c] ??= []).push(file);
+  }
+  return owners;
+}
+
+/**
  * @param {string} root 作業の木の根（絶対パス）
  * @param {{ io?: import("./relativeImportGraph.js").GraphIo, specs?: string[], srcFiles?: string[] }} [options]
  *   specs・srcFiles を渡せば木を歩かない（試験で作った木を渡すため。srcFiles は絶対パス）
@@ -73,5 +110,6 @@ export function gatherSelectInputs(root, { io = fsIo, specs, srcFiles } = {}) {
       (importers[key] ??= []).push(from);
     }
   }
-  return { specFiles, nodeImports, importers, mustRun: MUST_RUN };
+  const cssOwners = srcFiles ? {} : cssOwnersOf(root);
+  return { specFiles, nodeImports, importers, cssOwners, mustRun: MUST_RUN };
 }

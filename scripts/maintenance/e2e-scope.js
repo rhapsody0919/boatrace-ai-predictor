@@ -132,7 +132,8 @@ function argOf(name) {
 async function shadowSelect(files, mapPath, libDir, base = "HEAD^1") {
   const lib = (name) => import(pathToFileURL(path.join(libDir, name)).href);
   const { selectE2eSpecs } = await lib("e2eSelect.js");
-  const { gatherSelectInputs } = await lib("e2eSelectInputs.js");
+  const { gatherSelectInputs, gatherDiffInputs } =
+    await lib("e2eSelectInputs.js");
   const map = JSON.parse(readFileSync(mapPath, "utf8"));
   const changedSinceMap = execFileSync(
     "git",
@@ -145,12 +146,27 @@ async function shadowSelect(files, mapPath, libDir, base = "HEAD^1") {
     .split("\n")
     .filter(Boolean);
   const changed = [...new Set(files.map((f) => f.trim()).filter(Boolean))];
+  const show = (rev) => (file) => {
+    try {
+      return execFileSync("git", ["show", `${rev}:${file}`], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        maxBuffer: 64 * 1024 * 1024,
+      });
+    } catch (error) {
+      // その版に無いファイル（足した・消した）。ほかの失敗は投げて影の判定ごと full にする
+      if (/does not exist|exists on disk, but not/.test(error.stderr))
+        return null;
+      throw error;
+    }
+  };
   return selectE2eSpecs({
     changed,
     map,
     now: Date.now(),
     changedSinceMap,
     ...gatherSelectInputs(process.cwd()),
+    ...gatherDiffInputs(changed, { base: show(base), head: show("HEAD") }),
   });
 }
 
