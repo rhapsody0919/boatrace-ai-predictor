@@ -20,6 +20,7 @@ import "./BlogPost.css";
 import { errorMessageOf } from "../utils/errorMessage.js";
 import ArticlePlain from "../components/blog/ArticlePlain";
 import { loadBlogCharts } from "../utils/blogChartLoader.js";
+import { getArticleInitialData } from "../components/blog/articleInitialData.js";
 import { stripBlogLeadingH1 } from "../utils/blogLeadingH1.js";
 import { plainArticle } from "../pure/articleHeadings.js";
 import {
@@ -184,6 +185,17 @@ function useBlogMarkdownLoader({
       return;
     }
 
+    // 描く前にそろえた材料がある記事は取り直さない（読み込み中へ戻さない）
+    const initial = getArticleInitialData(mdPath);
+    if (initial) {
+      setError(null);
+      setCharts(initial.charts);
+      setRenderBody(() => initial.renderBody);
+      setContent(initial.content);
+      setLoading(false);
+      return;
+    }
+
     // 記事を移ったら、前の記事の本文を出したままにしない。前の記事の取得が後から返っても捨てる
     let cancelled = false;
     setLoading(true);
@@ -323,16 +335,6 @@ function PostBody({
 export default function BlogPost() {
   const { id } = useParams();
   const { pathname } = useLocation();
-  const [content, setContent] = useState("");
-  // 記事の図の JSON（src ごと）。本文と同じ時点でそろえる（src/utils/blogChartLoader.js）
-  const [charts, setCharts] = useState(() => new Map());
-  // 本文の描画の関数。塊が取れない時は null
-  const [renderBody, setRenderBody] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [readProgress, setReadProgress] = useState(0);
-  const [showBackToTop, setShowBackToTop] = useState(false);
-
   const { lng } = parseLangFromPath(pathname);
   const isTranslated = lng !== "ja" && isBlogLangAvailable(id, lng);
   const t = UI_TEXT[isTranslated ? lng : "ja"];
@@ -343,6 +345,18 @@ export default function BlogPost() {
     lng,
     isTranslated,
   );
+
+  // build の時の描画と、その HTML を引き継ぐ最初の描画だけ値がある（src/components/blog/articleInitialData.js）
+  const initial = getArticleInitialData(mdPath);
+  const [content, setContent] = useState(initial?.content ?? "");
+  // 記事の図の JSON（src ごと）。本文と同じ時点でそろえる（src/utils/blogChartLoader.js）
+  const [charts, setCharts] = useState(() => initial?.charts ?? new Map());
+  // 本文の描画の関数。塊が取れない時は null
+  const [renderBody, setRenderBody] = useState(() => initial?.renderBody ?? null);
+  const [loading, setLoading] = useState(!initial);
+  const [error, setError] = useState(null);
+  const [readProgress, setReadProgress] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   // noindex は、記事の id が一覧に無いときと、検索から外した記事（読み込み・取得の失敗では出さない）
   useRobotsMeta(!basePost || Boolean(blogSearchExclusion(id)));
