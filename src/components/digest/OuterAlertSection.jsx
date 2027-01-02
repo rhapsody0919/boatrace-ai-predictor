@@ -135,10 +135,11 @@ function mergeLive(live, compact, { items, entries, finish }) {
 }
 
 /** 件数と締切前の内訳。展示後に付いた艇を一覧に混ぜた時（mergedMorning が朝の件数）は内訳も添える */
-function CountLine({ items, open, openByBoat, live, mergedMorning }) {
+function CountLine({ items, open, openByBoat, live, mergedMorning, unremoved = false }) {
   const merged = mergedMorning !== null;
   const dropped = items.filter((it) => live?.on.get(alertKey(it.race_id, it.boat)) === false).length;
   return (
+    <>
     <p className="outer-alert__count">
       <b>{merged ? "アラート" : countHead(live)} {items.length}件</b>
       {merged && <span>（朝 {mergedMorning}・展示後に付いた {items.length - mergedMorning}）</span>}
@@ -149,14 +150,16 @@ function CountLine({ items, open, openByBoat, live, mergedMorning }) {
           : "今日の分はすべて締切を過ぎました"}
       </span>
     </p>
+    {unremoved && <p className="outer-alert__live-source">欠場の艇を外せていません</p>}
+    </>
   );
 }
 
 /** 締切前がある（upcoming）か、全部の締切の後（closed）。全部の後は、トップにも今日の確定分（結果つき）を出す */
-function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold, live, mergedMorning = null }) {
+function AlertBody({ phase, items, open, closed, openByBoat, done, entries, finish, compact, fold, live, mergedMorning = null, unremoved = false }) {
   return (
     <>
-      <CountLine {...{ items, open, openByBoat, live, mergedMorning }} />
+      <CountLine {...{ items, open, openByBoat, live, mergedMorning, unremoved }} />
       {/* 締切の後の成績は、畳んでいても見せる */}
       {!fold.open && phase === "closed" && done.n > 0 && <p className="outer-alert__lead">確定 {done.n}件中{done.hit}件が3着内</p>}
       <MobileFold fold={fold} name="外枠が絡みやすいレース" label={phase === "closed" ? "結果を見る" : `締切の近い${Math.min(TOP_OPEN, open.length)}件を見る`} next={withName(open[0], entries, live)}>
@@ -236,10 +239,10 @@ function TodayCard({ compact, mobile = false, dropped, absentFailed = false, ...
       {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
       {phase === "none" && <NoneBody live={live} dropped={dropped?.total ?? 0} compact={compact} />}
       {(phase === "upcoming" || phase === "closed") && (
-        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} />
+        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} unremoved={absentFailed === "noted"} />
       )}
       <LiveSection {...{ live, compact, phase }} />
-      {phase !== "notReady" && <OuterAlertDroppedNote dropped={dropped} failed={absentFailed} />}
+      {phase !== "notReady" && <OuterAlertDroppedNote dropped={dropped} failed={absentFailed === true} />}
       <NotBuy live={compact ? null : live} phase={phase} />
     </section>
   );
@@ -393,8 +396,8 @@ function TodayAiPicks({ data, compact, mobile }) {
 export default function OuterAlertSection({ compact = false }) {
   const alerts = useTodayAlerts();
   const picks = usePicksDay();
-  // 同じ欠場の読みの失敗は、上の AI予想の節に書いた時は繰り返さない
-  const data = picks.absentFailed ? { ...alerts, absentFailed: false } : alerts;
+  // 同じ欠場の読みの失敗は、上の AI予想の節に書いた時は繰り返さず、アラートの件数の下に短く書く
+  const data = picks.absentFailed ? { ...alerts, absentFailed: alerts.absentFailed && "noted" } : alerts;
   const wide = useMinWidth(1200);
   const mobile = compact && !wide; // 畳むのはトップのスマホだけ
   // 2枚（アラート・新人）と断りは、AI予想の取得が済んでから出す。先に出すと、後から入るAI予想の節に押し下げられる（トップの CLS）

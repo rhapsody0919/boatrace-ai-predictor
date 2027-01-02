@@ -30,7 +30,9 @@ test("/today: 欠場の情報の取得に失敗しても一覧は残し、失敗
   await serve(page, { live: false });
   await page.route("**/rest/v1/exhibition_data*", (route) => route.fulfill({ status: 500, json: { message: "boom" } }));
   await page.goto("/today");
-  await expect(today(page)).toContainText("欠場の情報を読み込めませんでした", { timeout: 30000 });
+  // 失敗の文は上の AI予想の節に1回。アラートの節には、外せていないことを短く書く
+  await expect(today(page)).toContainText("欠場の艇を外せていません", { timeout: 30000 });
+  await expect(page.getByText("欠場の情報を読み込めませんでした")).toHaveCount(1);
   await expect(today(page).locator(".outer-alert__row")).toHaveCount(1);
 });
 

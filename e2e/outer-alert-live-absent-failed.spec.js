@@ -35,8 +35,9 @@ test("/today: 直前情報が読めない時は、1回だけ書いて一覧は�
   await failExhibition(page);
   await page.goto("/today?outer_live=1");
   const today = page.getByTestId("outer-alert-today");
-  await expect(today).toContainText(MESSAGE, { timeout: 40000 });
+  // 失敗の文は上の AI予想の節に1回。アラートの節には、外せていないことを短く書く
+  await expect(today).toContainText("欠場の艇を外せていません", { timeout: 40000 });
   await expect(today).toContainText("展示後のアラートを読み込めませんでした");
-  await expect(today.getByText(MESSAGE)).toHaveCount(1);
+  await expect(page.getByText(MESSAGE)).toHaveCount(1);
   await expect(today.locator(".outer-alert__row")).toHaveCount(1);
 });

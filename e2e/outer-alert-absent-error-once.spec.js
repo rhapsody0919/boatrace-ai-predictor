@@ -12,4 +12,13 @@ test("/today: 欠場の情報の読みの失敗は、1回だけ出す", async ({
   await expect(page.getByTestId("outer-alert-today").locator(".outer-alert__row")).toHaveCount(1, { timeout: 30000 });
   await expect(page.getByTestId("ai-picks").getByTestId("ai-picks-row")).toHaveCount(1, { timeout: 30000 });
   await expect(page.getByText("欠場の情報を読み込めませんでした")).toHaveCount(1);
+  await expect(page.getByTestId("outer-alert-today")).toContainText("欠場の艇を外せていません");
+});
+
+test("/today: 欠場の情報が読めた時は、外せていないと書かない", async ({ page }) => {
+  await serve(page, { live: false });
+  await page.goto("/today");
+  await expect(page.getByTestId("outer-alert-today").locator(".outer-alert__row")).toHaveCount(1, { timeout: 30000 });
+  await expect(page.getByTestId("ai-picks").getByTestId("ai-picks-row")).toHaveCount(1, { timeout: 30000 });
+  await expect(page.getByText("欠場の艇を外せていません")).toHaveCount(0);
 });
