@@ -171,6 +171,23 @@ function transformEdgeResponse(edgeData, date, venueWinRateMap = {}) {
   };
 }
 
+// フォールバック: Edge API と同じ RPC を Supabase へ直接呼び、同じ transformEdgeResponse で整形する。
+// 以前は別実装のネストクエリで、RPCとの二重実装が乖離し、片方にだけ項目が入る不具合が
+// 繰り返された（BOA-304・BOA-254・BOA-114）。経路が違っても、出力は1つの実装から作る（BOA-355）
+async function fetchPredictionsByRpc(date, light) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const rpcName = light
+    ? "get_predictions_by_date_light"
+    : "get_predictions_by_date";
+  const { data: rpcData } = await supabase.rpc(rpcName, {
+    target_date: date,
+  });
+  // この関数は0件の日も {date, …, races: []} を返す（docs/db-migration/157_rpc_in_caution.sql）。races が無いのは
+  // 本文が null の 5xx 等の失敗で、「0件」にすると開催なしに化ける
+  if (!Array.isArray(rpcData?.races)) throw new Error("予想の直の RPC の応答に races が無い");
+  return rpcData;
+}
+
 /**
  * 予測データを取得（predictions/YYYY-MM-DD.json形式で返す）
  * Phase 2: Edge API経由でCDNキャッシュを活用
@@ -223,20 +240,7 @@ export async function fetchPredictions(date, { light = false } = {}) {
   // DB が原因の失敗。下の直の RPC は弱った DB に同じ読みを重ねるので呼ばない（ADR-0116 決定4）
   if (upstreamFailure) throw new Error(`/api/predictions が ${upstreamFailure.status} を返した`);
 
-  // フォールバック: Edge API と同じ RPC を Supabase へ直接呼び、同じ transformEdgeResponse で整形する。
-  // 以前は別実装のネストクエリで、RPCとの二重実装が乖離し、片方にだけ項目が入る不具合が
-  // 繰り返された（BOA-304・BOA-254・BOA-114）。経路が違っても、出力は1つの実装から作る（BOA-355）
-  if (!supabase) throw new Error("Supabase client not initialized");
-  const rpcName = light
-    ? "get_predictions_by_date_light"
-    : "get_predictions_by_date";
-  const { data: rpcData } = await supabase.rpc(rpcName, {
-    target_date: date,
-  });
-  // この関数は0件の日も {date, …, races: []} を返す（docs/db-migration/157_rpc_in_caution.sql）。races が無いのは
-  // 本文が null の 5xx 等の失敗で、「0件」にすると開催なしに化ける
-  if (!Array.isArray(rpcData?.races)) throw new Error("予想の直の RPC の応答に races が無い");
-  return shape(rpcData);
+  return shape(await fetchPredictionsByRpc(date, light));
 }
 
 export function getPredictions(date, { light = false } = {}) {
