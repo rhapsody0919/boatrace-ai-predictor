@@ -23,6 +23,7 @@ import { FETCH_FAILED_ERROR } from "../hooks/useDatePredictions";
 import { formatDate } from "../utils/formatters";
 import { isRaceCancelled } from "../utils/raceCancellation";
 import { getDeadlineDate } from "../utils/raceDeadlineStatus";
+import { useHydrated } from "../hooks/useHydrated";
 import { holdScrollPosition } from "./VenueRaceListPageScroll";
 
 // 次のレースの直上（または最上部）に置く会場カード。この日の水面傾向だけ（会場ページ用の4段、オーナー承認 2026-12-05。
@@ -249,7 +250,12 @@ const isLabelsPending = (race, now) =>
   getDeadlineDate(race.id, race.startTime)?.getTime() - now > LABELS_LEAD_MS;
 
 // 開いた時点で決めて固定する。読んでいる途中で消すと、下の一覧が上へ動く
-function OfficialLabelsTiming({ venueRaces }) {
+export function OfficialLabelsTiming({ venueRaces }) {
+  // 端末の今で決まるので、サーバーと hydrate の1回目では描かない
+  return useHydrated() ? <LabelsTimingNote venueRaces={venueRaces} /> : null;
+}
+
+function LabelsTimingNote({ venueRaces }) {
   const { t } = useTranslation();
   const [show] = useState(() => venueRaces.some((race) => isLabelsPending(race, Date.now())));
   if (!show) return null;
