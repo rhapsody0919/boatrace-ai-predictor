@@ -1,0 +1,68 @@
+{
+ "schema": "content-pr-manifest/v1",
+ "id": "stadium-strategy-guide",
+ "kind": "revision",
+ "ticket": "stadium-guide-water-type-2027-01-02",
+ "paths": [
+  "public/blog/stadium-strategy-guide.md",
+  "public/blog/stadium-strategy-guide-en.md",
+  "public/blog/stadium-strategy-guide-ko.md",
+  "public/blog/stadium-strategy-guide-zh-tw.md"
+ ],
+ "files": {
+  "public/blog/stadium-strategy-guide.md": "92956936bba26a12b16eddf82bc4d2e6af50235bce8c59992cdc0edd434506b9",
+  "public/blog/stadium-strategy-guide-en.md": "58f3cc72bda543bd39afbe60bc96630e32263d0f5ba07e5e41444b7e18303d2e",
+  "public/blog/stadium-strategy-guide-ko.md": "d0526b7562285c11609d4d1a32754d89ebcf38f8cf7e371e111c287db364a0a1",
+  "public/blog/stadium-strategy-guide-zh-tw.md": "828cd1f5648e5d151d3f3d6ceb7d7b38e651b9fcbf9a40d88f2971018788eade"
+ },
+ "content_sha256": "342179da1f5e14656396fe0b2166f0b71f1af2bd27b224abea0aab9b4b3fb3b0",
+ "content_at": "2027-01-02T09:00:29+09:00",
+ "judgement_words": [],
+ "reviews": [
+  {
+   "role": "content-qa",
+   "agent": "content-qa",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "342179da1f5e14656396fe0b2166f0b71f1af2bd27b224abea0aab9b4b3fb3b0",
+   "model": "sonnet",
+   "at": "2027-01-02T09:01:52+09:00"
+  },
+  {
+   "role": "wording-editor",
+   "agent": "wording-editor",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "342179da1f5e14656396fe0b2166f0b71f1af2bd27b224abea0aab9b4b3fb3b0",
+   "model": "sonnet",
+   "at": "2027-01-02T09:01:52+09:00"
+  },
+  {
+   "role": "fan",
+   "agent": "boatrace-fan-reviewer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "342179da1f5e14656396fe0b2166f0b71f1af2bd27b224abea0aab9b4b3fb3b0",
+   "model": "opus",
+   "at": "2027-01-02T09:01:52+09:00"
+  },
+  {
+   "role": "seo-marketer",
+   "agent": "seo-marketer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "342179da1f5e14656396fe0b2166f0b71f1af2bd27b224abea0aab9b4b3fb3b0",
+   "model": "sonnet",
+   "at": "2027-01-02T09:01:52+09:00"
+  }
+ ],
+ "author": {
+  "model": "claude-sonnet-5-6",
+  "lane": "claude-code-subagent"
+ },
+ "created_at": "2027-01-02T09:01:52+09:00"
+}
