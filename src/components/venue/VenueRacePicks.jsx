@@ -1,11 +1,13 @@
 // 会場ページの各レースの「AI の1着の見込み」（艇番の順の6マス）。承認: docs/design/venue-ai-picks/mock/（オーナー 2026-12-20）。
 // 形・材料・丸めは トップと /today の「今日の AI予想」（src/pure/todayAiPicks.js）と同じ。出す位置は出走表の下。
 // 終わったレースにも朝の見込みを残す（枠・太字は付けない＝当たり外れの印にしない）。精度・回収率・的中率は言わない。
-// 中止・欠場・見込みが無いレースは、画面より下なら何も出さない。画面の中か上なら高さを保って1文を出す（縮むと CLS になる）。ボット向け HTML には載せない（オーナー 2026-12-20）
+// 中止・欠場・見込みが無いレースは、画面より下なら何も出さない。画面の中か上なら高さを保って1文を出す（縮むと CLS になる）。
+// 会場の最初の HTML には実際の値を出すと決まった（オーナー 2026-12-21、docs/design/raw-html-body/design.md の0章・§12.1）。値が無いサーバーの描画では、仮の数字と読み込みの文を出さず高さだけ取る
 // i18n-allow-file: 新しい節は ja だけ（言語版の会場ページでは出さない。AGENTS.md「新しいページは ja 専用」）
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useHydrated } from "../../hooks/useHydrated";
 import BoatBadge from "../race/BoatBadge";
 import TermHintButton from "../race/TermHintButton";
 import InlineFetchError from "../InlineFetchError";
@@ -120,15 +122,18 @@ function Body({ it, href, finished, isFirst, ghost = false }) {
 }
 
 const GHOST = { pcts: [17, 17, 17, 17, 16, 16], shown: ["17", "17", "17", "17", "16", "16"], fav: 1 };
+// サーバーと hydrate の1回目の写し。字だけを読む機械に仮の数字が数字として読めないよう、値は空にする
+const BLANK = { ...GHOST, shown: ["", "", "", "", "", ""] };
 const SAME_CELL = { gridArea: "1 / 1" };
 
 // 見込みが着いた後の欄と同じ高さの枠。見えない写しを敷き、その上に文を置く（高さを画面の幅ごとの数で持たない）。
 // 断りが付くのは会場でいちばん若い見込みのレースで、読み込み中は分からないので 1R と見なす
 function Frame({ href, isFirst, busy = false, children }) {
+  const hydrated = useHydrated();
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)" }} aria-busy={busy || undefined}>
       <div style={{ ...SAME_CELL, visibility: "hidden" }} aria-hidden="true">
-        <Body it={GHOST} href={href} finished isFirst={isFirst} ghost />
+        <Body it={hydrated ? GHOST : BLANK} href={href} finished isFirst={isFirst} ghost />
       </div>
       {children && <div style={{ ...SAME_CELL, alignSelf: "center", textAlign: "center" }}>{children}</div>}
     </div>
@@ -139,6 +144,7 @@ function Frame({ href, isFirst, busy = false, children }) {
 function JaVenueRacePicks({ raceId, raceHref, finished }) {
   const boxRef = useRef(null);
   const state = usePick(raceId, boxRef);
+  const hydrated = useHydrated();
   const href = `${raceHref}?tab=aiPrediction`; // raceHref は言語の接頭辞つき（VenueRaceBlock が localize 済み）
   const none = state.status === "ok" && !state.pick;
   if (none && !state.keep) return null;
@@ -147,7 +153,7 @@ function JaVenueRacePicks({ raceId, raceHref, finished }) {
     <section ref={boxRef} className="venue-picks" data-testid={none ? "venue-race-picks-none" : "venue-race-picks"} aria-label="AI の1着の見込み">
       {state.status === "loading" && (
         <Frame href={href} isFirst={isFirstRace} busy>
-          <p className="venue-picks__note">AI の1着の見込みを読み込み中…</p>
+          {hydrated && <p className="venue-picks__note">AI の1着の見込みを読み込み中…</p>}
         </Frame>
       )}
       {state.status === "error" && (
