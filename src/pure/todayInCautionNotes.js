@@ -102,7 +102,7 @@ export function readInCautionNotes(notes) {
 /**
  * 朝に写した注意度の行へ、後で変わった締切と中止を当てる（/today の当日だけ）。段・割合は朝の値のまま。
  * 中止のレースは一覧・会場の数・「何レース中何レース」の両方から外す（トップの TodaysVolatilityHighlights と同じ）。
- * 注意度の無いレースの中止はこの行からは分からないので、racesTotal に残る。欄が無い・形が不正な日は day をそのまま返す
+ * 外した件数は cancelled に残す（画面が1行で断る）。注意度の無いレースの中止はこの行からは分からないので、racesTotal に残る。欄が無い・形が不正な日は day をそのまま返す
  * @template {{notes?: unknown}|null} D
  * @param {D} day morning_digest_days の行
  * @param {{startTimes: Map<string, string>, cancelledRaceIds: Set<string>}} live 今の races の締切（無いレースは朝の値）と中止
@@ -119,8 +119,8 @@ export function withLiveRaces(day, { startTimes, cancelledRaceIds }) {
   const races = ic.races
     .filter((r) => !cancelledRaceIds.has(r.race_id))
     .map((r) => ({ ...r, start_time: startTimes.get(r.race_id) ?? r.start_time }));
-  const racesTotal = ic.racesTotal - (ic.races.length - races.length);
-  return { ...day, notes: { ...day.notes, inCaution: { ...ic, racesTotal, counted: races.length, races } } };
+  const cancelled = ic.races.length - races.length;
+  return { ...day, notes: { ...day.notes, inCaution: { ...ic, cancelled, racesTotal: ic.racesTotal - cancelled, counted: races.length, races } } };
 }
 
 const byStartTime = (a, b) =>
