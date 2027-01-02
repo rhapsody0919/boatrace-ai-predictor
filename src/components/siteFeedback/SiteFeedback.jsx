@@ -216,6 +216,16 @@ export default function SiteFeedback() {
           <span className="site-fb-btn-label">{t("siteFeedback.open")}</span>
         </button>
       )}
+      {/* スマホ幅のレース詳細だけ CSS が出す、本文の末尾の入口（浮かせると右端の数字に重なる） */}
+      <button
+        type="button"
+        className="site-fb-inline"
+        data-testid="site-feedback-inline"
+        aria-haspopup="dialog"
+        onClick={(e) => openPanel(e.currentTarget)}
+      >
+        {t("siteFeedback.footer")}
+      </button>
       {open && <SiteFeedbackPanel form={form} onClose={closePanel} />}
     </div>,
     document.body,

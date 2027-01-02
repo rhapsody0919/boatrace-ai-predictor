@@ -1,30 +1,68 @@
 import { test, expect } from "./fixtures.js";
 import { RACE_PATH, button } from "./site-feedback-helpers.js";
 
-// レース詳細のスマホ幅でも、ご意見の入口は文字つきで、AI用にコピーの欄の文字に被らない。
-// 丸い吹き出しの絵だけだと AI の入口と取り違えられた。訳の長い言語でも細い札のまま
+// レース詳細のスマホ幅では、ご意見の入口が右端の数字に一度も重ならない（「378.6」が「378」に見えた）。
+// 丸い吹き出しの絵だけの浮くボタンは AI の入口と取り違えられたので置かず、ページ末尾の文字のボタンにする
 test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
 
-for (const [prefix, label] of [["", "ご意見"], ["/en", "Feedback"], ["/zh-TW", "意見"], ["/ko", "의견"]]) {
-  test(`${prefix || "/ja"}: レース詳細の札は「${label}」の文字つきで、幅24px・下部ナビの上`, async ({ page }) => {
-    await page.goto(`${prefix}${RACE_PATH}`);
-    const nav = page.locator(".race-bottom-nav");
-    await expect(nav).toBeVisible({ timeout: 25000 });
-    await expect(button(page)).toHaveText(label);
-    // 落ちたときに理由（読み進めて隠れた・表示なし・大きさ0）が読めるように、状態ごと待つ
-    await expect
-      .poll(() =>
-        button(page).evaluate((b) => {
-          const label = b.querySelector(".site-fb-btn-label");
-          const { visibility, display } = getComputedStyle(b);
-          return { visibility, display, className: b.className, scrollY: window.scrollY, labelBox: label.getBoundingClientRect().width > 0 };
-        }),
-      )
-      .toMatchObject({ visibility: "visible", labelBox: true });
-    await expect(button(page).locator(".site-fb-btn-label")).toBeVisible();
-    await expect.poll(async () => (await button(page).boundingBox()).width).toBeLessThanOrEqual(24);
-    const [b, n] = [await button(page).boundingBox(), await nav.boundingBox()];
-    expect(b.y + b.height).toBeLessThanOrEqual(n.y);
-    expect(b.height).toBeLessThanOrEqual(140); // 目安（根拠なし。縦書きの札が画面を縦に占めない）
+const inline = (page) => page.getByTestId("site-feedback-inline");
+
+async function open(page, prefix = "") {
+  await page.goto(`${prefix}${RACE_PATH}`);
+  await expect(page.locator(".race-bottom-nav")).toBeVisible({ timeout: 25000 });
+  await expect(page.locator(".race-tabs-btn").first()).toBeVisible({ timeout: 25000 });
+}
+
+// 本文の字のうち、末尾のボタンの箱と重なる物（固定の見出し・下部ナビの裏に入るのは除く）
+const textUnderEntry = (page) =>
+  page.evaluate(() => {
+    const entry = document.querySelector(".site-fb-inline");
+    const b = entry.getBoundingClientRect();
+    const hits = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const el = node.parentElement;
+      if (!node.textContent.trim() || el.closest(".site-fb, .app-header, .race-bottom-nav")) continue;
+      if (!el.checkVisibility({ visibilityProperty: true })) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects())
+        if (r.width > 1 && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top)
+          hits.push(node.textContent.trim().slice(0, 20));
+    }
+    return hits;
+  });
+
+test("どのタブのどの位置でも、浮くボタンは出ず、末尾のボタンは本文の字に重ならない", async ({ page }) => {
+  test.setTimeout(150000);
+  await open(page);
+  const tabs = page.locator(".race-tabs-btn");
+  const count = await tabs.count();
+  expect(count).toBeGreaterThanOrEqual(8);
+  for (let i = 0; i < count; i++) {
+    await tabs.nth(i).click();
+    const name = await tabs.nth(i).innerText();
+    await page.waitForTimeout(500);
+    let y = 0;
+    for (let step = 0; step < 60; step++) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await expect(button(page), `${name} の ${y}px`).toBeHidden();
+      expect(await textUnderEntry(page), `${name} の ${y}px`).toEqual([]);
+      const end = await page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1);
+      if (end) break;
+      y += 400;
+    }
+    await expect(inline(page)).toBeVisible();
+  }
+});
+
+for (const [prefix, label] of [["/en", "Send feedback"], ["/zh-TW", "傳送意見與需求"], ["/ko", "의견·요청 보내기"]]) {
+  test(`${prefix}: 末尾のボタンは訳した文字で、横にはみ出さない`, async ({ page }) => {
+    await open(page, prefix);
+    await expect(inline(page)).toHaveText(label);
+    await expect(inline(page)).toBeVisible();
+    const box = await inline(page).boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
   });
 }

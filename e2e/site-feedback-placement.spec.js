@@ -147,27 +147,26 @@ test.describe("スマホの幅（375px）", () => {
     hasTouch: true,
   });
 
-  test("レース詳細では下部ナビの上に「ご意見」の文字つきの細い札で置き、下へ読み進めている間は隠す（出走表の右端の数字を隠さない）", async ({
+  test("レース詳細では浮かせず、ページ末尾の「ご意見・ご要望を送る」を下部ナビの上に置いて開ける", async ({
     page,
   }) => {
     await page.goto(RACE_PATH);
     const nav = page.locator(".race-bottom-nav");
     await expect(nav).toBeVisible({ timeout: 25000 });
-    await expect(button(page)).toBeVisible();
-    await expect(button(page).locator(".site-fb-btn-label")).toBeVisible();
-    await expect(button(page)).toHaveText("ご意見");
-    const [b, n] = [await button(page).boundingBox(), await nav.boundingBox()];
-    // 本文の右端を覆わない幅（カードの余白に収まる）で、右端にそろえる
-    expect(Math.round(b.width)).toBe(24);
-    expect(Math.round(b.x + b.width)).toBe(375);
-    expect(b.height).toBeGreaterThanOrEqual(48);
-    // 下部ナビの上に 12px 空けて置く
-    expect(Math.round(n.y - (b.y + b.height))).toBe(12);
-
-    await page.evaluate(() => window.scrollTo(0, 400));
+    const inline = page.getByTestId("site-feedback-inline");
+    await expect(inline).toHaveText("ご意見・ご要望を送る");
     await expect(button(page)).toBeHidden();
-    await page.evaluate(() => window.scrollTo(0, 300));
-    await expect(button(page)).toBeVisible();
+    // 末尾まで送る（中身が後から伸びるので、下部ナビの上に収まるまで繰り返す）
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const [b, n] = [await inline.boundingBox(), await nav.boundingBox()];
+        return b.y + b.height <= n.y;
+      })
+      .toBe(true);
+    expect((await inline.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await inline.tap();
+    await expect(panel(page)).toBeVisible();
   });
 
   test("パネルは下からのシートで画面の幅に収まり、「送る」まで画面の中にある", async ({
