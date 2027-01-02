@@ -5,6 +5,7 @@ import Toast, { useToast } from "../Toast.jsx";
 import { MY_DASHBOARD_PUBLIC } from "../../config/featureFlags";
 import { parseLangFromPath } from "../../config/languages.js";
 import { useFavorites } from "../../hooks/useFavorites.js";
+import { useHydrated } from "../../hooks/useHydrated.js";
 import { useIndicatorLayout, writeLayout } from "../../hooks/useIndicatorLayout.js";
 import { RACER_LIMIT } from "../../pure/favorites.js";
 import { MY_CATALOG, MY_SCENE, hasSubjectItem, toggleSubjectItems } from "../../pure/myParts.js";
@@ -28,6 +29,8 @@ export default function MyAddPartButton({ card, params, entry }) {
   const { status, items } = useIndicatorLayout(MY_SCENE, MY_CATALOG);
   const favorites = useFavorites();
   const { toast, showToast, hide, hold, release } = useToast();
+  // 知らせは body へ出すので、サーバーと hydrate の1回目では描かない
+  const hydrated = useHydrated();
   if (!MY_DASHBOARD_PUBLIC || parseLangFromPath(pathname).lng !== "ja") return null;
 
   const item = { card, params };
@@ -75,7 +78,7 @@ export default function MyAddPartButton({ card, params, entry }) {
         aria-pressed={on} onClick={toggle} data-testid="my-add-part-button">
         {t(on ? "myBoard.addButton.on" : "myBoard.addButton.off")}
       </button>
-      {createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
+      {hydrated && createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
     </div>
   );
 }

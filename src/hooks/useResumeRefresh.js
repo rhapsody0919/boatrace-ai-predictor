@@ -18,7 +18,7 @@ const subscribe = (listener) => {
 const refresh = () => set({ tick: state.tick + 1, failed: false });
 
 export const useResumeTick = () =>
-  useSyncExternalStore(subscribe, () => state.tick);
+  useSyncExternalStore(subscribe, () => state.tick, () => 0);
 
 /** 読み直しの失敗。前の値は残し、画面が失敗を出す（古い値を新しい顔で残さない） */
 export const reportResumeFailure = () => set({ failed: true });
@@ -39,6 +39,6 @@ export function useResumeWatcher() {
     return () => document.removeEventListener("visibilitychange", onChange);
   }, [date]);
   const tick = useResumeTick();
-  const failed = useSyncExternalStore(subscribe, () => state.failed);
+  const failed = useSyncExternalStore(subscribe, () => state.failed, () => false);
   return { tick, failed, retry: refresh };
 }
