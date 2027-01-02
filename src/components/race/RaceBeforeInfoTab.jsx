@@ -114,6 +114,7 @@ function renderMeetOriginalCell({
   if (!p.racerId || !p.motorNumber) return "—";
   if (meetTrendByRacer[p.racerId] === undefined)
     return <span className="drt-skeleton" aria-hidden="true" />;
+  if (meetTrendByRacer[p.racerId] === null) return "—";
   const v = valueFor(p);
   if (!v)
     return (
@@ -397,6 +398,7 @@ function RaceBeforeInfoTab({
 
       {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
       {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
+      {!analysis.hasFailure && Object.values(fetched.meetTrendByRacer).includes(null) && <InlineFetchError />}
 
       <RaceBeforeInfoTabWeather weather={weather} venueCode={venueCode} />
 
