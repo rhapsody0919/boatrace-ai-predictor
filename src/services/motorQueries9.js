@@ -3,8 +3,8 @@
 // 生の走は約1.3万行（未検証の見積もり）になり withCache の 500KB を超えうるので、畳んだ結果だけを包む
 import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
-import { findBoatColumnIndex, getRacesForVenueSince } from "./motorQueries.js";
-import { getVenueMotorList } from "./motorQueries4.js";
+import { findBoatColumnIndex, getRacesForVenueSince, readRacesForVenueSince } from "./motorQueries.js";
+import { fetchVenueMotorList, getVenueMotorList } from "./motorQueries4.js";
 import { motorGenerationStartAsOf } from "../utils/motorGeneration";
 import { isUsableRaceResult } from "../utils/raceResultUsable.js";
 import { RATE_KEYS, meetCumulative, monthlyCumulative, monthsBetween, motorRates } from "../pure/venueMeetMotors.js";
@@ -54,8 +54,8 @@ function toRun(entry, result) {
   };
 }
 
-async function collectRuns(venueCode, since, meetStart, motors) {
-  const races = await getRacesForVenueSince(venueCode, since, `${meetStart}-${pad2(venueCode)}-00`);
+async function collectRuns(venueCode, since, meetStart, motors, racesSince) {
+  const races = await racesSince(venueCode, since, `${meetStart}-${pad2(venueCode)}-00`);
   const ids = races.map((r) => r.race_id);
   const [entries, results] = await Promise.all([
     fetchAllByIn("race_entries", "race_id, boat_number, motor_number", "race_id", ids),
@@ -65,6 +65,50 @@ async function collectRuns(venueCode, since, meetStart, motors) {
   const runsByMotor = new Map(motors.map((m) => [m, []]));
   for (const e of entries) runsByMotor.get(e.motor_number)?.push(toRun(e, resultById.get(e.race_id)));
   return { races, runsByMotor };
+}
+
+const UNCACHED_READS = { motorList: fetchVenueMotorList, racesSince: readRacesForVenueSince };
+
+/** 今節のモーターの取得の本体（控えを持たない。失敗は throw）。reads は下の読みの差し替え（旧い入口は控えつきを渡す） */
+export async function fetchVenueMeetMotors(venueCode, meetStart, today, reads = UNCACHED_READS) {
+  const list = await reads.motorList(venueCode);
+  if (list.state !== "ok") throw new Error("会場のモーター一覧の取得に失敗");
+  const users = list.rows.filter((r) => r.racerId != null);
+  const { data: starts } = await supabase
+    .from("venue_motor_start_dates")
+    .select("start_date")
+    .eq("venue_code", venueCode);
+  const generation = motorGenerationStartAsOf(starts ?? [], meetStart);
+  if (generation === null) return { state: "noGeneration" };
+
+  const motors = users.map((u) => u.motorNumber);
+  const [{ races, runsByMotor }, meetEntries] = await Promise.all([
+    collectRuns(venueCode, generation, meetStart, motors, reads.racesSince),
+    fetchMeetEntries(venueCode, meetStart, today),
+  ]);
+  const gradeByRacer = new Map(meetEntries.map((e) => [e.racer_id, e.grade]));
+  const profileGrades = await fetchProfileGrades(users.map((u) => u.racerId).filter((id) => !gradeByRacer.has(id)));
+  const since = races[0]?.race_date ?? null;
+  const months = since ? monthsBetween(since.slice(0, 7), races.at(-1).race_date.slice(0, 7)) : [];
+  const rates = motorRates(runsByMotor);
+  const meetEnds = since ? await fetchMeetEnds(venueCode, since, meetStart) : [];
+  return {
+    state: "ok",
+    since,
+    months,
+    meetEnds,
+    motors: users.map((u) => ({
+      motor: u.motorNumber,
+      racerName: u.racerName,
+      grade: gradeByRacer.get(u.racerId) ?? profileGrades.get(u.racerId) ?? null,
+      ...rates.get(u.motorNumber),
+      monthly: Object.fromEntries(RATE_KEYS.map((k) => [k, monthlyCumulative(runsByMotor.get(u.motorNumber), months, k)])),
+      perMeet: Object.fromEntries(RATE_KEYS.map((k) => [k, meetCumulative(runsByMotor.get(u.motorNumber), meetEnds, k)])),
+      slots: meetEntries
+        .filter((e) => e.motor_number === u.motorNumber && e.race_id.startsWith(today))
+        .map((e) => ({ raceNumber: Number(e.race_id.slice(-2)), boat: e.boat_number })),
+    })),
+  };
 }
 
 /**
@@ -80,44 +124,8 @@ async function collectRuns(venueCode, since, meetStart, motors) {
  *   取得の失敗は throw（「データなし」にしない）
  */
 export function getVenueMeetMotors(venueCode, meetStart, today) {
-  return withCache(`venue-meet-motors-v2-${venueCode}-${meetStart}-${today}`, async () => {
-    const list = await getVenueMotorList(venueCode);
-    if (list.state !== "ok") throw new Error("会場のモーター一覧の取得に失敗");
-    const users = list.rows.filter((r) => r.racerId != null);
-    const { data: starts } = await supabase
-      .from("venue_motor_start_dates")
-      .select("start_date")
-      .eq("venue_code", venueCode);
-    const generation = motorGenerationStartAsOf(starts ?? [], meetStart);
-    if (generation === null) return { state: "noGeneration" };
-
-    const motors = users.map((u) => u.motorNumber);
-    const [{ races, runsByMotor }, meetEntries] = await Promise.all([
-      collectRuns(venueCode, generation, meetStart, motors),
-      fetchMeetEntries(venueCode, meetStart, today),
-    ]);
-    const gradeByRacer = new Map(meetEntries.map((e) => [e.racer_id, e.grade]));
-    const profileGrades = await fetchProfileGrades(users.map((u) => u.racerId).filter((id) => !gradeByRacer.has(id)));
-    const since = races[0]?.race_date ?? null;
-    const months = since ? monthsBetween(since.slice(0, 7), races.at(-1).race_date.slice(0, 7)) : [];
-    const rates = motorRates(runsByMotor);
-    const meetEnds = since ? await fetchMeetEnds(venueCode, since, meetStart) : [];
-    return {
-      state: "ok",
-      since,
-      months,
-      meetEnds,
-      motors: users.map((u) => ({
-        motor: u.motorNumber,
-        racerName: u.racerName,
-        grade: gradeByRacer.get(u.racerId) ?? profileGrades.get(u.racerId) ?? null,
-        ...rates.get(u.motorNumber),
-        monthly: Object.fromEntries(RATE_KEYS.map((k) => [k, monthlyCumulative(runsByMotor.get(u.motorNumber), months, k)])),
-        perMeet: Object.fromEntries(RATE_KEYS.map((k) => [k, meetCumulative(runsByMotor.get(u.motorNumber), meetEnds, k)])),
-        slots: meetEntries
-          .filter((e) => e.motor_number === u.motorNumber && e.race_id.startsWith(today))
-          .map((e) => ({ raceNumber: Number(e.race_id.slice(-2)), boat: e.boat_number })),
-      })),
-    };
-  });
+  const reads = { motorList: getVenueMotorList, racesSince: getRacesForVenueSince };
+  return withCache(`venue-meet-motors-v2-${venueCode}-${meetStart}-${today}`, () =>
+    fetchVenueMeetMotors(venueCode, meetStart, today, reads),
+  );
 }

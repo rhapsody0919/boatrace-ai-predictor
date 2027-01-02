@@ -129,6 +129,24 @@ async function fetchRacesForVenueSince(venueCode, cutoff, untilDate = null) {
   return allData;
 }
 
+/** getRacesForVenueSince の取得の本体（控えを持たない） */
+export async function readRacesForVenueSince(
+  venueCode,
+  sinceDate,
+  beforeRaceId = null,
+  { includeTarget = false } = {},
+) {
+  const races = await fetchRacesForVenueSince(
+    venueCode,
+    sinceDate,
+    beforeRaceId?.slice(0, 10) ?? null,
+  );
+  if (beforeRaceId === null) return races;
+  return includeTarget
+    ? races.filter((r) => r.race_id <= beforeRaceId)
+    : races.filter((r) => r.race_id < beforeRaceId);
+}
+
 /**
  * 会場の、指定日（YYYY-MM-DD、当日を含む）以降のレース（BOA-151、複数メソッドで
  * 共有するためキャッシュする）。モーターの集計は、期間の開始を現行モーターの世代で
@@ -149,17 +167,7 @@ export function getRacesForVenueSince(
   return withCache(
     // "-incl" は beforeKey より前に置く（末尾を race_id に保ち、inferTtlFromKey の過去レース判定を効かせる）
     `races-for-venue-since-${venueCode}-${sinceDate}${includeKey(beforeRaceId, includeTarget)}${beforeKey(beforeRaceId)}`,
-    async () => {
-      const races = await fetchRacesForVenueSince(
-        venueCode,
-        sinceDate,
-        beforeRaceId?.slice(0, 10) ?? null,
-      );
-      if (beforeRaceId === null) return races;
-      return includeTarget
-        ? races.filter((r) => r.race_id <= beforeRaceId)
-        : races.filter((r) => r.race_id < beforeRaceId);
-    },
+    () => readRacesForVenueSince(venueCode, sinceDate, beforeRaceId, { includeTarget }),
   );
 }
 
