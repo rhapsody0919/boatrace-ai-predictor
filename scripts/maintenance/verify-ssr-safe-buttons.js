@@ -73,6 +73,15 @@ try {
     check(`${label}は hydrate の後も出ている`, Boolean(window.document.querySelector(`#root ${selector}`)), window.document.body.innerHTML.slice(0, 200));
     if (selector === ".favorite-star-button")
       check("hydrate の後は保存したお気に入りを読む", window.document.querySelector(selector).getAttribute("aria-pressed") === "true");
+    // 押した知らせは body へ出る（sticky な親の外）
+    if (selector.endsWith("-button")) {
+      const button = window.document.querySelector(`#root ${selector}`);
+      const before = button.getAttribute("aria-pressed");
+      await React.act(async () => button.click());
+      const outside = [...window.document.body.children].filter((el) => el.id !== "root");
+      check(`${label}を押すと印が切り替わる`, button.getAttribute("aria-pressed") !== before, String(before));
+      check(`${label}を押した知らせは body へ出る`, outside.some((el) => el.textContent.length > 0), window.document.body.innerHTML.slice(0, 300));
+    }
     await React.act(async () => root.unmount());
   }
 } finally {
