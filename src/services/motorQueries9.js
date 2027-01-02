@@ -58,8 +58,8 @@ async function collectRuns(venueCode, since, meetStart, motors, racesSince) {
   const races = await racesSince(venueCode, since, `${meetStart}-${pad2(venueCode)}-00`);
   const ids = races.map((r) => r.race_id);
   const [entries, results] = await Promise.all([
-    fetchAllByIn("race_entries", "race_id, boat_number, motor_number", "race_id", ids, { strict: true }),
-    fetchAllByIn("race_results", `race_id, race_status, ${RESULT_COLS}`, "race_id", ids, { strict: true }),
+    fetchAllByIn("race_entries", "race_id, boat_number, motor_number", "race_id", ids),
+    fetchAllByIn("race_results", `race_id, race_status, ${RESULT_COLS}`, "race_id", ids),
   ]);
   const resultById = new Map(results.map((r) => [r.race_id, r]));
   const runsByMotor = new Map(motors.map((m) => [m, []]));

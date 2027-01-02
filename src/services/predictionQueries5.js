@@ -40,7 +40,7 @@ async function fetchAlertRows(date) {
 export async function fetchAbsentRows(raceIds) {
   if (raceIds.length === 0) return [];
   try {
-    const rows = await fetchAllByIn("exhibition_data", "race_id, boat_number, is_absent", "race_id", raceIds, { strict: true });
+    const rows = await fetchAllByIn("exhibition_data", "race_id, boat_number, is_absent", "race_id", raceIds);
     return rows.filter((r) => r.is_absent === true);
   } catch (error) {
     console.error("欠場の情報を読み込めませんでした:", error);
@@ -155,9 +155,9 @@ export async function getAiPicksDay(date, { withFinish = false, venueCode = null
   if (raceIds.length === 0) return { predictions, races: new Map(), absentRaceIds: new Set(), absentFailed: false };
   const resultSelect = withFinish ? "race_id, rank1, rank2, rank3, rank4, rank5, rank6, refund_boats" : "race_id, rank1";
   const [raceRows, timingRows, resultRows, absentRows] = await Promise.all([
-    fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds, { strict: true }),
-    fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", raceIds, { strict: true }),
-    fetchAllByIn("race_results", resultSelect, "race_id", raceIds, { strict: true }),
+    fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
+    fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", raceIds),
+    fetchAllByIn("race_results", resultSelect, "race_id", raceIds),
     fetchAbsentRows(raceIds),
   ]);
   const finished = new Set(resultRows.filter((r) => r.rank1 != null).map((r) => r.race_id));
@@ -179,7 +179,7 @@ export async function getAiPicksDay(date, { withFinish = false, venueCode = null
   // 昨日の本命の着順用: 着順（艇番→着）と選手名。結果の確定したレースの分だけ
   // 朝の集計（outer_alert_daily.picks）と同じ条件で、返還のあるレース・1〜3着が揃わないレースは外す（母数をそろえる）
   const counted = resultRows.filter(isCountedResult);
-  const entryRows = await fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", counted.map((r) => r.race_id), { strict: true });
+  const entryRows = await fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", counted.map((r) => r.race_id));
   // finishAllByRace は返還・3着欠けも含む（今日の注目の着の表示用。母数をそろえる必要が無い）
   return { predictions, races, absentRaceIds, absentFailed, finishByRace: finishMapOf(counted), finishAllByRace: finishMapOf(resultRows.filter((r) => r.rank1 != null)), entries: entryMapOf(entryRows) };
 }

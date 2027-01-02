@@ -59,7 +59,7 @@ export function requireRows(data, label) {
 // 選手単位の730日窓は1人で最大約1460走になりうるので、分けて読む（fetchAllInChunks）
 const FETCH_ALL_BY_IN_CHUNK_SIZE = 300;
 
-export async function fetchAllByIn(table, select, column, values, { strict = false } = {}) {
+export async function fetchAllByIn(table, select, column, values) {
   const orderKeys = FETCH_ALL_BY_IN_ORDER[table];
   if (!orderKeys) {
     throw new Error(
@@ -74,8 +74,7 @@ export async function fetchAllByIn(table, select, column, values, { strict = fal
     (chunk, from, to) => {
       let query = supabase.from(table).select(select).in(column, chunk);
       for (const key of orderKeys) query = query.order(key);
-      const page = query.range(from, to);
-      return strict ? page.then((res) => ({ data: requireRows(res.data, table) })) : page;
+      return query.range(from, to);
     },
   );
 }
