@@ -23,11 +23,11 @@ middleware.js /x/today …………………………………………………
 ## 2. 材料（読み取りだけ。service_role の PostgREST、`createPostgrestReader`）
 
 材料の形（PR1 が `scripts/lib/pure/morningMaterial.js` の JSDoc の typedef で決め、PR2〜4 はそれを受ける）:
-`{ date, sendAt, races: [{race_id, venue, rno, start, pct, level, alert5, alert6}], racesTotal, alerts: [...], rookies: [...], yesterday: {...}|null, final: {...}|null }`
+`{ date, sendAt, races: [{race_id, venue, rno, start, pct, level, alert5, alert6}], racesTotal, racesLive, alerts: [...], rookies: [...], yesterday: {...}|null, final: {...}|null }`
 
 | 材料 | 表・列 | 使う型 |
 |---|---|---|
-| 今日の崩れやすさ | `morning_digest_days.notes.inCaution`。`racesTotal`（「今日の144レース」）と `races` の level=high の数（「崩れやすい47」）は分けて持つ | 全部 |
+| 今日の崩れやすさ | `morning_digest_days.notes.inCaution`。`racesTotal`（「今日の144レース」）と `races` の level=high の数（「崩れやすい47」）は分けて持つ。`racesTotal` は中止を含むので、画像の総数は `racesLive`（今日の `races` から中止の確定を除いた数）を使う。締切は一覧の `start_time` でなく `races.start_time`（#5929） | 全部 |
 | 昨日の崩れやすさ | 昨日の `morning_digest_days.notes.inCaution.races` の level=high | 型2 |
 | 今日のアラート | `outer_alert_predictions`（race_date=今日、`alert5_band`・`alert6_band` が非 NULL）、名前・級は `race_entries` | 全部 |
 | 昨日のアラートの結果 | `outer_alert_daily`（**race_date=昨日**、generated_at が今日）の `alerts`（excluded の印つき。/ai-prediction と同じ母数） | 型2 |
