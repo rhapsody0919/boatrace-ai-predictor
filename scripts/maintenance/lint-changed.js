@@ -45,6 +45,7 @@ import {
   treeReader,
 } from "./lintDuplicates.js";
 import { runSizeGate } from "./lintTrees.js";
+import { runWithCacheGate } from "./withCacheGate.js";
 import { findPcGaps } from "./pcCssGate.js";
 import { findMobileOnlyApprovals } from "./pcApprovalGate.js";
 import { runDepTreeGate } from "./lintDepTree.js";
@@ -191,6 +192,12 @@ if (ci) {
   size.log.forEach((l) => console.log(l));
   errors.push(...size.errors);
   warnings.push(...size.warnings);
+
+  // --- withCache の呼び出し（減る向きだけの表、ADR-0126）
+  const cached = runWithCacheGate({ cwd: ROOT, base: mergeBase });
+  cached.log.forEach((l) => console.log(l));
+  errors.push(...cached.errors);
+  warnings.push(...cached.warnings);
 
   // --- 依存の向き（dependency-cruiser を HEAD に回し、違反が例外の表にちょうどあるか）・src/utils の新しいファイル
   const dep = runDepTreeGate({ cwd: ROOT, base: mergeBase, changed });
