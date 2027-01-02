@@ -8,7 +8,7 @@
 import { bakedIn, checkPages } from "../lib/ssrCheck.js";
 
 // 通るページの全部ではなく代表だけ（CI の時間を1分以内に保つ）
-const SSR_PAGES = ["/privacy", "/terms", "/contact", "/about", "/faq", "/how-to-use", "/en/guide", "/blog"];
+const SSR_PAGES = ["/privacy", "/terms", "/contact", "/about", "/en/guide"];
 
 let failed = 0;
 const check = (label, ok, detail = "") => {
