@@ -143,8 +143,11 @@ export function getOuterAlertBoatsDay(date) {
  * 「今日の AI予想」の材料（全レースの p_win と、レースの情報・欠場）。アラートの無いレースも含む。組み立ては src/pure/todayAiPicks.js
  * @param {string} date JST の YYYY-MM-DD
  */
-export async function getAiPicksDay(date, { withFinish = false } = {}) {
-  const { data } = await supabase.from("outer_alert_predictions").select("race_id, p_win").eq("race_date", date).order("race_id");
+export async function getAiPicksDay(date, { withFinish = false, venueCode = null } = {}) {
+  // venueCode を渡すと、その会場のレースだけ読む（会場ページと、その HTML を描くサーバーが同じ読みを使う）
+  let query = supabase.from("outer_alert_predictions").select("race_id, p_win").eq("race_date", date);
+  if (venueCode != null) query = query.like("race_id", `${date}-${String(venueCode).padStart(2, "0")}-%`);
+  const { data } = await query.order("race_id");
   const predictions = assertNotCut(data ?? [], `outer_alert_predictions(${date}, p_win)`);
   const raceIds = predictions.map((p) => p.race_id);
   if (raceIds.length === 0) return { predictions, races: new Map(), absentRaceIds: new Set(), absentFailed: false };

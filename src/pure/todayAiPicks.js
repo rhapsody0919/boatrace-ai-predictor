@@ -106,3 +106,14 @@ export function filterPicks(items, { onlyOpen, venue, nowHHMM }) {
 
 /** 絞りの選択肢に出す会場コード（出る順ではなくコード順） */
 export const venuesOf = (items) => [...new Set(items.map((it) => it.venue_code))].sort((a, b) => a - b);
+
+/**
+ * 会場ページの各レースの欄が読む形（JSON にできる値だけ。HTML を描くサーバーの種にも使う）。
+ * absent は欠場で出さないレース（中止は理由に数えない）
+ */
+export function venuePicksOf(day) {
+  return {
+    items: listPicks(day),
+    absent: [...day.absentRaceIds].filter((id) => day.races.get(id)?.cancelled === false),
+  };
+}
