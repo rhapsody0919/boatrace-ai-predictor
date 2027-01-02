@@ -15,14 +15,26 @@ const ROWS = [1, 2, 3, 4, 5, 6].map((n) => ({
 }));
 
 test("基本情報の再読み込みで、出走6艇の F も戻る", async ({ page }) => {
-  let failing = true;
-  await page.route(/\/rest\/v1\/race_entries\?select=[^&]*win_rate%2Clocal_win_rate%2Cglobal_2rate/, (route) =>
-    route.fulfill({
-      status: failing ? 500 : 200,
+  // 遅れて現れる部品も同じ読みを出す。その返事が押す前に成功すると全部が読み直してボタンが消え、押した時に失敗の返事待ちが
+  // 残っていると取り直しがそれを使い回してまた失敗する。失敗の表示が出た後の読みは、押すまで返さず、押した後に成功させる
+  await page.addInitScript(() => {
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (event.target.closest?.(".inline-fetch-error__retry")) window.__retried = true;
+      },
+      true,
+    );
+  });
+  await page.route(/\/rest\/v1\/race_entries\?select=[^&]*win_rate%2Clocal_win_rate%2Cglobal_2rate/, async (route) => {
+    await page.waitForFunction(() => window.__retried || !document.querySelector(".race-basic-info-tab .inline-fetch-error"));
+    const retried = await page.evaluate(() => window.__retried === true);
+    await route.fulfill({
+      status: retried ? 200 : 500,
       contentType: "application/json",
-      body: JSON.stringify(failing ? { message: "x" } : ROWS),
-    }),
-  );
+      body: JSON.stringify(retried ? ROWS : { message: "x" }),
+    });
+  });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(RACE);
   const error = page.locator(".race-basic-info-tab .inline-fetch-error");
@@ -31,7 +43,6 @@ test("基本情報の再読み込みで、出走6艇の F も戻る", async ({ p
   const entrants = page.getByTestId("race-entrants");
   await expect(entrants).not.toContainText("F1");
 
-  failing = false;
   await error.getByRole("button").click();
   await expect(entrants.locator("li").first()).toContainText("F1");
 });
