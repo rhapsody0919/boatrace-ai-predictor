@@ -80,6 +80,8 @@ try {
   await getVenueDayRaceLabels("2027-01-02-05");
   await getVenueDayRaceLabels("2027-01-02-05");
   check("公式の札: 本体は控えず、旧い入口は控える", reads("rest/v1/race_conditions") === 2 && labels[0].race_labels[0] === "企画");
+  const asked = urls.find((url) => url.includes("rest/v1/race_conditions")) ?? "";
+  check("公式の札は、その日の会場の1〜12R だけ読む", asked.includes("race_id=gte.2027-01-02-05-01") && asked.includes("race_id=lte.2027-01-02-05-12"), asked);
   down.add("rest/v1/race_conditions");
   check("公式の札の失敗は、本体も旧い入口も throw", (await rejects(fetchVenueDayRaceLabels("2027-01-02-06"))) && (await rejects(getVenueDayRaceLabels("2027-01-02-06"))));
 } finally {
