@@ -150,7 +150,7 @@ test("昨日のアラートの結果: 全件を1件ずつ、艇ごとの n件中
   const rows = yday.locator("li");
   await expect(rows).toHaveCount(4); // 5号艇 2件・6号艇 2件
   await expect(yday).toContainText("12月9日の4件");
-  await expect(yday).toContainText("結果を数えないレースのアラート 1件"); // 返還などで集計が外した行（excluded）は分母に入れず件数を書く
+  await expect(yday).toContainText("欠場・返還・中止などで外したアラート 1件"); // 返還などで集計が外した行（excluded）は分母に入れず件数を書く
   await expect(yday).toContainText("5号艇は2件中1件、6号艇は2件中1件が3着以内");
   const miss = rows.filter({ hasText: "5着" }).first();
   const hit = rows.filter({ hasText: "2着" }).first();

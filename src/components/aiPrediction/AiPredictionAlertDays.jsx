@@ -66,9 +66,9 @@ const mdOf = (date) => {
   return `${Number(m)}月${Number(d)}日`;
 };
 
-function Dropped({ n, reason }) {
+function Dropped({ n }) {
   if (n <= 0) return null;
-  return <p className="ai-pred__note">{reason}レースのアラート {n}件（一覧と件数から除く）</p>;
+  return <p className="ai-pred__note">欠場・返還・中止などで外したアラート {n}件</p>;
 }
 
 function Wait({ children }) {
@@ -218,7 +218,7 @@ function YesterdayBody({ date, day }) {
           <AlertRow key={`${it.race_id}-${it.boat}`} it={it} entries={day.entries} result={rankLabel(it)} morningTag={morningTag} />
         ))}
       </ol>
-      <Dropped n={day.dropped} reason="欠場・返還・中止などで結果を数えない" />
+      <Dropped n={day.dropped} />
       <p className="ai-pred__note">1日の件数は少なく、割合は大きくぶれます。</p>
     </>
   );
