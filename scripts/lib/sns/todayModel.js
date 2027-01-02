@@ -13,7 +13,7 @@ import {
 } from "../../../src/data/morningDigestCopy.js";
 import { featuredRowOf, showsFeaturedReason } from "../../../src/pure/featuredRacePick.js";
 import { withLiveRaces } from "../../../src/pure/todayInCautionNotes.js";
-import { liveDayCounts } from "../../../src/pure/todayLiveRaces.js";
+import { liveDayCounts, withLiveStartTime } from "../../../src/pure/todayLiveRaces.js";
 import { IN_CAUTION_PUBLIC } from "../../../src/config/inCautionPublic.js";
 
 // 人の DigestSection の既定の0件の文言
@@ -110,10 +110,10 @@ function featuredOf(day, bySection, { date, nowHHMM }) {
  *
  * @param {{day: object|null, rows: object[]}} digest
  * @param {{date: string, t: (key: string) => string, nowHHMM?: string|null, live?: ReturnType<typeof import("../../../src/pure/todayLiveRaces.js").liveRacesOf>|null}} options
- *   nowHHMM は注目レースを選ぶ時刻（JST）。live は当日の今の締切と中止（開催数と注目レースに当てる。無ければ朝の値）
+ *   nowHHMM は注目レースを選ぶ時刻（JST）。live は当日の今の締切と中止（開催数・注目レース・各節の締切に当てる。無ければ朝の値）
  */
 export function buildTodayModel(digest, { date, t, nowHHMM = null, live = null }) {
-  const { rows } = digest;
+  const rows = live ? digest.rows.map((row) => withLiveStartTime(row, live.startTimes)) : digest.rows;
   const day = liveDayOf(digest.day, live);
   const generated = Boolean(day?.generated_at);
   const bySection = groupTodayRows(rows);
