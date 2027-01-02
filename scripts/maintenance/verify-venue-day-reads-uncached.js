@@ -21,7 +21,7 @@ console.warn = () => {};
 const raceId = "2027-01-02-05-01";
 const tables = {
   races: [{ race_id: raceId }],
-  race_results: [{ race_id: raceId, rank1: 1, payout_trio: 12000, winning_technique: "逃げ", race_status: null }],
+  race_results: [{ race_id: raceId, rank1: 1, payout_trio: 12000, winning_technique: "逃げ", race_status: null, actual_course_1: 1 }],
   race_conditions: [{ race_id: raceId, wind_direction: "北", wind_speed: "3", wave_height: "2", weather_observed_at: null }],
   race_series: [{ start_date: "2027-01-01", end_date: "2027-01-06", title: "記念", grade: "G1", venue_code: 5, total_days: 6, class_code: "G1", kind: "g1" }],
   outcome_distribution: [{ first_boat: 1, second_boat: 2, third_boat: 3, count_90days: 4, probability: 10, avg_payout: 900, total_races: 40, last_updated: "2027-01-01" }],
@@ -74,7 +74,14 @@ try {
   }
   urls.length = 0;
   const none = await day.getVenueDaySummary(null, null);
-  check("会場か日が無ければ、読まずに空の集計", urls.length === 0 && !none.fetchFailed);
+  check("会場か日が無ければ、読まずに空の集計", urls.length === 0 && !none.fetchFailed && none.raceCount === 0 && none.payoutCount === 0);
+  const s = await day.fetchVenueDaySummary(5, "2027-01-02");
+  check(
+    "この日の結果の集計（1号艇の逃げ・万舟の1レース）",
+    s.raceCount === 1 && s.payoutCount === 1 && s.avgPayout === 12000 && s.manshuRate === 100 && s.nigeRate === 100 &&
+      s.techniqueCounts["逃げ"] === 1 && s.entryCourseWinCounts[1] === 1 && s.entryCourseWinCounts[2] === 0,
+    JSON.stringify(s),
+  );
 } finally {
   await vite.close();
 }
