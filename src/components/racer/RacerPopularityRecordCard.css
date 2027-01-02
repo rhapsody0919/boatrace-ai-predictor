@@ -1,0 +1,104 @@
+/* 選手ページ「人気と実際の勝ち数」の札（RacerPopularityRecordCard.jsx）。札の見た目は「スタートの速さ」の札にそろえる */
+.popularity-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+}
+
+.popularity-card h3 {
+  margin: 0;
+}
+
+.popularity-card-error {
+  margin-bottom: var(--spacing-4);
+}
+
+.popularity-card-scope {
+  margin: var(--spacing-1) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.popularity-card-block {
+  margin-top: var(--spacing-3);
+}
+
+.popularity-card-block-title {
+  font-weight: var(--font-weight-bold);
+}
+
+.popularity-card-bar {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) 4.5em;
+  gap: var(--spacing-2);
+  align-items: center;
+  margin-top: var(--spacing-1);
+  font-size: var(--font-size-sm);
+}
+
+.popularity-card-bar-name {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.popularity-card-bar-track {
+  height: 12px;
+}
+
+.popularity-card-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+
+/* 棒は自前の背景を持つ要素なので生の色。ダークは紺の地に沈まない明るい青 */
+.popularity-card-bar-fill--actual {
+  background: var(--color-primary-700);
+}
+
+[data-theme="dark"] .popularity-card-bar-fill--actual {
+  background: var(--color-primary-400);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .popularity-card-bar-fill--actual {
+    background: var(--color-primary-400);
+  }
+}
+
+.popularity-card-bar-fill--expected {
+  background: var(--color-gray-500);
+}
+
+.popularity-card-bar-value {
+  text-align: right;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.popularity-card-bar--expected .popularity-card-bar-value {
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+}
+
+.popularity-card-empty {
+  margin: var(--spacing-3) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.popularity-card--loading > * {
+  visibility: hidden;
+}
+
+/* PC（1200px 以上）の2列の並び（RacerPerformanceStatsPc.css）では、右の列の「条件別の成績」の下（同じ入れ物） */
+@media (min-width: 1200px) {
+  #racer-stats > .racer-stats-side {
+    grid-column: 2;
+    grid-row: 2 / span 4;
+    min-width: 0;
+  }
+}

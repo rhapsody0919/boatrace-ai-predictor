@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import RacerConditionStats from "./RacerConditionStats";
 import InlineFetchError from "../InlineFetchError";
 import RacerStartSpeedCard from "./RacerStartSpeedCard";
+import { ConditionColumn, PopularityUnderStatCards } from "./RacerPopularitySlots";
 import TermHintButton from "../race/TermHintButton";
 import { racerAllPeriodLabel } from "../../pure/racerHistoryWindow.js";
 import { RACE_PAGE_FROM } from "../../utils/analogySimilarDisplay.js";
@@ -417,11 +417,11 @@ export default function RacerPerformanceStats({
       <h2>{heading}</h2>
       {/* ここから枠の前までは絞り込みに連動しない（全会場・全条件、または出走表・公式の値） */}
       <SummaryCards stats={stats} />
+      <PopularityUnderStatCards racerId={racerId} chartData={winSteps.chartData} history={vc.vcHistoryAll} />
       {/* スタートの速さ（直近30走、オーナー承認 2026-12-10）。絞り込みに連動しない */}
       <RacerStartSpeedCard history={vc.vcHistoryAll} />
       <WinRateChart steps={winSteps} racerId={racerId} />
-      {/* レース条件別の成績（BOA-336）。フィルタには連動しない（全会場・全条件の履歴から集計） */}
-      <RacerConditionStats history={vc.vcHistoryAll} />
+      <ConditionColumn history={vc.vcHistoryAll} racerId={racerId} chartData={winSteps.chartData} />
       {/* 絞り込みの欄と、それが効く節（会場別・枠番別の表、決まり手、推移、レース一覧）を1つの枠にまとめる */}
       <FilterScopeFrame>
         <VcFilterBar
