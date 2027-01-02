@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { MY_DASHBOARD_PUBLIC, MY_ARM_UNTIL } from "../../config/featureFlags";
 import { MY_ARM_KEY, myBoardLinkVisible, parseMyArm } from "../../pure/myArm.js";
 import { getDaysAgoJST } from "../../pure/jstDate.js";
+import { useHydrated } from "../../hooks/useHydrated";
 
 /** 保存した組を読む。読めない端末は組なし（出す方） */
 function readMyArm() {
@@ -22,10 +23,12 @@ function readMyArm() {
  */
 export default function MyBoardLink({ currentLng, inMenu = false, onClose }) {
   const { t } = useTranslation();
+  // 組は端末ごとなので、サーバーの描画と hydrate の1回目は出さない
+  const hydrated = useHydrated();
   const [visible] = useState(() =>
     myBoardLinkVisible({ isPublic: MY_DASHBOARD_PUBLIC, lng: currentLng, arm: readMyArm(), today: getDaysAgoJST(0), until: MY_ARM_UNTIL }),
   );
-  if (!visible) return null;
+  if (!hydrated || !visible) return null;
   const icon = (
     <span className="nav-btn-my__icon" aria-hidden="true">
       <i /><i /><i /><i />

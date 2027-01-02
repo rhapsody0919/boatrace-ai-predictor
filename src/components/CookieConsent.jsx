@@ -10,17 +10,23 @@ import {
   trackPageView,
 } from "../utils/analytics";
 import { useRootClass } from "../hooks/useRootClass";
+import { useHydrated } from "../hooks/useHydrated";
 import "./CookieConsent.css";
 
 export default function CookieConsent() {
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(() => getCookieConsent() === null);
+  // 同意は端末ごとなので、サーバーの描画と hydrate の1回目は出さない
+  const hydrated = useHydrated();
+  const [visible, setVisible] = useState(
+    () => typeof localStorage !== "undefined" && getCookieConsent() === null,
+  );
+  const shown = hydrated && visible;
   // 出ている間は、意見の箱の入口を隠す（SiteFeedback.css の body.site-fb-cookie-shown・Footer.css の
   // body.site-footer-cookie-shown。クラス名は読む CSS ごとに分ける: verify-css-class-collisions）
-  useRootClass("body", "site-fb-cookie-shown", visible);
-  useRootClass("body", "site-footer-cookie-shown", visible);
+  useRootClass("body", "site-fb-cookie-shown", shown);
+  useRootClass("body", "site-footer-cookie-shown", shown);
 
-  if (!visible) return null;
+  if (!shown) return null;
 
   const handleAccept = () => {
     setCookieConsent("accepted");

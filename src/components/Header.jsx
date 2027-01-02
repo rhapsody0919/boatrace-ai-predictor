@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import MyBoardLink from "./my/MyBoardLink";
 import { useLocalizedPath } from "../hooks/useLocalizedPath";
+import { useHydrated } from "../hooks/useHydrated";
 import { parseLangFromPath, getAvailableLanguages } from "../config/languages";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
@@ -224,6 +225,8 @@ function HeaderNav({
 }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
+  // 更新の点は今日の日付で変わるので、build で作った HTML には出さない
+  const hydrated = useHydrated();
   return (
     <nav className="nav">
       <Link
@@ -250,7 +253,7 @@ function HeaderNav({
         aria-expanded={isMenuOpen}
       >
         ☰
-        {currentLng === "ja" && hasRecentUpdate(SITE_UPDATES_RECENT) && (
+        {hydrated && currentLng === "ja" && hasRecentUpdate(SITE_UPDATES_RECENT) && (
           <span className="site-updates-menu-dot" aria-hidden="true" />
         )}
       </button>

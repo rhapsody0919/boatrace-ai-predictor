@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { getCookieConsent } from "../utils/analytics";
 import { useMinWidth } from "../hooks/useMinWidth";
+import { useHydrated } from "../hooks/useHydrated";
 import "./AdSlot.css";
 
 /**
@@ -62,7 +63,8 @@ const AD_CLIENT = "ca-pub-4942038531343866";
 export default function AdSlot({ placement }) {
   const slot = AD_SLOTS[placement];
   const ref = useRef(null);
-  const enabled = Boolean(slot) && getCookieConsent() === "accepted";
+  const hydrated = useHydrated();
+  const enabled = hydrated && Boolean(slot) && getCookieConsent() === "accepted";
   const { t } = useTranslation();
   const isBanner = BANNER_PLACEMENTS.has(placement);
   const isMid = MID_PLACEMENTS.has(placement);
