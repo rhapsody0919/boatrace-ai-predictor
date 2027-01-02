@@ -23,7 +23,8 @@ process.env.VITE_SUPABASE_ANON_KEY = "dummy";
 const posts = readdirSync("public/blog").filter((f) => /^[a-z0-9-]+\.md$/.test(f)).map((f) => f.slice(0, -3)).filter((id) => !/-(en|ko|zh|zh-tw)$/i.test(id));
 const source = (id) => readFileSync(`public/blog/${id}.md`, "utf8");
 const dir = await mkdtemp(path.join(os.tmpdir(), "verify-prerender-articles-"));
-const shell = '<!doctype html><html><head><title>t</title></head><body><div id="root"></div></body></html>';
+// 外枠は本物の index.html（head の差し込みが同じ外枠を相手にする）
+const shell = readFileSync("index.html", "utf8");
 // 束は react 等を外に置くので、node_modules を辿れる repo の中に作る（git の対象外の dist-ssr）
 const ssrDir = path.join("dist-ssr", "verify-prerender-articles");
 try {
@@ -42,7 +43,7 @@ try {
     const file = path.join(dir, "blog", id, "index.html");
     const html = existsSync(file) ? readFileSync(file, "utf8") : "";
     check(`${label}: 本文と目次が入り、読み込み中の画面でない`, html.includes('class="blog-post-content"') && html.includes("toc-heading-0") && !html.includes("記事を読み込み中"), id);
-    check(`${label}: 端末ごとの部品を焼き込まず、head は外枠のまま`, !html.includes("cookie-consent") && !html.includes("site-fb") && html.startsWith(shell.split("<body>")[0]), id);
+    check(`${label}: 端末ごとの部品を焼き込まない`, !html.includes('class="cookie-consent') && !html.includes('class="site-fb'), id);
   }
   check("図のある記事は図を描いた形で持つ", readFileSync(path.join(dir, "blog", chart, "index.html"), "utf8").includes("blog-chart"));
 } finally {
