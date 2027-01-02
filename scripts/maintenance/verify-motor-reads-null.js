@@ -46,11 +46,12 @@ const expect = (label, ok) => {
 // envDir は無い場所にする（手元の .env を読まない）
 const vite = await createServer({ configFile: false, envDir: "scripts/maintenance/no-env", logLevel: "error", server: { middlewareMode: true, hmr: false, watch: null } });
 // パスは src/ から書く（どの製品のファイルを守る verify かを guard-weakening が読む）
-const { fetchVenueMeetMotors } = await vite.ssrLoadModule("/src/services/motorQueries9.js");
-const { getVenueMotorList } = await vite.ssrLoadModule("/src/services/motorQueries4.js");
-const { fetchVenueMotorSnapshot } = await vite.ssrLoadModule("/src/services/motorQueries3.js");
-const { readRacesForVenueSince } = await vite.ssrLoadModule("/src/services/motorQueries.js");
-const { requireRows } = await vite.ssrLoadModule("/src/services/core.js");
+const load = (path) => vite.ssrLoadModule(`/${path}`);
+const { fetchVenueMeetMotors } = await load("src/services/motorQueries9.js");
+const { getVenueMotorList } = await load("src/services/motorQueries4.js");
+const { fetchVenueMotorSnapshot } = await load("src/services/motorQueries3.js");
+const { readRacesForVenueSince } = await load("src/services/motorQueries.js");
+const { requireRows } = await load("src/services/core.js");
 const thrown = (promise) => promise.then(() => false, () => true);
 
 const meet = await fetchVenueMeetMotors(5, day, day);
