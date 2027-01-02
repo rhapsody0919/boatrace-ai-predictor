@@ -908,7 +908,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/analogyService.js` | アナロジー・ファインダー（BOA-271）のデータ取得。 | getAnalogyContribution, getRaceSt30, getAnalogyFacts, getAnalogyLayer, getAnalogySimilar ほか2件 |
 | `src/services/bundleQueries.js` | — | openRaceBundle, bundleFetch, closeRaceBundle |
 | `src/services/cacheQueries.js` | — | abandonRequest, withCache, clearCache, setRequestScope, inflightFor ほか2件 |
-| `src/services/core.js` | — | chunkArray, fetchAllByIn, isPastRace, fetchVenueWinRates, fetchVenueWinRateMap ほか4件 |
+| `src/services/core.js` | — | chunkArray, requireRows, fetchAllByIn, isPastRace, fetchVenueWinRates ほか5件 |
 | `src/services/currentMeetEntries.js` | 選手の今節の走（同じ会場・同じモーター）を特定する取得（BOA-861）。 | fetchCurrentMeetRaceEntries |
 | `src/services/fetchAllPages.js` | .range() のページを、短いページが返るまで読み続けて全件を返す（BOA-1051）。 | fetchAllPages, fetchAllInChunks |
 | `src/services/liveOddsService.js` | オッズのライブ取得（BOA-487）。/api/odds/live を呼ぶ。 | fetchLiveOdds, LIVE_PAGE_OF_BET_TYPE, LiveOddsError |
@@ -920,7 +920,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/moriartyService.js` | — | getMoriartyStats, getMoriartyRecommendations, getMoriartyROIHistory, getMoriartyVenueBreakdown, getMoriartyCalibrationData |
 | `src/services/motorQueries.js` | — | findBoatColumnIndex, courseOfBoat, toMaintenanceResult, beforeKey, includeKey ほか9件 |
 | `src/services/motorQueries2.js` | — | fetchPretestByRacer, getMotorPowerIndex, getMotorPowerIndexes, getRaceMotorFreshness, getMotorUsageHistory |
-| `src/services/motorQueries3.js` | — | getVenueMotorStats, getRaceMotorBreakdown, getVenueMotorChampionshipHistory, getVenueMotorSnapshot |
+| `src/services/motorQueries3.js` | — | getVenueMotorStats, getRaceMotorBreakdown, getVenueMotorChampionshipHistory, fetchVenueMotorSnapshot, getVenueMotorSnapshot |
 | `src/services/motorQueries4.js` | — | getVenueMotorRanking, getVenueMotorRanks, fetchVenueMotorList, getVenueMotorList |
 | `src/services/motorQueries5.js` | — | getMotorWakuStats, getMotorRacerWakuStats, getMotorConditionTrend |
 | `src/services/motorQueries6.js` | — | getMotorPartsHistory, getRaceMotorMaintenanceBreakdown |
@@ -973,4 +973,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 924 ファイル / export 4892 件。
+対象 924 ファイル / export 4894 件。
