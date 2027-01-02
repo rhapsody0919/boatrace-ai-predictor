@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { supabase, fetchAll } from "../../lib/supabaseClient.js";
 import { getTodayDateJST, parseDateArg, addDaysToDateString } from "../../lib/dateUtils.js";
+import { isCancellationConfirmed } from "../../lib/cancellationStatus.js";
 import { mainJobDeps, buildMainWindowRows, judgeRangeOf } from "../../lib/raceFactsMainJob.js";
 import { overrideMapsOf } from "../../lib/raceFactsKbJob.js";
 import { loadSeriesDayByVenue } from "../../lib/raceSeriesLookup.js";
@@ -88,11 +89,25 @@ async function profileBranches(client, racerIds) {
   return out;
 }
 
-/** 前日の race_facts の行数と has_result の数（日の関門。前日の結果が入っていない朝を値の固定から外す、plan §9） */
+/**
+ * 日の関門に渡す前日の数（純関数）。中止が確定して結果の無いレースは「結果の欠け」でないので数えない
+ * （2027-01-01 は180Rのうち36Rが中止で 144/180=0.8 になり、線 0.9 で翌朝の全レースが止まった）
+ */
+export function countPrevDay(facts, races) {
+  const cancelled = new Set(races.filter((r) => isCancellationConfirmed(r.cancellation_status)).map((r) => r.race_id));
+  const held = facts.filter((f) => f.has_result || !cancelled.has(f.race_id));
+  return { races: held.length, has_result: held.filter((f) => f.has_result).length };
+}
+
+/** 前日の開催したレースの数と has_result の数（日の関門。前日の結果が入っていない朝を値の固定から外す、plan §9） */
 async function prevDay(client, date) {
   const prev = addDaysToDateString(date, -1);
-  const rows = await fetchAll("race_facts", "race_id,has_result", (q) => q.gte("race_id", prev).lt("race_id", date).order("race_id"), { client });
-  return { date: prev, races: rows.length, has_result: rows.filter((r) => r.has_result).length };
+  const inDay = (q) => q.gte("race_id", prev).lt("race_id", date).order("race_id");
+  const [facts, races] = await Promise.all([
+    fetchAll("race_facts", "race_id,has_result", inDay, { client }),
+    fetchAll("races", "race_id,cancellation_status", inDay, { client }),
+  ]);
+  return { date: prev, ...countPrevDay(facts, races) };
 }
 
 export async function exportInputs({ client, date }) {
