@@ -16,6 +16,7 @@ import {
 import { refreshAdsOnRouteChange, trackPageView } from "./utils/analytics";
 import { pageViewPath } from "./utils/raceUrlState";
 import useSingleTitle from "./hooks/useSingleTitle";
+import { useHydrated } from "./hooks/useHydrated";
 import usePageHeadHandoff from "./hooks/usePageHeadHandoff";
 import ScrollToTop from "./components/ScrollToTop";
 import App from "./App";
@@ -446,11 +447,13 @@ function LocaleNotice() {
 
 export default function AppRouter() {
   useSingleTitle();
+  // 意見の箱は端末の保存を読むので、build の時の描画には入れない（createRoot では最初の描画から出る）
+  const hydrated = useHydrated();
   return (
     <>
       <HashRedirect />
       <CookieConsent />
-      <SiteFeedback />
+      {hydrated && <SiteFeedback />}
       <LocaleNotice />
       <InitialLanguageRedirect />
       {/* 失敗の画面の間も残す（中に置くと作り直しになり、失敗の画面から移った先が前の位置のまま始まる） */}
