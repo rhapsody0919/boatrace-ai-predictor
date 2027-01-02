@@ -65,7 +65,7 @@ export default function AiCopyButton({
       // 質問の例（chip）は帯の中のボタンなので、計測の置き場は banner のまま（新しい値を足さない）
       const ev = aiCopyEventOf({ raceId, promptType, place: variant === "chip" ? "banner" : variant });
       if (ev) trackEvent(ev.name, ev.params);
-      onCopy?.(t("aiCopy.toastSuccess"), "success");
+      onCopy?.(t("aiCopy.toastSuccess"), "success", ev);
     } catch {
       onCopy?.(t("aiCopy.toastError"), "error");
     } finally {
@@ -156,7 +156,7 @@ export function AiCopyResultButton({ raceId, prediction, race, venueCode, onCopy
       await writeClipboard(text);
       const ev = aiCopyEventOf({ raceId, promptType: "result", place: "banner" });
       if (ev) trackEvent(ev.name, ev.params);
-      onCopy?.(t("aiCopy.toastSuccess"), "success");
+      onCopy?.(t("aiCopy.toastSuccess"), "success", ev);
     } catch (error) {
       console.error("[aiCopy] 結果つきのコピーに失敗:", error);
       onCopy?.(t("aiCopy.toastError"), "error");

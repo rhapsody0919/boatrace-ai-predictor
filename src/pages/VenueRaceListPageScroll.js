@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
+import { useHydrated } from "../hooks/useHydrated";
 
 // 着いた1画面目に見せる次のレースのカードの高さ（見出し・締切・状態が読める程度）
 const NEXT_RACE_PEEK_PX = 160;
@@ -172,10 +173,18 @@ function landAtNextRaceMarker(marker, scrolledRef) {
 // 着いてから5秒間は、ユーザーが操作するまで高さの変化に合わせて位置を合わせ直す
 export function useLandingScroll(savedScrollY, gridRef, markerRef) {
   const scrolledRef = useRef(false);
+  // サーバーが描いた HTML を引き継いだ画面か。createRoot で描く画面は最初の描画から false
+  const hydrated = useHydrated();
+  const [fromHtml] = useState(() => !hydrated);
   useEffect(() => {
     if (scrolledRef.current) return undefined;
     if (savedScrollY != null) {
       restoreSavedScroll(savedScrollY, gridRef.current, scrolledRef);
+      return undefined;
+    }
+    // HTML は JS の前から読める。引き継ぐ前に読み進めていた人は動かさない
+    if (fromHtml && window.scrollY > 0) {
+      scrolledRef.current = true;
       return undefined;
     }
     // URL に #<id> があり、その要素が出ていれば、次のレースでなくそこへ着く（/my の「詳しく →」の

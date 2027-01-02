@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useHydrated } from "./useHydrated";
 
 /**
  * 画面の幅が px 以上か（matchMedia）。PC の配置（pc-zero）だけを、スマホの DOM を変えずに足すために使う
@@ -11,6 +12,7 @@ export function useMinWidth(px) {
     typeof window !== "undefined" && typeof window.matchMedia === "function"
       ? window.matchMedia(query).matches
       : false;
+  const hydrated = useHydrated();
   const [matches, setMatches] = useState(read);
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return undefined;
@@ -20,5 +22,6 @@ export function useMinWidth(px) {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [query]);
-  return matches;
+  // サーバーと hydrate の1回目は幅が分からないのでスマホの形
+  return hydrated && matches;
 }

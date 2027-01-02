@@ -2,6 +2,7 @@ import { useDigestResults } from "../../hooks/useDigestResults";
 import { getNowHHMMJST } from "../../utils/dateUtils";
 import { judgeDigestRow, resultOf, tallyJudged } from "../../pure/digestResultJudge.js";
 import { readInCautionNotes, withLiveRaces } from "../../pure/todayInCautionNotes.js";
+import { withLiveStartTime } from "../../pure/todayLiveRaces.js";
 import DigestResultLine from "./DigestResultLine";
 
 /** イン崩れ注意度の対象レース。形の不正は欄の側が失敗として出すので、ここでは対象なしにするだけ（RangeError だけ） */
@@ -47,7 +48,7 @@ export function useDigestResultLines(view, isToday, todayLive = null) {
   const now = mergeLive({ startTimes, cancelledRaceIds }, todayLive);
   const liveDay = live ? withLiveRaces(day, now) : day;
   /** 紹介の行の締切を今の値にする（注目レースと同じレースのカードで締切・「未確定」の扱いが食い違わないように） */
-  const liveRow = (row) => (live && row ? { ...row, start_time: startTimes.get(row.race_id) ?? row.start_time } : row);
+  const liveRow = (row) => (live && row ? withLiveStartTime(row, startTimes) : row);
   const liveLists = mapLists(view, liveRow);
   const isCancelledNow = (row) => live && now.cancelledRaceIds.has(row.race_id);
   /** 節の頭の「確定 m件」。取得前・失敗は null（件数を出さない） */

@@ -284,7 +284,8 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
       await writeClipboard(buildTextWithResearch(type, { question }));
       const ev = aiCopyEventOf({ raceId, promptType: type, place: "banner" });
       if (ev) trackEvent(ev.name, ev.params);
-      onCopy?.(t("aiCopy.toastSuccess"), "success");
+      // 質問の例は型でなく押した質問を見出しにする
+      onCopy?.(t("aiCopy.toastSuccess"), "success", question ? { ...ev, label: question } : ev);
       if (question) return;
       setDone(type);
       clearTimeout(doneTimer.current);

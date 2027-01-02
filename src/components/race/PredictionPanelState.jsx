@@ -1,7 +1,7 @@
 /**
  * PredictionPanel の状態フック（URL の艇・タブ、枠別情報の期間、AI用コピーのトースト）
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import {
   OPEN_RACE_TAB_EVENT,
@@ -75,52 +75,61 @@ export function useSixBoatPeriod(analysisRaceId) {
 }
 
 /**
- * AI用にコピーした直後のトーストに、思考アシストへの1行を足す（BOA-832、2026-10-11 ユーザー選択）。
- * 6秒出し、マウスを重ねている間・フォーカスがある間は消さない。ja・フラグありのとき。
+ * AI用にコピーした後の知らせ。成功は閉じるまで残る箱（AiCopyNextStep）、失敗はトースト。
+ * 箱の中の思考アシストへの1行（BOA-832、2026-10-11 ユーザー選択）は ja・フラグありのとき。
  * 移っても表示の選択は残さない（上部の切り替えとは違う）。履歴に積むので戻るでレース詳細へ
  */
-export function useAiCopyToast({ analysisRaceId, t, i18n, navigate }) {
-  const {
-    toast: aiCopyToast,
-    showToast: showAiCopyToast,
-    hide: hideAiCopyToast,
-    hold: holdAiCopyToast,
-    release: releaseAiCopyToast,
-  } = useToast();
-  const handleAiCopy = (message, type) => {
-    const raceIdForAssist = analysisRaceId;
-    if (
-      type !== "success" ||
-      !raceIdForAssist ||
-      !isThinkingAssistEnabled() ||
-      i18n.resolvedLanguage !== "ja"
-    ) {
-      showAiCopyToast(message, type);
+// 次のコピーを始めるボタン。押したら前の「コピーしました」は消す（取っている間に残ると、新しい文が入ったと読める）
+const COPY_BUTTONS =
+  ".ai-copy-card, .ai-copy-btn-chip, .ai-copy-banner__bets-copy, .ai-copy-btn-inline, .ai-copy-banner__batch-btn, .ai-copy-result button:not([aria-expanded])";
+
+export function useAiCopyToast({ analysisRaceId, i18n, navigate }) {
+  const { toast: aiCopyToast, showToast, hide: hideAiCopyToast } = useToast();
+  const [notice, setNotice] = useState(null);
+  const closeNotice = useCallback(() => setNotice(null), []);
+  // 箱を閉じたときにフォーカスを戻す先（最後に押したボタン。コピーの間はボタンが disabled になるので、押した時に覚える）
+  const openerRef = useRef(null);
+  useEffect(() => {
+    const remember = (e) => {
+      const button = e.target.closest?.("button");
+      if (button && !button.closest(".ai-copy-next")) openerRef.current = button;
+      if (button?.matches(COPY_BUTTONS)) setNotice(null);
+    };
+    document.addEventListener("click", remember, true);
+    return () => document.removeEventListener("click", remember, true);
+  }, []);
+  // copy はコピーの口が渡す ai_copy の計測と同じ中身（見出しと、開くボタンの計測に使う）
+  const handleAiCopy = (message, type, copy) => {
+    if (type !== "success" || !analysisRaceId) {
+      closeNotice();
+      showToast(message, type);
       return;
     }
-    showAiCopyToast(message, type, {
-      duration: 6000,
-      action: {
-        label: t("aiCopy.toastAssist"),
-        onClick: () => {
-          hideAiCopyToast();
-          trackEvent("assist_view_switch", {
-            race_id: raceIdForAssist,
-            assist_view: "assist",
-            assist_entry: "copy_toast",
-          });
-          navigate(`/race/${raceIdForAssist}/assist`);
-        },
-      },
+    hideAiCopyToast();
+    setNotice({ raceId: analysisRaceId, copy: { ...copy } });
+  };
+  // 別のレースへ移ったら閉じる（戻っても開き直さない）
+  if (notice && notice.raceId !== analysisRaceId) setNotice(null);
+  const assist = () => {
+    closeNotice();
+    trackEvent("assist_view_switch", {
+      race_id: analysisRaceId,
+      assist_view: "assist",
+      assist_entry: "copy_toast",
     });
+    navigate(`/race/${analysisRaceId}/assist`);
   };
-  return {
-    aiCopyToast,
-    hideAiCopyToast,
-    holdAiCopyToast,
-    releaseAiCopyToast,
-    handleAiCopy,
-  };
+  const aiCopyNext =
+    notice && notice.raceId === analysisRaceId
+      ? {
+          raceId: notice.raceId,
+          copy: notice.copy,
+          openerRef,
+          onClose: closeNotice,
+          onAssist: isThinkingAssistEnabled() && i18n.resolvedLanguage === "ja" ? assist : null,
+        }
+      : null;
+  return { aiCopyToast, aiCopyNext, handleAiCopy };
 }
 
 /**
