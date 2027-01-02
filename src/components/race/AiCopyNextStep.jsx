@@ -32,7 +32,7 @@ function copiedLabel(t, copy) {
 const coveredBottom = () =>
   Math.max(0, ...[".race-bottom-nav", ".cookie-consent"].map((s) => document.querySelector(s)?.offsetHeight ?? 0));
 
-export default function AiCopyNextStep({ raceId, copy, openerRef, onAssist, onClose }) {
+export default function AiCopyNextStep({ raceId, copy, openerRef, onClose }) {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
   const here = `${pathname}|${new URLSearchParams(search).get(RACE_TAB_PARAM)}`;
@@ -111,11 +111,6 @@ export default function AiCopyNextStep({ raceId, copy, openerRef, onAssist, onCl
         ))}
       </div>
       <p className="ai-copy-next__other">{t("aiCopy.nextOther")}</p>
-      {onAssist && (
-        <button type="button" className="app-toast-action ai-copy-next__assist" onClick={onAssist}>
-          {t("aiCopy.toastAssist")}
-        </button>
-      )}
     </div>,
     document.body,
   );
