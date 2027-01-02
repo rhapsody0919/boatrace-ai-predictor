@@ -44,6 +44,8 @@ SPA のため、記事を直に開いても生の HTML に本文・title・canon
 
 比べる物: 生の HTML の中身、押せるまでの遅れ、1回の読みの数、直すファイルの数。
 
+結果は 0126。
+
 ## 却下した選択肢
 
 - **React Router の Framework Mode を記事から**: 手元の試作で記事は描けた。ただし入口が替わり、`index.html` の head・`main.jsx` の初期化・Vite の HTML の差し込み・`dist/index.html` を読むサーバー側（head と本文の差し込み・ボット向け HTML）を作り直す。既定のサーバーの口は大きい本文を隠した箱に分けるので、口の差し替えも要る
