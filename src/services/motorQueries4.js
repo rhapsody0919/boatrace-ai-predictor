@@ -247,6 +247,61 @@ function buildPretestList(usedMotors, pretestByMotor, riders, userOf) {
   }));
 }
 
+/** 会場のモーター一覧の取得の本体（控えを持たない。失敗は throw）。返りの形は getVenueMotorList の "ok" */
+export async function fetchVenueMotorList(venueCode) {
+  const venue = Number(venueCode);
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const hidden = VENUE_SITE_STATS_HIDDEN.includes(venue);
+  const [snapshot, latestPretest] = await fetchSnapshotAndLatestPretest(
+    venue,
+    hidden,
+  );
+  if (snapshot.state === "error") throw new Error("会場サイトのモーターの値の取得に失敗");
+  const pretestDate = latestPretest.data?.race_date ?? null;
+
+  let series = {
+    pretestRows: [],
+    riders: new Map(),
+    seriesRange: null,
+    nameByRacer: new Map(),
+  };
+  if (pretestDate !== null) {
+    series = await fetchSeriesData(venue, pretestDate);
+  }
+  const { pretestRows, riders, seriesRange, nameByRacer } = series;
+
+  const pretestByMotor = new Map(
+    pretestRows.map((r) => [r.motor_number, r]),
+  );
+  const userOf = makeUserOf(pretestByMotor, riders, nameByRacer);
+  // 今の節で使われたモーター（前検データ ∪ その節の出走表）
+  const usedMotors = [
+    ...new Set([...pretestByMotor.keys(), ...riders.keys()]),
+  ];
+
+  if (snapshot.state === "ok") {
+    return {
+      state: "ok",
+      source: "venueSite",
+      scrapedDate: snapshot.scrapedDate,
+      pretestDate,
+      seriesRange,
+      rows: buildVenueSiteList(snapshot, usedMotors, userOf),
+    };
+  }
+
+  // 会場サイトの値を出さない会場: 今節使われたモーターだけを BOATRACE 公式の2連率で
+  // （前検データの値。節の途中で入ったモーターは出走表の値）
+  return {
+    state: "ok",
+    source: "pretest",
+    scrapedDate: null,
+    pretestDate,
+    seriesRange,
+    rows: buildPretestList(usedMotors, pretestByMotor, riders, userOf),
+  };
+}
+
 /**
  * 会場の全モーターの一覧（分析ツール「モーターランキング」、BOA-428 子3）。
  *
@@ -264,66 +319,18 @@ function buildPretestList(usedMotors, pretestByMotor, riders, userOf) {
  *   pretestDate:string|null, rows:Array<object>}|{state:"error"}>}
  */
 export function getVenueMotorList(venueCode) {
-    const venue = Number(venueCode);
-    return withCache(`venue-motor-list-v2-${venue}`, async () => {
-      const failed = { state: "error", fetchFailed: true };
-      if (!supabase) {
-        console.error("Supabase client not initialized");
-        return failed;
-      }
-      const hidden = VENUE_SITE_STATS_HIDDEN.includes(venue);
-      try {
-        const [snapshot, latestPretest] = await fetchSnapshotAndLatestPretest(
-          venue,
-          hidden,
-        );
-        if (snapshot.state === "error") return failed;
-        const pretestDate = latestPretest.data?.race_date ?? null;
-
-        let series = {
-          pretestRows: [],
-          riders: new Map(),
-          seriesRange: null,
-          nameByRacer: new Map(),
-        };
-        if (pretestDate !== null) {
-          series = await fetchSeriesData(venue, pretestDate);
-        }
-        const { pretestRows, riders, seriesRange, nameByRacer } = series;
-
-        const pretestByMotor = new Map(
-          pretestRows.map((r) => [r.motor_number, r]),
-        );
-        const userOf = makeUserOf(pretestByMotor, riders, nameByRacer);
-        // 今の節で使われたモーター（前検データ ∪ その節の出走表）
-        const usedMotors = [
-          ...new Set([...pretestByMotor.keys(), ...riders.keys()]),
-        ];
-
-        if (snapshot.state === "ok") {
-          return {
-            state: "ok",
-            source: "venueSite",
-            scrapedDate: snapshot.scrapedDate,
-            pretestDate,
-            seriesRange,
-            rows: buildVenueSiteList(snapshot, usedMotors, userOf),
-          };
-        }
-
-        // 会場サイトの値を出さない会場: 今節使われたモーターだけを BOATRACE 公式の2連率で
-        // （前検データの値。節の途中で入ったモーターは出走表の値）
-        return {
-          state: "ok",
-          source: "pretest",
-          scrapedDate: null,
-          pretestDate,
-          seriesRange,
-          rows: buildPretestList(usedMotors, pretestByMotor, riders, userOf),
-        };
-      } catch (err) {
-        console.error("会場のモーター一覧の取得エラー(例外):", err.message);
-        return failed;
-      }
-    });
-  }
+  const venue = Number(venueCode);
+  return withCache(`venue-motor-list-v2-${venue}`, async () => {
+    const failed = { state: "error", fetchFailed: true };
+    if (!supabase) {
+      console.error("Supabase client not initialized");
+      return failed;
+    }
+    try {
+      return await fetchVenueMotorList(venue);
+    } catch (err) {
+      console.error("会場のモーター一覧の取得エラー(例外):", err.message);
+      return failed;
+    }
+  });
+}
