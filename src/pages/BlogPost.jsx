@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import {
   getPostById,
@@ -20,6 +20,8 @@ import "./BlogPost.css";
 import { errorMessageOf } from "../utils/errorMessage.js";
 import ArticlePlain from "../components/blog/ArticlePlain";
 import { loadBlogCharts } from "../utils/blogChartLoader.js";
+import { stripBlogLeadingH1 } from "../utils/blogLeadingH1.js";
+import { plainArticle } from "../pure/articleHeadings.js";
 import {
   ArticleHeadMeta,
   LoadingView,
@@ -171,7 +173,7 @@ function useBlogMarkdownLoader({
   t,
   setContent,
   setCharts,
-  setBody,
+  setRenderBody,
   setLoading,
   setError,
 }) {
@@ -198,10 +200,10 @@ function useBlogMarkdownLoader({
       })
       // 図の JSON も取ってから本文と一緒に描く（後から図が伸びて下の段落が動かないように）
       .then((text) =>
-        Promise.all([loadBlogCharts(text), bodyLoad]).then(([loadedCharts, Body]) => {
+        Promise.all([loadBlogCharts(text), bodyLoad]).then(([loadedCharts, render]) => {
           if (cancelled) return;
           setCharts(loadedCharts);
-          setBody(() => Body);
+          setRenderBody(() => render);
           setContent(text);
           setLoading(false);
         }),
@@ -249,42 +251,20 @@ function useReadProgress(id, setReadProgress, setShowBackToTop) {
   }, [id, setReadProgress, setShowBackToTop]);
 }
 
-function useTocHeadings(articleRef, content, setHeadings) {
-  // 目次のid/テキストは、実際にDOMへレンダーされたh2/h3から収集する（見出しテキストの
-  // 一致判定に頼らないため、同名見出しの重複やMarkdownリンクを含む見出しでもズレない）
-  // 描画の前（useLayoutEffect）に集める。useEffect だと本文を描いた後に目次が本文の上へ足され、本文が約90px
-  // 下がった（GSC のモバイルの CLS 不良、2026-12-09 に本番の 375px で 0.05）
-  useLayoutEffect(() => {
-    if (!articleRef.current) {
-      setHeadings([]);
-      return;
-    }
-    const elements = Array.from(articleRef.current.querySelectorAll("h2, h3"));
-    setHeadings(
-      elements.map((el, i) => {
-        const headingId = `toc-heading-${i}`;
-        el.id = headingId;
-        return {
-          level: el.tagName === "H2" ? 2 : 3,
-          text: el.textContent,
-          id: headingId,
-        };
-      }),
-    );
-  }, [content, articleRef, setHeadings]);
-}
-
-function useArticleContent(Body, content, charts, chartLang, notice) {
+// 本文の要素と目次を同じ所から作る。目次を描いた後の DOM から集めると、サーバーで描く HTML に入らず、
+// 後から本文の上へ足されて本文が下がる
+function useArticle(renderBody, content, charts, chartLang, notice) {
   return useMemo(
-    () =>
-      Body ? (
-        <Body content={content} charts={charts} chartLang={chartLang} imageDimensions={BLOG_IMAGE_DIMENSIONS} />
-      ) : (
-        <ArticlePlain content={content} notice={notice} />
-      ),
+    () => {
+      if (renderBody) {
+        return renderBody({ content, charts, chartLang, imageDimensions: BLOG_IMAGE_DIMENSIONS });
+      }
+      const { blocks, headings } = plainArticle(stripBlogLeadingH1(content));
+      return { element: <ArticlePlain blocks={blocks} notice={notice} />, headings };
+    },
     // contentが変わらない限り本文の要素を再生成しない。読了進捗バーの
     // scroll起因の再レンダーのたびに記事全文を再パースしていた問題への対処
-    [Body, content, charts, chartLang, notice],
+    [renderBody, content, charts, chartLang, notice],
   );
 }
 
@@ -309,7 +289,6 @@ function PostBody({
   t,
   lang,
   headings,
-  articleRef,
   articleContent,
   relatedPosts,
 }) {
@@ -323,7 +302,7 @@ function PostBody({
         <div className="blog-post-main">
           {headings.length > 0 && <TocSection headings={headings} t={t} />}
 
-          <article className="blog-post-content" ref={articleRef}>
+          <article className="blog-post-content">
             {articleContent}
           </article>
         </div>
@@ -347,14 +326,12 @@ export default function BlogPost() {
   const [content, setContent] = useState("");
   // 記事の図の JSON（src ごと）。本文と同じ時点でそろえる（src/utils/blogChartLoader.js）
   const [charts, setCharts] = useState(() => new Map());
-  // 本文の描画の部品。塊が取れない時は null
-  const [Body, setBody] = useState(null);
+  // 本文の描画の関数。塊が取れない時は null
+  const [renderBody, setRenderBody] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [readProgress, setReadProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const [headings, setHeadings] = useState([]);
-  const articleRef = useRef(null);
 
   const { lng } = parseLangFromPath(pathname);
   const isTranslated = lng !== "ja" && isBlogLangAvailable(id, lng);
@@ -379,18 +356,16 @@ export default function BlogPost() {
     t,
     setContent,
     setCharts,
-    setBody,
+    setRenderBody,
     setLoading,
     setError,
   });
 
   useReadProgress(id, setReadProgress, setShowBackToTop);
 
-  useTocHeadings(articleRef, content, setHeadings);
-
   const faqItems = useMemo(() => extractFaqItems(content), [content]);
 
-  const articleContent = useArticleContent(Body, content, charts, chartLang, t.plainNotice);
+  const { element: articleContent, headings } = useArticle(renderBody, content, charts, chartLang, t.plainNotice);
 
   const { metaTitle, metaDescription } = usePostSocialMeta(
     post,
@@ -434,7 +409,6 @@ export default function BlogPost() {
         t={t}
         lang={chartLang}
         headings={headings}
-        articleRef={articleRef}
         articleContent={articleContent}
         relatedPosts={relatedPosts}
       />

@@ -1,5 +1,5 @@
 // 記事: 目次が本文の後から本文の上へ足されて、本文を押し下げない（GSC のモバイルの CLS 不良、2026-12-09 に本番の 375px で 0.05）。
-// 目次は描いた本文の h2・h3 から集める。描画の前（useLayoutEffect）に集め、本文と同じ回に目次を出す
+// 目次は本文の Markdown を描く途中の木から作り（src/pure/articleHeadings.js）、本文と同じ回に目次を出す
 import { test, expect } from "../fixtures.js";
 
 const PATH = "/blog/10000-races-analysis";
