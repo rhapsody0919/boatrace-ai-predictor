@@ -27,7 +27,8 @@ import { buildFavoritesFallback, openVenueCodesOf, venuesFromTodayRaces } from "
 import { buildVenueTodayCards } from "../../pure/venueTodayCards";
 import { trackEvent } from "../../utils/analytics";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
-import { readInCautionNotes, summarizeInCautionNotes } from "../../pure/todayInCautionNotes.js";
+import { readInCautionNotes, summarizeInCautionNotes, withLiveRaces } from "../../pure/todayInCautionNotes.js";
+import { liveRacesOfVenues } from "../../pure/todayLiveRaces.js";
 import { getMorningDigest, getRaces, getUpcomingSeries } from "../../services/scheduleQueries";
 import { computeNextOpenDates } from "../../utils/nextOpenDate";
 import { getTodaysRacerFormRanking } from "../../services/racerQueries3.js";
@@ -107,6 +108,18 @@ const readCaution = (day) => {
   }
 };
 
+/** 朝の一覧と、今日のレースの今の締切と中止。今日のレースの取得だけ失敗したら、朝の値のまま出す（live は null） */
+async function loadCaution() {
+  const [digest, live] = await Promise.all([
+    getMorningDigest(getTodayJST()),
+    loadTodayRaces().then((venues) => liveRacesOfVenues(venues, isRaceCancelled)).catch((error) => {
+      console.error("今の締切と中止の取得に失敗（朝の値で出す）:", error);
+      return null;
+    }),
+  ]);
+  return { digest, live };
+}
+
 const CAUTION_CHIPS = 3; // 帯ごとに締切前の早い順に3レース（試作の形。全部は /today へ）
 
 /** 帯1行: 段の名・件数・締切前の早い3レース・ほか N件 */
@@ -128,17 +141,26 @@ function CautionBand({ level, races, nowHHMM }) {
   );
 }
 
+/** 出している締切と中止の断り（/today の欄と同じ言い方）: 今の値が取れない時は朝の時点のもの、取れた時は外した件数 */
+function CautionLiveNote({ live, cancelled, retry }) {
+  if (!live) return <InlineFetchError message="今の締切と中止を読み込めませんでした（締切と中止は朝の時点のもの）" onRetry={retry} />;
+  return cancelled > 0 ? <p className="my-caution__note" data-testid="my-caution-cancelled">中止で外したレース {cancelled}件</p> : null;
+}
+
 /** /my は試作の短い形（帯ごとの件数と次の3レース）。全部の一覧と会場の表は /today（ファン評価 P1: 元の部品は長すぎる） */
 export function MyTodayInCautionPart() {
   const { t } = useTranslation();
-  const { status, data, retry } = useFetchOnce(() => getMorningDigest(getTodayJST()));
+  const { status, data, retry } = useFetchOnce(loadCaution);
   const nowHHMM = useNowHHMM(true);
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
-  const day = data?.state === "not_generated" ? null : data?.day;
-  const { ic, failed } = day ? readCaution(day) : { ic: null, failed: false };
+  const { digest, live } = data;
+  const day = digest?.state === "not_generated" ? null : digest?.day;
+  const { ic: morning, failed } = day ? readCaution(day) : { ic: null, failed: false };
   if (failed) return <InlineFetchError message="本日のイン崩れ注意度を読み込めませんでした" />;
-  if (!ic || ic.counted === 0) return <Zero text={t("myBoard.zero.todayInCaution")} />;
+  if (!morning || morning.counted === 0) return <Zero text={t("myBoard.zero.todayInCaution")} />;
+  // 全部中止の日は「まだ無い」の文にせず、各帯の0件と外した件数を出す
+  const ic = live ? readInCautionNotes(withLiveRaces(day, live).notes) : morning;
   const { high, low } = summarizeInCautionNotes(ic);
   const byTime = (a, b) => String(a.start_time ?? "").localeCompare(String(b.start_time ?? ""));
   const mid = ic.races.filter((r) => r.level === "mid").sort(byTime);
@@ -147,6 +169,7 @@ export function MyTodayInCautionPart() {
       <CautionBand level="high" races={high} nowHHMM={nowHHMM} />
       <CautionBand level="mid" races={mid} nowHHMM={nowHHMM} />
       <CautionBand level="low" races={low} nowHHMM={nowHHMM} />
+      <CautionLiveNote live={live} cancelled={ic.cancelled} retry={retry} />
       <p className="my-caution__note">{t("myBoard.caution.note")}</p>
     </div>
   );
