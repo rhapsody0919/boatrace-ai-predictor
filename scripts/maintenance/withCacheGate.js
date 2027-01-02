@@ -33,6 +33,13 @@ export function countWithCacheRefs(source) {
   return out;
 }
 
+function tableGrowth(before, caps) {
+  return Object.entries(caps).flatMap(([file, cap]) => {
+    if (before[file] === undefined) return [`表に行を足した: ${file}`];
+    return cap > before[file] ? [`表の数を上げた: ${file} ${before[file]} → ${cap}`] : [];
+  });
+}
+
 /** HEAD の字 {path: source} と表を比べる。base の表があれば、行の足しと数の引き上げも赤 */
 export function judgeWithCache({ files, table, baseTable = null }) {
   const errors = [];
@@ -55,11 +62,8 @@ export function judgeWithCache({ files, table, baseTable = null }) {
   }
   for (const [file, cap] of Object.entries(caps)) {
     if ((counts[file] ?? 0) < cap) warnings.push(`${file}: withCache の参照が ${counts[file] ?? 0} に減った。表の ${cap} を下げる（0なら行を消す）`);
-    if (!baseTable) continue;
-    const before = baseTable.files?.[file];
-    if (before === undefined) errors.push(`表に行を足した: ${file}`);
-    else if (cap > before) errors.push(`表の数を上げた: ${file} ${before} → ${cap}`);
   }
+  if (baseTable) errors.push(...tableGrowth(baseTable.files ?? {}, caps));
   return { errors, warnings };
 }
 
