@@ -11,6 +11,12 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { resolveConfig } from "vite";
+
+// 束の設定は会場の入口だけ。記事の --ssr の build（prerenderArticles.js）の出力の名は変えない
+const outputOf = async (ssr) => (await resolveConfig({ logLevel: "silent", envDir: "scripts/maintenance/no-env", build: { ssr } }, "build")).build.rollupOptions.output;
+assert.equal((await outputOf("src/venueSsr/entry.jsx")).entryFileNames, "venue.mjs");
+assert.equal((await outputOf("src/entry-prerender.jsx")).entryFileNames, undefined, "記事の束の名が変わる");
 
 const out = mkdtempSync(path.join(tmpdir(), "venue-ssr-"));
 const env = { ...process.env, NODE_ENV: "production", VITE_SUPABASE_URL: "http://127.0.0.1:1", VITE_SUPABASE_ANON_KEY: "dummy" };

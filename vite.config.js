@@ -56,11 +56,11 @@ const articlePreloadPlugin = {
   ],
 }
 
-// 会場の SSR の束（`vite build --ssr`、docs/adr/0126）だけの設定。依存も束に入れて自己完結にし、public は写さない。画面の build は変えない
+// 会場の SSR の束（`vite build --ssr src/venueSsr/…`、docs/adr/0126）だけの設定。記事の --ssr の build には当てない。依存も束に入れて自己完結にし、public は写さない。画面の build は変えない
 const venueSsrBuildPlugin = {
   name: 'venue-ssr-build',
-  config: (_config, { isSsrBuild }) =>
-    isSsrBuild
+  config: ({ build }) =>
+    String(build?.ssr).startsWith('src/venueSsr/')
       ? {
           ssr: { noExternal: true },
           build: { copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'venue.mjs', chunkFileNames: 'assets/[name]-[hash].mjs' } } },
