@@ -57,6 +57,13 @@ const PRE_RACE_TOOLS_HIDDEN_TABS = [
   "venue",
 ];
 
+// 札が欠場の艇にも付き得ることを知らせる。AI予想タブは節が自分で出すので重ねない
+function AbsentNote({ failed, tab }) {
+  if (!failed || tab === "aiPrediction") return null;
+  // i18n-allow: ja だけ（札は ja のときだけ出る）
+  return <InlineFetchError message="欠場の情報を読み込めませんでした" />;
+}
+
 function PredictionPanel({
   prediction,
   selectedRace,
@@ -152,14 +159,7 @@ function PredictionPanel({
       ? { ...tab, badge: t("raceTabs.exhibitedBadge") }
       : tab,
   );
-  return (
-    <>
-      {/* 札が欠場の艇にも付き得ることを知らせる。AI予想タブは節が自分で出すので重ねない */}
-      {/* i18n-allow: ja だけ（札は ja のときだけ出る） */}
-      {absentFailed && activeMainTab !== "aiPrediction" && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
-      <PredictionPanelBody c={{ ...ctx, tabs }} />
-    </>
-  );
+  return <><AbsentNote failed={absentFailed} tab={activeMainTab} /><PredictionPanelBody c={{ ...ctx, tabs }} /></>;
 }
 
 export default PredictionPanel;
