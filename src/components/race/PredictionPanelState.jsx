@@ -38,6 +38,9 @@ export function useRaceUrlState() {
   // react-router の setSearchParams は関数形式でも描画時点の値を渡すため、艇を押した直後
   // （書き戻しが画面に反映される前）にタブを押すと、古い値を土台にして boat を消していた
   const setRaceParam = (key, value) => {
+    // 別のページへのリンクを押すと、行き先の塊が届くまで URL だけ先に変わり、この画面は残って動き続ける。
+    // そこで書くと setSearchParams はこのレースの URL に置き換えるので、移動が取り消される
+    if (window.location.pathname !== pathname) return;
     const next = value == null ? null : String(value);
     const params = new URLSearchParams(window.location.search);
     if (params.get(key) === next) return;
