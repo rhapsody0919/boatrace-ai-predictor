@@ -2,7 +2,7 @@
 // 今節に使われる機の、世代の初めから前節まで（今節の初日より前）の走を集め、率と月末の通算に畳んで返す。
 // 生の走は約1.3万行（未検証の見積もり）になり withCache の 500KB を超えうるので、畳んだ結果だけを包む
 import { supabase } from "./supabaseClient";
-import { fetchAllByIn, withCache } from "./core.js";
+import { fetchAllByIn, requireRows, withCache } from "./core.js";
 import { findBoatColumnIndex, getRacesForVenueSince, readRacesForVenueSince } from "./motorQueries.js";
 import { fetchVenueMotorList, getVenueMotorList } from "./motorQueries4.js";
 import { motorGenerationStartAsOf } from "../utils/motorGeneration";
@@ -22,14 +22,14 @@ async function fetchMeetEntries(venueCode, meetStart, today) {
     .lte("race_id", `${today}-99`)
     .order("race_id")
     .range(0, 999);
-  return data ?? [];
+  return requireRows(data, "race_entries");
 }
 
 // まだ走っていない選手の級（racer_profiles は "A1級" の形）
 async function fetchProfileGrades(racerIds) {
   if (racerIds.length === 0) return new Map();
   const { data } = await supabase.from("racer_profiles").select("racer_id, grade_at_scrape").in("racer_id", racerIds);
-  return new Map((data ?? []).map((p) => [p.racer_id, p.grade_at_scrape?.replace("級", "") ?? null]));
+  return new Map(requireRows(data, "racer_profiles").map((p) => [p.racer_id, p.grade_at_scrape?.replace("級", "") ?? null]));
 }
 
 // 世代の初めから前節までに終わった節の最終日（race_series の end_date、昇順）。推移の図の点は各節の終わりの通算（オーナー決定 2026-12-18「案E」）。
@@ -42,7 +42,7 @@ async function fetchMeetEnds(venueCode, since, meetStart) {
     .gte("end_date", since)
     .lt("end_date", meetStart)
     .order("end_date");
-  return [...new Set((data ?? []).map((r) => r.end_date))];
+  return [...new Set(requireRows(data, "race_series").map((r) => r.end_date))];
 }
 
 // 1走の分母（設計「1走の数え方」、motorFinishRates.js の counted の約束）: 結果の出たレースで、進入コースがある走
@@ -58,8 +58,8 @@ async function collectRuns(venueCode, since, meetStart, motors, racesSince) {
   const races = await racesSince(venueCode, since, `${meetStart}-${pad2(venueCode)}-00`);
   const ids = races.map((r) => r.race_id);
   const [entries, results] = await Promise.all([
-    fetchAllByIn("race_entries", "race_id, boat_number, motor_number", "race_id", ids),
-    fetchAllByIn("race_results", `race_id, race_status, ${RESULT_COLS}`, "race_id", ids),
+    fetchAllByIn("race_entries", "race_id, boat_number, motor_number", "race_id", ids, { strict: true }),
+    fetchAllByIn("race_results", `race_id, race_status, ${RESULT_COLS}`, "race_id", ids, { strict: true }),
   ]);
   const resultById = new Map(results.map((r) => [r.race_id, r]));
   const runsByMotor = new Map(motors.map((m) => [m, []]));
@@ -78,7 +78,7 @@ export async function fetchVenueMeetMotors(venueCode, meetStart, today, reads = 
     .from("venue_motor_start_dates")
     .select("start_date")
     .eq("venue_code", venueCode);
-  const generation = motorGenerationStartAsOf(starts ?? [], meetStart);
+  const generation = motorGenerationStartAsOf(requireRows(starts, "venue_motor_start_dates"), meetStart);
   if (generation === null) return { state: "noGeneration" };
 
   const motors = users.map((u) => u.motorNumber);

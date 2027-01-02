@@ -11,8 +11,8 @@ import {
   currentSeriesRiders,
   currentSeriesRange,
 } from "../utils/venueMotorRanking.js";
-import { withCache } from "./core.js";
-import { getVenueMotorSnapshot } from "./motorQueries3.js";
+import { requireRows, withCache } from "./core.js";
+import { fetchVenueMotorSnapshot, getVenueMotorSnapshot } from "./motorQueries3.js";
 
 /**
  * 指定会場・モーター番号が、同一会場内の全モーターの中で指標順に何位かを
@@ -130,18 +130,17 @@ export async function getVenueMotorRanks(venueCode, asOfDate = null) {
 const toNumber = (v) => (v === null || v === undefined ? null : Number(v));
 
 // 会場サイトの値（スナップショット）と、会場の最新の前検日を並列で引く
-function fetchSnapshotAndLatestPretest(venue, hidden) {
+function fetchSnapshotAndLatestPretest(venue, hidden, snapshotOf) {
   return Promise.all([
     hidden
       ? Promise.resolve({ state: "empty" })
-      : getVenueMotorSnapshot(venue, null),
+      : snapshotOf(venue, null),
     supabase
       .from("motor_pretest_stats")
       .select("race_date")
       .eq("venue_code", venue)
       .order("race_date", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+      .limit(1),
   ]);
 }
 
@@ -176,15 +175,16 @@ async function fetchNamesWithoutEntry(pretestRows, riders) {
     .from("racer_profiles")
     .select("racer_id, name")
     .in("racer_id", withoutName);
-  return new Map((profiles ?? []).map((p) => [p.racer_id, p.name]));
+  return new Map(requireRows(profiles, "racer_profiles").map((p) => [p.racer_id, p.name]));
 }
 
 // 前検日があるときの、前検の行・節の使用者・節の範囲・名前の引き当て
 async function fetchSeriesData(venue, pretestDate) {
   const [pretest, entries] = await fetchPretestAndEntries(venue, pretestDate);
-  const pretestRows = pretest.data ?? [];
-  const riders = currentSeriesRiders(entries.data ?? [], pretestDate);
-  const seriesRange = currentSeriesRange(entries.data ?? [], pretestDate);
+  const pretestRows = requireRows(pretest.data, "motor_pretest_stats");
+  const entryRows = requireRows(entries.data, "race_entries");
+  const riders = currentSeriesRiders(entryRows, pretestDate);
+  const seriesRange = currentSeriesRange(entryRows, pretestDate);
   const nameByRacer = await fetchNamesWithoutEntry(pretestRows, riders);
   return { pretestRows, riders, seriesRange, nameByRacer };
 }
@@ -248,16 +248,17 @@ function buildPretestList(usedMotors, pretestByMotor, riders, userOf) {
 }
 
 /** 会場のモーター一覧の取得の本体（控えを持たない。失敗は throw）。返りの形は getVenueMotorList の "ok" */
-export async function fetchVenueMotorList(venueCode) {
+export async function fetchVenueMotorList(venueCode, snapshotOf = fetchVenueMotorSnapshot) {
   const venue = Number(venueCode);
   if (!supabase) throw new Error("Supabase client not initialized");
   const hidden = VENUE_SITE_STATS_HIDDEN.includes(venue);
   const [snapshot, latestPretest] = await fetchSnapshotAndLatestPretest(
     venue,
     hidden,
+    snapshotOf,
   );
   if (snapshot.state === "error") throw new Error("会場サイトのモーターの値の取得に失敗");
-  const pretestDate = latestPretest.data?.race_date ?? null;
+  const pretestDate = requireRows(latestPretest.data, "motor_pretest_stats の前検日")[0]?.race_date ?? null;
 
   let series = {
     pretestRows: [],
@@ -327,7 +328,7 @@ export function getVenueMotorList(venueCode) {
       return failed;
     }
     try {
-      return await fetchVenueMotorList(venue);
+      return await fetchVenueMotorList(venue, getVenueMotorSnapshot);
     } catch (err) {
       console.error("会場のモーター一覧の取得エラー(例外):", err.message);
       return failed;
