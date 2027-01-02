@@ -104,6 +104,28 @@ test("強調・リンク・コード・絵文字・同じ題・コードブロ�
   assert.deepEqual(drawn, headings);
 });
 
+test("目次の字は、本文の描画の読み方と許可リストを通った後の字", () => {
+  const { headings, drawn } = read(
+    [
+      "<h2>許可しない<script>alert(1)</script>物</h2>",
+      "",
+      "## これは、**「強調」**の話",
+      "",
+      "| 表 |",
+      "| -- |",
+      "| 値 |",
+      "",
+      "## ~~消した~~題",
+    ].join("\n"),
+  );
+  assert.deepEqual(levelAndText(headings), [
+    [2, "許可しない物"],
+    [2, "これは、「強調」の話"],
+    [2, "消した題"],
+  ]);
+  assert.deepEqual(drawn, headings);
+});
+
 test("描画の塊が取れない時の目次は、素の文字の見出しと同じ", () => {
   const { blocks, headings } = plainArticle("## **強調**の題\n\n本文\n### 小さい題\n");
   assert.deepEqual(headings, [
