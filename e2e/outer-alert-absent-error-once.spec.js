@@ -12,7 +12,13 @@ test("/today: 欠場の情報の読みの失敗は、1回だけ出す", async ({
   await expect(page.getByTestId("outer-alert-today").locator(".outer-alert__row")).toHaveCount(1, { timeout: 30000 });
   await expect(page.getByTestId("ai-picks").getByTestId("ai-picks-row")).toHaveCount(1, { timeout: 30000 });
   await expect(page.getByText("欠場の情報を読み込めませんでした")).toHaveCount(1);
-  await expect(page.getByTestId("outer-alert-today")).toContainText("欠場の艇を外せていません");
+  await expect(page.getByTestId("outer-alert-today")).toContainText("欠場の艇が一覧に残っている場合があります");
+  // 件数の補足と同じ色にしない（注意と分かる色と印）
+  const card = page.getByTestId("outer-alert-today");
+  const line = card.getByText("欠場の艇が一覧に残っている場合があります");
+  await expect(line).toContainText("⚠️");
+  const colorOf = (loc) => loc.evaluate((el) => getComputedStyle(el).color);
+  expect(await colorOf(line)).not.toBe(await colorOf(card.locator(".outer-alert__count span").first()));
 });
 
 test("/today: 欠場の情報が読めた時は、外せていないと書かない", async ({ page }) => {
@@ -20,5 +26,5 @@ test("/today: 欠場の情報が読めた時は、外せていないと書かな
   await page.goto("/today");
   await expect(page.getByTestId("outer-alert-today").locator(".outer-alert__row")).toHaveCount(1, { timeout: 30000 });
   await expect(page.getByTestId("ai-picks").getByTestId("ai-picks-row")).toHaveCount(1, { timeout: 30000 });
-  await expect(page.getByText("欠場の艇を外せていません")).toHaveCount(0);
+  await expect(page.getByText("欠場の艇が一覧に残っている場合があります")).toHaveCount(0);
 });

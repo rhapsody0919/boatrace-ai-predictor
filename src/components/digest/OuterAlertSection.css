@@ -148,3 +148,5 @@
 .outer-alert__row > .oam { grid-column: 2 / -1; }
 .outer-alert__live-source { margin: 0.5rem 0 0; font-size: var(--font-size-sm); color: var(--text-secondary); }
 .outer-alert__live-source p { margin: 0; }
+/* 欠場の読みに失敗した時の1行。件数の補足（灰色）と違う注意の色にする（InlineFetchError と同じ組） */
+.outer-alert__unremoved { margin: 0.5rem 0 0; font-size: var(--font-size-sm); font-weight: 600; color: var(--color-warning-dark-text); }
