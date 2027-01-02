@@ -78,6 +78,23 @@ export async function getUpcomingSeries(today) {
     });
   }
 
+/** 日付の節の取得の本体（控えを持たない。失敗は throw） */
+export async function fetchSeriesOfDate(venueCode, date) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { data } = await supabase
+    .from("race_series")
+    .select("start_date,end_date,title,grade,venue_code,total_days,class_code,kind")
+    .eq("venue_code", venueCode)
+    .lte("start_date", date)
+    .order("start_date", { ascending: false })
+    .limit(1);
+  // makeMeet の必須の列（venue_code・total_days・class_code・kind）は select の末尾に足した（前の4列はボットの2か所
+  // api/_lib/botRace.js・botPage.js と同じ並びのまま）。不変条件の破れ（RangeError）は reject になり、呼び手
+  // （RaceNumberStrip・VenueMeetBanner）の catch で取得失敗として扱う（「節なし」にしない）
+  const latest = data?.[0] ? makeMeet(data[0]) : null;
+  return seriesCoveringDate(latest, date);
+}
+
 /**
  * その日の会場の節（race_series）を1件返す。レース詳細の 1R〜12R の帯で、節ページ
  * （/venue/N/meet/初日）へのリンクの初日に使う（BOA-1189 GS01-c）。初日は seriesDay から逆算しない
@@ -93,22 +110,8 @@ export async function getUpcomingSeries(today) {
  * @returns {Promise<Readonly<import("../pure/meetModel.js").Meet> | null>} 凍結した race_series の1行
  */
 export async function getSeriesOfDate(venueCode, date) {
-    return withCache(`venue-series-of-date-${venueCode}-${date}`, async () => {
-      if (!supabase) throw new Error("Supabase client not initialized");
-      const { data } = await supabase
-        .from("race_series")
-        .select("start_date,end_date,title,grade,venue_code,total_days,class_code,kind")
-        .eq("venue_code", venueCode)
-        .lte("start_date", date)
-        .order("start_date", { ascending: false })
-        .limit(1);
-      // makeMeet の必須の列（venue_code・total_days・class_code・kind）は select の末尾に足した（前の4列はボットの2か所
-      // api/_lib/botRace.js・botPage.js と同じ並びのまま）。不変条件の破れ（RangeError）は reject になり、呼び手
-      // （RaceNumberStrip・VenueMeetBanner）の catch で取得失敗として扱う（「節なし」にしない）
-      const latest = data?.[0] ? makeMeet(data[0]) : null;
-      return seriesCoveringDate(latest, date);
-    });
-  }
+  return withCache(`venue-series-of-date-${venueCode}-${date}`, () => fetchSeriesOfDate(venueCode, date));
+}
 
 /**
  * 予想データが存在する日付リストを取得

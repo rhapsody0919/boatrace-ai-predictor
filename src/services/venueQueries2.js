@@ -118,44 +118,47 @@ export function getTodaysVenueRates(minRaceCount = 3) {
  * サマリー表示用という違いのみで、集計ロジックの重複・食い違いを避ける
  */
 export function getVenueDaySummary(venueCode, date) {
-    if (!venueCode || !date) {
-      return Promise.resolve(emptyDaySummary());
-    }
-
-    return withCache(
-      `venue-day-summary-v2-${venueCode}-${date}`,
-      async () => {
-        const empty = emptyDaySummary();
-        if (!supabase) {
-          console.error("Supabase client not initialized");
-          // 環境変数の未設定は「その日は0レース」ではないため、キャッシュに
-          // 焼き付けない（.claude/rules/frontend-data-fetch.md §4）
-          return { ...empty, fetchFailed: true };
-        }
-
-        const { data: races } = await supabase
-          .from("races")
-          .select("race_id")
-          .eq("race_date", date)
-          .eq("venue_code", venueCode);
-
-        if (!races || races.length === 0) {
-          return empty;
-        }
-
-        const raceIds = races.map((r) => r.race_id);
-        const results = await fetchAllByIn(
-          "race_results",
-          "race_id, rank1, payout_trio, winning_technique, race_status, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6",
-          "race_id",
-          raceIds,
-        );
-
-        return tallyDayResults(results);
-      },
-      5 * 60 * 1000, // 当日分は結果反映のたびに変わりうるため短めのTTL
-    );
+  if (!venueCode || !date) {
+    return Promise.resolve(emptyDaySummary());
   }
+  return withCache(
+    `venue-day-summary-v2-${venueCode}-${date}`,
+    async () => {
+      if (!supabase) {
+        console.error("Supabase client not initialized");
+        // 環境変数の未設定は「その日は0レース」ではないため、キャッシュに
+        // 焼き付けない（.claude/rules/frontend-data-fetch.md §4）
+        return { ...emptyDaySummary(), fetchFailed: true };
+      }
+      return fetchVenueDaySummary(venueCode, date);
+    },
+    5 * 60 * 1000, // 当日分は結果反映のたびに変わりうるため短めのTTL
+  );
+}
+
+/** この日の結果の集計の取得の本体（控えを持たない。失敗は throw） */
+export async function fetchVenueDaySummary(venueCode, date) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { data: races } = await supabase
+    .from("races")
+    .select("race_id")
+    .eq("race_date", date)
+    .eq("venue_code", venueCode);
+
+  if (!races || races.length === 0) {
+    return emptyDaySummary();
+  }
+
+  const raceIds = races.map((r) => r.race_id);
+  const results = await fetchAllByIn(
+    "race_results",
+    "race_id, rank1, payout_trio, winning_technique, race_status, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6",
+    "race_id",
+    raceIds,
+  );
+
+  return tallyDayResults(results);
+}
 
 function emptyDaySummary() {
   return {

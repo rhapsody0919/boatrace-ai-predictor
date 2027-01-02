@@ -204,108 +204,115 @@ function groupOutcomeRows(venueCode, data) {
   };
 }
 
+/** 出目分布の取得の本体（控えを持たない。失敗は throw） */
+export async function fetchOutcomeDistribution(venueCode) {
+  const edgeData = await fetchOutcomeDistributionFromEdge(venueCode);
+  if (edgeData) return edgeData;
+
+  // フォールバック: Supabase 直接クエリ
+  if (!supabase) throw new Error("Supabase client not initialized");
+
+  const { data } = await supabase
+    .from("outcome_distribution")
+    .select("*")
+    .eq("venue_code", venueCode)
+    .order("first_boat")
+    .order("count_90days", { ascending: false });
+
+  if (!data || data.length === 0) {
+    return emptyOutcomeDistribution(venueCode);
+  }
+
+  return groupOutcomeRows(venueCode, data);
+}
+
 /**
  * 出目分布データを取得（会場別の3連単パターン）
  * @param {number} venueCode - 会場コード（1-24）
  * @returns {Promise<Object>} - { venue_code, venue_name, total_races, last_updated, data: { first_boat: [...] } }
  */
 export function getOutcomeDistribution(venueCode) {
-    return withCache(`outcome-distribution-${venueCode}`, async () => {
-      const edgeData = await fetchOutcomeDistributionFromEdge(venueCode);
-      if (edgeData) return edgeData;
+  return withCache(`outcome-distribution-${venueCode}`, async () => {
+    // 直の問い合わせができないときは、口の結果が無ければ空の値（旧い入口の返り）
+    if (!supabase) {
+      console.error("Supabase client not initialized");
+      return (await fetchOutcomeDistributionFromEdge(venueCode)) ?? emptyOutcomeDistribution(venueCode);
+    }
+    return fetchOutcomeDistribution(venueCode);
+  });
+}
 
-      // フォールバック: Supabase 直接クエリ
-      if (!supabase) {
-        console.error("Supabase client not initialized");
-        return emptyOutcomeDistribution(venueCode);
-      }
+function emptyWinningTechniqueStats(venueCode) {
+  return { venue_code: venueCode, venue_name: "", last_updated: null, data: {} };
+}
 
-      const { data } = await supabase
-        .from("outcome_distribution")
-        .select("*")
-        .eq("venue_code", venueCode)
-        .order("first_boat")
-        .order("count_90days", { ascending: false });
+/** 決まり手の取得の本体（控えを持たない。失敗は throw） */
+export async function fetchWinningTechniqueStats(venueCode) {
+  if (!supabase) throw new Error("Supabase client not initialized");
 
-      if (!data || data.length === 0) {
-        return emptyOutcomeDistribution(venueCode);
-      }
+  const { data } = await supabase
+    .from("winning_technique_stats")
+    .select("*")
+    .eq("venue_code", venueCode)
+    .order("boat_number")
+    .order("percentage", { ascending: false });
 
-      return groupOutcomeRows(venueCode, data);
-    });
+  if (!data || data.length === 0) {
+    return emptyWinningTechniqueStats(venueCode);
   }
+
+  // 枠番別にグループ化（全貌動画の材料 fetch-materials.mjs と共通の純関数）
+  const { last_updated: lastUpdated, data: techniqueData } =
+    groupWinningTechniqueRows(data);
+
+  const VENUE_NAMES = {
+    1: "桐生",
+    2: "戸田",
+    3: "江戸川",
+    4: "平和島",
+    5: "多摩川",
+    6: "浜名湖",
+    7: "蒲郡",
+    8: "常滑",
+    9: "津",
+    10: "三国",
+    11: "びわこ",
+    12: "住之江",
+    13: "尼崎",
+    14: "鳴門",
+    15: "丸亀",
+    16: "児島",
+    17: "宮島",
+    18: "徳山",
+    19: "下関",
+    20: "若松",
+    21: "芦屋",
+    22: "福岡",
+    23: "唐津",
+    24: "大村",
+  };
+
+  return {
+    venue_code: venueCode,
+    venue_name: VENUE_NAMES[venueCode] || "",
+    last_updated: lastUpdated,
+    data: techniqueData,
+  };
+}
 
 /**
  * 会場別・枠番別の決まり手（逃げ/差し/まくり等）出現割合を取得する（BOA-150）
  * v1ではEdge API連携は行わず、Supabase直接クエリのみ
  */
 export function getWinningTechniqueStats(venueCode) {
-    return withCache(`winning-technique-stats-${venueCode}`, async () => {
-      if (!supabase) {
-        console.error("Supabase client not initialized");
-        return {
-          venue_code: venueCode,
-          venue_name: "",
-          last_updated: null,
-          data: {},
-        };
-      }
-
-      const { data } = await supabase
-        .from("winning_technique_stats")
-        .select("*")
-        .eq("venue_code", venueCode)
-        .order("boat_number")
-        .order("percentage", { ascending: false });
-
-      if (!data || data.length === 0) {
-        return {
-          venue_code: venueCode,
-          venue_name: "",
-          last_updated: null,
-          data: {},
-        };
-      }
-
-      // 枠番別にグループ化（全貌動画の材料 fetch-materials.mjs と共通の純関数）
-      const { last_updated: lastUpdated, data: techniqueData } =
-        groupWinningTechniqueRows(data);
-
-      const VENUE_NAMES = {
-        1: "桐生",
-        2: "戸田",
-        3: "江戸川",
-        4: "平和島",
-        5: "多摩川",
-        6: "浜名湖",
-        7: "蒲郡",
-        8: "常滑",
-        9: "津",
-        10: "三国",
-        11: "びわこ",
-        12: "住之江",
-        13: "尼崎",
-        14: "鳴門",
-        15: "丸亀",
-        16: "児島",
-        17: "宮島",
-        18: "徳山",
-        19: "下関",
-        20: "若松",
-        21: "芦屋",
-        22: "福岡",
-        23: "唐津",
-        24: "大村",
-      };
-
-      return {
-        venue_code: venueCode,
-        venue_name: VENUE_NAMES[venueCode] || "",
-        last_updated: lastUpdated,
-        data: techniqueData,
-      };
-    });
-  }
+  return withCache(`winning-technique-stats-${venueCode}`, async () => {
+    if (!supabase) {
+      console.error("Supabase client not initialized");
+      return emptyWinningTechniqueStats(venueCode);
+    }
+    return fetchWinningTechniqueStats(venueCode);
+  });
+}
 
 /**
  * 全選手の同じコースの1着率（national、直近3期）と、会場の同じコースの1着率（venue、当地）
