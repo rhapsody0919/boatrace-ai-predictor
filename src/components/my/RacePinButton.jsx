@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import Toast, { useToast } from "../Toast.jsx";
+import { useHydrated } from "../../hooks/useHydrated.js";
 import { useIndicatorLayout, writeLayout } from "../../hooks/useIndicatorLayout.js";
 import { MY_CATALOG, MY_SCENE, isPinned, togglePinItems } from "../../pure/myParts.js";
 import { trackEvent, trackMyEffect } from "../../utils/analytics.js";
@@ -19,6 +20,8 @@ export default function RacePinButton({ raceId }) {
   const navigate = useNavigate();
   const { status, items } = useIndicatorLayout(MY_SCENE, MY_CATALOG);
   const { toast, showToast, hide, hold, release } = useToast();
+  // 知らせは body へ出すので、サーバーと hydrate の1回目では描かない
+  const hydrated = useHydrated();
   const pinned = isPinned(items, raceId);
   const openMy = { label: t("myBoard.pin.openMy"), onClick: () => navigate("/my", { state: { myEntry: "race_page" } }) };
 
@@ -39,7 +42,7 @@ export default function RacePinButton({ raceId }) {
       <button type="button" className={`race-pin-button${pinned ? " race-pin-button--on" : ""}`} aria-pressed={pinned} onClick={toggle}>
         {t(pinned ? "myBoard.pin.on" : "myBoard.pin.off")}
       </button>
-      {createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
+      {hydrated && createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
     </>
   );
 }

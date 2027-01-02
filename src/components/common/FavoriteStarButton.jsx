@@ -4,12 +4,14 @@ import { useFavorites } from "../../hooks/useFavorites.js";
 import { RACER_LIMIT } from "../../pure/favorites.js";
 import { trackEvent } from "../../utils/analytics.js";
 import Toast, { useToast } from "../Toast.jsx";
+import { useHydrated } from "../../hooks/useHydrated.js";
 import "./FavoriteStarButton.css";
 
 export default function FavoriteStarButton({ type, id, name, entry, withLabel = false }) {
   const { t } = useTranslation();
   const favorites = useFavorites();
   const { toast, showToast } = useToast();
+  const hydrated = useHydrated();
   const isRacer = type === "racer";
   const active = isRacer ? favorites.isRacerFavorite(id) : favorites.isVenueFavorite(id);
 
@@ -41,7 +43,7 @@ export default function FavoriteStarButton({ type, id, name, entry, withLabel = 
       </button>
       {/* 固定位置のトーストが sticky な親（出走表の見出し等）の重なり順に閉じ込められ、
           下部ナビ（z-index 1500）に隠れないよう body に出す */}
-      {createPortal(
+      {hydrated && createPortal(
         <Toast {...toast} message={<span className="favorite-star-button__notice">{toast.message}</span>} />,
         document.body,
       )}
