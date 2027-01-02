@@ -59,6 +59,7 @@ import {
   dayDistribution,
   withDayScale,
 } from "../../pure/dayEntrantStats.js";
+import InlineFetchError from "../InlineFetchError";
 import "./RaceBasicInfoTab.css";
 
 // 推移の線の下の段（選んだ艇の節ごとのモーター、レーン B の after B）の走。選ぶ艇は推移（BasicInfoTrend）と
@@ -232,6 +233,7 @@ function useBasicInfoSources({
     accidentRangeLabel,
     retryAccident,
     scopedStatsByRacer,
+    failedRacers,
     currentMeetFlyingBoats,
     recordsOf,
     trendRecordsOf,
@@ -297,6 +299,7 @@ function BasicInfoBarBlock({ row, shared }) {
           expandedView={expandedViewCtl.expandedView}
           setExpandedView={expandedViewCtl.setExpandedView}
           rawRecords={scopedStatsByRacer[player?.racerId]}
+          historyFailed={src.failedRacers.has(player?.racerId)}
           records={recordsOf(player?.racerId)}
           accident={accident}
           accidentFailed={src.accidentRecords === null}
@@ -447,6 +450,8 @@ function RaceBasicInfoTab({
         needsOwnAggregation={needsOwnAggregation}
         src={src}
       />
+      {/* 自社集計の棒は出走履歴から作る。取得の失敗を「データなし」だけにしない */}
+      {needsOwnAggregation && src.failedRacers.size > 0 && <InlineFetchError />}
       <NowBars values={values} shared={shared} scale={scale} src={src} />
 
       <TrendSection

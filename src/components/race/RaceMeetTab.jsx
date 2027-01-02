@@ -36,6 +36,7 @@ import RaceMeetTabTrend from "./RaceMeetTabTrend";
 import RaceMeetTabDetail from "./RaceMeetTabDetail";
 import "./RaceMeetTab.css";
 import TermHintButton from "./TermHintButton.jsx";
+import InlineFetchError from "../InlineFetchError";
 
 // 句点の後に空白を入れない言語（BOA-738）
 const CJK_SENTENCE_LANGS = new Set(["ja", "zh-TW"]);
@@ -94,6 +95,8 @@ function MeetBoardStatus({ m }) {
   const { t, board, ranking, notYetRun } = m;
   if (board === undefined)
     return <p className="rmt-loading">{t("basicInfo.loading")}</p>;
+  // null＝取得失敗。「今節の走はまだありません」に倒さない
+  if (board === null) return <InlineFetchError />;
   if (ranking.length === 0 && notYetRun.length === 0)
     return <p className="rmt-empty">{t("basicInfo.meetEmpty")}</p>;
   return null;
