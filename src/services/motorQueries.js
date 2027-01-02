@@ -12,6 +12,7 @@ import {
   fetchAllByIn,
   isPermissionDeniedError,
   withCache,
+  requireRows,
 } from "./core.js";
 
 // toReturnRate・aggregateRacerVenueBoatStats・racerHistoryCutoff は src/utils/racerVenueBoatStats.js
@@ -121,7 +122,7 @@ async function fetchRacesForVenueSince(venueCode, cutoff, untilDate = null) {
       .order("race_id")
       .range(from, from + pageSize - 1);
 
-    if (!data || data.length === 0) break;
+    if (requireRows(data, "races").length === 0) break;
     allData.push(...data);
     if (data.length < pageSize) break;
     from += pageSize;

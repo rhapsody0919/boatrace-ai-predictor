@@ -45,12 +45,21 @@ export const FETCH_ALL_BY_IN_ORDER = Object.freeze({
   race_original_exhibition_values: ["race_id", "boat_number", "kind"],
 });
 
+/**
+ * 表の読みの応答が配列でなければ throw する。0件は [] が返るので、配列でないのは本文が null の 5xx 等の失敗
+ * （supabase-js は例外にしない）。控えを持たない読みの本体で使う（失敗を「0件」にしない）
+ */
+export function requireRows(data, label) {
+  if (!Array.isArray(data)) throw new Error(`${label} の応答が配列でない`);
+  return data;
+}
+
 // fetchAllByIn が1回の in() に入れる値の数。値が多いと URL が長すぎて要求が落ちる
 // （BOA-1051。2026-10-25 の本番の実測: race_id 800件・URL 約15.4KB は通り、850件・約16.3KB で fetch failed）。
 // 選手単位の730日窓は1人で最大約1460走になりうるので、分けて読む（fetchAllInChunks）
 const FETCH_ALL_BY_IN_CHUNK_SIZE = 300;
 
-export async function fetchAllByIn(table, select, column, values) {
+export async function fetchAllByIn(table, select, column, values, { strict = false } = {}) {
   const orderKeys = FETCH_ALL_BY_IN_ORDER[table];
   if (!orderKeys) {
     throw new Error(
@@ -65,7 +74,8 @@ export async function fetchAllByIn(table, select, column, values) {
     (chunk, from, to) => {
       let query = supabase.from(table).select(select).in(column, chunk);
       for (const key of orderKeys) query = query.order(key);
-      return query.range(from, to);
+      const page = query.range(from, to);
+      return strict ? page.then((res) => ({ data: requireRows(res.data, table) })) : page;
     },
   );
 }

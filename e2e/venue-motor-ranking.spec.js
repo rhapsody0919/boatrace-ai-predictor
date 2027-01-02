@@ -61,7 +61,7 @@ test.describe("会場モーターランキング（BOA-428 子3）", () => {
     // かみ合わない。最新の前検日と出走表を固定し、「前検 9/25 → 9/26〜10/1 に走った節」にする
     await page.route(
       /\/rest\/v1\/motor_pretest_stats\?select=race_date/,
-      (route) => route.fulfill({ json: { race_date: "2026-09-25" } }),
+      (route) => route.fulfill({ json: [{ race_date: "2026-09-25" }] }),
     );
     await page.route(/\/rest\/v1\/race_entries\?select=race_id/, (route) =>
       route.fulfill({

@@ -10,7 +10,7 @@ import {
   settleMotorBreakdown,
 } from "../pure/raceMotorBreakdown.js";
 import { makeMotorStat } from "../pure/motorModel.js";
-import { isPastRace, withCache, inflightFor } from "./core.js";
+import { isPastRace, requireRows, withCache, inflightFor } from "./core.js";
 import { beforeKey, getMotorGenerationStart } from "./motorQueries.js";
 import {
   fetchPretestByRacer,
@@ -378,6 +378,35 @@ export function getVenueMotorChampionshipHistory(
     );
   }
 
+/** 会場×日付のモーター成績の取得の本体（控えを持たない。失敗は throw） */
+export async function fetchVenueMotorSnapshot(venueCode, asOfDate = null) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { data: latest } = await supabase
+    .from("venue_motor_stats")
+    .select("scraped_date")
+    .eq("venue_code", venueCode)
+    .lte("scraped_date", asOfDate ?? "9999-12-31")
+    .order("scraped_date", { ascending: false })
+    .limit(1);
+  const latestRow = requireRows(latest, "venue_motor_stats の取得日")[0];
+  if (!latestRow) return { state: "empty" };
+
+  const { data } = await supabase
+    .from("venue_motor_stats")
+    .select(
+      "motor_number, win_rate, top2_rate, top3_rate, accident_rate, final_count, championship_count, race_count, stats_period_end",
+    )
+    .eq("venue_code", venueCode)
+    .eq("scraped_date", latestRow.scraped_date);
+  if (requireRows(data, "venue_motor_stats").length === 0) return { state: "empty" };
+  // venue_code・scraped_date は eq で1つに決まるので select に足さず（録画の URL を変えない）、行に付けてから makeMotorStat に通す。
+  // 不変条件の破れ（RangeError）は取得失敗と同じ扱い
+  const rows = data.map((row) =>
+    makeMotorStat({ venue_code: venueCode, scraped_date: latestRow.scraped_date, ...row }),
+  );
+  return { state: "ok", scrapedDate: latestRow.scraped_date, rows };
+}
+
 /**
  * 会場の全モーターの会場公式サイトの成績（`venue_motor_stats`）を、1つのスナップショット
  * （その日以前で最新の `scraped_date`）で返す（BOA-428）。2クエリ、会場×日付でキャッシュ。
@@ -394,47 +423,17 @@ export function getVenueMotorChampionshipHistory(
  * @param {string|null} asOfDate YYYY-MM-DD。null なら最新
  */
 export function getVenueMotorSnapshot(venueCode, asOfDate = null) {
-    return withCache(
-      `venue-motor-snapshot-v1-${venueCode}-${asOfDate ?? "latest"}`,
-      async () => {
-        const failed = { state: "error", fetchFailed: true };
-        if (!supabase) {
-          console.error("Supabase client not initialized");
-          return failed;
-        }
-        try {
-          const { data: latestRow } = await supabase
-            .from("venue_motor_stats")
-            .select("scraped_date")
-            .eq("venue_code", venueCode)
-            .lte("scraped_date", asOfDate ?? "9999-12-31")
-            .order("scraped_date", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          if (!latestRow) return { state: "empty" };
-
-          const { data } = await supabase
-            .from("venue_motor_stats")
-            .select(
-              "motor_number, win_rate, top2_rate, top3_rate, accident_rate, final_count, championship_count, race_count, stats_period_end",
-            )
-            .eq("venue_code", venueCode)
-            .eq("scraped_date", latestRow.scraped_date);
-          if (!data || data.length === 0) return { state: "empty" };
-          // venue_code・scraped_date は eq で1つに決まるので select に足さず（録画の URL を変えない）、行に付けてから makeMotorStat に通す。
-          // 不変条件の破れ（RangeError）は下の catch で取得失敗と同じ扱い（fetchFailed、キャッシュしない）
-          const rows = data.map((row) =>
-            makeMotorStat({ venue_code: venueCode, scraped_date: latestRow.scraped_date, ...row }),
-          );
-          return {
-            state: "ok",
-            scrapedDate: latestRow.scraped_date,
-            rows,
-          };
-        } catch (err) {
-          console.error("venue_motor_stats取得エラー(例外):", err.message);
-          return failed;
-        }
-      },
-    );
-  }
+  return withCache(`venue-motor-snapshot-v1-${venueCode}-${asOfDate ?? "latest"}`, async () => {
+    const failed = { state: "error", fetchFailed: true };
+    if (!supabase) {
+      console.error("Supabase client not initialized");
+      return failed;
+    }
+    try {
+      return await fetchVenueMotorSnapshot(venueCode, asOfDate);
+    } catch (err) {
+      console.error("venue_motor_stats取得エラー(例外):", err.message);
+      return failed;
+    }
+  });
+}
