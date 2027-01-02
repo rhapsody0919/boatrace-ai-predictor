@@ -89,4 +89,25 @@ startEarlyFetch(HREF, {
 });
 assert.equal(blocked.length, 1);
 
+// 引き取った返事はそのまま画面の形になり、保存されて次は取りに行かない。全体の版は軽い版の先取りを引き取らない
+const OK_DATE = "2026-01-04";
+const OK_HREF = `/api/predictions/${OK_DATE}?light=true`;
+const ok = (url) => {
+  asked.push(String(url));
+  const race = { raceId: `${OK_DATE}-01-12`, venueCode: 1, raceNumber: 12, entries: [] };
+  return Promise.resolve(new Response(JSON.stringify({ updatedAt: "U", races: [race] })));
+};
+globalThis.fetch = ok;
+count();
+startEarlyFetch(OK_HREF, globalThis);
+const light = await getPredictions(OK_DATE, { light: true });
+assert.deepEqual([light.date, light.updatedAt, light.races.length], [OK_DATE, "U", 1]);
+assert.equal(light.fetchFailed, undefined);
+assert.equal((await getPredictions(OK_DATE, { light: true })).races.length, 1);
+assert.deepEqual(asked.splice(0), [OK_HREF]);
+startEarlyFetch(OK_HREF, globalThis);
+assert.equal((await getPredictions(OK_DATE)).races.length, 1);
+assert.deepEqual(asked.splice(0), [OK_HREF, `/api/predictions/${OK_DATE}`]);
+delete globalThis.__boataiEarlyFetch;
+
 console.log("OK: レースの画面の先取り");

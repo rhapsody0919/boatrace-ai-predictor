@@ -97,7 +97,7 @@ export function startEarlyFetch(href, win) {
     var at = Number((/"timestamp":(\d+)\}$/.exec(saved.slice(-40)) || [])[1]);
     var jst = function (ms) { return new Date(ms + 32400000).toISOString().slice(0, 10); };
     if (at && Date.now() - at < (date >= jst(at) && date <= jst(Date.now()) ? 60000 : 1800000)) return;
-  } catch (e) {
+  } catch {
     // 保存を読めない端末では始める
   }
   var res = win.fetch(href);
