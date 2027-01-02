@@ -108,6 +108,24 @@ test("見出しは締切前・締切後・中止の人数を分けて出す（�
   await expect(page.getByTestId("outer-rookie-today")).toContainText("（今日 6人、うち締切前 4人・締切後 1人・中止 1人）", { timeout: 30000 });
 });
 
+test("375px: 見出しの区分と着の札は途中で折れず、「?」に人数の数え方がある", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await serve(page);
+  const races = RACE_ROWS.map((r) => (r.race_id === rid(3, 4) ? { ...r, cancellation_status: "confirmed" } : r));
+  await page.route("**/rest/v1/races?*", (route) => route.fulfill({ json: races }));
+  await page.route("**/rest/v1/rookie_daily?*", (route) => route.fulfill({ json: [...ROOKIES, { ...ROOKIES[0], racer_id: 5199, race_ids: [] }] }));
+  await page.goto("/today");
+  const card = page.getByTestId("outer-rookie-today");
+  const groups = card.locator(".outer-alert__lead .outer-rookie__nw");
+  await expect(groups).toHaveText(["（今日 7人、", "うち締切前 4人・", "締切後 1人・", "中止 1人・", "ほか 1人）"], { timeout: 30000 });
+  expect(await groups.evaluateAll((els) => els.map((e) => e.getClientRects().length))).toEqual([1, 1, 1, 1, 1]);
+  await card.locator("details summary").click();
+  const badge = card.getByTestId("outer-rookie-result");
+  await expect(badge).toHaveCSS("white-space", "nowrap");
+  await card.getByRole("button", { name: "用語の説明を見る" }).first().click();
+  await expect(page.locator(".term-hint__popover")).toContainText("締切前の走が残る人は締切前に入れます。「ほか」はレースの情報を読めなかった人です。");
+});
+
 test("確定した走は着順を出す（締切前の下に、新しい締切から）", async ({ page }) => {
   await serve(page, { results: [{ race_id: rid(7, 1), rank1: 2, rank2: 5, rank3: 1, rank4: 3, rank5: 4, rank6: 6 }] });
   await page.goto("/today");
