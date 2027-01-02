@@ -70,15 +70,16 @@ i18n
   });
 
 // スクリーンリーダーの読み上げ言語・SEOのため <html lang> を言語切替に同期
-// GA4 の言語別分析のためユーザープロパティも送信
-i18n.on("languageChanged", () => {
+// GA4 の言語別分析のためユーザープロパティも送信。Node で画面を描く時（document が無い）は何もしない
+const syncLanguage = () => {
+  if (typeof document === "undefined") return;
   const lng = i18n.resolvedLanguage || DEFAULT_LANGUAGE;
   document.documentElement.lang = lng;
   trackLanguage(lng);
-});
+};
+i18n.on("languageChanged", syncLanguage);
 // 初期化時点の言語も反映（languageChanged は初期化前のリスナー登録時のみ発火するため）
-document.documentElement.lang = i18n.resolvedLanguage || DEFAULT_LANGUAGE;
-trackLanguage(i18n.resolvedLanguage || DEFAULT_LANGUAGE);
+syncLanguage();
 
 const hasLocale = (lng) => i18n.hasResourceBundle(lng, "common");
 

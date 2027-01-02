@@ -49,7 +49,7 @@ const retry = (lng) => {
 };
 
 export default function LocaleLoadError({ pathname }) {
-  const lng = useSyncExternalStore(subscribeLocaleError, getLocaleError);
+  const lng = useSyncExternalStore(subscribeLocaleError, getLocaleError, () => null);
   const text = TEXT[lng];
 
   // 別の画面へ移ったら消す

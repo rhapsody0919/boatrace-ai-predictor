@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import { getTheme, setTheme, subscribe } from "../utils/theme";
 
 export function useTheme() {
-  const theme = useSyncExternalStore(subscribe, getTheme);
+  // 端末の保存はサーバーで分からないので、静的な描画と hydrate の1回目は未選択（null）にする
+  const theme = useSyncExternalStore(subscribe, getTheme, () => null);
   return [theme, setTheme];
 }
