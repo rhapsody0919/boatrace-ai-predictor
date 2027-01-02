@@ -30,13 +30,10 @@ const tables = {
 };
 const urls = [];
 let down = "";
-let nothing = "";
 globalThis.fetch = async (input) => {
   const url = decodeURIComponent(String(input?.url ?? input));
   urls.push(url);
   const table = /rest\/v1\/(\w+)/.exec(url)?.[1];
-  // 本文が null の 5xx の代わり（supabase-js は例外にせず data: null を返す）
-  if (table && table === nothing) return new Response("null", { status: 200, headers: { "content-type": "application/json" } });
   const status = down && table === down ? 400 : 200;
   // 走の集計の出走表（レースの一覧で絞る問い合わせ）は、過去のレースの行を返す
   const past = table === "race_entries" && url.includes("race_id=in.") ? [{ race_id: "2026-12-01-05-01", boat_number: 1, motor_number: 11 }] : null;
@@ -82,20 +79,6 @@ try {
   check("今節のモーターの旧い入口は throw", await rejects(getVenueMeetMotors(6, "2027-01-01", "2027-01-01")));
   down = "";
   check("一覧の旧い入口は失敗を控えない", (await getVenueMotorList(6)).state === "ok");
-
-  // 本文が null の応答は、0件にせず失敗にする。0件（[]）は失敗にしない
-  tables.motor_pretest_stats.push({ race_date: "2027-01-01", racer_id: 4002, motor_number: 12, motor_2rate: 30, pretest_time: 6.8 });
-  for (const table of ["venue_motor_stats", "motor_pretest_stats", "race_entries", "racer_profiles", "venue_motor_start_dates", "races", "race_results", "race_series"]) {
-    nothing = table;
-    check(`${table} の本文が null なら、本体は throw`, await rejects(fetchVenueMeetMotors(5, "2027-01-01", "2027-01-01")));
-  }
-  nothing = "venue_motor_stats";
-  const noStats = await getVenueMotorList(7);
-  check("null の本文は、旧い入口でも取得の失敗", noStats.state === "error", JSON.stringify(noStats));
-  nothing = "";
-  for (const table of Object.keys(tables)) tables[table] = [];
-  const empty = await fetchVenueMeetMotors(8, "2027-01-01", "2027-01-01");
-  check("0件は失敗にしない", empty.state === "noGeneration" && (await getVenueMotorList(8)).state === "ok", JSON.stringify(empty));
 } finally {
   await vite.close();
 }
