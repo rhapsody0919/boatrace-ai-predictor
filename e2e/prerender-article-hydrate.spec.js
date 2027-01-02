@@ -49,7 +49,7 @@ const headCounts = (page) =>
   }));
 
 for (const arm of ["on", "off"]) {
-  test(`本文を作り直さずに引き継ぎ、移った先の head になる（my_arm=${arm}）`, async ({ page }) => {
+  test(`本文を作り直さずに引き継ぎ、移った先の head になる（my_arm=${arm}） @blog`, async ({ page }) => {
     await page.addInitScript((a) => localStorage.setItem("boatai-user:my-arm", JSON.stringify({ v: 1, arm: a })), arm);
     const errors = await openPrerendered(page, PLAIN);
     // 意見の箱は hydrate の後にだけ出る
@@ -74,7 +74,7 @@ const FAILURES = [
   ["本文の描画の塊", PLAIN, "**/*ArticleBody*"],
 ];
 for (const [label, id, pattern] of FAILURES) {
-  test(`${label}が取れない時は静的な本文を残す`, async ({ page }) => {
+  test(`${label}が取れない時は静的な本文を残す @blog`, async ({ page }) => {
     let blocked = 0;
     await page.route(pattern, (route) => {
       blocked += 1;
@@ -94,7 +94,7 @@ for (const [label, path] of [
   ["別の記事", `/blog/${CHART}`],
   ["記事でないページ", "/faq"],
 ]) {
-  test(`記事の HTML が${label}のパスに返った時は、hydrate せず今の URL の画面を描く`, async ({ page }) => {
+  test(`記事の HTML が${label}のパスに返った時は、hydrate せず今の URL の画面を描く @blog`, async ({ page }) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.addInitScript(() => {
