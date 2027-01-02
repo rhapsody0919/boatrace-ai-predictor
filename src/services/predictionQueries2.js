@@ -5,7 +5,7 @@ import { takeEarlyFetch } from "../pure/articlePreload.js";
 import { supabase } from "./supabaseClient.js";
 import { isUpstreamFailure } from "../pure/relayFetch.js";
 import { toWakuRacerStats } from "../utils/racerStats.js";
-import { EDGE_API_BASE, fetchVenueWinRateMap, withCache } from "./core.js";
+import { EDGE_API_BASE, fetchVenueWinRates, withCache } from "./core.js";
 import {
   VENUE_NAMES,
   buildFetchFailedPredictions,
@@ -174,63 +174,76 @@ function transformEdgeResponse(edgeData, date, venueWinRateMap = {}) {
 /**
  * 予測データを取得（predictions/YYYY-MM-DD.json形式で返す）
  * Phase 2: Edge API経由でCDNキャッシュを活用
+ *
+ * この関数は取得の本体（控えを持たない。失敗は throw）。画面の旧い入口は getPredictions。
+ * 会場の勝率（補助値）だけの失敗は投げず、結果に venueRatesFailed を付ける（ADR-0126）
  */
-export async function getPredictions(date, { light = false } = {}) {
-    const cacheKey = light
-      ? `predictions-light-${date}`
-      : `predictions-${date}`;
-    return withCache(cacheKey, async () => {
-      // 会場の勝率は予想の本文を受け取るのと並べて読む。呼ぶのは応答が成功と分かってから（上流の失敗の時に、
-      // 弱った DB への読みを足さない。ADR-0116 決定4）。直の RPC に落ちた時も同じ読みを使い回す
-      let venueRates = null;
-      const fetchVenueRatesOnce = () => (venueRates ??= fetchVenueWinRateMap());
-      // Phase 2: まずEdge APIを試行（CDNキャッシュ活用）
-      const lightParam = light ? "?light=true" : "";
-      try {
-        const url = `${EDGE_API_BASE}/api/predictions/${date}${lightParam}`;
-        // レースの画面を直に開いた時は head の script が先に取り始めている（src/pure/articlePreload.js）
-        const edgeResponse = await (takeEarlyFetch(url, (u) => fetch(u), globalThis) ?? fetch(url));
-        if (edgeResponse.ok) {
-          fetchVenueRatesOnce();
-          const edgeData = await edgeResponse.json();
-          if (edgeData.races && edgeData.races.length > 0) {
-            console.log(
-              `[getPredictions] Edge API success: ${edgeData.races.length} races${light ? " (light)" : ""}`,
-            );
-            // Edge APIはvenuesテーブルをjoinしないためvenueWinRateを別途取得
-            const venueWinRateMap = await fetchVenueRatesOnce();
-            return transformEdgeResponse(edgeData, date, venueWinRateMap);
-          }
-        } else if (isUpstreamFailure(edgeResponse)) {
-          // DB が原因の失敗。下の直の RPC は弱った DB に同じ読みを重ねるので呼ばない（ADR-0116 決定4）
-          return buildFetchFailedPredictions(date);
-        }
-      } catch (edgeError) {
-        console.log(
-          "[getPredictions] Edge API failed, falling back to direct query:",
-          edgeError.message,
-        );
-      }
+export async function fetchPredictions(date, { light = false } = {}) {
+  // 会場の勝率は予想の本文を受け取るのと並べて読む。呼ぶのは応答が成功と分かってから（上流の失敗の時に、
+  // 弱った DB への読みを足さない。ADR-0116 決定4）。直の RPC に落ちた時も同じ読みを使い回す
+  let venueRates = null;
+  let venueRatesFailed = false;
+  const fetchVenueRatesOnce = () =>
+    (venueRates ??= fetchVenueWinRates().catch((error) => {
+      console.error("会場別1コース勝率(補助値)取得エラー:", error?.message ?? String(error));
+      venueRatesFailed = true;
+      return {};
+    }));
+  const shape = async (data) => {
+    const out = transformEdgeResponse(data, date, await fetchVenueRatesOnce());
+    return venueRatesFailed ? { ...out, venueRatesFailed: true } : out;
+  };
 
-      // フォールバック: Edge API と同じ RPC を Supabase へ直接呼び、同じ transformEdgeResponse で整形する。
-      // 以前は別実装のネストクエリで、RPCとの二重実装が乖離し、片方にだけ項目が入る不具合が
-      // 繰り返された（BOA-304・BOA-254・BOA-114）。経路が違っても、出力は1つの実装から作る（BOA-355）
-      if (!supabase) {
-        console.error("Supabase client not initialized");
-        return buildFetchFailedPredictions(date);
+  // Phase 2: まずEdge APIを試行（CDNキャッシュ活用）
+  let upstreamFailure = null;
+  const lightParam = light ? "?light=true" : "";
+  try {
+    const url = `${EDGE_API_BASE}/api/predictions/${date}${lightParam}`;
+    // レースの画面を直に開いた時は head の script が先に取り始めている（src/pure/articlePreload.js）
+    const edgeResponse = await (takeEarlyFetch(url, (u) => fetch(u), globalThis) ?? fetch(url));
+    if (edgeResponse.ok) {
+      fetchVenueRatesOnce();
+      const edgeData = await edgeResponse.json();
+      if (edgeData.races && edgeData.races.length > 0) {
+        console.log(
+          `[getPredictions] Edge API success: ${edgeData.races.length} races${light ? " (light)" : ""}`,
+        );
+        // Edge APIはvenuesテーブルをjoinしないためvenueWinRateを別途取得
+        return await shape(edgeData);
       }
-      try {
-        const rpcName = light
-          ? "get_predictions_by_date_light"
-          : "get_predictions_by_date";
-        const { data: rpcData } = await supabase.rpc(rpcName, {
-          target_date: date,
-        });
-        const venueWinRateMap = await fetchVenueRatesOnce();
-        return transformEdgeResponse(rpcData ?? {}, date, venueWinRateMap);
-      } catch (rpcError) {
-        console.error("[getPredictions] RPC直接呼び出しエラー:", rpcError);
-        return buildFetchFailedPredictions(date);
-      }
-    }); // withCache end
+    } else if (isUpstreamFailure(edgeResponse)) {
+      upstreamFailure = edgeResponse;
+    }
+  } catch (edgeError) {
+    console.log(
+      "[getPredictions] Edge API failed, falling back to direct query:",
+      edgeError.message,
+    );
   }
+  // DB が原因の失敗。下の直の RPC は弱った DB に同じ読みを重ねるので呼ばない（ADR-0116 決定4）
+  if (upstreamFailure) throw new Error(`/api/predictions が ${upstreamFailure.status} を返した`);
+
+  // フォールバック: Edge API と同じ RPC を Supabase へ直接呼び、同じ transformEdgeResponse で整形する。
+  // 以前は別実装のネストクエリで、RPCとの二重実装が乖離し、片方にだけ項目が入る不具合が
+  // 繰り返された（BOA-304・BOA-254・BOA-114）。経路が違っても、出力は1つの実装から作る（BOA-355）
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const rpcName = light
+    ? "get_predictions_by_date_light"
+    : "get_predictions_by_date";
+  const { data: rpcData } = await supabase.rpc(rpcName, {
+    target_date: date,
+  });
+  return shape(rpcData ?? {});
+}
+
+export function getPredictions(date, { light = false } = {}) {
+  const cacheKey = light ? `predictions-light-${date}` : `predictions-${date}`;
+  return withCache(cacheKey, async () => {
+    try {
+      return await fetchPredictions(date, { light });
+    } catch (error) {
+      console.error("[getPredictions] 取得エラー:", error);
+      return buildFetchFailedPredictions(date);
+    }
+  });
+}
