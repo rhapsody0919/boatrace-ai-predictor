@@ -33,6 +33,14 @@
   font-family: inherit;
 }
 
+/* 読み直している間は押せないので、押せる色（オレンジ）にしない。大きさは変えない */
+.inline-fetch-error__retry:disabled {
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  box-shadow: inset 0 0 0 1px var(--text-muted);
+  cursor: default;
+}
+
 @media (max-width: 480px) {
   .inline-fetch-error {
     padding: 0.5rem 0.6rem;
