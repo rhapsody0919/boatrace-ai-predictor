@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * TanStack Query の控えが、今の画面の動き（失敗はすぐ出す・圏外でも失敗にする・値を捨てない・更新で読み直す）を保つことを守る
+ * TanStack Query の控えが、今の画面の動き（失敗はすぐ出す・圏外でも失敗にする・値を捨てない・戻った時に勝手に読み直さない・更新で読み直す）を保つことを守る
  *
  * DB・.env は要らない。使い方: node scripts/maintenance/verify-query-client.js
  */
@@ -17,7 +17,7 @@ const vite = await createServer({ appType: "custom", envDir: "scripts/maintenanc
 try {
   // window が無いと TanStack はサーバーの既定（取り直さない・捨てない）になるので、画面と同じ条件にしてから読む
   globalThis.window = { addEventListener() {}, removeEventListener() {} };
-  const { QueryObserver, onlineManager } = await vite.ssrLoadModule("@tanstack/react-query");
+  const { QueryObserver, onlineManager, focusManager } = await vite.ssrLoadModule("@tanstack/react-query");
   // パスは src/ から書く（どの製品のファイルを守る verify かを guard-weakening が読む）
   const load = (path) => vite.ssrLoadModule(`/${path}`);
   const { createAppQueryClient, refreshOnClearCache } = await load("src/config/queryClient.js");
@@ -58,6 +58,18 @@ try {
   kept.stop();
   mock.timers.tick(60 * 60 * 1000);
   check("画面を離れて1時間たっても値を捨てない", client.getQueryData(["kept"]) === "値");
+
+  let reads = 0;
+  watch(client, ["resume"], async () => (reads += 1));
+  await settle();
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+  await settle();
+  check("タブに戻った時に読み直さない", reads === 1, `${reads}回`);
+  onlineManager.setOnline(false);
+  onlineManager.setOnline(true);
+  await settle();
+  check("回線が戻った時に読み直さない", reads === 1, `${reads}回`);
 
   refreshOnClearCache(client, onClearCache);
   let source = "古い";
