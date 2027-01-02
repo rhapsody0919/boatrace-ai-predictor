@@ -134,7 +134,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/outerAlertLiveView.js` | 展示の後に計算し直した AI 予想（outer_alert_live、ADR-0117「画面」）を画面に出すときの組み立て（純粋関数）。 | liveMergedRow, liveAlertOn, liveMarks, LIVE_ALERT_LINES, LIVE_ALERT_RECORD ほか4件 |
 | `src/pure/outerAlertPhase.js` | トップと /today の「外枠が絡みやすいレース」「今日走る新人」が、いまの時刻と件数でどの面を出すか。 | alertPhase, rookiePhase, PREDICTION_READY_HHMM, isBeforeReady |
 | `src/pure/outerAlertRookie.js` | AI予想タブの新人の行の下に出す事実の1行（spec FR-4、オーナー決定 2026-12-10「事実の1行＋注」、 | rookieFactLine |
-| `src/pure/outerAlertRookieToday.js` | トップと /today の「今日走る新人」の組み立て（spec FR-2、承認モック4版の2）。材料は rookie_daily の今日の行（前日までの記録）、 | lastMonths, debutSpan, monthlySeries, listRookiesToday, rookieResultLabel ほか1件 |
+| `src/pure/outerAlertRookieToday.js` | トップと /today の「今日走る新人」の組み立て（spec FR-2、承認モック4版の2）。材料は rookie_daily の今日の行（前日までの記録）、 | lastMonths, debutSpan, monthlySeries, listRookiesToday, countRookiesNotOpen ほか2件 |
 | `src/pure/outerAlertTrifecta.js` | AI予想タブの 3連単120通りの見込み（outer_alert_predictions.p_trifecta、C1 の v2）を画面の形にする純粋関数。 | trifectaIndex, firstSecondMatrix, thirdGiven, rankedTrifecta, argmaxBoat ほか2件 |
 | `src/pure/pageHead.js` | 生の HTML の head（JS の前の HTML にページごとの title・description・canonical・JSON-LD を全ての UA に… | pageHeadRoute, pageHeadListRoute, pageHeadApiRoute, getPastVenuePageMeta, isFutureRaceDate ほか19件 |
 | `src/pure/perfTiming.js` | 実利用者の速さの計測（perf_start_*・perf_lcp_*）の純関数。値は ms の整数で、 | resourceCacheKind, perfEventName, lcpValue |
@@ -181,6 +181,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerNewsDate.js` | 選手ニュースの記事の日付（出典の記事が出た日 published_at）の「YYYY-MM-DD」。読めなければ null。 | newsDateKey, formatNewsDate, newsAgeDays, filterFreshNews, hasFreshNews ほか2件 |
 | `src/pure/racerOfficialPeriodStats.js` | — | periodLabel, periodAppliedLabel, periodRangeLabel, buildPeriodRows, buildCourseRows ほか8件 |
 | `src/pure/racerPageHead.js` | 選手ページ（/racer/:id）の head の値（title・description・canonical）。人の画面（src/pages/RacerProf… | periodSentence, racerPageMeta |
+| `src/pure/racerPopularityPeriod.js` | 「人気と実際の勝ち数」の期間の始まり。書き手（scripts/lib/racerPopularityRecordJob.js）と画面が同じ値を読む | POPULARITY_FIRST_DATE, hasPopularityPeriod |
 | `src/pure/racerPopularityRecord.js` | 「人気と実際の勝ち数」の計算（純関数）。締切時の3連単オッズから艇ごとの1着・3着内の確率を出し、 | racePopularityRecord, sumByRacer, POPULARITY_GAMMA, POPULARITY_RULE_VERSION |
 | `src/pure/racerPopularityView.js` | 「人気と実際の勝ち数」の画面の形。RPC get_racer_popularity_record の応答（列の名前）を知るのはここだけ。 | toPopularityView, POPULARITY_ROW_HINTS, POPULARITY_CARD_HINT, shortPeriod, longPeriod |
 | `src/pure/racerRank.js` | 選手ページの「全選手の中の順位」の計算（純関数。オーナー承認 2026-12-16、案A。docs/design/racer-rank-view/）。 | entryFromPeriodRow, listedEntries, rankOf, rankInterval, WIN_SD_PER_RUN ほか2件 |
@@ -967,4 +968,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 918 ファイル / export 4849 件。
+対象 919 ファイル / export 4852 件。

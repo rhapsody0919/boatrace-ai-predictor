@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 4185 |
+| 読んだファイル | 4188 |
 | 読み書きのあるファイル | 397 |
 | 表の読み手（箇所） | 1161 |
 | 表の書き手（箇所） | 230 |
@@ -266,7 +266,7 @@
 | racer_career_main | api/cron/racer-career-main.js | 32 | racer_career_meta, scrape_job_state, scrape_slots |
 | racer_course_technique_stats | api/cron/racer-course-technique-stats.js | 26 | racer_course_technique_stats, scrape_job_state, scrape_slots, venue_course_technique_baseline |
 | racer_news | api/cron/racer-news.js | 28 | racer_news, racer_news_pending, scrape_job_state, scrape_slots |
-| racer_popularity_record | api/cron/racer-popularity-record.js | 35 | racer_popularity_daily, scrape_job_state, scrape_slots |
+| racer_popularity_record | api/cron/racer-popularity-record.js | 36 | racer_popularity_daily, scrape_job_state, scrape_slots |
 | racer_profiles | api/cron/racer-profiles.js | 27 | racer_profiles, scrape_job_state, scrape_slots |
 | racer_recent_form | api/cron/racer-recent-form.js | 40 | scrape_job_state, scrape_slots |
 | racer_st_ranking | api/cron/racer-st-ranking.js | 39 | scrape_job_state, scrape_slots |
@@ -922,7 +922,7 @@
   - `scripts/lib/racelistBackfill/io.js:104` select [?, race_id]
   - `scripts/lib/racelistBackfillRows.js:127` select [race_id]
   - `scripts/lib/racerFlyingAdjust.js:72` select(helper:fetchAll)
-  - `scripts/lib/racerPopularityRecordJob.js:79` select(helper:read)
+  - `scripts/lib/racerPopularityRecordJob.js:80` select(helper:read)
   - `scripts/lib/racerProfileSync.js:343` select [boat_number, race_id, racer_id]
   - `scripts/lib/racerStStats.js:140` select(helper:fetchAll)
   - `scripts/lib/sns/todayDigestStatus.js:37` rest(rest) [boat_number, is_absent, race_id]
@@ -1121,7 +1121,7 @@
 - 取得のジョブ: odds_final
 - 読み手（4）: 
   - `scripts/analysis/check-win-odds-vs-final.js:50` select(helper:fetchAll)
-  - `scripts/lib/racerPopularityRecordJob.js:77` select(helper:read)
+  - `scripts/lib/racerPopularityRecordJob.js:78` select(helper:read)
   - `scripts/lib/scrapeJobs/finalOddsHandlers.js:129` select [?, race_id]
   - `src/services/raceQueries3.js:32` select [captured_at, exacta_all, place_all, quinella_all, race_id, trifecta_all, trio_all, wide_all, win_all]
 - 書き手（1）: 
@@ -1279,7 +1279,7 @@
   - `scripts/lib/raceResultPersist.js:104` select(helper:upsertChangedRows)
   - `scripts/lib/raceResultRun.js:131` select [payout_win, race_id, winning_technique]
   - `scripts/lib/raceStatusJob.js:108` select [race_id]
-  - `scripts/lib/racerPopularityRecordJob.js:78` select(helper:read)
+  - `scripts/lib/racerPopularityRecordJob.js:79` select(helper:read)
   - `scripts/lib/racerStRankingJob.js:77` select(helper:countOf)
   - `scripts/lib/slitCourseDailyJob.js:38` select [race_id]
   - `scripts/maintenance/audit-missing-results.js:73` select(helper:fetchAll)
@@ -1418,7 +1418,7 @@
   - `scripts/lib/kfileSync.js:43` select [?, boat_number, race_id]
   - `scripts/lib/pageHtmlPurge.js:53` select [finish_mark, race_id]
   - `scripts/lib/raceResultPersist.js:124` select(helper:upsertChangedRows)
-  - `scripts/lib/racerPopularityRecordJob.js:80` select(helper:read)
+  - `scripts/lib/racerPopularityRecordJob.js:81` select(helper:read)
   - `scripts/lib/racerStStats.js:165` select(helper:fetchAll)
   - `scripts/maintenance/audit-race-result-anomalies.js:107` select(helper:fetchAll)
   - `scripts/maintenance/backfill-disqualified-finish-marks.js:48` select(helper:fetchAll)
@@ -2529,7 +2529,7 @@
 - table `race_odds_near`: `scripts/lib/scrapeJobs/nearOddsHandlers.js:46`
 - table `race_result_weather`: `scripts/lib/raceresultBackfill/io.js:38`, `scripts/lib/raceresultBackfill/io.js:47`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
-- table `racer_popularity_daily`: `scripts/lib/racerPopularityRecordJob.js:90`
+- table `racer_popularity_daily`: `scripts/lib/racerPopularityRecordJob.js:91`
 - table `racer_recent_form`: `src/services/racerQueries9.js:83`
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
 - table `racer_st_ranking`: `src/services/racerQueries9.js:64`

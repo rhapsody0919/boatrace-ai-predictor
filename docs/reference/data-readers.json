@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4185,
+    "sourceFiles": 4188,
     "filesWithAccess": 397,
     "tableReaders": 1161,
     "tableWriters": 230,
@@ -7721,7 +7721,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/racerPopularityRecordJob.js:79",
+          "ref": "scripts/lib/racerPopularityRecordJob.js:80",
           "op": "select",
           "via": "helper:read",
           "columns": []
@@ -10309,7 +10309,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/racerPopularityRecordJob.js:77",
+          "ref": "scripts/lib/racerPopularityRecordJob.js:78",
           "op": "select",
           "via": "helper:read",
           "columns": []
@@ -11797,7 +11797,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racerPopularityRecordJob.js:78",
+          "ref": "scripts/lib/racerPopularityRecordJob.js:79",
           "op": "select",
           "via": "helper:read",
           "columns": []
@@ -13896,7 +13896,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/racerPopularityRecordJob.js:80",
+          "ref": "scripts/lib/racerPopularityRecordJob.js:81",
           "op": "select",
           "via": "helper:read",
           "columns": []
@@ -31733,10 +31733,10 @@
     {
       "job": "racer_popularity_record",
       "entry": "api/cron/racer-popularity-record.js",
-      "reachableFiles": 35,
+      "reachableFiles": 36,
       "writes": {
         "racer_popularity_daily": [
-          "scripts/lib/racerPopularityRecordJob.js:90"
+          "scripts/lib/racerPopularityRecordJob.js:91"
         ],
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -32617,7 +32617,7 @@
       "kind": "table",
       "name": "racer_popularity_daily",
       "refs": [
-        "scripts/lib/racerPopularityRecordJob.js:90"
+        "scripts/lib/racerPopularityRecordJob.js:91"
       ]
     },
     {
