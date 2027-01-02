@@ -112,11 +112,13 @@ await check(
   },
 );
 
-await check("0行・data が null: 空配列を返す", async () => {
+await check("0行は空配列、data が配列でなければ例外", async () => {
   assert.deepEqual(await fetchAllPages(fakeTable(0).range), []);
-  assert.deepEqual(
-    await fetchAllPages(() => Promise.resolve({ data: null })),
-    [],
+  await assert.rejects(fetchAllPages(() => Promise.resolve({ data: null })), /配列でない/);
+  const table = fakeTable(1500);
+  await assert.rejects(
+    fetchAllPages((from, to) => (from === 0 ? table.range(from, to) : Promise.resolve({ data: null }))),
+    /配列でない/,
   );
 });
 

@@ -5,7 +5,8 @@
  * （.claude/rules/frontend-data-fetch.md §5）。fetchPage は1ページ分のクエリを
  * 毎回新しく組み立てて返す。ページの境目で行が重複・欠落しないよう、クエリには
  * 一意な並び（主キー）の .order() を付けておくこと（BOA-595）。
- * 取得の失敗は、クライアントの .throwOnError() 既定（ADR-0069）で例外になる。
+ * 取得の失敗は、クライアントの .throwOnError() 既定（ADR-0069）で例外になる。本文が null の 5xx 等は
+ * 例外にならずに返るので、data が配列でなければここで throw する（0件は [] が返る。途中で欠けた集計を出さない）
  *
  * DB のクライアントに依存しないので、偽の fetchPage で試験できる
  * （scripts/maintenance/verify-racer-entries-paging.js）
@@ -20,7 +21,8 @@ export async function fetchAllPages(fetchPage, pageSize = 1000) {
   let from = 0;
   while (true) {
     const { data } = await fetchPage(from, from + pageSize - 1);
-    if (!data || data.length === 0) break;
+    if (!Array.isArray(data)) throw new Error(`ページの読みの応答が配列でない（${from}行目から）`);
+    if (data.length === 0) break;
     results.push(...data);
     if (data.length < pageSize) break;
     from += pageSize;
