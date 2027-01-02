@@ -4,7 +4,7 @@
  *
  * 使い方: node scripts/maintenance/verify-withcache-gate.js
  */
-import { countWithCacheRefs, judgeWithCache, runWithCacheGate } from "./withCacheGate.js";
+import { countWithCacheRefs, judgeWithCache } from "./withCacheGate.js";
 
 let failed = 0;
 const check = (label, ok, detail = "") => {
@@ -33,9 +33,5 @@ check("表の数を上げるのは赤", judge(two, 2, 1).errors.length === 1);
 check("減りは赤にせず警告", judge(one, 2, 2).errors.length === 0 && judge(one, 2, 2).warnings.length === 1);
 check("parse できないファイルは赤", judge("withCache(", 1).errors.length === 1);
 check("src の外は数えない", judgeWithCache({ files: { "scripts/x.js": one }, table: { files: {} } }).errors.length === 0);
-
-// 今の木が表に収まる（表の増えは CI の lint-changed --ci が base と比べる）
-const now = runWithCacheGate({ cwd: process.cwd(), base: "HEAD" });
-check("今の HEAD は表に収まる", now.errors.length === 0, now.errors.join(" / "));
 
 process.exit(failed ? 1 : 0);
