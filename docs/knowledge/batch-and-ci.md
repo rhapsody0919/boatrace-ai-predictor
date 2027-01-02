@@ -12,6 +12,8 @@
 - 窓型ジョブの offset を変えると、races-init（朝）が作った旧 offset のスロットと新しい offset のスロットが同じレースに並ぶ。オリジナル展示は createOritenStore の ensureSlots が既存スロットのあるレースを飛ばす（2026-10-25、oritenJob.js）
 - Routine を起動する Vercel の環境変数（*_FIRE_URL・*_FIRE_TOKEN）が未設定でも、fireRoutine は {fired:false, reason:"not_configured"} を返して黙って飛ばす。送られていないのにエラーにならない（2026-09-24、memory claude_account_migration_runbook、api/_lib/snsHubHelpers.js）
 - RPC `outer_alert_racer_history` は朝の最初の10人だけ 2.4〜8.3秒かかり（2026-12-19〜31 の24回、8秒の上限で切れた朝がある）、6回目には 0.8〜2.2秒に下がる。最初は少ない人数で呼ぶ（2026-12-31、PR #5781、outer-alert-morning.yml の記録）
+- 「前日の結果がそろったか」の関門は、分母から中止が確定して結果の無いレースを外す。2027-01-01 は180R中36Rが中止で、翌朝の5・6号艇アラートの計算が2回とも止まった（2027-01-02、PR #5919）
+- 配備の範囲の中に落ちた master の push の検査が1つでもあると、後の push の緑では消えない。live では全件の検査を起こして「待つ」になり、配備は早くて20分後の拾い直しになる。全件も落ちれば出ない（2027-01-02、scripts/lib/releaseDispatch.js・releaseFullCheck.js）
 
 ## API のキャッシュ
 - 日次バッチの表（accuracy_cache・race_history_cache・outcome_distribution）の API は s-maxage=86400・stale-while-revalidate=3600、本日の races は s-maxage=300・stale-while-revalidate=60。短くすると Supabase の egress が増える。変える前に scripts/verification/verify-cache-config.js を通す。正本は docs/reference/cache-strategy.md（2026-05-28 に短くして戻した、memory cache_strategy_critical）
@@ -117,6 +119,9 @@
 - `execFileSync` は標準エラーが約1MB を超えると ENOBUFS になり、message に元の理由が入らない（2027-01-01、PR #5877 の審査）
 - vite の `cssCodeSplit: false` は CSS の名を `main-*.css` から `style-*.css` に変え、`mainAssetsOf` が null になる（2026-12-28、PR #5678、手元の build）
 - verify の中に `fetch(`・`request(` と `"/api/…"` の文字列が同居すると、`verify-internal-api-callers.js` が落ちる（2026-12-28、PR #5646）
+- 並行する作り手が共有の置き場で同じ名前の一時ファイル（`pr.md`）を使うと、別の PR の本文で PR が作られる。名前に PR か枝の名前を付ける（2027-01-02、PR #5908・#5909 の本文の編集履歴）
+- 新しい verify に実在の製品のパスを文字で書くと、guard-weakening が「見ている製品」と読み、変異を落とさないとして赤にする。見本のパスは実在しない名前にする（2027-01-02、PR #5908、run 53214872777）
+- CI の順番待ちで、急ぐ直しを先に通す手は無い（作成の App のトークンは actions: read で、2027-01-02 の `gh run cancel` 4回はすべて HTTP 403「Resource not accessible by integration」）。急ぐ直しがあるときは、ほかの push を控える（2027-01-02、scripts/maintenance/ryujin-maker-token.js）
 
 ## E2E
 - 手元で E2E が「30秒で出ない」「goto が時間切れ」になるときは、CI と同じ配り方で回す: `npm run build:e2e` の後に `E2E_SERVE=preview` を付ける（`E2E_REPLAY_STRICT=1`・`VITE_SUPABASE_ANON_KEY=e2e-local-dummy` は build にも付ける）。既定の dev サーバーは負荷の高い手元で1本50秒前後かかる（2026-12-24、load average 110/8コアで `my-race-grid-keep.spec.js` 4本が dev は2本落ちて4.4分、preview は全部通って31秒）
