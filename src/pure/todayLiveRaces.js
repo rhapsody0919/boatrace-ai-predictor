@@ -31,6 +31,14 @@ export function liveRacesOfVenues(venues, isCancelled) {
 }
 
 /**
+ * 紹介の行（選手の節のカード・注目レース）の締切を今の値にする。人の /today とボット向け /today が同じ関数を使う。
+ * 締切だけを替え、中止のレースも行は残す（並び・件数は朝のまま。人の画面は結果の行に「中止」と出す）
+ * @param {{race_id: string, start_time: string|null}} row
+ * @param {Map<string, string>} startTimes 今の races の締切（無いレースは朝の値）
+ */
+export const withLiveStartTime = (row, startTimes) => ({ ...row, start_time: startTimes.get(row.race_id) ?? row.start_time });
+
+/**
  * /today の頭の「〜会場 〜レース」。中止が確定したレースを除いた今の数（全レース中止の会場も除く）
  * @param {ReturnType<typeof liveRacesOf>} live
  * @returns {{venue_count: number, race_count: number}} morning_digest_days の同じ名の列に重ねる形
