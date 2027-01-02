@@ -13,11 +13,12 @@ import { useSiteFeedbackForm } from "./useSiteFeedbackForm";
 import SiteFeedbackPanel from "./SiteFeedbackPanel";
 import "./SiteFeedback.css";
 
-function BubbleIcon() {
+// 吹き出しの絵は AI の入口と取り違えられた（出走表の文が届いた）ので、書く物の絵と「ご意見」の文字にする
+function PencilIcon() {
   return (
     <svg
-      width="22"
-      height="22"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -26,8 +27,8 @@ function BubbleIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z" />
-      <path d="M8.5 10.5h7M8.5 14h4.5" />
+      <path d="M4 20l1-5L16 4l4 4L9 19l-5 1Z" />
+      <path d="M13.5 6.5l4 4" />
     </svg>
   );
 }
@@ -211,10 +212,20 @@ export default function SiteFeedback() {
           data-testid="site-feedback-button"
           onClick={() => openPanel(null)}
         >
-          <BubbleIcon />
+          <PencilIcon />
           <span className="site-fb-btn-label">{t("siteFeedback.open")}</span>
         </button>
       )}
+      {/* スマホ幅のレース詳細だけ CSS が出す、本文の末尾の入口（浮かせると右端の数字に重なる） */}
+      <button
+        type="button"
+        className="site-fb-inline"
+        data-testid="site-feedback-inline"
+        aria-haspopup="dialog"
+        onClick={(e) => openPanel(e.currentTarget)}
+      >
+        {t("siteFeedback.footer")}
+      </button>
       {open && <SiteFeedbackPanel form={form} onClose={closePanel} />}
     </div>,
     document.body,
