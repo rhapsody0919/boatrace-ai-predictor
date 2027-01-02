@@ -182,9 +182,9 @@ async function fetchPredictionsByRpc(date, light) {
   const { data: rpcData } = await supabase.rpc(rpcName, {
     target_date: date,
   });
-  // この関数は0件の日も {date, …, races: []} を返す（docs/db-migration/157_rpc_in_caution.sql）。races が無いのは
-  // 本文が null の 5xx 等の失敗で、「0件」にすると開催なしに化ける
-  if (!Array.isArray(rpcData?.races)) throw new Error("予想の直の RPC の応答に races が無い");
+  // この関数は0件の日も {date, …, races: []} を返す（docs/db-migration/157_rpc_in_caution.sql）。null は本文が null の
+  // 5xx 等の失敗で、「0件」にすると開催なしに化ける
+  if (rpcData == null) throw new Error("予想の直の RPC の応答が null");
   return rpcData;
 }
 
