@@ -9,7 +9,7 @@
  * 会場名は options.venueName で受ける（pure の根は src/pure と scripts/lib/pure しか読めない）
  */
 import { debutSpan } from "../../../src/pure/outerAlertRookieToday.js";
-import { alertsShown, highCount, isAfter, monthsSince, rookiesShown, topCaution } from "./morningMaterial.js";
+import { alertsShown, highCount, isAfter, monthsSince, rookiesShown, topCaution, topTies } from "./morningMaterial.js";
 import { bigFinal } from "./morningPostType.js";
 
 /** 応援の一言（日ごとに回す。1番はオーナーの文で変えない） */
@@ -42,6 +42,11 @@ const GREETING = "おはようございます。";
 /** 言い回しの型紙。lead* は1行目（挨拶＋その日の型の主役を同じ行で言い切る）、body* は4行目から下の段落 */
 const TEXT = {
   lead1: (s) => `${GREETING}${s.race}（${s.start}締切）が、今日いちばん1号艇が崩れやすいと出ています。`,
+  // 1位と同じ割合のレースが2つ以上ある日（画像に同じ % が並ぶので、1レースだけを「いちばん」と書かない）
+  lead1tie: (s) => `${GREETING}今日、1号艇がいちばん崩れやすいと出たのは${s.count}レース。${s.prefix}${s.names}です。`,
+  second1tie: (s) => `🤖 ${s.race}の${s.boat}号艇・${s.name} ${s.grade} には、5・6号艇アラートAI予想も出ています`,
+  topShortTie: (s) => `⚠️ 今日いちばん1号艇が崩れやすいと出たのは${s.count}レース。最初は${s.race}（${s.start}締切）`,
+  topDetailTie: (s) => `⚠️ 今日、1号艇が崩れやすいと出たレースは${s.high}。いちばん高い割合は${s.pct}%で、${s.count}レースあります。`,
   body1: (s) => `同じような勝率差の過去のレースでは、${s.pct}%で1号艇が1着を逃しています。\n今日、崩れやすいと出たレースは${s.high}あります。全レースの割合と締切は画像の早見表にまとめました。`,
   lead3: (s) =>
     `${GREETING}${s.count === 1 ? `${s.phrase}の新人・` : "新人の"}${s.first.name} ${s.first.grade} が、今日${s.race}（${s.start}締切）に走ります。` +
@@ -123,6 +128,7 @@ function sectionsOf(material, venueName) {
   const seen = new Map();
   const pick = (race_id, boat_number = null) => seen.set(`${race_id}:${boat_number}`, { race_id, boat_number });
   const top = topCaution(material);
+  const ties = topTies(material);
   const high = highCount(material.races);
   const rookies = rookiesShown(material);
   return {
@@ -130,6 +136,7 @@ function sectionsOf(material, venueName) {
     raceOf,
     pick,
     top,
+    ties,
     high,
     rookies,
     picks: () => [...seen.values()],
@@ -145,12 +152,14 @@ function sectionsOf(material, venueName) {
     topShort() {
       if (!top) return null;
       pick(top.race_id);
+      if (ties.length > 1) return TEXT.topShortTie({ count: ties.length, race: raceOf(top), start: hm(top.start) });
       return `⚠️ 今日いちばん1号艇が崩れやすいと出たのは、${raceOf(top)}（${hm(top.start)}締切）`;
     },
     /** 4行目から下の、崩れやすいレースの件数と割合 */
     topDetail({ afterShort = false } = {}) {
       if (!top) return [];
       pick(top.race_id);
+      if (ties.length > 1) return [TEXT.topDetailTie({ high, pct: top.pct, count: ties.length })];
       // 2行目と同じレースの話なので、言い回しを繰り返さず件数と割合だけにする
       return [afterShort ? `⚠️ 今日、1号艇が崩れやすいと出たレースは${high}。${raceOf(top)}は${top.pct}%です。` : `⚠️ 今日、1号艇が崩れやすいと出たレースは${high}。割合がいちばん高いのは${raceOf(top)}の${top.pct}%です。`];
     },
@@ -177,6 +186,19 @@ function sectionsOf(material, venueName) {
 const need = (ok, type) => {
   if (!ok) throw new RangeError(`型${type} の材料が無い`);
 };
+/** 型1 の1行目（1位が同じ割合で2つ以上の日）。締切が送る時刻より後の早い順に2つまで名指しし、3行（先頭の見える範囲の半分）に収まらなければ1つにする */
+function tieLead(cx, sendAt) {
+  const { ties } = cx;
+  const line = (shown) => {
+    const allMorning = ties.every((r) => shown.includes(r) === r.start < "12:00");
+    const prefix = shown.length === ties.length ? "" : allMorning ? "午前は" : "締切が早いのは";
+    return TEXT.lead1tie({ count: ties.length, prefix, names: shown.map((r) => `${cx.raceOf(r)}（${hm(r.start)}締切）`).join("と") });
+  };
+  const two = ties.filter((r) => isAfter(r.start, sendAt)).slice(0, 2);
+  const shown = lineWidth(line(two)) <= ROW_WIDTH * 3 ? two : two.slice(0, 1);
+  shown.forEach((r) => cx.pick(r.race_id));
+  return line(shown);
+}
 const alertHeading = (m) => `🤖 5・6号艇アラートAI予想（今日は${m.alerts.length}件）`;
 
 /** 型ごとの段（返り値 { lead, second, blocks, tagVenue }）。second は2行目（無ければ出さない） */
@@ -188,8 +210,10 @@ const BUILDERS = {
     const lead = cx.liveAlerts.find((a) => a.race_id === top.race_id) ?? null;
     const s = { race: cx.raceOf(top), start: hm(top.start), pct: top.pct, high: cx.high };
     if (lead) cx.pick(lead.race_id, lead.boat);
-    const second = lead ? `🤖 ${lead.boat}号艇の${lead.name} ${lead.grade} には、5・6号艇アラートAI予想も出ています` : cx.rookieShort();
-    return { lead: TEXT.lead1(s), second, blocks: [TEXT.body1(s), ...cx.alertBlock(alertHeading(m), lead?.race_id), ...cx.rookieBlock(true)], tagVenue: top.venue };
+    const tie = cx.ties.length > 1;
+    const withAlert = lead && tie ? TEXT.second1tie({ race: s.race, boat: lead.boat, name: lead.name, grade: lead.grade }) : lead && `🤖 ${lead.boat}号艇の${lead.name} ${lead.grade} には、5・6号艇アラートAI予想も出ています`;
+    const second = withAlert || cx.rookieShort();
+    return { lead: tie ? tieLead(cx, m.sendAt) : TEXT.lead1(s), second, blocks: [TEXT.body1(s), ...cx.alertBlock(alertHeading(m), lead?.race_id), ...cx.rookieBlock(true)], tagVenue: top.venue };
   },
   2(cx, m) {
     need(m.yesterday, 2);
