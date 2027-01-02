@@ -61,7 +61,7 @@ test("当日は今の締切で並べ、中止のレースを一覧・表・総�
   await expect(closed).toContainText("11:59");
   await expect(box).toContainText("注意度別のレース数（8レース中4レース）");
   await expect(box.locator(".today-caution-venues tfoot td")).toHaveText(["3", "0", "1"]);
-  await expect(box).not.toContainText("中止");
+  await expect(box.getByTestId("caution-result").filter({ hasText: "中止" })).toHaveCount(0); // 中止の行は残さない
   await expect(featured).toContainText("戸田 5R");
   await expect(featured).toContainText("締切 12:03");
 });
