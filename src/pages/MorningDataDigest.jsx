@@ -237,27 +237,32 @@ function NotesSection({ day }) {
  */
 const zOfMakuri = (r) => computeZScore({ rate: r.metric_value, expected: r.metric_expected, n: r.sample_size });
 
-function GeneratedDigest({ view: rawView, t, isToday }) {
+function useFeaturedPick(rawView, isToday) {
   const pickFeatured = (fromDay) =>
     featuredRowOf({ ...rawView, day: fromDay }, { enabled: isInCautionEnabled(), nowHHMM: isToday ? getNowHHMMJST() : null, zOf: zOfMakuri });
   const [morningPick] = useState(() => pickFeatured(rawView.day));
   const [picked, setPicked] = useState(isToday ? null : { row: morningPick });
-  const { day } = rawView;
-  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveRow, liveLists, isCancelledNow, loaded, error } = useDigestResultLines({ ...rawView, featured: morningPick }, isToday);
-  if (picked === null && loaded) setPicked({ row: pickFeatured(liveDay) });
-  const { sections, nigashiList, nigashiCourse3 } = liveLists;
-  if (picked?.row && isCancelledNow(picked.row)) {
-    const next = pickFeatured(liveDay);
+  const lines = useDigestResultLines({ ...rawView, featured: morningPick }, isToday);
+  if (picked === null && lines.loaded) setPicked({ row: pickFeatured(lines.liveDay) });
+  if (picked?.row && lines.isCancelledNow(picked.row)) {
+    const next = pickFeatured(lines.liveDay);
     if (next?.race_id !== picked.row.race_id) setPicked({ row: next }); // 朝の保存の行しか無い日は同じ行が返る（中止の札のまま残す）
   }
-  const featured = liveRow(picked?.row ?? null);
+  return { lines, featured: lines.liveRow(picked?.row ?? null), waitingRow: picked === null ? morningPick : null };
+}
+
+function GeneratedDigest({ view: rawView, t, isToday }) {
+  const { day } = rawView;
+  const { lines, featured, waitingRow } = useFeaturedPick(rawView, isToday);
+  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveLists, error } = lines;
+  const { sections, nigashiList, nigashiCourse3 } = liveLists;
   return (
     <>
       {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
 
       {featured && <FeaturedRaceCard row={featured} resultLine={resultLine("featured", featured)} />}
-      {picked === null && morningPick && (
-        <div style={{ visibility: "hidden" }} aria-hidden="true"><FeaturedRaceCard row={morningPick} resultLine={resultLine("featured", morningPick)} /></div>
+      {waitingRow && (
+        <div style={{ visibility: "hidden" }} aria-hidden="true"><FeaturedRaceCard row={waitingRow} resultLine={resultLine("featured", waitingRow)} /></div>
       )}
 
       {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
