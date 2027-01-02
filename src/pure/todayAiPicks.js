@@ -17,7 +17,7 @@ export const PICKS_MORE_LINK = "AI予想の仕組みを見る ›";
 /** 予想が0件のときの文（朝の生成の前・後。画面と生の本文が同じ文を使う） */
 export const PICKS_BEFORE_READY = "今日の予想は朝（8時ごろ）に出ます。";
 export const PICKS_NONE = "今日の AI予想が出ているレースはありません。";
-export const PICKS_ALL_REMOVED = "今日の AI予想のレースは、すべて中止か欠場です。";
+export const PICKS_ALL_REMOVED = "今日の AI予想のレースは、すべて中止か、欠場の艇がいるレースです。";
 
 /** 予想の行があり、その全部が中止か欠場で外れたか */
 export function allPicksRemoved({ predictions, races, absentRaceIds }) {
