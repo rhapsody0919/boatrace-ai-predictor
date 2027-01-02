@@ -27,7 +27,11 @@ const reply = (input) => {
   const body = table === nulled ? null : everyEmpty ? [] : (rows[table] ?? []);
   return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
 };
-globalThis.fetch = async (input) => reply(input);
+const asked = [];
+globalThis.fetch = async (input) => {
+  asked.push(decodeURIComponent(String(input?.url ?? input)));
+  return reply(input);
+};
 
 Object.assign(process.env, { VITE_SUPABASE_URL: "http://127.0.0.1:1", VITE_SUPABASE_ANON_KEY: "dummy" });
 const print = console.log;
@@ -52,6 +56,11 @@ const thrown = (promise) => promise.then(() => false, () => true);
 const meet = await fetchVenueMeetMotors(5, day, day);
 expect("全部の表が読めれば、今節のモーターが出る", meet.state === "ok" && meet.motors.length === 2);
 expect("配列はそのまま返す", requireRows(rows.races, "races") === rows.races);
+const snapshot = await fetchVenueMotorSnapshot(5);
+expect("1基の会場のモーター成績が読める", snapshot.state === "ok" && snapshot.rows.length === 1);
+asked.length = 0;
+const before = await readRacesForVenueSince(5, "2026-05-01", `${day}-05-00`);
+expect("会場のレースは、対象の日までを読んで、対象より前だけ返す", before.length === 1 && asked[0].includes("race_date=lte.2027-01-01"));
 for (nulled of Object.keys(rows)) expect(`${nulled} の本文が null なら、今節のモーターは失敗`, await thrown(fetchVenueMeetMotors(5, day, day)));
 nulled = "venue_motor_stats";
 expect("会場のモーター成績の本体も失敗", await thrown(fetchVenueMotorSnapshot(5)));
