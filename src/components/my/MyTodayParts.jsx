@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import UpcomingDeadlineRaces from "../UpcomingDeadlineRaces";
+import { useOuterAlertDay } from "../../hooks/useOuterAlertBoats";
 import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
 import MyVenueTodayCards from "./MyVenueTodayCards";
@@ -84,12 +85,14 @@ export function MyUpcomingDeadlinePart() {
   const { t } = useTranslation();
   const { status, data, retry } = useFetchOnce(loadTodayRaces);
   const nowHHMM = useNowHHMM(true);
+  const alertDay = useOuterAlertDay(getTodayJST());
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "ready" && pickUpcomingDeadlineRaces(data, nowHHMM).length === 0)
     return <Zero text={t("myBoard.zero.upcomingDeadline")} />;
   // 行を押すと同じ /my のレースボードを開く（race-board.md §2 の入口）
   return (
     <RaceLinkContext.Provider value={true}>
+      {alertDay?.absentFailed && alertDay.byRace.size > 0 && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
       <UpcomingDeadlineRaces venuesData={data ?? []} nowHHMM={nowHHMM} loading={status === "loading"} />
       {/* 行に「崩れやすい」「5号艇アラート」の札が出るので、予測を出す面の断りを置く（トップと同じ home.disclaimer、窓口 12/21） */}
       {status === "ready" && <p className="upcoming-deadline-disc" data-testid="my-upcoming-disclaimer">{t("home.disclaimer")}</p>}
