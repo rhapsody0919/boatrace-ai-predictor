@@ -33,13 +33,13 @@ const only = (view, keys) => ({
 });
 
 function Loaded({ view, keys, testId, children }) {
-  const { resultLine, confirmedOf, liveLists, error } = useDigestResultLines(only(view, keys), true);
+  const { resultLine, confirmedOf, liveLists, live, error } = useDigestResultLines(only(view, keys), true);
   return (
     <div className="my-digest" data-testid={testId}>
       {view.day?.window_start && (
         <p className="my-digest__window">集計期間 {view.day.window_start} 〜 {view.day.window_end}（{view.day.window_days}日）</p>
       )}
-      {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
+      {error && <InlineFetchError message={`紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください${live ? "" : "（締切と中止は朝の時点のもの）"}`} />}
       {children({ ...view, ...liveLists }, { resultLine, confirmedOf })}
     </div>
   );

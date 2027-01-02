@@ -141,6 +141,12 @@ function CautionBand({ level, races, nowHHMM }) {
   );
 }
 
+/** 出している締切と中止の断り（/today の欄と同じ言い方）: 今の値が取れない時は朝の時点のもの、取れた時は外した件数 */
+function CautionLiveNote({ live, cancelled, retry }) {
+  if (!live) return <InlineFetchError message="今の締切と中止を読み込めませんでした（締切と中止は朝の時点のもの）" onRetry={retry} />;
+  return cancelled > 0 ? <p className="my-caution__note" data-testid="my-caution-cancelled">中止で外したレース {cancelled}件</p> : null;
+}
+
 /** /my は試作の短い形（帯ごとの件数と次の3レース）。全部の一覧と会場の表は /today（ファン評価 P1: 元の部品は長すぎる） */
 export function MyTodayInCautionPart() {
   const { t } = useTranslation();
@@ -153,7 +159,7 @@ export function MyTodayInCautionPart() {
   const { ic: morning, failed } = day ? readCaution(day) : { ic: null, failed: false };
   if (failed) return <InlineFetchError message="本日のイン崩れ注意度を読み込めませんでした" />;
   if (!morning || morning.counted === 0) return <Zero text={t("myBoard.zero.todayInCaution")} />;
-  // 全部中止の日は「まだ無い」の文にせず、各帯を0件で出す
+  // 全部中止の日は「まだ無い」の文にせず、各帯の0件と外した件数を出す
   const ic = live ? readInCautionNotes(withLiveRaces(day, live).notes) : morning;
   const { high, low } = summarizeInCautionNotes(ic);
   const byTime = (a, b) => String(a.start_time ?? "").localeCompare(String(b.start_time ?? ""));
@@ -163,6 +169,7 @@ export function MyTodayInCautionPart() {
       <CautionBand level="high" races={high} nowHHMM={nowHHMM} />
       <CautionBand level="mid" races={mid} nowHHMM={nowHHMM} />
       <CautionBand level="low" races={low} nowHHMM={nowHHMM} />
+      <CautionLiveNote live={live} cancelled={ic.cancelled} retry={retry} />
       <p className="my-caution__note">{t("myBoard.caution.note")}</p>
     </div>
   );
