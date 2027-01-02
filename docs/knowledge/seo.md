@@ -29,6 +29,7 @@
 - 記事への導線は一覧の関数だけではない。`getVenueGuidePath` と `ContentHubVenueSection` は `/blog/venue-{id}` を直に組み立てる（2026-12-28、PR #5649、コードで確認）
 - sitemap のブログは `public/blog/*.md` の走査、画面は `src/data/blog-posts/*.json`。JSON の無い md は sitemap に載ったまま「記事が見つかりません」になる（2026-12-28、PR #5649、monthly-report-202603）
 - 画面の見方を案内する記事は、書く前に `src/data/siteUpdates/` の直近分と部品の言語別の出し分けを照らす（逃がし率のカードは 12/27 に日本語から外れていた）（2026-12-28、PR #5637）
+- 会場ページの攻略記事の欄は、題を「｜」「 - 」「 — 」の最初の区切りで切り、残る題に「n%」か「1着率」がある記事を出さない（2027-01-02、src/pure/venueGuideArticles.js）
 
 ## インデックスと順位
 - 2026-04〜07 の自然検索の減少（平均掲載順位 6.0→7.5）は、日本語ブログの新規記事が4月以降ほぼ0になった時期と一致した。記事の鮮度を順位の先行指標とし、最新記事から2週間空いたら次の記事の種を探す（2026-07-28、memory boa_pv_plateau_diagnosis_2026_07・feedback_content_cadence_proactive_check）
@@ -53,6 +54,7 @@
 - 「BoatAI」系の名前のサービスが複数ある（com.boatai・boat.ai・boat-ai.site・boating-ai.com）ほか、boatraceai.com（通称ボートアイ）もある。poseidon-boatrace.net は独自指標「海神指数」を持つ（2026-08-19、memory boatai_rebrand_investigation_2026_08_19）
 - search-console-report.js の指名検索の条件「ボートアイ」「boat ai」は競合 boatraceai.com の名前と同じで、指名の比率は実際より高く出る。「ボートアイ」は分けて見る（2026-09-29、memory growth_pdca_2026_09_29）
 - キーワードの需要には「会場名＋観光／周辺」の地域の軸を入れる。会場の近くに来た観光客を会場ガイド（/venues/{slug}）へ連れてくる狙い（2026-08-10 オーナーの発案、memory feedback_growth_pdca_design）
+- 記事の需要を「未測定」と書く前に、非公開の置き場（`~/.config/ryujin/private/`）の、Keyword Planner から書き出した CSV を全部、語で引く（ファイル名に keyword が入るとは限らない）（2027-01-02、窓口の指摘）
 
 ## 点検での見落としを防ぐ知見
 - URL取得の成功とAIの最終回答のFOUND/UNREADABLEは別に記録し、別UAの取得と食い違う場合も取得条件・時刻を残す。（2026-10-12、2026-10-12-task-36-ai-cited-pages.md）
