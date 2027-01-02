@@ -8,6 +8,7 @@ import {
   startEarlyFetch,
   takeEarlyFetch,
 } from "../../src/pure/articlePreload.js";
+import { cacheTtlMs, TODAY_CACHE_TTL } from "../../src/pure/cacheTtl.js";
 import { getPredictions } from "../../src/services/predictionQueries2.js";
 
 const DATE = "2026-01-02";
@@ -56,5 +57,36 @@ const win = { fetch: () => Promise.reject(new Error("offline")) };
 startEarlyFetch(HREF, win);
 assert.equal((await takeEarlyFetch(HREF, answer, win)).status, 503);
 assert.equal(count(), 1);
+
+// 時間の上限を過ぎた先取りは使わない（画面が保存の値で描いた後、次の取り直しに古い返事を渡さない）
+startEarlyFetch(HREF, globalThis);
+assert.equal(takeEarlyFetch(HREF, answer, globalThis, Date.now() + TODAY_CACHE_TTL + 1000), null);
+assert.equal(globalThis.__boataiEarlyFetch, undefined, "期限切れは捨てる");
+count();
+
+// 画面が端末の保存を使う（withCache が取りに行かない）時は始めない。判定は cacheTtlMs と同じ
+const now = Date.now();
+const day = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
+const HOUR = 3600000;
+for (const date of [day(now - 48 * HOUR), day(now), day(now + 48 * HOUR)]) {
+  for (const age of [1000, 59000, 61000, 29 * 60000, 31 * 60000, 72 * HOUR]) {
+    const key = `predictions-light-${date}`;
+    const fresh = age < cacheTtlMs(key, now - age, now);
+    const saved = JSON.stringify({ data: { date, races: [] }, timestamp: now - age });
+    const started = [];
+    startEarlyFetch(`/api/predictions/${date}?light=true`, {
+      localStorage: { getItem: (k) => (k === `boatai:${key}` ? saved : null) },
+      fetch: (u) => (started.push(u), Promise.resolve(down())),
+    });
+    assert.equal(started.length, fresh ? 0 : 1, `${date} 保存から${age}ms`);
+  }
+}
+// 保存が読めない端末では始める
+const blocked = [];
+startEarlyFetch(HREF, {
+  localStorage: { getItem: () => { throw new Error("denied"); } },
+  fetch: (u) => (blocked.push(u), Promise.resolve(down())),
+});
+assert.equal(blocked.length, 1);
 
 console.log("OK: レースの画面の先取り");
