@@ -6,6 +6,9 @@ import { formatYenMan, grandPrixPhase } from "../src/pure/grandPrixPhase.js";
 const at = (page, iso) => page.clock.setFixedTime(new Date(iso));
 
 test("開幕前は日数、開催中は日目、終了後は終わりの帯", async ({ page }) => {
+  // 開催中の時計では今日の番組を読み、大村の節の日目が返ると日数の帯は出さない（GrandPrixPage の hasProgramDay）。
+  // 録画に入る /api/races/today は撮った日の番組なので、帯が残るかが撮った日と返事の速さで変わる。番組の無い日に固定する
+  await page.route("**/api/races/today", (route) => route.fulfill({ json: { success: true, data: [] } }));
   await at(page, "2026-11-27T12:00:00+09:00");
   await page.goto("/grandprix");
   await expect(page.locator(".gp-countdown")).toContainText("18日開幕まで（12/15）");
