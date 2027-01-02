@@ -53,8 +53,16 @@ async function buildEntry(ssrDir) {
   return import(pathToFileURL(path.resolve(ssrDir, "entry-prerender.js")).href);
 }
 
-/** @returns {Promise<{ written: string[], failed: { id: string, message: string }[] }>} */
-export async function prerenderArticles({ value, distDir = "dist", publicDir = "public", ssrDir = "dist-ssr" }) {
+async function writePage(distDir, id, page) {
+  await mkdir(path.join(distDir, "blog", id), { recursive: true });
+  await writeFile(path.join(distDir, "blog", id, "index.html"), page);
+}
+
+/**
+ * savePage は書き先を替える時に渡す（検査はファイルを書かずに受け取る）
+ * @returns {Promise<{ written: string[], failed: { id: string, message: string }[] }>}
+ */
+export async function prerenderArticles({ value, distDir = "dist", publicDir = "public", ssrDir = "dist-ssr", savePage = writePage }) {
   const result = { written: [], failed: [] };
   if (prerenderIds(value, ["all"]).length === 0) return result;
 
@@ -67,8 +75,7 @@ export async function prerenderArticles({ value, distDir = "dist", publicDir = "
         if (!articleIds.includes(id)) throw new Error("一覧に無い記事");
         const content = await readFile(path.join(publicDir, "blog", `${id}.md`), "utf8");
         const page = articlePage(template, id, await renderArticle({ id, content }));
-        await mkdir(path.join(distDir, "blog", id), { recursive: true });
-        await writeFile(path.join(distDir, "blog", id, "index.html"), page);
+        await savePage(distDir, id, page);
         result.written.push(id);
       } catch (error) {
         console.error(`記事を HTML にできない（SPA のまま配る）: ${id}`, error);
