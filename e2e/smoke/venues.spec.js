@@ -388,6 +388,10 @@ test.describe("予測データ取得失敗の扱い（失敗を「開催なし�
     await page.route("**/rest/v1/**", (route) =>
       route.fulfill({ status: 200, json: [] }),
     );
+    // 予想の直の RPC の0件は本番では {races: []}（上の [] より後に登録して優先する）
+    await page.route("**/rest/v1/rpc/get_predictions_by_date*", (route) =>
+      route.fulfill({ status: 200, json: { races: [] } }),
+    );
 
     await page.goto("/venue/5");
     await expect(page.getByText(NO_RACES_TEXT)).toBeVisible({ timeout: 20000 });

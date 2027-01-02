@@ -24,6 +24,8 @@ test("過去日の日付の一覧は今までどおり（戻るリンクは日�
 test("先の日でデータが無いときも、ボタンは過去のレース結果でなくホームへ", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-09-17T21:00:00+09:00"));
   await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 200, json: [] }));
+  // 予想の直の RPC の0件は本番では {races: []}（上の [] より後に登録して優先する）
+  await page.route("**/rest/v1/rpc/get_predictions_by_date*", (route) => route.fulfill({ status: 200, json: { races: [] } }));
   await page.route("**/api/**", (route) => route.fulfill({ status: 200, json: { races: [] } }));
   await page.goto("/races/2026-09-25", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("データが見つかりません")).toBeVisible({ timeout: 30000 });
