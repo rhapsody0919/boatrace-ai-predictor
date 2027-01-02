@@ -8,7 +8,10 @@
 import { bakedIn, checkPages } from "../lib/ssrCheck.js";
 
 // 通るページの全部ではなく代表だけ（CI の時間を1分以内に保つ）
-const SSR_PAGES = ["/privacy", "/terms", "/contact", "/about", "/faq", "/how-to-use", "/en/guide", "/blog"];
+const SSR_PAGES = [
+  "/privacy", "/terms", "/contact", "/about", "/faq", "/how-to-use", "/updates", "/profile",
+  "/responsible-gambling", "/guide", "/en/guide", "/blog", "/en/venues", "/en/venues/suminoe",
+];
 
 let failed = 0;
 const check = (label, ok, detail = "") => {
@@ -22,6 +25,8 @@ const found = bakedIn(html, html.replace("18:15", "04:02"), [".ghost"]).map((b) 
 for (const kind of ["読み込み中の枠", "読み込み中の字", "見えない数字", "描くたびに変わる"])
   check(`焼き込みの「${kind}」を見つける`, found.some((k) => k.startsWith(kind)), found.join());
 check("見えない数字は inline と CSS の両方を見る", found.filter((k) => k === "見えない数字").length === 2, found.join());
+const prose = "<p>読み込み中に何度も押すと増える不具合と、読み込み中のまま止まる不具合を直した</p>";
+check("本文の「読み込み中に」「読み込み中の」は仮の表示と数えない", bakedIn(prose, prose).length === 0, JSON.stringify(bakedIn(prose, prose)));
 
 for (const page of await checkPages(SSR_PAGES)) {
   check(`${page.url} を Node で描ける`, page.failures.length === 0 && page.html.includes("<h1"), JSON.stringify(page.failures).slice(0, 300));

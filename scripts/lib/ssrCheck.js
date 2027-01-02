@@ -4,12 +4,15 @@
  * ③ 読み込み中・見えない数字・描くたびに変わる値の焼き込み。読みは全部空で返す（本番に繋がない）。
  */
 import { fork } from "node:child_process";
+import { availableParallelism } from "node:os";
 import path from "node:path";
 import { createServer, createServerModuleRunner } from "vite";
 import { JSDOM, VirtualConsole } from "jsdom";
 
 const SHIM = path.resolve(import.meta.dirname, "ssrCheckJsx.js");
 const DEFAULT_NOW = Date.parse("2027-01-02T12:00:00+09:00");
+// ページを分けて並べる数の上限。1組は描画と hydrate の2プロセスで、CI の4コアに合わせる
+const MAX_GROUPS = 4;
 export const DEVICES = [
   { name: "スマホ375" },
   { name: "PC1440", width: 1440 },
@@ -119,24 +122,30 @@ async function renderPages(urls, now) {
   return pages;
 }
 
-function renderInChild(urls, now) {
+/** このファイルを子のプロセスで動かし、message の仕事の結果を受け取る */
+function inChild(mode, message, env = process.env) {
   return new Promise((resolve, reject) => {
-    const child = fork(import.meta.filename, ["--render"], { env: { ...process.env, TZ: "UTC" }, stdio: ["ignore", "ignore", "pipe", "ipc"] });
+    const child = fork(import.meta.filename, [mode], { env, stdio: ["ignore", "ignore", "pipe", "ipc"] });
     let stderr = "";
     child.stderr.on("data", (chunk) => (stderr += chunk));
-    child.once("message", ({ pages, error }) => {
+    child.once("message", ({ value, error }) => {
       if (error) reject(new Error(error));
-      else resolve(pages);
+      else resolve(value);
       child.kill();
     });
-    child.once("exit", (code) => reject(new Error(`描画の子が終わった（${code}）: ${stderr.slice(-2000)}`)));
-    child.send({ urls, now });
+    child.once("exit", (code) => reject(new Error(`検査の子が終わった（${mode} ${code}）: ${stderr.slice(-2000)}`)));
+    child.send(message);
   });
 }
-if (process.argv[2] === "--render" && process.send) {
-  process.once("message", async ({ urls, now }) => {
+const JOBS = {
+  "--render": ({ urls, now }) => renderPages(urls, now),
+  "--check": ({ urls, options }) => checkGroup(urls, options),
+};
+const job = JOBS[process.argv[2]];
+if (job && process.send) {
+  process.once("message", async (message) => {
     console.log = console.info = console.warn = console.error = () => {};
-    const answer = await renderPages(urls, now).then((pages) => ({ pages }), (error) => ({ error: String(error?.stack ?? error) }));
+    const answer = await job(message).then((value) => ({ value }), (error) => ({ error: String(error?.stack ?? error) }));
     process.send(answer);
   });
 }
@@ -210,10 +219,13 @@ async function hydrate(vite, url, html, device) {
   return found;
 }
 
+// 「読み込み中に…」「読み込み中の…」は更新情報などの本文の言い方で、仮の表示（「…を読み込み中...」）ではない
+const LOADING_TEXT = /[^。\s]{0,20}読み込み中(?![にの])[^。\s]{0,10}/g;
+
 export function bakedIn(html, later, selectors = []) {
   const { document } = new JSDOM(html).window;
   const found = [...new Set([...document.querySelectorAll('[class*="loading"], [class*="skeleton"]')].map((el) => el.getAttribute("class")))].map((detail) => ({ kind: "読み込み中の枠", detail }));
-  for (const detail of new Set(document.body.textContent.match(/[^。\s]{0,20}読み込み中[^。\s]{0,10}/g))) found.push({ kind: "読み込み中の字", detail });
+  for (const detail of new Set(document.body.textContent.match(LOADING_TEXT))) found.push({ kind: "読み込み中の字", detail });
   for (const selector of ['[style*="visibility:hidden"]', ...selectors]) {
     let hidden = [];
     try {
@@ -231,9 +243,8 @@ export function bakedIn(html, later, selectors = []) {
   return found;
 }
 
-/** パスごとの { url, html, failures, hydratable, lazyBypass, mismatches, baked }。now はサーバーの時計 */
-export async function checkPages(urls, { now = DEFAULT_NOW, devices = DEVICES } = {}) {
-  const pages = await renderInChild(urls, now);
+async function checkGroup(urls, { now = DEFAULT_NOW, devices = DEVICES } = {}) {
+  const pages = await inChild("--render", { urls, now }, { ...process.env, TZ: "UTC" });
   prepare();
   const servers = {};
   const results = [];
@@ -259,4 +270,16 @@ export async function checkPages(urls, { now = DEFAULT_NOW, devices = DEVICES } 
   Object.assign(console, { log, info, warn, error });
   for (const server of Object.values(servers)) await server.close();
   return results;
+}
+
+/**
+ * パスごとの { url, html, failures, hydratable, lazyBypass, mismatches, baked }。now はサーバーの時計。
+ * hydrate は window と時計がプロセスに1つで、待ちの時間が大半なので、ページを組に分けて別のプロセスで並べる
+ */
+export async function checkPages(urls, options = {}) {
+  const count = Math.min(MAX_GROUPS, availableParallelism(), Math.ceil(urls.length / 2));
+  if (count <= 1) return checkGroup(urls, options);
+  const groups = Array.from({ length: count }, (_, i) => urls.filter((_, j) => j % count === i));
+  const done = (await Promise.all(groups.map((group) => inChild("--check", { urls: group, options })))).flat();
+  return urls.map((url) => done.find((result) => result.url === url));
 }

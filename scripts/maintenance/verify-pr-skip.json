@@ -37,6 +37,7 @@
     {"script": "verify-sitemap-coverage.js", "ciSec": 11.1},
     {"script": "verify-sns-japanese-font.js", "ciSec": 4.5},
     {"script": "verify-sns-rank-data.js", "ciSec": 2.9},
-    {"script": "verify-sns-today-v3.js", "ciSec": 4.3}
+    {"script": "verify-sns-today-v3.js", "ciSec": 4.3},
+    {"script": "verify-ssr-pages.js", "ciSec": 62.9, "measuredRun": 53309148994}
   ]
 }
