@@ -80,6 +80,15 @@ export function isPastRace(raceId) {
   return raceId.slice(0, 10) < getTodayJST();
 }
 
+/** 会場コード→1コース勝率の取得の本体。失敗は throw（失敗を見分ける呼び手が使う） */
+export async function fetchVenueWinRates() {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { data } = await supabase.from("venues").select("code, avg_first_win_rate");
+  // 本文が null の 5xx は、supabase-js が例外にせず data: null で返す
+  if (!Array.isArray(data)) throw new Error("会場の勝率の応答が配列でない");
+  return Object.fromEntries(data.map((v) => [v.code, v.avg_first_win_rate]));
+}
+
 /**
  * 会場別1コース勝率（イン崩れ指数バッジの補助値）を取得する。
  *
@@ -94,12 +103,7 @@ export function isPastRace(raceId) {
 export async function fetchVenueWinRateMap() {
   if (!supabase) return {};
   try {
-    const { data } = await supabase
-      .from("venues")
-      .select("code, avg_first_win_rate");
-    return Object.fromEntries(
-      (data || []).map((v) => [v.code, v.avg_first_win_rate]),
-    );
+    return await fetchVenueWinRates();
   } catch (error) {
     console.error(
       "会場別1コース勝率(補助値)取得エラー:",
