@@ -9,6 +9,8 @@ import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { normalizeRacerName } from "../utils/digestMetrics.js";
 import { isCountedResult } from "../pure/aiPredictionFavList.js";
 import { alertBoatsOf } from "../pure/outerAlertBands.js";
+import { venuePicksOf } from "../pure/todayAiPicks.js";
+import { getJSTNow } from "../utils/dateUtils.js";
 
 // 1日のレースは全国で多くて約200R。1000行で黙って切れたら投げる
 const DAY_ROW_CAP = 1000;
@@ -143,8 +145,11 @@ export function getOuterAlertBoatsDay(date) {
  * 「今日の AI予想」の材料（全レースの p_win と、レースの情報・欠場）。アラートの無いレースも含む。組み立ては src/pure/todayAiPicks.js
  * @param {string} date JST の YYYY-MM-DD
  */
-export async function getAiPicksDay(date, { withFinish = false } = {}) {
-  const { data } = await supabase.from("outer_alert_predictions").select("race_id, p_win").eq("race_date", date).order("race_id");
+export async function getAiPicksDay(date, { withFinish = false, venueCode = null } = {}) {
+  // venueCode を渡すと、その会場のレースだけ読む（会場ページと、その HTML を描くサーバーが同じ読みを使う）
+  let query = supabase.from("outer_alert_predictions").select("race_id, p_win").eq("race_date", date);
+  if (venueCode != null) query = query.like("race_id", `${date}-${String(venueCode).padStart(2, "0")}-%`);
+  const { data } = await query.order("race_id");
   const predictions = assertNotCut(data ?? [], `outer_alert_predictions(${date}, p_win)`);
   const raceIds = predictions.map((p) => p.race_id);
   if (raceIds.length === 0) return { predictions, races: new Map(), absentRaceIds: new Set(), absentFailed: false };
@@ -178,6 +183,22 @@ export async function getAiPicksDay(date, { withFinish = false } = {}) {
   // finishAllByRace は返還・3着欠けも含む（今日の注目の着の表示用。母数をそろえる必要が無い）
   return { predictions, races, absentRaceIds, absentFailed, finishByRace: finishMapOf(counted), finishAllByRace: finishMapOf(resultRows.filter((r) => r.rank1 != null)), entries: entryMapOf(entryRows) };
 }
+
+/**
+ * 会場ページの AI の見込みの読み。鍵・引数・関数の定義はここ1つで、画面と、HTML を描くサーバーが同じ物を使う。
+ * 引数は URL のパスと時刻からだけ決まり、出力は JSON にできる値だけ。欠場の判定は getAiPicksDay と同じ
+ */
+export const venuePicksRead = {
+  args(pathname, now) {
+    const found = /^\/venue\/(\d{1,2})(?:\/(\d{4}-\d{2}-\d{2}))?\/?$/.exec(pathname);
+    return found ? { date: found[2] ?? getJSTNow(now).toISOString().slice(0, 10), venueCode: Number(found[1]) } : null;
+  },
+  key: ({ date, venueCode }) => `ai-picks-venue:${date}-${String(venueCode).padStart(2, "0")}`,
+  async load({ date, venueCode }) {
+    const day = await getAiPicksDay(date, { venueCode });
+    return { ...venuePicksOf(day), absentFailed: day.absentFailed };
+  },
+};
 
 /** race_id→艇番→{name, grade}。名前の姓と名の間の空白（全角2つ等）は1つの全角にそろえる */
 function entryMapOf(entryRows) {

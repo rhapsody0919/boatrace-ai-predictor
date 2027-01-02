@@ -11,8 +11,7 @@ import { useHydrated } from "../../hooks/useHydrated";
 import BoatBadge from "../race/BoatBadge";
 import TermHintButton from "../race/TermHintButton";
 import InlineFetchError from "../InlineFetchError";
-import { getAiPicksDay } from "../../services/predictionQueries5.js";
-import { listPicks } from "../../pure/todayAiPicks.js";
+import { venuePicksRead } from "../../services/predictionQueries5.js";
 import "./VenueRacePicks.css";
 
 const EXPLANATION =
@@ -22,21 +21,19 @@ const NONE_TEXT = "このレースの AI の1着の見込みは出ていませ�
 const ABSENT_TEXT = "欠場の艇がいるため、AI の1着の見込みは出していません。";
 const CACHE_MS = 5 * 60 * 1000;
 
-// 同じ日の取得は、1ページの12レースで1回だけ。5分で捨てる（取得に失敗した分はすぐ捨てて次で取り直す）
-const dayCache = new Map();
-function loadDay(date) {
-  const hit = dayCache.get(date);
+// 同じ会場の同じ日の取得は、1ページの12レースで1回だけ。5分で捨てる（取得に失敗した分はすぐ捨てて次で取り直す）
+const venueCache = new Map();
+function loadVenueDay(args) {
+  const key = venuePicksRead.key(args);
+  const hit = venueCache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.promise;
-  const promise = getAiPicksDay(date).then((day) => {
+  const promise = venuePicksRead.load(args).then(({ items, absent, absentFailed }) => {
     // 欠場を読めなかった時の値は残さず、次で取り直す
-    if (day.absentFailed) dayCache.delete(date);
-    const byRace = new Map(listPicks(day).map((it) => [it.race_id, it]));
-    // 欠場で出さないレース（中止は理由に数えない）
-    const absent = new Set([...day.absentRaceIds].filter((id) => day.races.get(id)?.cancelled === false));
-    return { byRace, absent };
+    if (absentFailed) venueCache.delete(key);
+    return { byRace: new Map(items.map((it) => [it.race_id, it])), absent: new Set(absent) };
   });
-  dayCache.set(date, { at: Date.now(), promise });
-  promise.catch(() => dayCache.delete(date));
+  venueCache.set(key, { at: Date.now(), promise });
+  promise.catch(() => venueCache.delete(key));
   return promise;
 }
 
@@ -51,7 +48,7 @@ function usePick(raceId, boxRef) {
   const [state, setState] = useState({ status: "loading" });
   useEffect(() => {
     let alive = true;
-    loadDay(raceId.slice(0, 10))
+    loadVenueDay({ date: raceId.slice(0, 10), venueCode: Number(raceId.slice(11, 13)) })
       .then(({ byRace, absent }) => {
         if (!alive) return;
         const pick = byRace.get(raceId) ?? null;
