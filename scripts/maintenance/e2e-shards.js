@@ -6,6 +6,9 @@
  * --grep-invert の正規表現も手で書いていた。分け方を1つの JSON にし、両方のワークフローと
  * check-e2e-shard-coverage.js がここを通して読む。
  *
+ * spread: true のときは、名指しの無い spec をパスのハッシュで各組に散らす（新しい spec を足しても、1つの組に
+ * 溜まらない）。最後の組が rest: true で残り全部を拾う形も読める。
+ *
  * 使い方（CI）:
  *   node scripts/maintenance/e2e-shards.js --matrix   → matrix={"include":[{"shard":1,"args":"..."}...]} を1行出す
  *   node scripts/maintenance/e2e-shards.js --matrix --specs <spec の JSON 配列のファイル>
@@ -14,6 +17,7 @@
  * 検証: scripts/maintenance/verify-e2e-shards.js
  */
 
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +37,41 @@ export function listSpecFiles(dir = path.join(repoRoot, "e2e")) {
     .filter((f) => f.endsWith(".spec.js"));
 }
 
+/** 名指しの無い spec が入る組（0始まり）。パスだけで決まり、ほかの spec の増減で動かない。 */
+export const hashedShard = (spec, count) =>
+  createHash("sha256").update(spec).digest().readUInt32BE(0) % count;
+
+const namedSpecs = (config) => [
+  ...new Set(config.shards.flatMap((s) => s.specs ?? [])),
+];
+
+/** spread の各組の spec: 名指し＋ハッシュで当たった名指しの無い物（純関数） */
+function spreadSpecs(config, specs) {
+  const named = new Set(namedSpecs(config));
+  const count = config.shards.length;
+  return config.shards.map((s, i) => [
+    ...(s.specs ?? []).filter((f) => specs.includes(f)),
+    ...specs.filter((f) => !named.has(f) && hashedShard(f, count) === i).sort(),
+  ]);
+}
+
+/** spread の分け方の誤り。rest・projects は書けない（散った spec が一部のプロジェクトでしか走らなくなる） */
+function validateSpread(shards, specFiles) {
+  const problems = [];
+  const seen = new Set();
+  shards.forEach((s, i) => {
+    if (s.rest !== undefined || s.projects !== undefined)
+      problems.push(`${i + 1}組目: spread では rest・projects を書きません`);
+    for (const spec of s.specs ?? []) {
+      if (!specFiles.includes(spec))
+        problems.push(`${i + 1}組目: ${spec} が e2e/ にありません`);
+      if (seen.has(spec)) problems.push(`${spec} を2回名指ししています`);
+      seen.add(spec);
+    }
+  });
+  return problems;
+}
+
 /**
  * 分け方の誤りを文で返す（純関数。空なら問題なし）。
  * 見るもの: 最後だけが rest、spec が実在する、projects の形。
@@ -46,6 +85,7 @@ export function validateShards(config, specFiles) {
   if (!Array.isArray(shards) || shards.length < 2) {
     return ["shards が2組以上の配列ではありません"];
   }
+  if (config.spread) return validateSpread(shards, specFiles);
   shards.forEach((s, i) => {
     const last = i === shards.length - 1;
     if (Boolean(s.rest) !== last) {
@@ -96,8 +136,20 @@ export function validateShards(config, specFiles) {
   return problems;
 }
 
-/** 各組の Playwright の引数（シェルに埋める文字列）。最後の組は上に書いた spec を除く残り全部（純関数）。 */
-export function shardArgs(config) {
+/**
+ * 各組の Playwright の引数（シェルに埋める文字列）（純関数）。
+ * spread は specFiles から各組の spec を名指しする（acceptance/ は PR ゲートの設定では走らないので除く）。
+ * 空の組は例外（引数の無い playwright は全件を走らせる）。それ以外は、最後の組が上に書いた spec を除く残り全部。
+ * @param {string[]} [specFiles] 今ある spec。spread のときに要る
+ */
+export function shardArgs(config, specFiles) {
+  if (config.spread) {
+    const run = specFiles.filter((f) => !f.startsWith("acceptance/"));
+    return spreadSpecs(config, run).map((specs, i) => {
+      if (specs.length === 0) throw new Error(`${i + 1}組目の spec が無い`);
+      return { shard: i + 1, args: specs.map((f) => `e2e/${f}`).join(" ") };
+    });
+  }
   const named = [
     ...new Set(config.shards.flatMap((s) => (s.rest ? [] : s.specs))),
   ];
@@ -134,11 +186,14 @@ export function selectedShardArgs(config, selected, specFiles) {
   if (unknown.length > 0)
     throw new Error(`e2e/ に無い spec: ${unknown.join(", ")}`);
   const want = new Set(selected);
-  const named = new Set(config.shards.flatMap((s) => (s.rest ? [] : s.specs)));
+  const named = new Set(namedSpecs(config));
+  const spread = config.spread && spreadSpecs(config, [...want]);
   const out = config.shards.flatMap((s, i) => {
-    const specs = s.rest
-      ? [...want].filter((f) => !named.has(f)).sort()
-      : s.specs.filter((f) => want.has(f));
+    const specs = spread
+      ? spread[i]
+      : s.rest
+        ? [...want].filter((f) => !named.has(f)).sort()
+        : s.specs.filter((f) => want.has(f));
     if (specs.length === 0) return [];
     const projects = (s.projects ?? []).map((p) => `--project=${p}`);
     return [
@@ -179,7 +234,7 @@ function main() {
   try {
     include =
       i < 0
-        ? shardArgs(config)
+        ? shardArgs(config, listSpecFiles())
         : selectedShardArgs(
             config,
             JSON.parse(readFileSync(process.argv[i + 1], "utf8")),
