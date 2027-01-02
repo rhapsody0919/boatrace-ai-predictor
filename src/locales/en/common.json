@@ -3293,7 +3293,7 @@
     "nextHint": "Open an AI app and paste it into the input box",
     "nextOpen": "Open {{name}}",
     "nextOther": "Using another AI? Paste it into that app",
-    "nextLabelResult": "With results",
+    "nextLabelResult": "Race card with results",
     "nextLabelBatch": "Open races",
     "markdownHeading": "Boat Race Entry Data ({{venue}} Race {{race}})",
     "tableItemHeader": "Item",

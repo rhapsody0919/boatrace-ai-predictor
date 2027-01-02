@@ -3287,7 +3287,7 @@
     "nextHint": "AI を開いて、入力欄に貼り付けてください",
     "nextOpen": "{{name}} を開く",
     "nextOther": "ほかの AI を使う人は、そのアプリに貼り付け",
-    "nextLabelResult": "結果つき",
+    "nextLabelResult": "結果つきの出走表",
     "nextLabelBatch": "締切前のレース",
     "markdownHeading": "ボートレース出走表データ（{{venue}} 第{{race}}レース）",
     "tableItemHeader": "項目",

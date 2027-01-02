@@ -78,6 +78,30 @@ test.describe("AI用にコピー: コピーした後の案内", () => {
     await expect(box).toHaveCount(0);
   });
 
+  test("右上のメニューを開くと閉じる（下の項目が箱の裏に入らない）", async ({ page }) => {
+    const box = await copy(page);
+    await page.locator(".menu-btn").click();
+    await expect(page.locator(".submenu")).toBeVisible();
+    await expect(box).toHaveCount(0);
+  });
+
+  test.describe("Cookie の確認に未回答", () => {
+    test.use({ cookieConsent: null });
+
+    test("確認の上に置き、確認を閉じたら下部ナビのすぐ上へ下りる", async ({ page }) => {
+      const box = await copy(page);
+      const bottom = async () => {
+        const rect = await box.boundingBox();
+        return rect.y + rect.height;
+      };
+      const consent = await page.locator(".cookie-consent").boundingBox();
+      await expect.poll(bottom).toBeLessThanOrEqual(consent.y + 0.5);
+      await page.locator(".cookie-consent__reject").click();
+      const nav = await page.locator(".race-bottom-nav").boundingBox();
+      await expect.poll(async () => Math.abs((await bottom()) - nav.y)).toBeLessThanOrEqual(0.5);
+    });
+  });
+
   test("1440px: 下端の全幅でなく、右下の箱", async ({ page }) => {
     const box = await copy(page, { width: 1440, height: 900 });
     await page.waitForTimeout(500);
