@@ -35,7 +35,7 @@ test("/today: 直前情報が読めない時は、1回だけ書いて一覧は�
   await failExhibition(page);
   await page.goto("/today?outer_live=1");
   const today = page.getByTestId("outer-alert-today");
-  // 失敗の文は上の AI予想の節に1回。アラートの節には、外せていないことを短く書く
+  // 失敗の文は上の AI予想の節に1回。アラートの節には、外せていないことを短く書く（2027-01-02 の #5921 の評価を受けた窓口の判断）
   await expect(today).toContainText("欠場の艇を外せていません", { timeout: 40000 });
   await expect(today).toContainText("展示後のアラートを読み込めませんでした");
   await expect(page.getByText(MESSAGE)).toHaveCount(1);
