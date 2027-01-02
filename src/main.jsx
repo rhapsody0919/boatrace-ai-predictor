@@ -8,7 +8,8 @@ import './index.css'
 import './styles/indicators.css'
 import { prepareUrlLocale } from './i18n'
 import AppRouter from './AppRouter.jsx'
-import { createAppQueryClient, refreshOnClearCache } from './services/coreQueryClient.js'
+import { createAppQueryClient, refreshOnClearCache } from './config/queryClient.js'
+import { onClearCache } from './services/cacheQueries.js'
 import { dropArticleHead, prepareArticle, prerenderedArticleId } from './components/blog/prepareArticle.js'
 import { installOnePendingPush } from './components/onePendingPush.js'
 import { initTrackingIfConsented, recordFirstDay, recordMyArm, recordPerfTiming } from './utils/analytics'
@@ -43,7 +44,7 @@ if (snsCapture) {
   const root = document.getElementById('root')
   // 読みの控え（TanStack Query）はタブに1つ
   const queryClient = createAppQueryClient()
-  refreshOnClearCache(queryClient)
+  refreshOnClearCache(queryClient, onClearCache)
   const app = (
     <StrictMode>
       <QueryClientProvider client={queryClient}>

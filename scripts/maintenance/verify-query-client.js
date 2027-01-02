@@ -15,11 +15,13 @@ const check = (label, ok, detail = "") => {
 
 const vite = await createServer({ appType: "custom", envDir: "scripts/maintenance/no-env", logLevel: "error", server: { middlewareMode: true, hmr: false, watch: null } });
 try {
+  // window が無いと TanStack はサーバーの既定（取り直さない・捨てない）になるので、画面と同じ条件にしてから読む
+  globalThis.window = { addEventListener() {}, removeEventListener() {} };
   const { QueryObserver, onlineManager } = await vite.ssrLoadModule("@tanstack/react-query");
   // パスは src/ から書く（どの製品のファイルを守る verify かを guard-weakening が読む）
   const load = (path) => vite.ssrLoadModule(`/${path}`);
-  const { createAppQueryClient, refreshOnClearCache } = await load("src/services/coreQueryClient.js");
-  const { clearCache, withCache } = await load("src/services/cacheQueries.js");
+  const { createAppQueryClient, refreshOnClearCache } = await load("src/config/queryClient.js");
+  const { clearCache, withCache, onClearCache } = await load("src/services/cacheQueries.js");
   console.log = ((write) => (line) => (String(line).startsWith("[Cache") ? undefined : write(line)))(console.log.bind(console));
   console.warn = () => {}; // Node に localStorage が無い事の知らせは出さない
 
@@ -57,7 +59,7 @@ try {
   mock.timers.tick(60 * 60 * 1000);
   check("画面を離れて1時間たっても値を捨てない", client.getQueryData(["kept"]) === "値");
 
-  refreshOnClearCache(client);
+  refreshOnClearCache(client, onClearCache);
   let source = "古い";
   const read = () => withCache("verify-query-client", async () => source, 60_000);
   const cached = watch(client, ["cached"], read);
