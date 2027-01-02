@@ -56,6 +56,18 @@ const articlePreloadPlugin = {
   ],
 }
 
+// 会場の SSR の束（`vite build --ssr src/venueSsr/…`、docs/adr/0126）だけの設定。記事の --ssr の build には当てない。依存も束に入れて自己完結にし、public は写さない。画面の build は変えない
+const venueSsrBuildPlugin = {
+  name: 'venue-ssr-build',
+  config: ({ build }) =>
+    String(build?.ssr).startsWith('src/venueSsr/')
+      ? {
+          ssr: { noExternal: true },
+          build: { copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'venue.mjs', chunkFileNames: 'assets/[name]-[hash].mjs' } } },
+        }
+      : undefined,
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // 網羅のビルド（E2E_SOURCEMAP=1 の build:e2e）だけ、訳のキーと CSS の境の印を記録する（docs/design/e2e-selected-scope/design.md 8章）
@@ -65,6 +77,7 @@ export default defineConfig({
     localePreloadPlugin,
     articlePreloadPlugin,
     blogImageDimensionsPlugin(),
+    venueSsrBuildPlugin,
     ...(process.env.E2E_SOURCEMAP === '1' ? e2eCoverageBuildPlugins() : []),
   ],
   base: '/', // Vercel用（カスタムドメイン boat-ai.jp）
