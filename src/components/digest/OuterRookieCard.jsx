@@ -23,7 +23,7 @@ import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
 
 // 図と数字の読み方の長い注記を見出しの「?」へ畳んだ分（注釈は「?」へ、オーナー 2026-11-30、#5134 と同じ形）。比べる基準の点線の1文は画面に残す
 const READING_NOTE =
-  "締切前を近い順に、その下に締切を過ぎた走を新しい順に出し、着順は確定すると入ります。右は月ごとの3着以内の割合（直近6か月）で、走数が少ない月は大きくぶれます。図の縦は0〜60%で固定（小さな上下を大きく見せない。60%を超える月は上の端）。デビューは記録にある最初の走の日で、公式のデビュー日とは違うことがあります。走数と割合は前日までの記録で、走数には失格・欠場の走も含みます。";
+  "締切前を近い順に、その下に締切を過ぎた走を新しい順に出し、着順は確定すると入ります。右は月ごとの3着以内の割合（直近6か月）で、走数が少ない月は大きくぶれます。図の縦は0〜60%で固定（小さな上下を大きく見せない。60%を超える月は上の端）。見出しは人数で、1日2走の人も1人です。締切前の走が残る人は締切前に入れます。「ほか」はレースの情報を読めなかった人です。デビューは記録にある最初の走の日で、公式のデビュー日とは違うことがあります。走数と割合は前日までの記録で、走数には失格・欠場の走も含みます。";
 
 const FIRST_SHOWN = 3; // 承認モックの「3人＋残り n人」
 const Y_MAX = 0.6; // 縦は0〜60%で固定（小さな上下を大きく見せない）
@@ -103,7 +103,7 @@ function RookieRow({ it, labels }) {
             {it.result && (
               <>
                 {"　"}
-                <b className="outer-alert__pct" data-testid="outer-rookie-result">
+                <b className="outer-alert__pct outer-rookie__nw" data-testid="outer-rookie-result">
                   {it.result}
                 </b>
               </>
@@ -178,11 +178,9 @@ export default function OuterRookieCard({ compact = false, mobile = false }) {
   }
   if (data.status === "error") return <InlineFetchError message="今日走る新人を読み込めませんでした" />;
   const { items: open, closed, total, notOpen } = data;
-  // 締切前でない人の内訳。0の区分は出さない
-  const rest = [["締切後", notOpen.closed], ["中止", notOpen.cancelled], ["ほか", notOpen.other]]
-    .filter(([, n]) => n > 0)
-    .map(([label, n]) => `・${label} ${n}人`)
-    .join("");
+  // 締切前でない人の内訳。0の区分は出さない。区分ごとに改行させない（「・」の前では改行できないので前の塊に付ける）
+  const counts = [["うち締切前", open.length], ...[["締切後", notOpen.closed], ["中止", notOpen.cancelled], ["ほか", notOpen.other]].filter(([, n]) => n > 0)];
+  const groups = [`（今日 ${total}人、`, ...counts.map(([label, n], i) => `${label} ${n}人${i < counts.length - 1 ? "・" : "）"}`)];
   // 締切前の行を上、締切を過ぎた走を下（着つき）。オーナー 2026-12-15「締め切りすぎた後も結果を表示」
   const items = [...open, ...closed.map((it, i) => ({ ...it, firstClosed: i === 0 }))];
   const phase = rookiePhase({ total, openCount: open.length, nowHHMM: getNowHHMMJST() });
@@ -197,7 +195,12 @@ export default function OuterRookieCard({ compact = false, mobile = false }) {
         </p>
       ) : (
         <p className="outer-alert__lead">
-          記録上のデビューから2年以内の選手（今日 {total}人、うち締切前 {open.length}人{rest}）
+          記録上のデビューから2年以内の選手
+          {groups.map((g) => (
+            <span key={g} className="outer-rookie__nw">
+              {g}
+            </span>
+          ))}
         </p>
       )}
       {phase === "notReady" ? null : items.length === 0 ? (
