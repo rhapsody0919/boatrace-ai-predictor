@@ -41,6 +41,15 @@ test.describe("AI用にコピー: コピーした後の案内", () => {
     expect(rect.y + rect.height).toBeLessThanOrEqual(nav.y + 0.5);
   });
 
+  test("次のコピーを押したら、コピーできるまで前の「コピーしました」を出さない", async ({ page }) => {
+    const box = await copy(page);
+    await page.evaluate(() => {
+      navigator.clipboard.write = () => new Promise(() => {});
+    });
+    await page.locator(".ai-copy-card", { hasText: "データだけ" }).click();
+    await expect(box).toHaveCount(0);
+  });
+
   test("開くボタンは、どの AI かを ai_copy_open で送る（コピーした文は送らない）", async ({ page }) => {
     const box = await copy(page);
     const popup = page.waitForEvent("popup");
