@@ -7,7 +7,7 @@ import './index.css'
 import './styles/indicators.css'
 import { prepareUrlLocale } from './i18n'
 import AppRouter from './AppRouter.jsx'
-import { prepareArticle, prerenderedArticleId } from './components/blog/prepareArticle.js'
+import { dropArticleHead, prepareArticle, prerenderedArticleId } from './components/blog/prepareArticle.js'
 import { installOnePendingPush } from './components/onePendingPush.js'
 import { initTrackingIfConsented, recordFirstDay, recordMyArm, recordPerfTiming } from './utils/analytics'
 import { pageViewPath } from './utils/raceUrlState'
@@ -49,6 +49,7 @@ if (snsCapture) {
   const render = () => createRoot(root).render(app)
   // build の時に本文を入れた記事は、材料がそろってから引き継ぐ。そろわなければ描かず、静的な本文を残す（docs/adr/0125）
   const articleId = prerenderedArticleId(root.dataset.prerender, window.location.pathname)
+  if (root.dataset.prerender && !articleId) dropArticleHead(document)
   // /en/ 等は訳が揃ってから描く（先に描くと ja の字が出る）
   const localeReady = prepareUrlLocale(window.location.pathname)
   if (articleId)

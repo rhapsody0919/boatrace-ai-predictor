@@ -11,6 +11,13 @@ export function prerenderedArticleId(mark, pathname) {
   return mark.match(/^\/blog\/([a-z0-9-]+)$/i)?.[1] ?? null;
 }
 
+/** 別のパスに記事の HTML が返った時、その記事の head を外す（描き直す画面が自分の物を足すので2本になる） */
+export function dropArticleHead(doc) {
+  doc.head
+    .querySelectorAll('meta[name="description"], link[rel="canonical"], meta[property="og:url"]')
+    .forEach((element) => element.remove());
+}
+
 export async function prepareArticle(id) {
   const mdPath = `/blog/${id}.md`;
   const [response, body] = await Promise.all([fetch(mdPath), import("./ArticleBody.jsx")]);

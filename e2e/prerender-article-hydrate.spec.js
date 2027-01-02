@@ -2,6 +2,7 @@
 //   - 直に開くと、その場の DOM を作り直さずに引き継ぐ（hydrate の食い違いが0、title・description・canonical は1本ずつ）
 //   - 画面の中で移ると、移った先の head になる
 //   - 本文・図・描画の塊のどれかが取れない時は、静的な本文を残す
+//   - 記事の HTML が別のパスに返った時は hydrate せず、今の URL の画面を描き直す
 // build の出力はまだ記事を持たないので、ここで本物の SSR の束を作り、配られている外枠に入れて返す
 import { readFileSync } from "node:fs";
 import { test, expect } from "./fixtures.js";
@@ -85,5 +86,30 @@ for (const [label, id, pattern] of FAILURES) {
     await expect(page.locator(".blog-post-content")).toHaveAttribute("data-from-server", "1");
     await expect(page.locator(".blog-post-content h2").first()).toBeVisible();
     await expect(page.locator(".site-fb")).toHaveCount(0);
+  });
+}
+
+// rewrite 等で、PLAIN の HTML が別のパスに返った場合
+for (const [label, path] of [
+  ["別の記事", `/blog/${CHART}`],
+  ["記事でないページ", "/faq"],
+]) {
+  test(`記事の HTML が${label}のパスに返った時は、hydrate せず今の URL の画面を描く`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        document.querySelector(".blog-post-content")?.setAttribute("data-from-server", "1");
+      });
+    });
+    await page.route(`**${path}`, (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: pages.get(PLAIN) }));
+    await page.goto(path);
+    await expect(page.locator(".site-fb")).toHaveCount(1, { timeout: 30000 });
+    await expect(page.locator("[data-from-server]")).toHaveCount(0);
+    await expect
+      .poll(() => headCounts(page))
+      .toEqual({ title: 1, description: 1, canonical: [`https://www.boat-ai.jp${path}`] });
+    await expect(page.locator('meta[property="og:url"]')).toHaveCount(path === "/faq" ? 0 : 1);
+    expect(errors).toEqual([]);
   });
 }
