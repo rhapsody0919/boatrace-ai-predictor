@@ -114,6 +114,8 @@ test("PC: イン崩れの「残り」を開いても、その節だけ大きく�
     }),
   );
   await page.route("**/rest/v1/morning_digest_rows*", (route) => route.fulfill({ json: [] }));
+  // 中止と今の締切は録画に頼らず返す（列を足した要求は録画に無く、本番へ素通しして測る途中に届くと行が伸びる）
+  await page.route(/\/rest\/v1\/races\?.*cancellation_status/, (route) => route.fulfill({ json: [...HIGH, ...LOW].map(({ race_id, start_time }) => ({ race_id, start_time, cancellation_status: null })) }));
   await page.goto("/today?date=2026-11-20");
   await expect(page.getByTestId("morning-digest-notes")).toBeVisible({ timeout: 30000 });
   const high = page.getByTestId("today-in-caution").locator(".digest-section").filter({ hasText: "「崩れやすい」のレース" });

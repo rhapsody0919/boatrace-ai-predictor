@@ -230,24 +230,43 @@ function NotesSection({ day }) {
   );
 }
 
-/** 注目レースは画面を開いた時刻で1回選ぶ（開いている間に入れ替えない）。選び方は featuredRowOf */
+/**
+ * 注目レースは画面を開いた時に1回選ぶ（開いている間に入れ替えない）。選び方は featuredRowOf。
+ * 当日は今の締切と中止が届いてから選ぶ。届くまでは朝の値で選んだカードを見せずに置いて高さを取り、届かなければ（取得の失敗）朝の値で選ぶ。
+ * 選んだレースが後で中止と分かったときだけ選び直す（最初の失敗の後に届いた・開いている間に中止が決まった）
+ */
 const zOfMakuri = (r) => computeZScore({ rate: r.metric_value, expected: r.metric_expected, n: r.sample_size });
 
+function useFeaturedPick(rawView, isToday) {
+  const pickFeatured = (fromDay) =>
+    featuredRowOf({ ...rawView, day: fromDay }, { enabled: isInCautionEnabled(), nowHHMM: isToday ? getNowHHMMJST() : null, zOf: zOfMakuri });
+  const [morningPick] = useState(() => pickFeatured(rawView.day));
+  const [picked, setPicked] = useState(isToday ? null : { row: morningPick });
+  const lines = useDigestResultLines({ ...rawView, featured: morningPick }, isToday);
+  if (picked === null && lines.loaded) setPicked({ row: pickFeatured(lines.liveDay) });
+  if (picked?.row && lines.isCancelledNow(picked.row)) {
+    const next = pickFeatured(lines.liveDay);
+    if (next?.race_id !== picked.row.race_id) setPicked({ row: next }); // 朝の保存の行しか無い日は同じ行が返る（中止の札のまま残す）
+  }
+  return { lines, featured: lines.liveRow(picked?.row ?? null), waitingRow: picked === null ? morningPick : null };
+}
+
 function GeneratedDigest({ view: rawView, t, isToday }) {
-  const [featured] = useState(() =>
-    featuredRowOf(rawView, { enabled: isInCautionEnabled(), nowHHMM: isToday ? getNowHHMMJST() : null, zOf: zOfMakuri }),
-  );
-  const view = { ...rawView, featured };
-  const { sections, day, nigashiList, nigashiCourse3 } = view;
-  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, error } = useDigestResultLines(view, isToday);
+  const { day } = rawView;
+  const { lines, featured, waitingRow } = useFeaturedPick(rawView, isToday);
+  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveLists, error } = lines;
+  const { sections, nigashiList, nigashiCourse3 } = liveLists;
   return (
     <>
       {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
 
       {featured && <FeaturedRaceCard row={featured} resultLine={resultLine("featured", featured)} />}
+      {waitingRow && (
+        <div style={{ visibility: "hidden" }} aria-hidden="true"><FeaturedRaceCard row={waitingRow} resultLine={resultLine("featured", waitingRow)} /></div>
+      )}
 
       {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
-      {isInCautionEnabled() && day && <TodayInCaution day={day} resultOf={cautionResult} confirmedOf={cautionConfirmed} />}
+      {isInCautionEnabled() && day && <TodayInCaution day={liveDay} resultOf={cautionResult} confirmedOf={cautionConfirmed} />}
 
       {/* 途中の広告は注意度の一覧を読み終えた後、選手の節の前の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
       <AdSlot placement="todayMid" />

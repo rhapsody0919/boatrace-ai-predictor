@@ -150,7 +150,7 @@ function CountLine({ items, open, openByBoat, live, mergedMorning, unremoved = f
           : "今日の分はすべて締切を過ぎました"}
       </span>
     </p>
-    {unremoved && <p className="outer-alert__live-source">欠場の艇を外せていません</p>}
+    {unremoved && <p className="outer-alert__unremoved">⚠️ 欠場の艇が一覧に残っている場合があります</p>}
     </>
   );
 }
