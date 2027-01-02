@@ -42,7 +42,7 @@ export default function AiCopyBatchButton({ raceId, venueCode, race, onCopy }) {
       await navigator.clipboard.writeText(text);
       const ev = aiCopyEventOf({ raceId, promptType: "batch", place: "batch" });
       if (ev) trackEvent(ev.name, ev.params);
-      onCopy?.(t("aiCopy.toastSuccess"), "success");
+      onCopy?.(t("aiCopy.toastSuccess"), "success", ev);
     } catch {
       onCopy?.(t("aiCopy.toastError"), "error");
     } finally {

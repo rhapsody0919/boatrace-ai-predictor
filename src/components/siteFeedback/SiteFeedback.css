@@ -7,7 +7,8 @@
  * - Cookie の確認（.cookie-consent、下端の全幅）が出ている間は出さない
  * - 1439px 以下は、どの画面でも下へ読み進めている間は隠す（本文・成績表の右端を隠さない）。上へ戻すと出る。
  *   1440px 以上は右の余白に収まるので、アイコンだけにして残す
- * - スマホ幅のレース詳細（.race-bottom-nav が出ている間）は、下部ナビ（高さ 100px）の上にアイコンだけで置く
+ * - スマホ幅のレース詳細（.race-bottom-nav が出ている間）は浮かせない。右端の数字（オッズ・平均ST）に重なると桁が欠けて読めるので、
+ *   ページの末尾の本文の中のボタン（.site-fb-inline）にする
  * - ブログ記事の「先頭へ戻る」（.back-to-top-button、右下 48px）があるときは、その上に置く
  * - 入力パネル（SiteFeedbackPanel.css）は 1700（トーストより上、Cookie の確認 9999 より下）
  * - 「出ている間」は、それぞれの部品が useRootClass（src/hooks）で body に付ける *-shown のクラスで見る
@@ -83,16 +84,29 @@ body.back-to-top-shown .site-fb-btn {
   right: calc(1.25rem + env(safe-area-inset-right, 0px));
 }
 
+.site-fb-inline {
+  display: none;
+}
+
 @media (max-width: 768px) {
-  /* 下部ナビは height: 100px で、safe-area の分は伸びない（RaceBottomNav.css） */
   body.race-bottom-nav-shown .site-fb-btn {
-    /* 帯は下のアンカー広告の上へ持ち上がる（RaceBottomNav.css）ので、その分も足す */
-    bottom: calc(100px + var(--ad-anchor-bottom, 0px) + var(--spacing-3));
-    padding: 0;
+    display: none;
   }
 
-  body.race-bottom-nav-shown .site-fb-btn-label {
-    display: none;
+  /* Cookie の確認が出ている間は出さない（開いたパネルの「送る」が帯に隠れる） */
+  body.race-bottom-nav-shown:not(.site-fb-cookie-shown) .site-fb-inline {
+    display: block;
+    min-height: 44px;
+    /* #root の後ろに置かれる。ページ下の余白へ 3rem 寄せ、下部ナビ（高さ 100px）と下のアンカー広告の上で読み終わる */
+    margin: -3rem auto calc(100px + var(--ad-anchor-bottom, 0px) + var(--spacing-4));
+    padding: var(--spacing-2) var(--spacing-4);
+    border: var(--border-width-1) solid var(--brand-accent-primary);
+    border-radius: var(--radius-full);
+    background: var(--surface-card);
+    color: var(--brand-accent-primary);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
   }
 }
 
