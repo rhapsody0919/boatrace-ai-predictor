@@ -10,9 +10,7 @@ import {
   parseBoatParam,
 } from "../../utils/raceUrlState";
 import { MEET_FORM_ANCHOR } from "./meetFormTrend";
-import { isThinkingAssistEnabled } from "../../config/featureFlags";
 import { useToast } from "../Toast";
-import { trackEvent } from "../../utils/analytics";
 
 /**
  * 「今どの艇を見ているか」を基本情報・枠別情報・今節・モータ情報の4タブで共有する（BOA-492、モータ情報は BOA-494）。
@@ -76,14 +74,13 @@ export function useSixBoatPeriod(analysisRaceId) {
 
 /**
  * AI用にコピーした後の知らせ。成功は閉じるまで残る箱（AiCopyNextStep）、失敗はトースト。
- * 箱の中の思考アシストへの1行（BOA-832、2026-10-11 ユーザー選択）は ja・フラグありのとき。
- * 移っても表示の選択は残さない（上部の切り替えとは違う）。履歴に積むので戻るでレース詳細へ
+ * 箱に思考アシストへの行は置かない（オーナー 2027-01-02、BOA-832 の 2026-10-11 の選択を改める）
  */
 // 次のコピーを始めるボタン。押したら前の「コピーしました」は消す（取っている間に残ると、新しい文が入ったと読める）
 const COPY_BUTTONS =
   ".ai-copy-card, .ai-copy-btn-chip, .ai-copy-banner__bets-copy, .ai-copy-btn-inline, .ai-copy-banner__batch-btn, .ai-copy-result button:not([aria-expanded])";
 
-export function useAiCopyToast({ analysisRaceId, i18n, navigate }) {
+export function useAiCopyToast({ analysisRaceId }) {
   const { toast: aiCopyToast, showToast, hide: hideAiCopyToast } = useToast();
   const [notice, setNotice] = useState(null);
   const closeNotice = useCallback(() => setNotice(null), []);
@@ -110,15 +107,6 @@ export function useAiCopyToast({ analysisRaceId, i18n, navigate }) {
   };
   // 別のレースへ移ったら閉じる（戻っても開き直さない）
   if (notice && notice.raceId !== analysisRaceId) setNotice(null);
-  const assist = () => {
-    closeNotice();
-    trackEvent("assist_view_switch", {
-      race_id: analysisRaceId,
-      assist_view: "assist",
-      assist_entry: "copy_toast",
-    });
-    navigate(`/race/${analysisRaceId}/assist`);
-  };
   const aiCopyNext =
     notice && notice.raceId === analysisRaceId
       ? {
@@ -126,7 +114,6 @@ export function useAiCopyToast({ analysisRaceId, i18n, navigate }) {
           copy: notice.copy,
           openerRef,
           onClose: closeNotice,
-          onAssist: isThinkingAssistEnabled() && i18n.resolvedLanguage === "ja" ? assist : null,
         }
       : null;
   return { aiCopyToast, aiCopyNext, handleAiCopy };

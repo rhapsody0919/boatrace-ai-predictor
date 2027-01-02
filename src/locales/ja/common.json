@@ -3279,7 +3279,6 @@
     "bannerLabel": "AI用にコピー",
     "bannerCatchphrase": "あなたのAIに聞ける！",
     "toastSuccess": "コピーしました",
-    "toastAssist": "貼る前に材料を確かめる → 思考アシスト",
     "toastClose": "閉じる",
     "toastError": "コピーに失敗しました",
     "nextCopied": "文をコピーしました",

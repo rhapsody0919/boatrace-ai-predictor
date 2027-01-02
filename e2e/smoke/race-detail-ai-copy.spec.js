@@ -22,42 +22,22 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
     await expect(page.locator(".ai-copy-btn-inline")).toBeVisible();
   });
 
-  test("コピー直後のトーストに思考アシストへの1行が付き、6秒は消えず、押すと思考アシストへ移る（BOA-832）", async ({
+  test("コピー後の案内は6秒を過ぎても残り、思考アシストへの行は置かない（カードの下の入口は残る）", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      window.__events = [];
-      window.gtag = (...args) => window.__events.push(args);
-    });
     await openFixedRaceBeforeStart(page);
     const bannerButton = page.locator(".ai-copy-btn-banner");
     await expect(bannerButton).toBeVisible({ timeout: 15000 });
     await bannerButton.click();
-    const toast = page.getByRole("status");
-    await expect(toast).toContainText("コピーしました");
-    const action = toast.locator(".app-toast-action");
-    await expect(action).toContainText("貼る前に材料を確かめる → 思考アシスト");
-    // 以前は2秒で消えた。3秒たっても出ている
-    await page.waitForTimeout(3000);
-    await expect(action).toBeVisible();
-    // 押せる高さ（44px）と、閉じる×
-    expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    await expect(toast.getByRole("button", { name: "閉じる" })).toBeVisible();
-    const raceUrl = page.url();
-    await action.click();
-    await expect(page).toHaveURL(/\/assist$/);
-    const events = await page.evaluate(() =>
-      window.__events
-        .filter((e) => e[0] === "event" && e[1] === "assist_view_switch")
-        .map((e) => e[2].assist_entry),
-    );
-    expect(events).toEqual(["copy_toast"]);
-    // 表示の選択は残さない。戻るでレース詳細へ
-    expect(
-      await page.evaluate(() => localStorage.getItem("boatai-user:race-view")),
-    ).toBeNull();
-    await page.goBack();
-    await expect(page).toHaveURL(raceUrl);
+    const box = page.locator(".ai-copy-next");
+    await expect(box).toContainText("コピーしました");
+    await page.waitForTimeout(7000);
+    await expect(box).toBeVisible();
+    await expect(box).not.toContainText("思考アシスト");
+    const close = box.getByRole("button", { name: "閉じる" });
+    await expect(close).toBeVisible();
+    expect((await close.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByText("材料を順に見るなら")).toBeVisible();
   });
 
   test("トーストの×で閉じ、マウスを重ねている間は消えない（BOA-832）", async ({
@@ -68,13 +48,12 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
     await expect(bannerButton).toBeVisible({ timeout: 15000 });
     await bannerButton.click();
     const toast = page.getByRole("status");
-    const action = toast.locator(".app-toast-action");
-    await expect(action).toBeVisible();
-    await action.hover();
+    await expect(toast).toBeVisible();
+    await toast.hover();
     await page.waitForTimeout(7000);
-    await expect(action).toBeVisible();
+    await expect(toast).toBeVisible();
     await toast.getByRole("button", { name: "閉じる" }).click();
-    await expect(page.locator(".app-toast-action")).toHaveCount(0);
+    await expect(page.locator(".ai-copy-next")).toHaveCount(0);
   });
 
   test("結果確定済みレースでは、未確定用の帯・ページ末尾のボタンは出ず、閉じた「AI用に結果つきでコピー」が出る", async ({ page }) => {

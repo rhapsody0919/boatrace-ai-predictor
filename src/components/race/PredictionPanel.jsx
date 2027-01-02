@@ -83,7 +83,7 @@ function PredictionPanel({
   const urlState = useRaceUrlState();
   const tabRequests = useTabRequests(navigate);
   const { sixBoatPeriod, setSixBoatPeriod } = useSixBoatPeriod(analysisRaceId);
-  const aiCopy = useAiCopyToast({ analysisRaceId, t, i18n, navigate });
+  const aiCopy = useAiCopyToast({ analysisRaceId });
   const exhibited = useIsExhibited(analysisRaceId);
   const outerAlertBoats = useOuterAlertBoats(analysisRaceId);
 
