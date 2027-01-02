@@ -4,7 +4,7 @@
 import { useEffect, useId, useState } from "react";
 import { getAiPicksDay, getOuterAlertDay } from "../services/predictionQueries5.js";
 import { cancelledAlertCount, droppedAlerts, listAlerts } from "../pure/outerAlert.js";
-import { listPicks } from "../pure/todayAiPicks.js";
+import { allPicksRemoved, listPicks } from "../pure/todayAiPicks.js";
 import { getTodayJST } from "../utils/dateUtils";
 
 export function useTodayAlerts() {
@@ -41,7 +41,7 @@ export function usePicksDay() {
   useEffect(() => {
     let alive = true;
     getAiPicksDay(getTodayJST())
-      .then((day) => alive && setState({ status: "ok", items: listPicks(day), predicted: day.predictions.length, absentFailed: day.absentFailed }))
+      .then((day) => alive && setState({ status: "ok", items: listPicks(day), predicted: day.predictions.length, allRemoved: allPicksRemoved(day), absentFailed: day.absentFailed }))
       .catch((error) => { console.error("今日の AI予想を読み込めませんでした:", error); if (alive) setState({ status: "error" }); });
     return () => { alive = false; };
   }, []);

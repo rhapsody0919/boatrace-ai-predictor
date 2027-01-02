@@ -29,7 +29,7 @@ test("/today: 欠場で全部外れた日は、朝の時刻でも「朝に出ま
   await page.goto("/today");
   await expect(today(page)).toContainText("欠場で外したアラート 1件（津5R 6号艇）", { timeout: 30000 });
   await expect(today(page)).not.toContainText("朝（8時ごろ）");
-  await expect(page.getByTestId("ai-picks-empty")).toHaveText("今日の AI予想が出ているレースはありません。");
+  await expect(page.getByTestId("ai-picks-empty")).toHaveText("今日の AI予想のレースは、すべて中止か欠場です。");
 });
 
 test("AI予想ページ: 欠場で全部外れた日は、朝の時刻でも0件と外した艇を出す", async ({ page }) => {
