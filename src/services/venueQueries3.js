@@ -328,7 +328,6 @@ export async function fetchVenueDayConditions(venueCode, date) {
     "race_id, wind_direction, wind_speed, wave_height, weather_observed_at",
     "race_id",
     races.map((r) => r.race_id),
-    { strict: true },
   );
   return rows
     .map((r) => ({

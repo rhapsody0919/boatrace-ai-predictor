@@ -155,7 +155,6 @@ export async function fetchVenueDaySummary(venueCode, date) {
     "race_id, rank1, payout_trio, winning_technique, race_status, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6",
     "race_id",
     raceIds,
-    { strict: true },
   );
 
   return tallyDayResults(results);
