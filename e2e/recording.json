@@ -1,13 +1,13 @@
 {
   "$comment": "E2Eの録画のポインタ（ADR-0077）。本体は GitHub Release の添付。npm run e2e:recording:fetch で取得する",
-  "tag": "e2e-recording-20270101-1137",
+  "tag": "e2e-recording-20270102-1200",
   "asset": "e2e-recording.zip",
-  "sha256": "9c3b2afff4f3e1222eb3a4ba8c0a362ef46cacd5525ccd9fdbf70e520fe29758",
-  "bytes": 33707342,
+  "sha256": "4e40662386cd1d23a665453b8f89899c5cea6f312c04dc4c9c693b6092186a27",
+  "bytes": 33826358,
   "recordedAt": "2026-12-05T09:15:18.679Z",
-  "capturedAt": "2027-01-01T02:37:37.402Z",
+  "capturedAt": "2027-01-02T03:00:36.253Z",
   "supabaseOrigin": "https://phwgirodvaptywzyibmi.supabase.co",
-  "entries": 8589,
-  "tests": 5852,
+  "entries": 8604,
+  "tests": 5945,
   "skipped": 0
 }
