@@ -21,7 +21,7 @@ import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
 import TodayFold from "./TodayFold";
 import MobileFold from "./MobileFold.jsx";
-import { useMobileFold, usePicksDay, useTodayAlerts } from "../../hooks/useAiSectionData.js";
+import { useAbsentRetry, useMobileFold, usePicksDay, useTodayAlerts } from "../../hooks/useAiSectionData.js";
 import { useMinWidth } from "../../hooks/useMinWidth.js";
 import { useLiveDayAlerts } from "../../hooks/useLiveDayAlerts.js";
 import { alertKey } from "../../pure/outerAlertLiveDay.js";
@@ -35,7 +35,7 @@ import {
   pct,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
-import { ADULT_NOTE, emptyPicksText, filterPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
+import { ADULT_NOTE, emptyPicksText, filterPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_LEAD_ABSENT_UNKNOWN, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import { trackEvent } from "../../utils/analytics.js";
 import { OUTER_ALERT_HELP } from "../../pure/outerAlertBands.js";
@@ -335,7 +335,7 @@ const PickRow = memo(function PickRow({ it, hidden = false }) {
 });
 
 /** 絞り・一覧・「残りを見る」（状態はここ）。items は1件以上 */
-function PicksList({ items, nowHHMM, allInDom, first }) {
+function PicksList({ items, nowHHMM, allInDom, first, lead }) {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState(null);
   const [venue, setVenue] = useState(null);
@@ -350,7 +350,7 @@ function PicksList({ items, nowHHMM, allInDom, first }) {
   const pick = (set, v) => { set(v); setExpanded(false); };
   return (
     <>
-      <p className="outer-alert__lead">{PICKS_LEAD}</p>
+      <p className="outer-alert__lead">{lead}</p>
       <div className="ai-picks__bar">
         <div role="group" aria-label="表示するレース">
           <button type="button" aria-pressed={onlyOpen} onClick={() => pick(setChosen, true)}>締切前 {openCount}R</button>
@@ -369,7 +369,7 @@ function PicksList({ items, nowHHMM, allInDom, first }) {
   );
 }
 
-function TodayAiPicks({ data, compact, mobile }) {
+function TodayAiPicks({ data, compact, mobile, retry }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const nowHHMM = getNowHHMMJST();
@@ -381,12 +381,12 @@ function TodayAiPicks({ data, compact, mobile }) {
         <ValueTag after={isOuterAlertLiveEnabled(getTodayJST()) ? false : null} />
       </h2>
       {data.status === "error" && <InlineFetchError message="今日の AI予想を読み込めませんでした" />}
-      {data.absentFailed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
+      {data.absentFailed && <InlineFetchError {...retry} message={<>欠場の情報を読み込めませんでした<span className="outer-alert__nw">{retry.again}</span></>} />}
       {data.status === "loading" && <div aria-busy="true" className="ai-picks__wait" />}
       {data.status === "ok" && items.length === 0 && (
         <p className="outer-alert__empty" data-testid="ai-picks-empty">{emptyPicksText(data, isBeforeReady(nowHHMM))}</p>
       )}
-      {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} allInDom={!compact} first={mobile ? MOBILE_PICKS_OPEN : PICKS_TOP_OPEN} />}
+      {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} allInDom={!compact} first={mobile ? MOBILE_PICKS_OPEN : PICKS_TOP_OPEN} lead={data.absentFailed ? PICKS_LEAD_ABSENT_UNKNOWN : PICKS_LEAD} />}
       {data.status !== "loading" && (
         <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
           {t("home.disclaimer")}。{" "}
@@ -402,6 +402,7 @@ function TodayAiPicks({ data, compact, mobile }) {
 export default function OuterAlertSection({ compact = false }) {
   const alerts = useTodayAlerts();
   const picks = usePicksDay();
+  const retry = useAbsentRetry(alerts, picks);
   // 同じ欠場の読みの失敗は、上の AI予想の節に書いた時は繰り返さず、アラートの件数の下に短く書く
   const data = picks.absentFailed ? { ...alerts, absentFailed: false } : alerts;
   const wide = useMinWidth(1200);
@@ -411,7 +412,7 @@ export default function OuterAlertSection({ compact = false }) {
   return (
     // トップ（compact）は2枚とも読み込みの後に入るので、枠に画面の高さを先に取り、下の会場の一覧を初めから画面の外に置く（CLS）
     <div className={compact ? "outer-alert outer-alert--top" : "outer-alert"} id="outer-alert">
-      <TodayAiPicks data={picks} compact={compact} mobile={mobile} />
+      <TodayAiPicks data={picks} compact={compact} mobile={mobile} retry={retry} />
       {picks.status !== "loading" && data.status === "error" && (
         <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
       )}
