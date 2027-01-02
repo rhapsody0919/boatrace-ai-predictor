@@ -2,12 +2,12 @@
  * サイト全体のご意見ボックス（SiteFeedback.jsx）。
  *
  * 置き場所の決まり（既存の固定表示と重ねない）:
- * - ふだんは右下（768px 以下は右端の縦の札。レース詳細を除く）。z-index は 800 で、重なり表示（ヘッダーのメニュー 999・思考アシストのシート 1000・
+ * - ふだんは右下（768px 以下は右端の縦の札）。z-index は 800 で、重なり表示（ヘッダーのメニュー 999・思考アシストのシート 1000・
  *   選手検索の候補 1001・レースの下部ナビ 1500・トースト 1600）より下に置く。数字を上げて解かない
  * - Cookie の確認（.cookie-consent、下端の全幅）が出ている間は出さない
  * - 1439px 以下は、どの画面でも下へ読み進めている間は隠す（本文・成績表の右端を隠さない）。上へ戻すと出る。
  *   1440px 以上は右の余白に収まるので、アイコンだけにして残す
- * - スマホ幅のレース詳細（.race-bottom-nav が出ている間）は、下部ナビ（高さ 100px）の上にアイコンだけで置く
+ * - スマホ幅のレース詳細（.race-bottom-nav が出ている間）は、縦の札を下部ナビ（高さ 100px）の上に置く
  * - ブログ記事の「先頭へ戻る」（.back-to-top-button、右下 48px）があるときは、その上に置く
  * - 入力パネル（SiteFeedbackPanel.css）は 1700（トーストより上、Cookie の確認 9999 より下）
  * - 「出ている間」は、それぞれの部品が useRootClass（src/hooks）で body に付ける *-shown のクラスで見る
@@ -88,11 +88,6 @@ body.back-to-top-shown .site-fb-btn {
   body.race-bottom-nav-shown .site-fb-btn {
     /* 帯は下のアンカー広告の上へ持ち上がる（RaceBottomNav.css）ので、その分も足す */
     bottom: calc(100px + var(--ad-anchor-bottom, 0px) + var(--spacing-3));
-    padding: 0;
-  }
-
-  body.race-bottom-nav-shown .site-fb-btn-label {
-    display: none;
   }
 }
 
@@ -119,9 +114,9 @@ body.back-to-top-shown .site-fb-btn {
 
 /* 768px 以下は右端の細い縦の札にする（オーナー 2026-12-24）。文字つきの横長（約120px）は本文・表の右端に重なって読めなかった
    （375px の主な12ページで、ボタンが字に被るスクロール位置が 約8割 → 約2割）。幅 24px はカードの余白にほぼ収まる。
-   レース詳細（下部ナビあり）は今までの丸いアイコンのまま。下へ読む間に隠すのは上の決まりのまま */
+   レース詳細（下部ナビあり）も同じ札にする（丸い絵だけのボタンは何の入口か分からなかった）。下へ読む間に隠すのは上の決まりのまま */
 @media (max-width: 768px) {
-  body:not(.race-bottom-nav-shown) .site-fb-btn {
+  .site-fb-btn {
     right: env(safe-area-inset-right, 0px);
     flex-direction: column;
     gap: var(--spacing-1);
@@ -143,8 +138,8 @@ body.back-to-top-shown .site-fb-btn {
   }
 
   /* 隠れるときは文字だけ先に消さず、札ごと薄くする */
-  body:not(.race-bottom-nav-shown) .site-fb-btn .site-fb-btn-label,
-  body:not(.race-bottom-nav-shown) .site-fb-btn.is-mini .site-fb-btn-label {
+  .site-fb-btn .site-fb-btn-label,
+  .site-fb-btn.is-mini .site-fb-btn-label {
     max-width: none;
     margin-left: 0;
     opacity: 1;

@@ -147,17 +147,20 @@ test.describe("スマホの幅（375px）", () => {
     hasTouch: true,
   });
 
-  test("レース詳細では下部ナビの上にアイコンだけで置き、下へ読み進めている間は隠す（出走表の右端の数字を隠さない）", async ({
+  test("レース詳細では下部ナビの上に「ご意見」の文字つきの細い札で置き、下へ読み進めている間は隠す（出走表の右端の数字を隠さない）", async ({
     page,
   }) => {
     await page.goto(RACE_PATH);
     const nav = page.locator(".race-bottom-nav");
     await expect(nav).toBeVisible({ timeout: 25000 });
     await expect(button(page)).toBeVisible();
-    await expect(button(page).locator(".site-fb-btn-label")).toBeHidden();
+    await expect(button(page).locator(".site-fb-btn-label")).toBeVisible();
+    await expect(button(page)).toHaveText("ご意見");
     const [b, n] = [await button(page).boundingBox(), await nav.boundingBox()];
-    expect(Math.round(b.width)).toBe(48);
-    expect(Math.round(b.height)).toBe(48);
+    // 本文の右端を覆わない幅（カードの余白に収まる）で、右端にそろえる
+    expect(Math.round(b.width)).toBe(24);
+    expect(Math.round(b.x + b.width)).toBe(375);
+    expect(b.height).toBeGreaterThanOrEqual(48);
     // 下部ナビの上に 12px 空けて置く
     expect(Math.round(n.y - (b.y + b.height))).toBe(12);
 
