@@ -958,19 +958,19 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/racerRaceHistoryRows.js` | 選手の出走履歴の行（getRacerRaceHistory の返り値）の整形（純関数）。 | isUnrankedFinishMark, buildRacerRaceHistoryRows |
 | `src/services/racerScopedRaceRows.js` | 選手の走ごとの行（getRacerScopedRaceStats の返り値）の整形（純関数）。 | buildRacerScopedRaceRows |
 | `src/services/ruleMatchService.js` | 会場別ルールマッチングサービス | getMatchingRules, getBetTypeName, getReliabilityName, getVenueName, getTodaysMatchingRaces ほか1件 |
-| `src/services/scheduleQueries.js` | — | getRaces, getUpcomingSeries, getSeriesOfDate, getAvailableDates, getRaceHistorySummary ほか3件 |
+| `src/services/scheduleQueries.js` | — | getRaces, getUpcomingSeries, fetchSeriesOfDate, getSeriesOfDate, getAvailableDates ほか4件 |
 | `src/services/scheduleQueries2.js` | /today の紹介の行に添える結果の取得（docs/design/today-results/design.md §2）。 | getDigestRaceResults |
 | `src/services/sherlockModel.js` | シャーロック予想 共有モデルロジック（純粋関数のみ） | mean, buildFeatures, softmax, predictConditionalLogit, impliedProbs ほか5件 |
 | `src/services/sherlockService.js` | シャーロック予想 データ取得・推論サービス | getSherlockModelInfo, getSherlockPredictions |
 | `src/services/snsHubService.js` | — | importPreviewBundle, getDrafts, getApprovers, approveDraft, getBlogPrPreview ほか16件 |
 | `src/services/supabaseClient.js` | Supabase クライアント（フロントエンド用） | supabase |
-| `src/services/venueQueries.js` | — | getVenueTechniquePeriodStats, getVenueCharacteristics, getNationalAverageOutcomeDistribution, getOutcomeDistribution, getWinningTechniqueStats ほか1件 |
-| `src/services/venueQueries2.js` | — | getTodaysVenueRanking, getTodaysVenueRates, getVenueDaySummary, getVenueFirstWinRateRanking, getTopStartStats ほか2件 |
-| `src/services/venueQueries3.js` | — | getNigeSimulation, getNigeOutcomeDistribution, getExhibitionTimeTopStats, getVenueGradeBoatStats, getVenuesWithGradeStats ほか6件 |
+| `src/services/venueQueries.js` | — | getVenueTechniquePeriodStats, getVenueCharacteristics, getNationalAverageOutcomeDistribution, fetchOutcomeDistribution, getOutcomeDistribution ほか3件 |
+| `src/services/venueQueries2.js` | — | getTodaysVenueRanking, getTodaysVenueRates, getVenueDaySummary, fetchVenueDaySummary, getVenueFirstWinRateRanking ほか3件 |
+| `src/services/venueQueries3.js` | — | getNigeSimulation, getNigeOutcomeDistribution, getExhibitionTimeTopStats, getVenueGradeBoatStats, getVenuesWithGradeStats ほか7件 |
 | `src/services/venueQueries4.js` | — | getCourseRateBaseline, getWakuNariBaseline |
 | `src/services/venueQueries5.js` | — | getTodaysVenueTrend |
 | `src/services/watsonService.js` | ワトソン予想 データ取得サービス | getWatsonModelInfo, getWatsonPredictions |
 
 ---
 
-対象 924 ファイル / export 4887 件。
+対象 924 ファイル / export 4892 件。
