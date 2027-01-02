@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 4188,
-    "filesWithAccess": 397,
-    "tableReaders": 1161,
+    "sourceFiles": 4195,
+    "filesWithAccess": 398,
+    "tableReaders": 1162,
     "tableWriters": 230,
     "rpcCallers": 73,
     "nameMentions": 367,
@@ -17939,6 +17939,13 @@
           "test": true
         },
         {
+          "ref": "scripts/maintenance/verify-bot-today-live-races.js:40",
+          "op": "rest",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verify-data-readers.js:369",
           "op": "rest",
           "via": "rest",
@@ -29410,7 +29417,7 @@
           "via": "rest"
         },
         {
-          "ref": "src/services/predictionQueries2.js:225",
+          "ref": "src/services/predictionQueries2.js:226",
           "via": "client"
         }
       ],
@@ -29452,14 +29459,14 @@
           "via": "rest"
         },
         {
-          "ref": "src/services/predictionQueries2.js:225",
+          "ref": "src/services/predictionQueries2.js:226",
           "via": "client"
         }
       ],
       "mentions": [
         "api/predictions/[date].js:58",
         "scripts/maintenance/check-anon-access.js:110",
-        "scripts/maintenance/check-anon-access.js:191"
+        "scripts/maintenance/check-anon-access.js:193"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -29704,8 +29711,8 @@
         }
       ],
       "mentions": [
-        "scripts/maintenance/check-anon-access.js:122",
-        "scripts/maintenance/check-anon-access.js:190"
+        "scripts/maintenance/check-anon-access.js:124",
+        "scripts/maintenance/check-anon-access.js:192"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -32112,7 +32119,7 @@
     {
       "job": "sns_auto_plan",
       "entry": "api/cron/sns-auto-plan.js",
-      "reachableFiles": 173,
+      "reachableFiles": 174,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -32224,7 +32231,7 @@
     {
       "job": "sns_send",
       "entry": "api/cron/sns-send.js",
-      "reachableFiles": 134,
+      "reachableFiles": 135,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
