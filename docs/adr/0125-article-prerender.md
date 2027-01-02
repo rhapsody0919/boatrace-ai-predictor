@@ -42,9 +42,9 @@ SPA のため、記事を直に開いても生の HTML に本文・title・canon
 - React Router の Data Mode（`createStaticHandler`）
 - React Router の Framework Mode（束を1組にする catchall）
 
-結果は 0126。
-
 比べる物: 生の HTML の中身、押せるまでの遅れ、1回の読みの数、直すファイルの数。
+
+結果は 0126。
 
 ## 却下した選択肢
 
