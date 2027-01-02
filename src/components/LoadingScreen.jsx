@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHydrated } from "../hooks/useHydrated.js";
 
 const tips = [
   "1号艇の1着率は全国平均で約55%です",
@@ -78,7 +79,9 @@ export default function LoadingScreen({ title, description }) {
   // keyframesを注入
   injectKeyframes();
 
-  // ランダムなTipを選択（再レンダリングで変わらないように初期化）
+  // ランダムなTipを選択（再レンダリングで変わらないように初期化）。乱数はサーバーと端末で合わないので
+  // hydrate の後に出す（createRoot の画面では最初の描画から出る）
+  const hydrated = useHydrated();
   const [randomTip] = useState(() => {
     return tips[Math.floor(Math.random() * tips.length)];
   });
@@ -120,7 +123,7 @@ export default function LoadingScreen({ title, description }) {
         {description || t("loadingScreen.description")}
       </p>
       {/* 豆知識は日本語だけで持つ（翻訳対象のページでは出さない、BOA-654） */}
-      {i18n.language === "ja" && (
+      {hydrated && i18n.language === "ja" && (
         <div style={styles.tipContainer}>
           <p style={styles.tipText}>💡 {randomTip}</p>
         </div>
