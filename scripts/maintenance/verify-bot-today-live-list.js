@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * ボット向け /today の選手の節（逃げ・まくり・逃がし）のカードが、締切のずれ・中止があった日も人の画面と同じ行・締切・件数・並びになることを守る。
+ * ボット向け /today の選手の節（逃げ・まくり・逃がし）のカードと件数・文が、締切のずれ・中止があった日も人の画面と同じになることを守る。
  *
  * 人の側は画面の部品と hook（useDigestResultLines・DigestRateSections）を esbuild で束ねて静的に描く。結果の取得と訳だけ偽物。
+ * ボットの側は buildTodayModel（HTML への出力は verify-bot-today-function、今の値の読みは verify-bot-today-live-races が見る）。
  * 材料は合成で、ネットワークに繋がない。2027-01-02 に本番の照合が「締切 15:30」（ボットだけ朝の締切）で落ちた。
  */
 import assert from "node:assert/strict";
@@ -12,10 +13,9 @@ import { build } from "esbuild";
 import { JSDOM } from "jsdom";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { respondTodayPage } from "../../api/_lib/botToday.js";
+import { buildTodayModel } from "../lib/sns/todayModel.js";
 
 const DATE = "2026-11-20";
-const NOW = Date.parse(`${DATE}T08:00:00+09:00`);
 const t = (key) => key;
 const pad = (n) => String(n).padStart(2, "0");
 const id = (v, n) => `${DATE}-${pad(v)}-${pad(n)}`;
@@ -82,62 +82,45 @@ const bundled = await build({
 const screen = { exports: {} };
 new Function("require", "module", "exports", bundled.outputFiles[0].text)(createRequire(import.meta.url), screen, screen.exports);
 
-const textOf = (el) => el?.textContent.trim() ?? null;
-/** 節ごとの {題, 件数, カード}。「うち確定 N件」はボットが結果を取りに行かないので比べない */
-const sectionsOf = (html, pick) =>
-  [...new JSDOM(html).window.document.querySelectorAll("section")]
-    .filter((s) => s.querySelector("h2")?.textContent.includes("選手"))
-    .slice(0, 3)
-    .map((s) => ({ title: textOf(s.querySelector("h2")), ...pick(s) }));
-
-const humanSections = (digestResults) => {
+const textOf = (root, selector) => root.querySelector(selector)?.textContent.trim() ?? null;
+/** 人の画面の3つの節。「うち確定 N件」はボットが結果を取りに行かないので比べない */
+const humanSections = (digestResults, digestRows = rows) => {
   globalThis.__digestResults = digestResults;
-  const sections = Object.groupBy(rows, (r) => r.section);
+  const sections = Object.groupBy(digestRows, (r) => r.section);
   const html = renderToStaticMarkup(createElement(screen.exports.default, { digest: { state: "generated", day, sections }, t }));
-  return sectionsOf(html, (s) => ({
-    count: textOf(s.querySelector(".digest-section__count")).replace(/（うち確定\d+件）/, ""),
-    cards: [...s.querySelectorAll(":scope > .digest-grid .digest-card")].map((c) => ({
-      race: textOf(c.querySelector(".digest-card__race")),
-      deadline: textOf(c.querySelector(".digest-card__deadline")),
-      href: c.querySelector("a").getAttribute("href"),
+  return [...new JSDOM(html).window.document.querySelectorAll(".digest-section")].map((s) => ({
+    title: textOf(s, "h2"),
+    count: textOf(s, ".digest-section__count").replace(/（うち確定\d+件）/, ""),
+    description: textOf(s, ".digest-section__description"),
+    notice: textOf(s, ".digest-section__notice"),
+    empty: textOf(s, ".digest-section__empty"),
+    races: [...s.querySelectorAll(":scope > .digest-grid .digest-card")].map((c) => ({
+      race: textOf(c, ".digest-card__race"), deadline: textOf(c, ".digest-card__deadline"), href: c.querySelector("a").getAttribute("href"),
     })),
   }));
 };
-const botPage = async (readDayRaces, digestRows = rows) => {
-  const res = await respondTodayPage({ method: "GET" }, {
-    getDigest: async () => ({ day, rows: digestRows }), now: () => NOW, getT: async () => t, getSiteJsonLd: async () => [], readDayRaces,
-  });
-  assert.equal(res.status, 200);
-  return res.body;
-};
-const botSections = (html) => sectionsOf(html, (s) => ({
-  count: textOf(s.querySelector("h2 + span")),
-  cards: [...s.querySelectorAll("li")].map((li) => ({
-    race: textOf(li.querySelector("a")), deadline: textOf(li.querySelector("span")), href: li.querySelector("a").getAttribute("href"),
-  })),
-}));
+const bot = (digestRows, liveNow) => buildTodayModel({ day, rows: digestRows }, { date: DATE, t, nowHHMM: "08:00", live: liveNow });
+const botSections = (digestRows, liveNow) => bot(digestRows, liveNow).sections.slice(0, 3);
 
-const ready = {
-  results: new Map(), error: null, loaded: true,
-  cancelledRaceIds: new Set(live.filter((r) => r.cancelled).map((r) => r.race_id)),
-  startTimes: new Map(live.map((r) => [r.race_id, `${r.start_time}:00`])),
-};
+const cancelledRaceIds = new Set(live.filter((r) => r.cancelled).map((r) => r.race_id));
+const liveNow = { raceIds: new Set(live.map((r) => r.race_id)), cancelledRaceIds, startTimes: new Map(live.map((r) => [r.race_id, r.start_time])) };
+const ready = { results: new Map(), error: null, loaded: true, cancelledRaceIds, startTimes: new Map(live.map((r) => [r.race_id, `${r.start_time}:00`])) };
+
 const human = humanSections(ready);
-const bot = botSections(await botPage(async () => live));
 // 比べる前に、人の側が狙いの形で描けていること（空どうしの一致で通さない）
-assert.deepEqual(human.map((s) => [s.count, s.cards.length]), [["上位8件 / 12件", 6], ["1件", 1], ["2件", 2]]);
-assert.equal(human[1].cards[0].deadline, "締切 15:42", "人の画面は今の締切");
-assert.deepEqual(bot, human, "締切のずれ・中止があっても、ボット向けは人の画面と同じ行・締切・件数・並び");
+assert.deepEqual(human.map((s) => [s.count, s.races.length]), [["上位8件 / 12件", 6], ["1件", 1], ["2件", 2]]);
+assert.equal(human[1].races[0].deadline, "締切 15:42", "人の画面は今の締切");
+assert.deepEqual(botSections(rows, liveNow), human, "締切のずれ・中止があっても、ボット向けは人の画面と同じ節");
 
-const quiet = console.error;
-console.error = () => {};
-const botMorning = botSections(await botPage(async () => { throw new Error("読めない"); }));
-console.error = quiet;
-assert.equal(botMorning[1].cards[0].deadline, "締切 15:30", "今の値が読めない時は朝の締切");
-assert.deepEqual(botMorning, humanSections({ results: new Map(), cancelledRaceIds: new Set(), error: new Error("読めない"), loaded: true }), "読めない時も人の画面と同じ");
+const onlyNige = rows.filter((r) => r.section === "nige");
+assert.deepEqual(botSections(onlyNige, liveNow), humanSections(ready, onlyNige), "0件の節も同じ");
+
+const failed = { results: new Map(), cancelledRaceIds: new Set(), error: new Error("読めない"), loaded: true };
+assert.equal(botSections(rows, null)[1].races[0].deadline, "締切 15:30", "今の値が読めない時は朝の締切");
+assert.deepEqual(botSections(rows, null), humanSections(failed), "読めない時も人の画面と同じ");
 
 // 注意度の無い日の注目レースは朝の保存の行。これにも今の締切を当てる（人の画面の liveRow と同じ）
-const withFeatured = await botPage(async () => live, [...rows, { ...row("featured", 1, [19, 12], "15:30:00", 3), reason: null }]);
-assert.ok(withFeatured.split("<h2>今日の注目レース</h2>")[1].split("</section>")[0].includes("締切 15:42"), "朝の保存の注目レースも今の締切");
+const featuredRow = { ...row("featured", 1, [19, 12], "15:30:00", 3), reason: null };
+assert.equal(bot([...rows, featuredRow], liveNow).featured.deadline, "締切 15:42", "朝の保存の注目レースも今の締切");
 
 console.log("✅ verify-bot-today-live-list: すべて通過");
