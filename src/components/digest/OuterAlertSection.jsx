@@ -214,12 +214,9 @@ function NoneBody({ live, dropped, cancelled, compact }) {
   const addedOnTop = compact && live?.liveOnlyCount > 0;
   if (dropped + cancelled === 0 && !addedOnTop) return <NoneMessage live={live} />;
   return (
-    <>
-      <p className="outer-alert__count">
-        <b>{countHead(live)} 0件</b>
-      </p>
-      {cancelled > 0 && <p className="outer-alert__live-source">中止のレースのアラート {cancelled}件（一覧と件数から除く）</p>}
-    </>
+    <p className="outer-alert__count">
+      <b>{countHead(live)} 0件</b>
+    </p>
   );
 }
 
@@ -248,7 +245,7 @@ function TodayCard({ compact, mobile = false, dropped, cancelled = 0, absentFail
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} />
       )}
       <LiveSection {...{ live, compact, phase }} />
-      {phase !== "notReady" && <OuterAlertDroppedNote dropped={dropped} failed={absentFailed} />}
+      {phase !== "notReady" && <OuterAlertDroppedNote dropped={dropped} cancelled={cancelled} failed={absentFailed} />}
       <NotBuy live={compact ? null : live} phase={phase} />
     </section>
   );

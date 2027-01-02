@@ -95,7 +95,7 @@ test("今日のアラート: これから走る行を締切の近い順に3件�
   await expect(today).not.toContainText("10:40"); // 終わった行は短い一覧に出さない（全件は /today）
   await expect(rows.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(TODAY, 3, 5)}?tab=aiPrediction`);
   await expect(today).toContainText("締切の近い3件（全4件）");
-  await expect(today).toContainText("中止のレースのアラート 1件（一覧と件数から除く）");
+  await expect(today).toContainText("中止で外したアラート 1件");
   await expect(today).not.toContainText("欠場で外した");
   await expect(today).not.toContainText("確定"); // 今日の途中の合計率（確定n件中m件）は出さない
   await expect(today).toContainText("アラートは買い目ではありません。");
@@ -111,7 +111,7 @@ test("今日のアラート: 欠場で外した艇は場・R・艇と件数で�
   await page.goto("/ai-prediction");
   const today = page.getByTestId("ai-pred-today");
   await expect(today).toContainText("欠場で外したアラート 1件（多摩川4R 5号艇）", { timeout: 30000 });
-  await expect(today).toContainText("中止のレースのアラート 1件（一覧と件数から除く）");
+  await expect(today).toContainText("中止で外したアラート 1件");
   await expect(today).toContainText("締切の近い2件（全3件）");
 });
 

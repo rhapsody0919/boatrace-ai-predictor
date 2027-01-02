@@ -66,7 +66,7 @@ const mdOf = (date) => {
   return `${Number(m)}月${Number(d)}日`;
 };
 
-function Dropped({ n, reason = "欠場・中止の" }) {
+function Dropped({ n, reason }) {
   if (n <= 0) return null;
   return <p className="ai-pred__note">{reason}レースのアラート {n}件（一覧と件数から除く）</p>;
 }
@@ -98,8 +98,7 @@ function TodayBody({ date, day }) {
     return (
       <>
         <p className="ai-pred__lead">アラート 0件</p>
-        <OuterAlertDroppedNote dropped={day.lost} />
-        <Dropped n={day.dropped} reason="中止の" />
+        <OuterAlertDroppedNote dropped={day.lost} cancelled={day.dropped} />
       </>
     );
   if (phase === "notReady") return <Wait>今日の予想は朝（8時ごろ）に出ます。昨日の結果は下にあります。</Wait>;
@@ -122,8 +121,7 @@ function TodayBody({ date, day }) {
           />
         ))}
       </ol>
-      <OuterAlertDroppedNote dropped={day.lost} failed={day.absentFailed} />
-      <Dropped n={day.dropped} reason="中止の" />
+      <OuterAlertDroppedNote dropped={day.lost} cancelled={day.dropped} failed={day.absentFailed} />
       <p className="ai-pred__note">
         アラートは買い目ではありません。
         <br />

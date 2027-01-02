@@ -1,5 +1,5 @@
 /**
- * 欠場で一覧から外した 5号艇・6号艇アラートの断り（/today と AI予想ページで同じ書き方）
+ * 中止・欠場で一覧から外した 5号艇・6号艇アラートの断り（/today と AI予想ページで同じ書き方）
  */
 // i18n-allow-file: ja だけ（呼び出し側が ja のときだけ描く）
 import { Fragment } from "react";
@@ -29,10 +29,11 @@ function Line({ head, items }) {
 }
 
 /** 欠場の読みだけが失敗した時は、一覧は残してそう書く */
-export default function OuterAlertDroppedNote({ dropped, failed = false }) {
+export default function OuterAlertDroppedNote({ dropped, cancelled = 0, failed = false }) {
   return (
     <>
       {failed && <InlineFetchError message="欠場の情報を読み込めませんでした" />}
+      {cancelled > 0 && <p className="outer-alert__live-source" style={{ marginTop: "0.75rem" }}>中止で外したアラート {cancelled}件</p>}
       <Line head="欠場で外したアラート" items={dropped?.own ?? []} />
       <Line head="ほかの艇の欠場で外したアラート" items={dropped?.race ?? []} />
     </>
