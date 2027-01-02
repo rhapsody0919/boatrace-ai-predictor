@@ -232,7 +232,7 @@ function todayPhase({ dropped, cancelled, ...at }) {
   return alertPhase(at);
 }
 
-function TodayCard({ compact, mobile = false, dropped, cancelled = 0, absentFailed = false, ...morning }) {
+function TodayCard({ compact, mobile = false, dropped, cancelled = 0, absentFailed = false, absentNoted = false, ...morning }) {
   const live = useLiveDayAlerts({ detail: !compact });
   const { items, entries, finish, merged } = mergeLive(live, compact, morning);
   const fold = useMobileFold(mobile);
@@ -248,10 +248,10 @@ function TodayCard({ compact, mobile = false, dropped, cancelled = 0, absentFail
       {phase === "notReady" && <NotReady compact={compact} mobile={mobile} />}
       {phase === "none" && <NoneBody live={live} dropped={dropped?.total ?? 0} cancelled={cancelled} compact={compact} />}
       {(phase === "upcoming" || phase === "closed") && (
-        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} unremoved={absentFailed === "noted"} />
+        <AlertBody {...{ phase, items, ...split, done, entries, finish, compact, fold, live }} mergedMorning={merged ? morning.items.length : null} unremoved={absentNoted} />
       )}
       <LiveSection {...{ live, compact, phase }} />
-      {phase !== "notReady" && <OuterAlertDroppedNote dropped={dropped} failed={absentFailed === true} />}
+      {phase !== "notReady" && <OuterAlertDroppedNote dropped={dropped} failed={absentFailed} />}
       <NotBuy live={compact ? null : live} phase={phase} />
     </section>
   );
@@ -406,7 +406,7 @@ export default function OuterAlertSection({ compact = false }) {
   const alerts = useTodayAlerts();
   const picks = usePicksDay();
   // 同じ欠場の読みの失敗は、上の AI予想の節に書いた時は繰り返さず、アラートの件数の下に短く書く
-  const data = picks.absentFailed ? { ...alerts, absentFailed: alerts.absentFailed && "noted" } : alerts;
+  const data = picks.absentFailed ? { ...alerts, absentFailed: false } : alerts;
   const wide = useMinWidth(1200);
   const mobile = compact && !wide; // 畳むのはトップのスマホだけ
   // 2枚（アラート・新人）と断りは、AI予想の取得が済んでから出す。先に出すと、後から入るAI予想の節に押し下げられる（トップの CLS）
@@ -426,6 +426,7 @@ export default function OuterAlertSection({ compact = false }) {
           dropped={data.dropped} cancelled={data.cancelled} absentFailed={data.absentFailed}
           compact={compact}
           mobile={mobile}
+          absentNoted={picks.absentFailed && alerts.absentFailed}
         />
       )}
       {/* 新人の節はアラートの取得が済んでから出す。先に出すと、後から上に入るアラートの節に押し下げられる（夜のトップの CLS 0.10、2026-12-13） */}
