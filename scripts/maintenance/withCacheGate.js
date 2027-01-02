@@ -40,29 +40,34 @@ function tableGrowth(before, caps) {
   });
 }
 
-/** HEAD の字 {path: source} と表を比べる。base の表があれば、行の足しと数の引き上げも赤 */
-export function judgeWithCache({ files, table, baseTable = null }) {
-  const errors = [];
-  const warnings = [];
-  const caps = table?.files ?? {};
+// src の各ファイルの参照の数と、数える途中で見つけた赤
+function countTree(files) {
   const counts = {};
+  const errors = [];
   for (const [file, source] of Object.entries(files)) {
     if (!file.startsWith("src/") || !source.includes(NAME)) continue;
-    let refs;
     try {
-      refs = countWithCacheRefs(source);
+      const refs = countWithCacheRefs(source);
+      counts[file] = refs.count;
+      if (refs.renamed) errors.push(`${file}: withCache に別名を付けている（数えられなくなる）`);
     } catch (e) {
       errors.push(`${file} が parse できず数えられない: ${e.message}`);
-      continue;
     }
-    counts[file] = refs.count;
-    if (refs.renamed) errors.push(`${file}: withCache に別名を付けている（数えられなくなる）`);
-    if (refs.count > (caps[file] ?? 0))
-      errors.push(`${file}: withCache の参照が ${refs.count}（表は ${caps[file] ?? 0}）。控えを持たない本体を書き、控えは TanStack Query にする（ADR-0126）`);
   }
-  for (const [file, cap] of Object.entries(caps)) {
-    if ((counts[file] ?? 0) < cap) warnings.push(`${file}: withCache の参照が ${counts[file] ?? 0} に減った。表の ${cap} を下げる（0なら行を消す）`);
+  return { counts, errors };
+}
+
+/** HEAD の字 {path: source} と表を比べる。base の表があれば、行の足しと数の引き上げも赤 */
+export function judgeWithCache({ files, table, baseTable = null }) {
+  const caps = table?.files ?? {};
+  const { counts, errors } = countTree(files);
+  for (const [file, count] of Object.entries(counts)) {
+    if (count > (caps[file] ?? 0))
+      errors.push(`${file}: withCache の参照が ${count}（表は ${caps[file] ?? 0}）。控えを持たない本体を書き、控えは TanStack Query にする（ADR-0126）`);
   }
+  const warnings = Object.entries(caps)
+    .filter(([file, cap]) => (counts[file] ?? 0) < cap)
+    .map(([file, cap]) => `${file}: withCache の参照が ${counts[file] ?? 0} に減った。表の ${cap} を下げる（0なら行を消す）`);
   if (baseTable) errors.push(...tableGrowth(baseTable.files ?? {}, caps));
   return { errors, warnings };
 }
