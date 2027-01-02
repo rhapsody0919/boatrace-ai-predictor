@@ -232,7 +232,8 @@ function NotesSection({ day }) {
 
 /**
  * 注目レースは画面を開いた時に1回選ぶ（開いている間に入れ替えない）。選び方は featuredRowOf。
- * 当日は今の締切と中止が届いてから選ぶ。届くまでは朝の値で選んだカードを見せずに置いて高さを取り、届かなければ（取得の失敗）朝の値で選ぶ
+ * 当日は今の締切と中止が届いてから選ぶ。届くまでは朝の値で選んだカードを見せずに置いて高さを取り、届かなければ（取得の失敗）朝の値で選ぶ。
+ * 選んだレースが後で中止と分かったときだけ選び直す（最初の失敗の後に届いた・開いている間に中止が決まった）
  */
 const zOfMakuri = (r) => computeZScore({ rate: r.metric_value, expected: r.metric_expected, n: r.sample_size });
 
@@ -241,10 +242,15 @@ function GeneratedDigest({ view: rawView, t, isToday }) {
     featuredRowOf({ ...rawView, day: fromDay }, { enabled: isInCautionEnabled(), nowHHMM: isToday ? getNowHHMMJST() : null, zOf: zOfMakuri });
   const [morningPick] = useState(() => pickFeatured(rawView.day));
   const [picked, setPicked] = useState(isToday ? null : { row: morningPick });
-  const { sections, day, nigashiList, nigashiCourse3 } = rawView;
-  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, loaded, error } = useDigestResultLines({ ...rawView, featured: morningPick }, isToday);
+  const { day } = rawView;
+  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveRow, liveLists, isCancelledNow, loaded, error } = useDigestResultLines({ ...rawView, featured: morningPick }, isToday);
   if (picked === null && loaded) setPicked({ row: pickFeatured(liveDay) });
-  const featured = picked?.row ?? null;
+  const { sections, nigashiList, nigashiCourse3 } = liveLists;
+  if (picked?.row && isCancelledNow(picked.row)) {
+    const next = pickFeatured(liveDay);
+    if (next?.race_id !== picked.row.race_id) setPicked({ row: next }); // 朝の保存の行しか無い日は同じ行が返る（中止の札のまま残す）
+  }
+  const featured = liveRow(picked?.row ?? null);
   return (
     <>
       {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
