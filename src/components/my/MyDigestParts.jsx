@@ -10,6 +10,7 @@ import "./MyDigest.css";
 /**
  * /my の今日のボードの部品 E1 逃げが堅い選手・E2 まくりが利く選手・E3 逃がしやすい選手（my-candidates §5）。
  * 中身は /today の節（DigestRateSections）そのままで、取得は /today と同じ hook（useMorningDigest）。写しを作らない。
+ * カードの締切は今の races の値（liveLists。取得前・失敗は朝の値）。
  * 見出しは部品の枠が持つので節の見出しは隠す（MyDigest.css）。結果の行は部品が出す節の行だけ引く（3部品が並んでも余計に引かない）。
  */
 
@@ -32,14 +33,14 @@ const only = (view, keys) => ({
 });
 
 function Loaded({ view, keys, testId, children }) {
-  const { resultLine, confirmedOf, error } = useDigestResultLines(only(view, keys), true);
+  const { resultLine, confirmedOf, liveLists, error } = useDigestResultLines(only(view, keys), true);
   return (
     <div className="my-digest" data-testid={testId}>
       {view.day?.window_start && (
         <p className="my-digest__window">集計期間 {view.day.window_start} 〜 {view.day.window_end}（{view.day.window_days}日）</p>
       )}
       {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
-      {children({ resultLine, confirmedOf })}
+      {children({ ...view, ...liveLists }, { resultLine, confirmedOf })}
     </div>
   );
 }
@@ -53,7 +54,7 @@ function DigestPart({ keys, testId, render }) {
   const view = deriveDigestView(digest);
   return (
     <Loaded view={view} keys={keys} testId={testId}>
-      {(lines) => render(view, { ...lines, t })}
+      {(live, lines) => render(live, { ...lines, t })}
     </Loaded>
   );
 }

@@ -162,6 +162,11 @@ function VenueTable({ rows, totals }) {
 /** 表を2枚に分ける幅。右の欄が約 550px 以上になる画面（外枠 1560px 以上）。それより狭いと2枚は窮屈なので1枚のまま */
 const VENUE_SPLIT_MIN_WIDTH = 1900;
 
+/** 朝の後に中止になって、一覧と数から外した件数の断り（当日だけ） */
+function CancelledNote({ count }) {
+  return count > 0 ? <p className="today-caution-races__disclaimer" data-testid="today-caution-cancelled">中止で外したレース {count}件</p> : null;
+}
+
 function VenueCounts({ venues, ic, hint }) {
   const split = useMinWidth(VENUE_SPLIT_MIN_WIDTH);
   const totals = Object.fromEntries(LEVELS.map((l) => [l, venues.reduce((a, v) => a + v[l], 0)]));
@@ -171,6 +176,7 @@ function VenueCounts({ venues, ic, hint }) {
     <DigestSection
       title={<>会場ごとのイン崩れ注意度{hint}</>}
       description={`注意度別のレース数（${ic.racesTotal}レース中${ic.counted}レース）`}
+      after={<CancelledNote count={ic.cancelled} />}
     >
       {split ? (
         <div className="today-caution-venues-pair">
@@ -222,6 +228,9 @@ export default function TodayInCaution({ day, resultOf = () => null, confirmedOf
   if (failed)
     return <InlineFetchError message="本日のイン崩れ注意度を読み込めませんでした" />;
   // 過去日（キーが無い・版が違う）と、注意度が1件も無い日（生成が予測より先に走った日）は欄を出さない
+  // 全部が中止の日は、欄が黙って消えないように断りだけ残す
+  if (ic?.counted === 0 && ic.cancelled > 0)
+    return <DigestSection title="今日のイン崩れ注意度"><CancelledNote count={ic.cancelled} /></DigestSection>;
   if (!ic || ic.counted === 0) return null;
   const { venues, high, low } = summarizeInCautionNotes(ic);
   const nowHHMM = day.digest_date === getTodayJST() ? nowHHMMJST() : null;
