@@ -6,6 +6,7 @@
  *   - rows は section・rank・race_id・venue_code・race_number・start_time と detail の reason だけを select する。
  *     選手の登録番号・名前・級・枠・モーター2連率は取りにも行かない（ADR 0089 決定7）
  *   - モジュールスコープで日付ごとに60秒使い回し、取得中の呼び出しは同じ Promise を待たせる（決定4）
+ * - 開催数と注目レースは、当日の races の今の締切と中止を当てる（人の画面と同じ）。読めなければ朝の値で出し、503 にしない
  * - 出すのは人の画面の部分集合（決定3）。見出し・日付と開催数・期間・注目レース（人の画面と同じ選び方。会場・レース番号・締切）・
  *   逃げ／まくり／逃がしの各セクション（名前・件数・説明・注意書き・初期表示の6枚のカードの会場とレース番号・締切・レース詳細へのリンク）・
  *   フライング／帰郷のセクション（名前・件数・説明・0件の文言だけ。選手の一覧は出さない）・用語・免責・ホームへのリンク
@@ -33,6 +34,7 @@ import {
   MORNING_DIGEST_GLOSSARY_TITLE,
 } from "../../src/data/morningDigestCopy.js";
 import { buildTodayModel } from "../../scripts/lib/sns/todayModel.js";
+import { liveRacesOf } from "../../src/pure/todayLiveRaces.js";
 
 const FETCH_TIMEOUT_MS = 8_000;
 
@@ -257,14 +259,27 @@ export function renderTodayHtml(model, { siteJsonLd = [] } = {}) {
 
 const plain = (status, headers, body) => ({ status, headers, body });
 
+/** 当日の今の締切と中止。読めない・0件は null（朝の値で出す） */
+async function readLive(readDayRaces, date) {
+  if (!readDayRaces) return null;
+  try {
+    const rows = await readDayRaces({ date });
+    return rows.length > 0 ? liveRacesOf(rows) : null;
+  } catch (e) {
+    console.error(`[bot-page] today: 今の締切と中止が読めない（朝の値で出す） ${e?.name}: ${e?.message}`);
+    return null;
+  }
+}
+
 /**
  * @param {{method?: string}} req
  * @param {{getDigest: (date: string) => Promise<{day: object|null, rows: object[]}>, now: () => number,
- *   getT: () => Promise<Function>, getSiteJsonLd?: () => Promise<object[]>}} deps
+ *   getT: () => Promise<Function>, getSiteJsonLd?: () => Promise<object[]>,
+ *   readDayRaces?: (args: {date: string}) => Promise<Array<{race_id: string, start_time: string|null, cancelled: boolean}>>}} deps
  */
 export async function respondTodayPage(
   { method },
-  { getDigest, now, getT, getSiteJsonLd: loadSiteJsonLd = getSiteJsonLd },
+  { getDigest, now, getT, getSiteJsonLd: loadSiteJsonLd = getSiteJsonLd, readDayRaces },
 ) {
   if (method !== "GET" && method !== "HEAD") {
     return plain(
@@ -275,13 +290,14 @@ export async function respondTodayPage(
   }
   const date = jstToday(now());
   try {
-    const [digest, t, siteJsonLd] = await Promise.all([
+    const [digest, t, siteJsonLd, live] = await Promise.all([
       getDigest(date),
       getT(),
       loadSiteJsonLd(),
+      readLive(readDayRaces, date),
     ]);
     const nowHHMM = getJSTNow(new Date(now())).toISOString().slice(11, 16);
-    const html = renderTodayHtml(buildTodayModel(digest, { date, t, nowHHMM }), {
+    const html = renderTodayHtml(buildTodayModel(digest, { date, t, nowHHMM, live }), {
       siteJsonLd,
     });
     return plain(200, SUCCESS_HEADERS, html);
@@ -300,18 +316,19 @@ const defaultSource = createDigestSource();
 /**
  * Vercel の Node 関数のハンドラ
  *
- * @param {{getDigest?: Function, now?: () => number, getT?: () => Promise<Function>, getSiteJsonLd?: () => Promise<object[]>}} [deps]
+ * @param {{getDigest?: Function, now?: () => number, getT?: () => Promise<Function>, getSiteJsonLd?: () => Promise<object[]>, readDayRaces?: Function}} [deps]
  */
 export function createTodayBotHandler({
   getDigest = defaultSource,
   now = Date.now,
   getT = getJaT,
   getSiteJsonLd: loadSiteJsonLd = getSiteJsonLd,
+  readDayRaces,
 } = {}) {
   return async function handler(req, res) {
     const { status, headers, body } = await respondTodayPage(
       { method: req.method },
-      { getDigest, now, getT, getSiteJsonLd: loadSiteJsonLd },
+      { getDigest, now, getT, getSiteJsonLd: loadSiteJsonLd, readDayRaces },
     );
     res.statusCode = status;
     for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
