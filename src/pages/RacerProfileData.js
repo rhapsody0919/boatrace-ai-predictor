@@ -12,15 +12,21 @@ import { NOT_FOUND_PAGE_DATA } from "./RacerProfileMeta.js";
 import { getCourseWinRateBaseline } from "../services/venueQueries.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
 import { parseRacerSeed, RACER_SEED_ELEMENT_ID } from "../pure/racerSeed.js";
+import { useHydrated } from "../hooks/useHydrated.js";
 
 // サーバーが HTML に埋めた種（src/pure/racerSeed.js）。最初の描画の初期値にして、取得できたら差し替える
 export function useRacerSeed(racerId) {
-  const [text] = useState(() => document.getElementById(RACER_SEED_ELEMENT_ID)?.textContent ?? null);
+  // サーバーの描画には種の要素が無いので、hydrate の1回目も種を使わない（createRoot の画面では最初の描画から使う）
+  const hydrated = useHydrated();
+  const [text] = useState(() =>
+    typeof document === "undefined" ? null : (document.getElementById(RACER_SEED_ELEMENT_ID)?.textContent ?? null),
+  );
   // 置いたままだと、ほかの画面から戻ったときに古い値を初期値にする
   useEffect(() => {
     document.getElementById(RACER_SEED_ELEMENT_ID)?.remove();
   }, []);
-  return useMemo(() => parseRacerSeed(text, racerId), [text, racerId]);
+  const seed = useMemo(() => parseRacerSeed(text, racerId), [text, racerId]);
+  return hydrated ? seed : null;
 }
 
 const seedData = (seed) =>
