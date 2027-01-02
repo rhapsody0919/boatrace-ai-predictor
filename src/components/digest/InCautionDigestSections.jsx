@@ -167,7 +167,7 @@ function CancelledNote({ count }) {
   return count > 0 ? <p className="today-caution-races__disclaimer" data-testid="today-caution-cancelled">中止で外したレース {count}件</p> : null;
 }
 
-function VenueCounts({ venues, ic, hint }) {
+function VenueCounts({ venues, ic, hint, morningTotal }) {
   const split = useMinWidth(VENUE_SPLIT_MIN_WIDTH);
   const totals = Object.fromEntries(LEVELS.map((l) => [l, venues.reduce((a, v) => a + v[l], 0)]));
   // 上の表を1行多くして、奇数でも下が長くならない（下は「計」の行がある）
@@ -175,7 +175,7 @@ function VenueCounts({ venues, ic, hint }) {
   return (
     <DigestSection
       title={<>会場ごとのイン崩れ注意度{hint}</>}
-      description={`注意度別のレース数（${ic.racesTotal}レース中${ic.counted}レース）`}
+      description={`注意度別のレース数（${ic.racesTotal}レース中${ic.counted}レース）${morningTotal ? "（朝の時点）" : ""}`}
       after={<CancelledNote count={ic.cancelled} />}
     >
       {split ? (
@@ -221,8 +221,8 @@ function useAnchorScroll(shown) {
   return ref;
 }
 
-/** resultOf: レースの1号艇の結果（useDigestResultLines の cautionResult）、confirmedOf: 一覧の確定件数。取得前・失敗は null を返す */
-export default function TodayInCaution({ day, resultOf = () => null, confirmedOf = () => null }) {
+/** resultOf: レースの1号艇の結果（useDigestResultLines の cautionResult）、confirmedOf: 一覧の確定件数。取得前・失敗は null を返す。morningTotal: 今の全レースが取れず、総数が朝の数のままか */
+export default function TodayInCaution({ day, morningTotal = false, resultOf = () => null, confirmedOf = () => null }) {
   const { ic, failed } = readNotes(day);
   const ref = useAnchorScroll(Boolean(ic && ic.counted > 0));
   if (failed)
@@ -262,7 +262,7 @@ export default function TodayInCaution({ day, resultOf = () => null, confirmedOf
         />
       </div>
       <div className="today-caution-split__venues">
-        <VenueCounts venues={venues} ic={ic} hint={hint} />
+        <VenueCounts venues={venues} ic={ic} hint={hint} morningTotal={morningTotal} />
       </div>
       {/* 1280px 以上の3列では、両方の一覧に掛かる断りを左の2列の下に1つ出す（一覧の中の物は CSS で隠す） */}
       <p className="today-caution-races__disclaimer today-caution-split__disclaimer-wide">{DISCLAIMER}</p>

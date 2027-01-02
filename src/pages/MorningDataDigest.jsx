@@ -95,7 +95,7 @@ function formatJaDate(dateStr) {
   return `${m}月${d}日（${weekday}）`;
 }
 
-function DigestHeader({ date, day, isToday }) {
+function DigestHeader({ date, day, isToday, morningCounts }) {
   return (
     <header className="morning-digest__header">
       <h1 className="morning-digest__title" data-testid="morning-digest-title">
@@ -106,7 +106,7 @@ function DigestHeader({ date, day, isToday }) {
         {day && (
           <>
             {"　"}
-            {day.venue_count}会場 {day.race_count}レース
+            {day.venue_count}会場 {day.race_count}レース{morningCounts && "（朝の時点）"}
           </>
         )}
         {!isToday && (
@@ -259,7 +259,7 @@ function ResultsError({ error, morningValues }) {
   return <InlineFetchError message={`紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください${morningValues ? "（締切と中止は朝の時点のもの）" : ""}`} />;
 }
 
-function GeneratedDigest({ view: rawView, t, isToday, todayLive }) {
+function GeneratedDigest({ view: rawView, t, isToday, todayLive, morningCounts }) {
   const { day } = rawView;
   const { lines, featured, waitingRow } = useFeaturedPick(rawView, isToday, todayLive);
   const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveLists, live, error } = lines;
@@ -274,7 +274,7 @@ function GeneratedDigest({ view: rawView, t, isToday, todayLive }) {
       )}
 
       {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
-      {isInCautionEnabled() && day && <TodayInCaution day={liveDay} resultOf={cautionResult} confirmedOf={cautionConfirmed} />}
+      {isInCautionEnabled() && day && <TodayInCaution day={liveDay} morningTotal={morningCounts} resultOf={cautionResult} confirmedOf={cautionConfirmed} />}
 
       {/* 途中の広告は注意度の一覧を読み終えた後、選手の節の前の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
       <AdSlot placement="todayMid" />
@@ -320,8 +320,8 @@ function MorningDataDigest() {
 
   const view = deriveDigestView(digest);
   const { day } = view;
-  // 当日の「〜会場 〜レース」は、朝の後に中止が確定したレースを除いた今の数にする
-  const todayLive = useTodayLiveRaces(date, isToday);
+  // 当日の「〜会場 〜レース」は、朝の後に中止が確定したレースを除いた今の数にする。今の値が取れなければ朝の数のまま、朝の時点だと断る
+  const { live: todayLive, missing: morningCounts } = useTodayLiveRaces(date, isToday);
   const headerDay = day && todayLive ? { ...day, ...liveDayCounts(todayLive) } : day;
 
   return (
@@ -338,7 +338,7 @@ function MorningDataDigest() {
             { name: "本日のデータ一覧", url: "/today" },
           ]}
         />
-        <DigestHeader date={date} day={headerDay} isToday={isToday} />
+        <DigestHeader date={date} day={headerDay} isToday={isToday} morningCounts={morningCounts} />
         {/* 近道は今日の物（今日の結果・本日の分析）なので、過去日には出さない（ファン評価2周目） */}
         {isToday && <DailyShortcuts />}
         {/* 外枠が絡みやすいレース（outer-boats-alert FR-1）。今日だけ、新しい節は ja だけ */}
@@ -352,7 +352,7 @@ function MorningDataDigest() {
           onRetry={retry}
         />
 
-        {digest?.state === "generated" && <GeneratedDigest key={`${date}-${day?.generated_at}`} view={view} t={t} isToday={isToday} todayLive={todayLive} />}
+        {digest?.state === "generated" && <GeneratedDigest key={`${date}-${day?.generated_at}`} view={view} t={t} isToday={isToday} todayLive={todayLive} morningCounts={morningCounts} />}
         {/* 広告は中身の後にだけ置く（オーナー 2026-12-06「日和の型」） */}
         {digest?.state === "generated" && <AdSlot placement="todayEnd" />}
       </div>

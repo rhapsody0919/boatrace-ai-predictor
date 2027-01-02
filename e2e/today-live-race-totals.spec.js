@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures.js";
 /**
  * /today の頭の「〜会場 〜レース」と、注意度の「〜レース中〜レース」が、当日は中止が確定したレースを除いた今の数で出る。
  *   - 注意度の付いていないレースの中止も総数から外す。全レース中止の会場は会場数からも外す
- *   - 今日のレースの取得の失敗・応答が別の日の物・過去日は、朝の数のまま
+ *   - 今日のレースの取得の失敗・応答が別の日の物・過去日は、朝の数のまま。過去日でなければ、頭と注意度の総数に「（朝の時点）」を付ける
  */
 test.describe.configure({ timeout: 120_000 });
 
@@ -50,6 +50,7 @@ test("当日は中止が確定したレースを除いた数で出す", async ({
   const { box, head } = await open(page);
   await expect(head).toContainText("1会場 2レース");
   await expect(box).toContainText("注意度別のレース数（2レース中1レース）");
+  await expect(page.getByText("（朝の時点）")).toHaveCount(0);
 });
 
 for (const [name, options] of [["取得に失敗", { failed: true }], ["応答が別の日", { racesDate: "2026-11-19" }]]) {
@@ -57,6 +58,8 @@ for (const [name, options] of [["取得に失敗", { failed: true }], ["応答�
     const { box, head } = await open(page, options);
     await expect(box).toContainText("注意度別のレース数（4レース中1レース）");
     await expect(head).toContainText("2会場 6レース");
+    await expect(head).toContainText("6レース（朝の時点）");
+    await expect(box).toContainText("4レース中1レース）（朝の時点）");
   });
 }
 
@@ -65,4 +68,5 @@ test("過去日は朝の数のまま", async ({ page }) => {
   await expect(box.getByText("中止").first()).toBeVisible({ timeout: 30000 });
   await expect(box).toContainText("注意度別のレース数（6レース中3レース）");
   await expect(head).toContainText("2会場 6レース");
+  await expect(page.getByText("（朝の時点）")).toHaveCount(0);
 });
