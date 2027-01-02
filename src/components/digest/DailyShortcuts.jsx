@@ -6,6 +6,7 @@
  */
 import { Link } from "react-router-dom";
 import { getTodayJST } from "../../utils/dateUtils";
+import { useHydrated } from "../../hooks/useHydrated.js";
 import "./DailyShortcuts.css";
 
 // i18n-allow-start: ja のときだけ出す行（遷移先の /races/日付 が ja 専用、/today も ja 専用）
@@ -14,15 +15,17 @@ const shortcutsOf = (today) => [
   { to: "/winning-technique?tab=motorranking", label: "🏁 モーター" },
   { to: "/winning-technique?tab=venueranking", label: "🏟️ 今日の会場成績" },
   // 結果の表（DateResultsList の見出し）へ直接着く。最初の画面は24会場の格子で、表は1画面以上下にあった
-  { to: `/races/${today}#date-results-title`, label: "📅 今日の結果" },
+  // サーバーと hydrate の1回目は今日を決められないので、日付の一覧へ向ける（リンクは HTML に残す）
+  { to: today ? `/races/${today}#date-results-title` : "/races", label: "📅 今日の結果" },
 ];
 
 export default function DailyShortcuts() {
+  const hydrated = useHydrated();
   return (
     <nav className="daily-shortcuts" aria-label="今日の近道">
-      {shortcutsOf(getTodayJST()).map((s) => (
+      {shortcutsOf(hydrated ? getTodayJST() : null).map((s) => (
         <Link
-          key={s.to}
+          key={s.label}
           to={s.to}
           className="daily-shortcuts__item"
           // アプリはページを移っても位置を先頭へ戻さない。長いトップの途中から押すと、行き先の途中（注意事項等）に
