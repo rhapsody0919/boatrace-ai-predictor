@@ -68,6 +68,23 @@ export function listRookiesToday(rows, races, entriesByRacer, nowHHMM, monthlyAv
   return items.sort((a, b) => a.start_time.localeCompare(b.start_time) || a.race_id.localeCompare(b.race_id));
 }
 
+/**
+ * 見出しの内訳。締切前（open）に入らない人を1人1区分で数え、open と足すと rows の人数になる。
+ * closed は締切を過ぎたレースがある人、cancelled は今日の全レースが中止と分かる人、other はレース・艇・締切が読めず分けられない人（中止に数えない）。
+ */
+export function countRookiesNotOpen(rows, races, open, closed) {
+  const openIds = new Set(open.map((it) => it.racer_id));
+  const closedIds = new Set(closed.map((it) => it.racer_id));
+  const count = { closed: 0, cancelled: 0, other: 0 };
+  for (const r of rows) {
+    if (openIds.has(r.racer_id)) continue;
+    if (closedIds.has(r.racer_id)) count.closed += 1;
+    else if (r.race_ids.length > 0 && r.race_ids.every((id) => races.get(id)?.cancelled === true)) count.cancelled += 1;
+    else count.other += 1;
+  }
+  return count;
+}
+
 /** 新人の今日のレースのうち、中止でなく締切・艇のあるもの */
 function racesOf(r, races, entriesByRacer) {
   return r.race_ids
