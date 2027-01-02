@@ -6,11 +6,14 @@ import { StaticRouter } from "react-router-dom";
 import "./i18n";
 import AppRouter from "./AppRouter.jsx";
 import renderArticleBody from "./components/blog/ArticleBody.jsx";
+import { blogSearchExclusion } from "./config/blogSearchExclusions.js";
 import { allBlogPosts } from "./data/blogPosts";
 import { setArticleInitialData } from "./components/blog/articleInitialData.js";
 import { loadBlogCharts } from "./utils/blogChartLoader.js";
 
 export const articleIds = allBlogPosts.map((post) => post.id);
+/** 検索から外した記事か（画面の useRobotsMeta と同じ判定） */
+export const isNoindex = (id) => Boolean(blogSearchExclusion(id));
 
 /**
  * ja の記事を描く。React が head へ上げる title・meta・link は、返す文字の頭に並ぶ。
