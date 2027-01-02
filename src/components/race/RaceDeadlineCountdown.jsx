@@ -8,11 +8,15 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHydrated } from "../../hooks/useHydrated";
 import { getDeadlineDate } from "../../utils/raceDeadlineStatus";
 
 function RaceDeadlineCountdown({ raceId, startTime }) {
   const deadline = getDeadlineDate(raceId, startTime);
   const deadlineTime = deadline ? deadline.getTime() : null;
+  // 残り時間は端末の今で変わるので、サーバーと hydrate の1回目では描かない
+  const hydrated = useHydrated();
+  if (!hydrated) return null;
   // 締切が変わったらタイマーと残り時間を一緒に初期化する。
   return <DeadlineCountdown key={deadlineTime} deadlineTime={deadlineTime} />;
 }
