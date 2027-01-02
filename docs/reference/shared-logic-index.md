@@ -918,15 +918,15 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/meetQueries3.js` | — | getMeetPage |
 | `src/services/meetQueries4.js` | — | — |
 | `src/services/moriartyService.js` | — | getMoriartyStats, getMoriartyRecommendations, getMoriartyROIHistory, getMoriartyVenueBreakdown, getMoriartyCalibrationData |
-| `src/services/motorQueries.js` | — | findBoatColumnIndex, courseOfBoat, toMaintenanceResult, beforeKey, includeKey ほか8件 |
+| `src/services/motorQueries.js` | — | findBoatColumnIndex, courseOfBoat, toMaintenanceResult, beforeKey, includeKey ほか9件 |
 | `src/services/motorQueries2.js` | — | fetchPretestByRacer, getMotorPowerIndex, getMotorPowerIndexes, getRaceMotorFreshness, getMotorUsageHistory |
 | `src/services/motorQueries3.js` | — | getVenueMotorStats, getRaceMotorBreakdown, getVenueMotorChampionshipHistory, getVenueMotorSnapshot |
-| `src/services/motorQueries4.js` | — | getVenueMotorRanking, getVenueMotorRanks, getVenueMotorList |
+| `src/services/motorQueries4.js` | — | getVenueMotorRanking, getVenueMotorRanks, fetchVenueMotorList, getVenueMotorList |
 | `src/services/motorQueries5.js` | — | getMotorWakuStats, getMotorRacerWakuStats, getMotorConditionTrend |
 | `src/services/motorQueries6.js` | — | getMotorPartsHistory, getRaceMotorMaintenanceBreakdown |
 | `src/services/motorQueries7.js` | — | getRacerCurrentMotorStatus |
 | `src/services/motorQueries8.js` | — | getMotorGenerationRuns |
-| `src/services/motorQueries9.js` | — | getVenueMeetMotors |
+| `src/services/motorQueries9.js` | — | fetchVenueMeetMotors, getVenueMeetMotors |
 | `src/services/mycroftService.js` | マイクロフト予想 データ取得サービス | venueName, getMycroftModelInfo, getMycroftPredictions |
 | `src/services/poirotService.js` | — | getPoirotPredictions |
 | `src/services/predictionQueries.js` | — | buildFetchFailedPredictions, buildRaceResult, generateReasoning, VENUE_NAMES |
@@ -973,4 +973,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 924 ファイル / export 4884 件。
+対象 924 ファイル / export 4887 件。
