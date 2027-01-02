@@ -1,7 +1,7 @@
 /**
  * AI用にコピーした後の「次にすること」の箱。閉じるまで残す（ご意見に出走表が貼られて届いた。コピーの後の行き先を出す）。
  * 開くのは AI のトップだけで、コピーした文は URL に載せない。
- * 閉じるのは ×・Escape・別のレースやタブへ移ったとき。
+ * 閉じるのは ×・Escape・別のレースやタブへ移ったとき・右上のメニューを開いたとき（下の項目が箱の裏に入る）。
  */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -37,12 +37,25 @@ export default function AiCopyNextStep({ raceId, copy, openerRef, onAssist, onCl
   const { pathname, search } = useLocation();
   const here = `${pathname}|${new URLSearchParams(search).get(RACE_TAB_PARAM)}`;
   const [openedAt] = useState(here);
-  const [lift] = useState(coveredBottom);
+  const [lift, setLift] = useState(coveredBottom);
   const boxRef = useRef(null);
 
   useEffect(() => {
     if (here !== openedAt) onClose();
   }, [here, openedAt, onClose]);
+
+  useEffect(() => {
+    const onClick = (e) => e.target.closest?.(".menu-btn") && onClose();
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [onClose]);
+
+  // Cookie の確認は body の直下に出る。後から閉じたら、測り直して浮いたままにしない
+  useEffect(() => {
+    const observer = new MutationObserver(() => setLift(coveredBottom()));
+    observer.observe(document.body, { childList: true });
+    return () => observer.disconnect();
+  }, []);
 
   // 続けて別の文をコピーしたときも、箱へフォーカスを移す（キーボードで開くボタンへ進める）
   useEffect(() => {

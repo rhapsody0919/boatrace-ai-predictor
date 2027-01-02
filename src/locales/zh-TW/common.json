@@ -3287,7 +3287,7 @@
     "nextHint": "請開啟 AI，貼到輸入欄",
     "nextOpen": "開啟 {{name}}",
     "nextOther": "使用其他 AI 的人，請貼到該應用程式",
-    "nextLabelResult": "含結果",
+    "nextLabelResult": "含結果的出賽表",
     "nextLabelBatch": "截止前的場次",
     "markdownHeading": "賽艇出賽表數據（{{venue}} 第{{race}}場）",
     "tableItemHeader": "項目",

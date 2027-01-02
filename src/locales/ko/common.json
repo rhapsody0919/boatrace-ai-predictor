@@ -3287,7 +3287,7 @@
     "nextHint": "AI를 열고 입력란에 붙여 넣어 주세요",
     "nextOpen": "{{name}} 열기",
     "nextOther": "다른 AI를 쓰는 분은 그 앱에 붙여 넣어 주세요",
-    "nextLabelResult": "결과 포함",
+    "nextLabelResult": "결과 포함 출주표",
     "nextLabelBatch": "마감 전 레이스",
     "markdownHeading": "경정 출주표 데이터（{{venue}} 제{{race}}레이스）",
     "tableItemHeader": "항목",
