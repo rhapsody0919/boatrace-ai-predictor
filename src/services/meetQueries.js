@@ -7,7 +7,7 @@ import {
   groupIntoMeetBeforeRace,
 } from "../utils/meetGrouping.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
-import { fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
+import { fetchAllByIn, isPermissionDeniedError, requireRows, withCache } from "./core.js";
 
 /**
  * 今期のF（`f_count`）のうち1本を**今節**で切った艇番を返す（BOA-440）。
@@ -257,7 +257,8 @@ export function getRacerMeetExhibitionTrendBefore(racerId, motorNumber, beforeRa
           .order("race_id", { ascending: false })
           .limit(30);
 
-        if (!entries || entries.length === 0) return [];
+        // 本文が null の応答を「今節の走が無い」にしない
+        if (requireRows(entries, "race_entries").length === 0) return [];
 
         // **会場で絞り、表示中のレースを目印に足してから切る**（BOA-591）。
         // モーター番号は会場ごとに振られるので、番号だけで引くと別会場の同じ番号の

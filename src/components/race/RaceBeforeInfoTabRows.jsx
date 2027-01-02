@@ -57,9 +57,10 @@ export function hasNoMeetComparison(
     meetTargets.length > 0 &&
     meetTargets.every((p) => {
       const trend = meetTrendByRacer[p.racerId];
+      // 取得失敗（null）は「比べる走が無い」に数えない
       return (
-        trend !== undefined &&
-        !(trend ?? []).some((e) => e.exhibitionTime !== null)
+        Array.isArray(trend) &&
+        !trend.some((e) => e.exhibitionTime !== null)
       );
     }) &&
     meetOriginalRows.length === 0
@@ -119,7 +120,8 @@ function renderMeetExhibitionCell({
   const state = meetTrendByRacer[p.racerId];
   if (state === undefined)
     return <span className="drt-skeleton" aria-hidden="true" />;
-  const trend = (state ?? []).filter((e) => e.exhibitionTime !== null);
+  if (state === null) return "—";
+  const trend = state.filter((e) => e.exhibitionTime !== null);
   if (trend.length === 0)
     return (
       <span className="drt-sub drt-nowrap">{t("dataTable.meetFirstRace")}</span>

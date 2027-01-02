@@ -117,8 +117,9 @@ export function useMeetTrend(raceId, sortedPlayers) {
           // 今節展示情報のセルがスケルトンのまま固まる（上のscopedStatsと同じ扱い）
           console.error("今節展示情報取得エラー:", err?.message ?? String(err));
           if (cancelled) return;
+          // null＝取得失敗。空配列に倒すと「今節初戦」と出る
           setFetchedMeetTrend((prev) =>
-            mergeMeetTrend(prev, raceId, p.racerId, []),
+            mergeMeetTrend(prev, raceId, p.racerId, null),
           );
         });
     });
