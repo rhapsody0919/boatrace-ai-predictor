@@ -25,13 +25,18 @@ const down = new Set(); // 落とす読み（URL の一部）
 const race = { raceId: "2027-01-02-05-01", venueCode: 5, raceNumber: 1, startTime: "18:28:00", entries: [], predictions: {}, volatility: { score: 1 } };
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
-globalThis.fetch = async (input) => {
+globalThis.fetch = async (input, init) => {
   const url = decodeURIComponent(String(input?.url ?? input));
   urls.push(url);
   // /api/predictions の上流の失敗には、本物と同じ印のヘッダーを付ける
   if ([...down].some((part) => url.includes(part)))
     return json({ message: "down" }, 503, url.includes("/api/predictions/") ? { "x-sb-relay-upstream": "503" } : {});
-  if (url.includes("/api/predictions/2027-01-06")) return json({ message: "no edge" }, 404);
+  if (/\/api\/predictions\/2027-01-0[678]/.test(url)) return json({ message: "no edge" }, 404);
+  // 直の RPC: 01-07 は本文が null、01-08 は本当に0件
+  if (url.includes("rest/v1/rpc/") && !down.size) {
+    const day = JSON.parse(input?.body ?? init?.body ?? "{}").target_date;
+    return json(day === "2027-01-07" ? null : { date: day, races: [] });
+  }
   if (url.includes("/api/predictions/")) return json({ races: [race] });
   if (url.includes("rest/v1/venues")) return json([{ code: 5, avg_first_win_rate: 44 }]);
   if (url.includes("rest/v1/race_conditions")) return json([{ race_id: race.raceId, race_labels: ["企画"] }]);
@@ -74,6 +79,11 @@ try {
   down.add("rest/v1/rpc");
   check("口が使えず直の RPC も失敗なら、本体は throw", await rejects(fetchPredictions("2027-01-06")));
   down.clear();
+  check("直の RPC の本文が null なら、本体は throw", await rejects(fetchPredictions("2027-01-07")));
+  const nullOld = await getPredictions("2027-01-07");
+  check("直の RPC の本文が null なら、旧い入口は取得の失敗", nullOld.fetchFailed === true, JSON.stringify(nullOld));
+  const empty = await getPredictions("2027-01-08");
+  check("直の RPC が0件を返した日は、失敗にしない", empty.races.length === 0 && !empty.fetchFailed, JSON.stringify(empty));
   check("旧い入口は失敗を控えない", (await getPredictions("2027-01-05")).races.length === 1);
 
   const labels = await fetchVenueDayRaceLabels("2027-01-02-05");

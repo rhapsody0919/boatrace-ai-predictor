@@ -235,12 +235,6 @@ export async function getRaceEntryLabelFacts(raceIds) {
   );
 }
 
-/**
- * 会場の1日（最大12R）の公式の札「進入固定」「安定板使用」。
- * race_labels は 配列（空は札なしを確かめた）か null（未取得。発走の約60分前に入る）。失敗は throw
- * @param {string} dayVenue レースID の頭（YYYY-MM-DD-VV）
- * @returns {Promise<{race_id: string, race_labels: string[]|null}[]>}
- */
 /** 取得の本体（控えを持たない。失敗は throw） */
 export async function fetchVenueDayRaceLabels(dayVenue) {
   if (!supabase) throw new Error("Supabase client not initialized");
@@ -254,6 +248,12 @@ export async function fetchVenueDayRaceLabels(dayVenue) {
   return data;
 }
 
+/**
+ * 会場の1日（最大12R）の公式の札「進入固定」「安定板使用」。
+ * race_labels は 配列（空は札なしを確かめた）か null（未取得。発走の約60分前に入る）。失敗は throw
+ * @param {string} dayVenue レースID の頭（YYYY-MM-DD-VV）
+ * @returns {Promise<{race_id: string, race_labels: string[]|null}[]>}
+ */
 export function getVenueDayRaceLabels(dayVenue) {
   // 札はレースごとに発走前に増えるので2分だけ持つ（getVenueDayConditions と同じ）
   return withCache(`race-labels-v1-${dayVenue}`, () => fetchVenueDayRaceLabels(dayVenue), 2 * 60 * 1000);
