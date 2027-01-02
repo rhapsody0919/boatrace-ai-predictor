@@ -30,7 +30,7 @@ const tables = { current: {} };
 globalThis[FAKE_KEY] = {
   from(table) {
     const q = {
-      then: (ok, ng) => Promise.resolve({ data: tables.current[table] ?? [], error: null }).then(ok, ng),
+      then: (ok, ng) => Promise.resolve({ data: tables.current[table] ?? null, error: null }).then(ok, ng),
     };
     for (const m of ["select", "eq", "like", "gte", "lt", "order", "range"]) q[m] = () => q;
     return q;
