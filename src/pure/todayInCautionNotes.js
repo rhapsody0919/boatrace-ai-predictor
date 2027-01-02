@@ -102,25 +102,30 @@ export function readInCautionNotes(notes) {
 /**
  * 朝に写した注意度の行へ、後で変わった締切と中止を当てる（/today の当日だけ）。段・割合は朝の値のまま。
  * 中止のレースは一覧・会場の数・「何レース中何レース」の両方から外す（トップの TodaysVolatilityHighlights と同じ）。
- * 外した件数は cancelled に残す（画面が1行で断る）。注意度の無いレースの中止はこの行からは分からないので、racesTotal に残る。欄が無い・形が不正な日は day をそのまま返す
+ * 外した件数は cancelled に残す（画面が1行で断る）。
+ * raceIds（当日の全レース）があれば、総数と外した件数を全レースで数える。無ければ、注意度の無いレースの中止は分からず racesTotal に残る。
+ * 欄が無い・注意度が1件も無い・形が不正な日は day をそのまま返す
  * @template {{notes?: unknown}|null} D
  * @param {D} day morning_digest_days の行
- * @param {{startTimes: Map<string, string>, cancelledRaceIds: Set<string>}} live 今の races の締切（無いレースは朝の値）と中止
+ * @param {{startTimes: Map<string, string>, cancelledRaceIds: Set<string>, raceIds?: Set<string>}} live 今の races の締切（無いレースは朝の値）と中止
  * @returns {D}
  */
-export function withLiveRaces(day, { startTimes, cancelledRaceIds }) {
+export function withLiveRaces(day, { startTimes, cancelledRaceIds, raceIds = null }) {
   let ic = null;
   try {
     ic = readInCautionNotes(day?.notes);
   } catch (error) {
     if (!(error instanceof RangeError)) throw error; // 形の不正は欄の側が失敗として出す
   }
-  if (ic === null) return day;
+  if (ic === null || ic.races.length === 0) return day;
   const races = ic.races
     .filter((r) => !cancelledRaceIds.has(r.race_id))
     .map((r) => ({ ...r, start_time: startTimes.get(r.race_id) ?? r.start_time }));
-  const cancelled = ic.races.length - races.length;
-  return { ...day, notes: { ...day.notes, inCaution: { ...ic, cancelled, racesTotal: ic.racesTotal - cancelled, counted: races.length, races } } };
+  // 朝の行にだけあるレースも足す（総数が注意度の件数を下回らない）
+  const all = [...new Set([...(raceIds ?? []), ...ic.races.map((r) => r.race_id)])];
+  const cancelled = all.filter((id) => cancelledRaceIds.has(id)).length;
+  const racesTotal = (raceIds ? all.length : ic.racesTotal) - cancelled;
+  return { ...day, notes: { ...day.notes, inCaution: { ...ic, cancelled, racesTotal, counted: races.length, races } } };
 }
 
 const byStartTime = (a, b) =>

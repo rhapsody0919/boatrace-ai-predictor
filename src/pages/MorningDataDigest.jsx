@@ -38,6 +38,8 @@ import { NigeSection, MakuriSection, NigashiSection } from "../components/digest
 import { getNowHHMMJST, getTodayJST } from "../utils/dateUtils";
 import { computeZScore } from "../utils/digestMetrics";
 import { featuredRowOf } from "../pure/featuredRacePick.js";
+import { liveDayCounts } from "../pure/todayLiveRaces.js";
+import { useTodayLiveRaces } from "../hooks/useTodayLiveRaces.js";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { useTranslation } from "react-i18next";
 import {
@@ -237,12 +239,12 @@ function NotesSection({ day }) {
  */
 const zOfMakuri = (r) => computeZScore({ rate: r.metric_value, expected: r.metric_expected, n: r.sample_size });
 
-function useFeaturedPick(rawView, isToday) {
+function useFeaturedPick(rawView, isToday, todayLive) {
   const pickFeatured = (fromDay) =>
     featuredRowOf({ ...rawView, day: fromDay }, { enabled: isInCautionEnabled(), nowHHMM: isToday ? getNowHHMMJST() : null, zOf: zOfMakuri });
   const [morningPick] = useState(() => pickFeatured(rawView.day));
   const [picked, setPicked] = useState(isToday ? null : { row: morningPick });
-  const lines = useDigestResultLines({ ...rawView, featured: morningPick }, isToday);
+  const lines = useDigestResultLines({ ...rawView, featured: morningPick }, isToday, todayLive);
   if (picked === null && lines.loaded) setPicked({ row: pickFeatured(lines.liveDay) });
   if (picked?.row && lines.isCancelledNow(picked.row)) {
     const next = pickFeatured(lines.liveDay);
@@ -257,9 +259,9 @@ function ResultsError({ error, morningValues }) {
   return <InlineFetchError message={`紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください${morningValues ? "（締切と中止は朝の時点のもの）" : ""}`} />;
 }
 
-function GeneratedDigest({ view: rawView, t, isToday }) {
+function GeneratedDigest({ view: rawView, t, isToday, todayLive }) {
   const { day } = rawView;
-  const { lines, featured, waitingRow } = useFeaturedPick(rawView, isToday);
+  const { lines, featured, waitingRow } = useFeaturedPick(rawView, isToday, todayLive);
   const { resultLine, confirmedOf, cautionResult, cautionConfirmed, liveDay, liveLists, live, error } = lines;
   const { sections, nigashiList, nigashiCourse3 } = liveLists;
   return (
@@ -318,6 +320,9 @@ function MorningDataDigest() {
 
   const view = deriveDigestView(digest);
   const { day } = view;
+  // 当日の「〜会場 〜レース」は、朝の後に中止が確定したレースを除いた今の数にする
+  const todayLive = useTodayLiveRaces(date, isToday);
+  const headerDay = day && todayLive ? { ...day, ...liveDayCounts(todayLive) } : day;
 
   return (
     <>
@@ -333,7 +338,7 @@ function MorningDataDigest() {
             { name: "本日のデータ一覧", url: "/today" },
           ]}
         />
-        <DigestHeader date={date} day={day} isToday={isToday} />
+        <DigestHeader date={date} day={headerDay} isToday={isToday} />
         {/* 近道は今日の物（今日の結果・本日の分析）なので、過去日には出さない（ファン評価2周目） */}
         {isToday && <DailyShortcuts />}
         {/* 外枠が絡みやすいレース（outer-boats-alert FR-1）。今日だけ、新しい節は ja だけ */}
@@ -347,7 +352,7 @@ function MorningDataDigest() {
           onRetry={retry}
         />
 
-        {digest?.state === "generated" && <GeneratedDigest key={`${date}-${day?.generated_at}`} view={view} t={t} isToday={isToday} />}
+        {digest?.state === "generated" && <GeneratedDigest key={`${date}-${day?.generated_at}`} view={view} t={t} isToday={isToday} todayLive={todayLive} />}
         {/* 広告は中身の後にだけ置く（オーナー 2026-12-06「日和の型」） */}
         {digest?.state === "generated" && <AdSlot placement="todayEnd" />}
       </div>
