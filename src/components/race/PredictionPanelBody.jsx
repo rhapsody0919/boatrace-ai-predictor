@@ -10,6 +10,7 @@ import { isAnalogyFinderEnabled } from "../../config/featureFlags";
 import AssistEntryRow from "./assist/AssistEntryRow";
 import AiCopyBanner from "./AiCopyBanner";
 import AiCopyButton, { AiCopyResultButton } from "./AiCopyButton";
+import AiCopyNextStep from "./AiCopyNextStep";
 import Toast from "../Toast";
 import RaceTabs from "./RaceTabs";
 import { OfficialLinkBanner, StatusBanner } from "./PredictionPanelBanners";
@@ -17,7 +18,7 @@ import { ShareSection, VenueGuideLink } from "./PredictionPanelShare";
 import PredictionPanelAnalysisTools from "./PredictionPanelAnalysisTools";
 import { useMinWidth } from "../../hooks/useMinWidth";
 
-// ページ末尾のボタン（結果の前だけ）と、コピーの結果のトースト（結果つきでコピーも使う）
+// ページ末尾のボタン（結果の前だけ）と、コピーした後の箱と失敗のトースト（結果つきでコピーも使う）
 function AiCopyFooter({ c }) {
   const { aiCopyToast } = c;
   return (
@@ -33,16 +34,8 @@ function AiCopyFooter({ c }) {
           onCopy={c.handleAiCopy}
         />
       )}
-      <Toast
-        message={aiCopyToast.message}
-        type={aiCopyToast.type}
-        visible={aiCopyToast.visible}
-        action={aiCopyToast.action}
-        onClose={c.hideAiCopyToast}
-        onHold={c.holdAiCopyToast}
-        onRelease={c.releaseAiCopyToast}
-        closeLabel={c.t("aiCopy.toastClose")}
-      />
+      <Toast message={aiCopyToast.message} type={aiCopyToast.type} visible={aiCopyToast.visible} />
+      {c.aiCopyNext && <AiCopyNextStep {...c.aiCopyNext} />}
     </>
   );
 }
