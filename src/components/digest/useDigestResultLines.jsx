@@ -14,11 +14,25 @@ function cautionRaces(day) {
   }
 }
 
+/** 紹介のレースの今の値に、今日の全レースの中止と race_id を足す（todayLive が無ければそのまま） */
+const mergeLive = (shown, todayLive) =>
+  todayLive
+    ? { ...shown, cancelledRaceIds: new Set([...shown.cancelledRaceIds, ...todayLive.cancelledRaceIds]), raceIds: todayLive.raceIds }
+    : shown;
+
+/** 選手の節の行に f を当てる */
+const mapLists = ({ sections, nigashiList, nigashiCourse3 }, f) => ({
+  sections: { ...sections, nige: sections.nige?.map(f), makuri: sections.makuri?.map(f) },
+  nigashiList: nigashiList.map(f),
+  nigashiCourse3: nigashiCourse3.map(f),
+});
+
 /**
  * 紹介の行に添える結果（design.md §3）。結果は朝の保存の行とは別に引き、紹介の行（race_id）だけを対象にする。
  * 取得の失敗は「結果なし」にせず、失敗として出す。過去日は確定済みなので結果待ちが残らず、引き直しも止まる。
+ * todayLive は今日の全レースの今の締切と中止（useTodayLiveRaces）。注意度の「〜レース中」の総数を今の数にする。無ければ朝の総数から引く
  */
-export function useDigestResultLines(view, isToday) {
+export function useDigestResultLines(view, isToday, todayLive = null) {
   const { sections, nigashiList, nigashiCourse3, featured, day } = view;
   const rows = [...(sections.nige ?? []), ...(sections.makuri ?? []), ...nigashiList, ...nigashiCourse3, ...(featured ? [featured] : [])];
   // 結果の取得は /today 全体で1回（イン崩れ注意度のレースも同じ取得に入れる）。過去日は結果待ちが残っても引き直さない
@@ -30,15 +44,12 @@ export function useDigestResultLines(view, isToday) {
   const ready = loaded && (error == null || hadData);
   // 注意度の欄と注目レースに使う朝の行。当日は今の締切と中止を当てる。取得前・失敗・過去日は朝の値のまま
   const live = ready && isToday;
-  const liveDay = live ? withLiveRaces(day, { startTimes, cancelledRaceIds }) : day;
+  const now = mergeLive({ startTimes, cancelledRaceIds }, todayLive);
+  const liveDay = live ? withLiveRaces(day, now) : day;
   /** 紹介の行の締切を今の値にする（注目レースと同じレースのカードで締切・「未確定」の扱いが食い違わないように） */
   const liveRow = (row) => (live && row ? { ...row, start_time: startTimes.get(row.race_id) ?? row.start_time } : row);
-  const liveLists = {
-    sections: { ...sections, nige: sections.nige?.map(liveRow), makuri: sections.makuri?.map(liveRow) },
-    nigashiList: nigashiList.map(liveRow),
-    nigashiCourse3: nigashiCourse3.map(liveRow),
-  };
-  const isCancelledNow = (row) => live && cancelledRaceIds.has(row.race_id);
+  const liveLists = mapLists(view, liveRow);
+  const isCancelledNow = (row) => live && now.cancelledRaceIds.has(row.race_id);
   /** 節の頭の「確定 m件」。取得前・失敗は null（件数を出さない） */
   const confirmedOf = (section, sectionRows) =>
     ready
