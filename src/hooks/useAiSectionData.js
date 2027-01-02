@@ -49,14 +49,18 @@ export const usePicksDay = () => useDayState(getAiPicksDay, picksState, withAbse
 /** 欠場の読みだけを1回やり直し、成功したら2つの節の両方に入れる。失敗した時はどちらも今のまま */
 export function useAbsentRetry(...sections) {
   const [busy, setBusy] = useState(false);
+  // また失敗した時に、文が変わらないと押せていないように見える
+  const [failures, setFailures] = useState(0);
   const onRetry = async () => {
     setBusy(true);
     const ids = sections.flatMap((s) => s.day?.predictions.map((p) => p.race_id) ?? []);
     const rows = await fetchAbsentRows([...new Set(ids)]);
-    if (rows !== null) sections.forEach((s) => s.applyAbsent(rows));
+    if (rows === null) setFailures((n) => n + 1);
+    else sections.forEach((s) => s.applyAbsent(rows));
     setBusy(false);
   };
-  return { onRetry, busyLabel: busy ? "読み込み中" : null };
+  const again = failures > 0 ? `（再読み込みの失敗 ${failures}回）` : "";
+  return { again, onRetry, busyLabel: busy ? "読み込み中" : null };
 }
 
 /** on が偽（PC・/today・/my）なら畳まない（常に open） */
