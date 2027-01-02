@@ -8,7 +8,6 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { register } from "node:module";
 import { readdirSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -19,7 +18,8 @@ import { stripBlogLeadingH1 } from "../../src/utils/blogLeadingH1.js";
 import { plainArticle } from "../../src/pure/articleHeadings.js";
 import { renderBlogPost } from "./verifyData/blog-post-page.js";
 
-register(new URL("../lib/renderJsx.js", import.meta.url));
+// .jsx を Node で読む仕掛けは、頁の描画の道具が最初の描画で入れる。その後で本文の描画を import する
+await (await renderBlogPost("# 題\n")).unmount();
 const { default: renderArticleBody } = await import("../../src/components/blog/ArticleBody.jsx");
 
 const dom = new JSDOM("");
